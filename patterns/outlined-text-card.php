@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Card: outlined text
- * Slug: bc-practice/outlined-text-card
- * Categories: bc-cards
+ * Slug: bcgov-clarity/outlined-text-card
+ * Categories: bcgov-clarity-cards
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, card, cards, text, box, boxed, border, bordered, outline, outlined, information, Card: outlined text
  * Post Types: page, post, wp_template, wp_template_part
  * Description: An outlined text card with a neutral border, padding and the surrounding page background. Add a heading, paragraphs, lists and optional links.

@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Notice: information
- * Slug: bc-practice/information-notice
- * Categories: bc-notices
+ * Slug: bcgov-clarity/information-notice
+ * Categories: bcgov-clarity-notices
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, notice, information, message, announcement, alert, callout, icon, icons, information notice, Notice: information
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A static information message with a heading and decorative icon.
@@ -10,4 +10,4 @@
  * Inserter: yes
  */
 ?>
-<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Notice: information"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-icon-text bc-notice bc-notice-info","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text bc-notice bc-notice-info"><!-- wp:bc-practice/icon {"icon":"info"} /--><!-- wp:group {"className":"bc-icon-text-body","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Information</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Explain what people need to know and any action they should take.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Notice: information"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-icon-text bc-notice bc-notice-info","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text bc-notice bc-notice-info"><!-- wp:bcgov-clarity/icon {"icon":"info"} /--><!-- wp:group {"className":"bc-icon-text-body","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Information</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Explain what people need to know and any action they should take.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group -->

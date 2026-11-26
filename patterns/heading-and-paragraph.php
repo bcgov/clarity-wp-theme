@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Heading and paragraph
- * Slug: bc-practice/heading-and-paragraph
- * Categories: bc-text
+ * Slug: bcgov-clarity/heading-and-paragraph
+ * Categories: bcgov-clarity-text
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, heading, paragraph, text, section, introduction, basic, Heading and paragraph
  * Post Types: page, post, wp_template, wp_template_part
  * Description: An editable section heading and paragraph for ordinary page content.

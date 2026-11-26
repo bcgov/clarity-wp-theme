@@ -1,5 +1,5 @@
 /* Global navigation uses the same colours, spacing and font as page navigation. */
-.bc-practice-header.bc-site-header { border-bottom: 0; }
+.bcgov-clarity-header.bc-site-header { border-bottom: 0; }
 .bc-site-header .wp-block-search { width: min(100%, 23rem); margin: 0; }
 .bc-site-header .wp-block-search__input { background: #fff; color: #2d2d2d; }
 .bc-site-header .wp-block-search__button { background: #fff; color: var(--bcds-theme-primary-blue); border: 1px solid #fff; }

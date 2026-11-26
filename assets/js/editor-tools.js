@@ -27,12 +27,12 @@
         // Core comboboxes in older WordPress releases do not honour disabled.
         if (props.disabled) {
             return el('div', { className: 'bc-editor-icon-control', ref: host }, el(wp.components.SelectControl, {
-                label: props.label || __('Icon', 'bc-practice'), value: props.value, options: props.options || [], disabled: true,
+                label: props.label || __('Icon', 'bcgov-clarity'), value: props.value, options: props.options || [], disabled: true,
                 __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, help: props.help
             }));
         }
         return el('div', { className: 'bc-editor-icon-control', ref: host }, el(wp.components.ComboboxControl, {
-            label: props.label || __('Icon', 'bc-practice'), value: props.value, options: options, allowReset: false,
+            label: props.label || __('Icon', 'bcgov-clarity'), value: props.value, options: options, allowReset: false,
             __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, disabled: props.disabled,
             onFilterValueChange: setSearch,
             onChange: function (value) { if (value) { props.onChange(value); setSearch(''); } },
@@ -41,7 +41,7 @@
                     args.item.paths && el('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false', dangerouslySetInnerHTML: { __html: args.item.paths } }),
                     el('span', {}, args.item.label));
             },
-            help: props.help || __('Type to search the shared icon library.', 'bc-practice')
+            help: props.help || __('Type to search the shared icon library.', 'bcgov-clarity')
         }));
     }
     function usePreview() {
@@ -52,19 +52,19 @@
     }
     function hasClass(block, name) { return (' ' + ((block.attributes || {}).className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
     function group(name, children) { return wp.blocks.createBlock('core/group', { className: name, layout: { type: 'default' } }, children); }
-    function heading() { return wp.blocks.createBlock('core/heading', { level: 3, placeholder: __('Heading', 'bc-practice') }); }
-    function paragraph() { return wp.blocks.createBlock('core/paragraph', { placeholder: __('Add your content…', 'bc-practice') }); }
-    function icon() { return wp.blocks.createBlock('bc-practice/icon', { icon: 'info' }); }
+    function heading() { return wp.blocks.createBlock('core/heading', { level: 3, placeholder: __('Heading', 'bcgov-clarity') }); }
+    function paragraph() { return wp.blocks.createBlock('core/paragraph', { placeholder: __('Add your content…', 'bcgov-clarity') }); }
+    function icon() { return wp.blocks.createBlock('bcgov-clarity/icon', { icon: 'info' }); }
     function panel() { return wp.blocks.createBlock('core/details', { className: 'bc-accordion-item', summary: '' }, [paragraph()]); }
-    function step(presentation, markers) { return wp.blocks.createBlock('bc-practice/step', {}, (presentation === 'roadmap' || markers === 'icons' ? [icon()] : []).concat([heading(), paragraph()])); }
-    function resource() { return wp.blocks.createBlock('bc-practice/resource-panel', { title: '' }, [paragraph()]); }
+    function step(presentation, markers) { return wp.blocks.createBlock('bcgov-clarity/step', {}, (presentation === 'roadmap' || markers === 'icons' ? [icon()] : []).concat([heading(), paragraph()])); }
+    function resource() { return wp.blocks.createBlock('bcgov-clarity/resource-panel', { title: '' }, [paragraph()]); }
     function copy(block) {
         return wp.blocks.cloneBlock(block, { anchor: undefined }, block.innerBlocks.map(copy));
     }
     function focusNew(block) {
         var target = block;
         function find(b) {
-            if (b.name === 'core/heading' || b.name === 'core/paragraph' || b.name === 'core/details' || b.name === 'bc-practice/resource-panel' || b.name === 'bc-practice/audience-panel') { return b; }
+            if (b.name === 'core/heading' || b.name === 'core/paragraph' || b.name === 'core/details' || b.name === 'bcgov-clarity/resource-panel' || b.name === 'bcgov-clarity/audience-panel') { return b; }
             for (var i = 0; i < b.innerBlocks.length; i++) { var found = find(b.innerBlocks[i]); if (found) { return found; } }
             return null;
         }
@@ -97,24 +97,24 @@
         function move(offset) { var target = data.siblings[siblingIndex + offset]; if (!target) { return; } dispatch.moveBlocksToPosition([props.clientId], data.root, data.root, data.order.indexOf(target)); dispatch.selectBlock(props.clientId); }
         return el('div', { className: 'bc-editor-item-actions', role: 'group', 'aria-label': props.label, onClick: function (event) { event.stopPropagation(); } },
             props.showLabel && el('span', { className: 'bc-editor-action-label' }, props.label),
-            el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex <= 0, onClick: function () { move(-1); } }, __('Move up', 'bc-practice')),
-            el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex === data.siblings.length - 1, onClick: function () { move(1); } }, __('Move down', 'bc-practice')),
-            el(wp.components.Button, { variant: 'tertiary', disabled: !data.insert, onClick: async function () { var block = copy(wp.data.select(store).getBlock(props.clientId)); await dispatch.insertBlocks([block], index + 1, data.root, false); if (wp.data.select(store).getBlock(block.clientId)) { focusNew(block); } } }, __('Duplicate', 'bc-practice')),
-            el(wp.components.Button, { variant: 'tertiary', isDestructive: true, disabled: !data.remove, onClick: function () { setConfirming(true); } }, __('Remove…', 'bc-practice')),
+            el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex <= 0, onClick: function () { move(-1); } }, __('Move up', 'bcgov-clarity')),
+            el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex === data.siblings.length - 1, onClick: function () { move(1); } }, __('Move down', 'bcgov-clarity')),
+            el(wp.components.Button, { variant: 'tertiary', disabled: !data.insert, onClick: async function () { var block = copy(wp.data.select(store).getBlock(props.clientId)); await dispatch.insertBlocks([block], index + 1, data.root, false); if (wp.data.select(store).getBlock(block.clientId)) { focusNew(block); } } }, __('Duplicate', 'bcgov-clarity')),
+            el(wp.components.Button, { variant: 'tertiary', isDestructive: true, disabled: !data.remove, onClick: function () { setConfirming(true); } }, __('Remove…', 'bcgov-clarity')),
             confirming && el(wp.components.Modal, {
-                title: __('Remove this item?', 'bc-practice'), focusOnMount: 'firstContentElement',
+                title: __('Remove this item?', 'bcgov-clarity'), focusOnMount: 'firstContentElement',
                 onRequestClose: function () { setConfirming(false); }, shouldCloseOnClickOutside: false
             },
-                el('p', {}, __('This removes the selected item and all content inside it. You can restore it with Undo.', 'bc-practice')),
+                el('p', {}, __('This removes the selected item and all content inside it. You can restore it with Undo.', 'bcgov-clarity')),
                 el('div', { className: 'bc-editor-confirm-actions' },
-                    el(wp.components.Button, { variant: 'secondary', onClick: function () { setConfirming(false); } }, __('Keep item', 'bc-practice')),
+                    el(wp.components.Button, { variant: 'secondary', onClick: function () { setConfirming(false); } }, __('Keep item', 'bcgov-clarity')),
                     el(wp.components.Button, { variant: 'primary', isDestructive: true, onClick: async function () {
                         if (!wp.data.select(store).canRemoveBlocks([props.clientId])) { setConfirming(false); return; }
                         var next = data.order[index + 1] || data.order[index - 1] || data.root;
                         await dispatch.removeBlocks([props.clientId], false);
                         if (next) { dispatch.selectBlock(next); }
-                        wp.data.dispatch('core/notices').createNotice('success', __('Item removed. Use Undo to restore it.', 'bc-practice'), { type: 'snackbar' });
-                    } }, __('Remove item', 'bc-practice'))
+                        wp.data.dispatch('core/notices').createNotice('success', __('Item removed. Use Undo to restore it.', 'bcgov-clarity'), { type: 'snackbar' });
+                    } }, __('Remove item', 'bcgov-clarity'))
                 )
             )
         );
@@ -152,11 +152,11 @@
         if (!data.block) { return null; }
         var config = collection(data.block, data.parent), parentConfig = data.parent && collection(data.parent, data.grandparent);
         return el(wp.element.Fragment, {},
-            config && el(Appender, { clientId: props.clientId, name: config[0] === 'accordion' ? 'core/details' : config[0] === 'related' ? 'core/column' : 'core/group', label: __(config[1], 'bc-practice'), create: itemFactory(config[0], props.clientId) }),
+            config && el(Appender, { clientId: props.clientId, name: config[0] === 'accordion' ? 'core/details' : config[0] === 'related' ? 'core/column' : 'core/group', label: __(config[1], 'bcgov-clarity'), create: itemFactory(config[0], props.clientId) }),
             parentConfig && el(wp.blockEditor.BlockControls, {}, el(wp.components.ToolbarGroup, {},
                 el(wp.components.Dropdown, {
-                    renderToggle: function (toggle) { return el(wp.components.ToolbarButton, { onClick: toggle.onToggle, 'aria-expanded': toggle.isOpen, label: __('Item actions', 'bc-practice') }, __('Item actions', 'bc-practice')); },
-                    renderContent: function () { return el('div', { className: 'bc-editor-item-menu' }, el(ItemActions, { clientId: props.clientId, name: props.name, label: __('Item controls', 'bc-practice') })); }
+                    renderToggle: function (toggle) { return el(wp.components.ToolbarButton, { onClick: toggle.onToggle, 'aria-expanded': toggle.isOpen, label: __('Item actions', 'bcgov-clarity') }, __('Item actions', 'bcgov-clarity')); },
+                    renderContent: function () { return el('div', { className: 'bc-editor-item-menu' }, el(ItemActions, { clientId: props.clientId, name: props.name, label: __('Item controls', 'bcgov-clarity') })); }
                 })
             ))
         );
@@ -181,26 +181,26 @@
         }
         return el(wp.element.Fragment, {},
             el(wp.blockEditor.BlockControls, {}, el(wp.components.ToolbarGroup, {},
-                el(wp.components.ToolbarButton, { onClick: editContent, label: __('Edit panel content', 'bc-practice') }, __('Edit panel content', 'bc-practice'))
+                el(wp.components.ToolbarButton, { onClick: editContent, label: __('Edit panel content', 'bcgov-clarity') }, __('Edit panel content', 'bcgov-clarity'))
             )),
-            el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Accordion panel', 'bc-practice') },
-                el(wp.components.ToggleControl, { label: __('Open when the page loads', 'bc-practice'), checked: !!props.attributes.showContent, onChange: function (value) { props.setAttributes({ showContent: value }); }, help: __('Panels stay open in the editor so you can edit their content.', 'bc-practice') }),
-                wp.blocks.getBlockType('core/details').attributes.name && el(wp.components.TextControl, { label: __('Exclusive group name (optional)', 'bc-practice'), value: props.attributes.name || '', onChange: function (value) { props.setAttributes({ name: value || undefined }); }, help: __('Panels with the same name allow only one open at a time. Leave blank to use Expand all.', 'bc-practice') })
+            el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Accordion panel', 'bcgov-clarity') },
+                el(wp.components.ToggleControl, { label: __('Open when the page loads', 'bcgov-clarity'), checked: !!props.attributes.showContent, onChange: function (value) { props.setAttributes({ showContent: value }); }, help: __('Panels stay open in the editor so you can edit their content.', 'bcgov-clarity') }),
+                wp.blocks.getBlockType('core/details').attributes.name && el(wp.components.TextControl, { label: __('Exclusive group name (optional)', 'bcgov-clarity'), value: props.attributes.name || '', onChange: function (value) { props.setAttributes({ name: value || undefined }); }, help: __('Panels with the same name allow only one open at a time. Leave blank to use Expand all.', 'bcgov-clarity') })
             )),
             el('div', blockProps,
-                el('span', { className: 'bc-editor-field-label' }, __('Panel heading', 'bc-practice')),
-                el(wp.blockEditor.RichText, { tagName: 'div', className: 'bc-editor-accordion-heading', identifier: 'summary', 'aria-label': __('Panel heading', 'bc-practice'), value: props.attributes.summary, placeholder: __('Enter a panel heading…', 'bc-practice'), onChange: function (summary) { props.setAttributes({ summary: summary }); } }),
-                el('div', { className: 'bc-editor-accordion-content', role: 'group', 'aria-label': __('Panel content', 'bc-practice') },
+                el('span', { className: 'bc-editor-field-label' }, __('Panel heading', 'bcgov-clarity')),
+                el(wp.blockEditor.RichText, { tagName: 'div', className: 'bc-editor-accordion-heading', identifier: 'summary', 'aria-label': __('Panel heading', 'bcgov-clarity'), value: props.attributes.summary, placeholder: __('Enter a panel heading…', 'bcgov-clarity'), onChange: function (summary) { props.setAttributes({ summary: summary }); } }),
+                el('div', { className: 'bc-editor-accordion-content', role: 'group', 'aria-label': __('Panel content', 'bcgov-clarity') },
                     el(wp.blockEditor.InnerBlocks, { renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender })
                 ),
-                el(ItemActions, { clientId: props.clientId, name: 'core/details', label: __('Panel controls', 'bc-practice') })
+                el(ItemActions, { clientId: props.clientId, name: 'core/details', label: __('Panel controls', 'bcgov-clarity') })
             )
         );
     }
     function AccordionControlsEdit() {
-        return el('div', wp.blockEditor.useBlockProps({ className: 'bc-editor-generated' }), __('Expand all and Collapse all appear on the published page. Panels stay open while editing.', 'bc-practice'));
+        return el('div', wp.blockEditor.useBlockProps({ className: 'bc-editor-generated' }), __('Expand all and Collapse all appear on the published page. Panels stay open while editing.', 'bcgov-clarity'));
     }
-    wp.hooks.addFilter('editor.BlockEdit', 'bc-practice/editor-tools', function (BlockEdit) {
+    wp.hooks.addFilter('editor.BlockEdit', 'bcgov-clarity/editor-tools', function (BlockEdit) {
         return function (props) {
             var preview = usePreview();
             if (preview) { return el(BlockEdit, props); }
@@ -208,11 +208,11 @@
             if (props.name === 'core/group' || props.name === 'core/columns' || props.name === 'core/column') {
                 return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props));
             }
-            if (props.name === 'bc-practice/accordion-controls') {
+            if (props.name === 'bcgov-clarity/accordion-controls') {
                 return el(AccordionControlsEdit);
             }
             return el(BlockEdit, props);
         };
     });
-    window.bcPracticeEditorTools = { IconPicker: IconPicker, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview };
+    window.bcgovClarityEditorTools = { IconPicker: IconPicker, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview };
 })(window.wp);

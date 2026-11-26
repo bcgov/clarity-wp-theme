@@ -2,12 +2,12 @@
 /** Reviewable migration of old template assignments; saved layouts remain intact. */
 defined( 'ABSPATH' ) || exit;
 
-function bc_practice_saved_template( $slug, $type = 'wp_template' ) {
+function bcgov_clarity_saved_template( $slug, $type = 'wp_template' ) {
     return get_posts( array( 'post_type' => $type, 'post_status' => 'any', 'name' => $slug, 'posts_per_page' => 1, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'wp_theme', 'field' => 'name', 'terms' => array_unique( array( get_stylesheet(), get_template() ) ) ) ) ) );
 }
 
-function bc_practice_old_template_pages() {
-    return get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_wp_page_template', 'value' => array_keys( bc_practice_legacy_templates() ), 'compare' => 'IN' ) ) ) );
+function bcgov_clarity_old_template_pages() {
+    return get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_wp_page_template', 'value' => array_keys( bcgov_clarity_legacy_templates() ), 'compare' => 'IN' ) ) ) );
 }
 
 /** Resolve old assignments until reviewed, while keeping them out of new choices. */
@@ -16,7 +16,7 @@ add_filter( 'get_block_template', function ( $template, $id, $type ) {
         return $template;
     }
     $parts = explode( '//', $id, 2 );
-    if ( 2 !== count( $parts ) || ! in_array( $parts[0], array( get_stylesheet(), get_template() ), true ) || ! isset( bc_practice_legacy_templates()[ $parts[1] ] ) ) {
+    if ( 2 !== count( $parts ) || ! in_array( $parts[0], array( get_stylesheet(), get_template() ), true ) || ! isset( bcgov_clarity_legacy_templates()[ $parts[1] ] ) ) {
         return $template;
     }
     $base = get_block_template( get_stylesheet() . '//page', $type );
@@ -30,10 +30,10 @@ add_filter( 'get_block_template', function ( $template, $id, $type ) {
     return $alias;
 }, 10, 3 );
 
-function bc_practice_migrate_template_page( $page ) {
+function bcgov_clarity_migrate_template_page( $page ) {
     $old = get_page_template_slug( $page );
-    $styles = bc_practice_legacy_templates();
-    if ( ! isset( $styles[ $old ] ) || bc_practice_saved_template( $old ) || ! current_user_can( 'edit_post', $page->ID ) ) {
+    $styles = bcgov_clarity_legacy_templates();
+    if ( ! isset( $styles[ $old ] ) || bcgov_clarity_saved_template( $old ) || ! current_user_can( 'edit_post', $page->ID ) ) {
         return false;
     }
     $current = get_post_meta( $page->ID, '_bc_title_style', true );
@@ -46,7 +46,7 @@ function bc_practice_migrate_template_page( $page ) {
     return true;
 }
 
-function bc_practice_restore_template_page( $page ) {
+function bcgov_clarity_restore_template_page( $page ) {
     $backup = get_post_meta( $page->ID, '_bc_template_backup', true );
     if ( ! is_array( $backup ) || ! isset( $backup['template'], $backup['migrated_style'] ) || 'default' !== get_post_meta( $page->ID, '_wp_page_template', true ) || get_post_meta( $page->ID, '_bc_title_style', true ) !== $backup['migrated_style'] || ! current_user_can( 'edit_post', $page->ID ) ) {
         return false;
@@ -61,16 +61,16 @@ function bc_practice_restore_template_page( $page ) {
     return true;
 }
 
-add_action( 'admin_menu', function () { add_theme_page( 'Theme setup', 'Theme setup', 'manage_options', 'bc-practice-setup', 'bc_practice_setup_screen' ); } );
+add_action( 'admin_menu', function () { add_theme_page( 'Theme setup', 'Theme setup', 'manage_options', 'bcgov-clarity-setup', 'bcgov_clarity_setup_screen' ); } );
 
 add_action( 'admin_notices', function () {
-    if ( ! current_user_can( 'manage_options' ) || ! bc_practice_old_template_pages() ) {
+    if ( ! current_user_can( 'manage_options' ) || ! bcgov_clarity_old_template_pages() ) {
         return;
     }
-    echo '<div class="notice notice-info"><p>Some pages use earlier title or content templates. <a href="' . esc_url( admin_url( 'themes.php?page=bc-practice-setup' ) ) . '">Review template updates</a> to consolidate compatible assignments. Saved Site Editor layouts are preserved.</p></div>';
+    echo '<div class="notice notice-info"><p>Some pages use earlier title or content templates. <a href="' . esc_url( admin_url( 'themes.php?page=bcgov-clarity-setup' ) ) . '">Review template updates</a> to consolidate compatible assignments. Saved Site Editor layouts are preserved.</p></div>';
 } );
 
-function bc_practice_setup_screen() {
+function bcgov_clarity_setup_screen() {
     if ( ! current_user_can( 'manage_options' ) ) {
         return;
     }
@@ -83,15 +83,15 @@ function bc_practice_setup_screen() {
         echo '<div class="notice notice-warning inline"><p>Update the B.C. page feedback plugin to version 1.1 or later to enable shared footer placement. The older plugin continues using its existing placement.</p></div>';
     }
     echo '<h2>Earlier template assignments</h2><p>The update moves compatible assignments to Pages and preserves their title appearance. Page text and saved modification dates stay intact. Assignments with a saved customization of their old template require individual review.</p>';
-    $pages = bc_practice_old_template_pages();
+    $pages = bcgov_clarity_old_template_pages();
     if ( $pages ) {
         echo '<table class="widefat striped"><thead><tr><th>Page</th><th>Earlier template</th><th>Action</th></tr></thead><tbody>';
         foreach ( $pages as $page ) {
             $old = get_page_template_slug( $page );
-            echo '<tr><td><a href="' . esc_url( get_edit_post_link( $page->ID ) ) . '">' . esc_html( bc_practice_card_title( $page ) ) . '</a></td><td>' . esc_html( $old ) . '</td><td>' . ( bc_practice_saved_template( $old ) ? 'Saved customization — review individually' : 'Move to Pages; keep title appearance' ) . '</td></tr>';
+            echo '<tr><td><a href="' . esc_url( get_edit_post_link( $page->ID ) ) . '">' . esc_html( bcgov_clarity_card_title( $page ) ) . '</a></td><td>' . esc_html( $old ) . '</td><td>' . ( bcgov_clarity_saved_template( $old ) ? 'Saved customization — review individually' : 'Move to Pages; keep title appearance' ) . '</td></tr>';
         }
         echo '</tbody></table>';
-        bc_practice_template_update_form( 'migrate', 'Update compatible assignments' );
+        bcgov_clarity_template_update_form( 'migrate', 'Update compatible assignments' );
     } else {
         echo '<p>No earlier template assignments need updating.</p>';
     }
@@ -111,31 +111,31 @@ function bc_practice_setup_screen() {
     $backups = get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => 1, 'meta_key' => '_bc_template_backup' ) );
     if ( $backups ) {
         echo '<h2>Restore earlier assignments</h2><p>Restore assignments changed by this screen when their template and title appearance have not subsequently changed.</p>';
-        bc_practice_template_update_form( 'restore', 'Restore compatible previous assignments' );
+        bcgov_clarity_template_update_form( 'restore', 'Restore compatible previous assignments' );
     }
     echo '</div>';
 }
 
-function bc_practice_template_update_form( $operation, $label ) {
-    echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bc_practice_template_update"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '">';
-    wp_nonce_field( 'bc_practice_template_update' );
+function bcgov_clarity_template_update_form( $operation, $label ) {
+    echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bcgov_clarity_template_update"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '">';
+    wp_nonce_field( 'bcgov_clarity_template_update' );
     submit_button( $label, 'secondary' );
     echo '</form>';
 }
 
-add_action( 'admin_post_bc_practice_template_update', function () {
+add_action( 'admin_post_bcgov_clarity_template_update', function () {
     if ( ! current_user_can( 'manage_options' ) ) {
         wp_die( 'You cannot update template assignments.', '', array( 'response' => 403 ) );
     }
-    check_admin_referer( 'bc_practice_template_update' );
+    check_admin_referer( 'bcgov_clarity_template_update' );
     $restore = isset( $_POST['operation'] ) && 'restore' === $_POST['operation'];
-    $pages = $restore ? get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1, 'meta_key' => '_bc_template_backup' ) ) : bc_practice_old_template_pages();
+    $pages = $restore ? get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1, 'meta_key' => '_bc_template_backup' ) ) : bcgov_clarity_old_template_pages();
     $count = 0;
     foreach ( $pages as $page ) {
-        if ( $restore ? bc_practice_restore_template_page( $page ) : bc_practice_migrate_template_page( $page ) ) {
+        if ( $restore ? bcgov_clarity_restore_template_page( $page ) : bcgov_clarity_migrate_template_page( $page ) ) {
             $count++;
         }
     }
-    wp_safe_redirect( add_query_arg( array( 'page' => 'bc-practice-setup', 'updated' => $count ), admin_url( 'themes.php' ) ) );
+    wp_safe_redirect( add_query_arg( array( 'page' => 'bcgov-clarity-setup', 'updated' => $count ), admin_url( 'themes.php' ) ) );
     exit;
 } );

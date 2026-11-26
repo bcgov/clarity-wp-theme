@@ -33,12 +33,12 @@
 .editor-styles-wrapper .bc-featured-update .block-editor-rich-text__editable { min-width: 0; }
 .editor-styles-wrapper .bc-link-row h3 a::after { pointer-events: none; }
 .editor-styles-wrapper .bc-event-day > .bc-editor-item-actions { grid-column: 1 / -1; }
-.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bc-practice-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; margin: 0; }
-.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bc-practice-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #f1f8fe; border-radius: 50%; }
-.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bc-practice-icon svg { width: 1.6rem; height: 1.6rem; }
-.editor-styles-wrapper .bc-steps-numbers > .bc-step > .wp-block-bc-practice-icon { display: none; }
-.editor-styles-wrapper :is(.bc-link-row, .bc-feature-item) > .wp-block-bc-practice-icon .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 4px; background: #f1f8fe; }
-.editor-styles-wrapper :is(.bc-link-row, .bc-feature-item) > .wp-block-bc-practice-icon svg { width: 2rem; height: 2rem; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; margin: 0; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #f1f8fe; border-radius: 50%; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon svg { width: 1.6rem; height: 1.6rem; }
+.editor-styles-wrapper .bc-steps-numbers > .bc-step > .wp-block-bcgov-clarity-icon { display: none; }
+.editor-styles-wrapper :is(.bc-link-row, .bc-feature-item) > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 4px; background: #f1f8fe; }
+.editor-styles-wrapper :is(.bc-link-row, .bc-feature-item) > .wp-block-bcgov-clarity-icon svg { width: 2rem; height: 2rem; }
 .bc-editor-action-label { flex-basis: 100%; font-size: 13px; font-weight: 600; }
 
 /* Nested insertion controls occupy their own space beneath their content. */
@@ -51,7 +51,7 @@
 .editor-styles-wrapper .bc-steps-roadmap > .block-list-appender { grid-column: 1; }
 .editor-styles-wrapper .bc-steps > .bc-step:not(:has(~ .bc-step))::after { content: none; }
 @container (min-width: 50rem) {
-    .editor-styles-wrapper .bc-steps-roadmap.bc-steps-icons:not(:has(> .bc-step:nth-child(6))) > .bc-step > .wp-block-bc-practice-icon {
+    .editor-styles-wrapper .bc-steps-roadmap.bc-steps-icons:not(:has(> .bc-step:nth-child(6))) > .bc-step > .wp-block-bcgov-clarity-icon {
         inset-inline-start: calc(50% - 1.125rem); top: 0;
     }
 }

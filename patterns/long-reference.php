@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: Long reference page
- * Slug: bc-practice/long-reference
+ * Slug: bcgov-clarity/long-reference
  * Post Types: page
  * Description: Compatibility alias for an earlier page starter.
  * Viewport Width: 1440

@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: Detailed content page
- * Slug: bc-practice/detailed-content
+ * Slug: bcgov-clarity/detailed-content
  * Post Types: page
  * Description: Compatibility alias for an earlier page starter.
  * Viewport Width: 1440

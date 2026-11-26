@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Icon and text
- * Slug: bc-practice/icon-and-text
- * Categories: bc-text
+ * Slug: bcgov-clarity/icon-and-text
+ * Categories: bcgov-clarity-text
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, icon, icons, text, heading, paragraph, feature, summary, information, explanation, Icon and text
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A changeable decorative icon beside a heading and supporting text.
@@ -10,4 +10,4 @@
  * Inserter: yes
  */
 ?>
-<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Icon and text"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-icon-text","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text"><!-- wp:bc-practice/icon {"icon":"info"} /--><!-- wp:group {"className":"bc-icon-text-body","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Information heading</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Add a clear explanation and any next steps.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Icon and text"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-icon-text","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text"><!-- wp:bcgov-clarity/icon {"icon":"info"} /--><!-- wp:group {"className":"bc-icon-text-body","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Information heading</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Add a clear explanation and any next steps.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group -->

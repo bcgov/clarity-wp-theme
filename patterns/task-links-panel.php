@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Links: task list with introduction
- * Slug: bc-practice/task-links-panel
- * Categories: bc-links
+ * Slug: bcgov-clarity/task-links-panel
+ * Categories: bcgov-clarity-links
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, link, links, list, task, tasks, introduction, services, column, columns, popular, task links panel, Task links with introduction, Links: task list with introduction
  * Post Types: page, post, wp_template, wp_template_part
  * Description: Introductory text beside a list of common task links.

@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: Topic banner
- * Slug: bc-practice/topic-banner
+ * Slug: bcgov-clarity/topic-banner
  * Keywords: banner, introduction, title, hero
  * Post Types: page, post
  * Description: A blue and gold section banner. Uses a level-two heading within an existing page.

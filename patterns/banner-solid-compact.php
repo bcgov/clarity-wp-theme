@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: PSW Banner: solid colour, compact
- * Slug: bc-practice/banner-solid-compact
+ * Slug: bcgov-clarity/banner-solid-compact
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, banner, feature, introduction, promotion, compact, solid, colour, compact solid-colour banner, Banner: solid colour
  * Post Types: page, post
  * Description: A short solid-colour banner with an editable heading and introduction.

@@ -47,10 +47,10 @@
             error ? el(c.Notice, { status: 'warning', isDismissible: false }, error) : null
         );
     }
-    wp.blocks.registerBlockType('bc-practice/mega-menu', {
+    wp.blocks.registerBlockType('bcgov-clarity/mega-menu', {
         apiVersion: 3, title: 'PSW Mega menu', icon: 'menu-alt3', category: 'theme',
         description: 'A global drill-down menu populated from published page hierarchies.',
-        attributes: window.bcPracticeMegaAttributes,
+        attributes: window.bcgovClarityMegaAttributes,
         supports: { html: false, align: ['full', 'wide'] },
         edit: function (props) {
             var a = props.attributes;
@@ -93,7 +93,7 @@
                     )
                 ),
                 el('div', Object.assign({}, wp.blockEditor.useBlockProps(), { onClick: function (event) { if (event.target.closest('a')) event.preventDefault(); } }),
-                    el(ServerSideRender, { block: 'bc-practice/mega-menu', attributes: a, httpMethod: 'POST' })
+                    el(ServerSideRender, { block: 'bcgov-clarity/mega-menu', attributes: a, httpMethod: 'POST' })
                 )
             );
         },

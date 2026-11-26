@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Callout: with heading
- * Slug: bc-practice/callout-box
- * Categories: bc-notices
+ * Slug: bcgov-clarity/callout-box
+ * Categories: bcgov-clarity-notices
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, callout, callouts, note, inset, emphasis, highlight, heading, text, box, boxed, important, callout box, Callout: with heading
  * Post Types: page, post, wp_template, wp_template_part
  * Description: An inset heading and paragraph for information that needs emphasis.

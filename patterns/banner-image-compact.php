@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: PSW Banner: image, compact
- * Slug: bc-practice/banner-image-compact
+ * Slug: bcgov-clarity/banner-image-compact
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, banner, feature, introduction, promotion, image, images, photo, picture, compact, compact image banner, Banner: image
  * Post Types: page, post
  * Description: A short image banner with an editable heading and introduction.

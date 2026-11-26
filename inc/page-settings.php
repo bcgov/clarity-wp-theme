@@ -2,38 +2,38 @@
 /** Page presentation, navigation boundaries and site-managed audience terms. */
 defined( 'ABSPATH' ) || exit;
 
-function bc_practice_page_meta( $id, $key ) {
-    return apply_filters( 'bc_practice_page_meta', get_post_meta( $id, $key, true ), $id, $key );
+function bcgov_clarity_page_meta( $id, $key ) {
+    return apply_filters( 'bcgov_clarity_page_meta', get_post_meta( $id, $key, true ), $id, $key );
 }
 
-function bc_practice_title_styles() {
+function bcgov_clarity_title_styles() {
     return array( '' => 'Plain', 'plain' => 'Plain', 'image-compact' => 'Compact image', 'image-tall' => 'Taller image', 'solid-compact' => 'Compact solid colour', 'solid-tall' => 'Taller solid colour' );
 }
 
-function bc_practice_legacy_templates() {
+function bcgov_clarity_legacy_templates() {
     return array( 'bc-detail-content' => 'plain', 'bc-banner-image-compact' => 'image-compact', 'bc-banner-image-tall' => 'image-tall', 'bc-banner-solid-compact' => 'solid-compact', 'bc-banner-solid-tall' => 'solid-tall' );
 }
 
-function bc_practice_title_style( $id ) {
-    $style = bc_practice_page_meta( $id, '_bc_title_style' );
-    if ( $style && isset( bc_practice_title_styles()[ $style ] ) ) {
+function bcgov_clarity_title_style( $id ) {
+    $style = bcgov_clarity_page_meta( $id, '_bc_title_style' );
+    if ( $style && isset( bcgov_clarity_title_styles()[ $style ] ) ) {
         return $style;
     }
-    return bc_practice_legacy_templates()[ bc_practice_page_meta( $id, '_wp_page_template' ) ] ?? 'plain';
+    return bcgov_clarity_legacy_templates()[ bcgov_clarity_page_meta( $id, '_wp_page_template' ) ] ?? 'plain';
 }
 
-function bc_practice_navigation_mode( $id ) {
+function bcgov_clarity_navigation_mode( $id ) {
     $mode = get_post_meta( $id, '_bc_menu_visibility', true );
     return in_array( $mode, array( 'branch', 'page', 'hidden' ), true ) ? $mode : 'branch';
 }
 
 /** A branch boundary also applies when a descendant is selected as a menu root. */
-function bc_practice_in_mega_menu( $id ) {
-    if ( 'hidden' === bc_practice_navigation_mode( $id ) ) {
+function bcgov_clarity_in_mega_menu( $id ) {
+    if ( 'hidden' === bcgov_clarity_navigation_mode( $id ) ) {
         return false;
     }
     foreach ( get_post_ancestors( $id ) as $ancestor ) {
-        if ( 'branch' !== bc_practice_navigation_mode( $ancestor ) ) {
+        if ( 'branch' !== bcgov_clarity_navigation_mode( $ancestor ) ) {
             return false;
         }
     }
@@ -41,9 +41,9 @@ function bc_practice_in_mega_menu( $id ) {
 }
 
 /** The closest explicitly marked guide wins for nested guides. */
-function bc_practice_guide_root( $id ) {
+function bcgov_clarity_guide_root( $id ) {
     foreach ( array_merge( array( $id ), get_post_ancestors( $id ) ) as $candidate ) {
-        if ( bc_practice_page_meta( $candidate, '_bc_guide_start' ) && ( 'publish' === get_post_status( $candidate ) || apply_filters( 'bc_practice_page_preview', false, $candidate ) ) ) {
+        if ( bcgov_clarity_page_meta( $candidate, '_bc_guide_start' ) && ( 'publish' === get_post_status( $candidate ) || apply_filters( 'bcgov_clarity_page_preview', false, $candidate ) ) ) {
             return (int) $candidate;
         }
     }
@@ -58,7 +58,7 @@ add_action( 'after_setup_theme', function () {
 add_action( 'init', function () {
     $permission = function ( $allowed, $key, $post_id ) { return current_user_can( 'edit_post', $post_id ); };
     foreach ( array(
-        '_bc_title_style' => array( 'default' => '', 'enum' => array_keys( bc_practice_title_styles() ) ),
+        '_bc_title_style' => array( 'default' => '', 'enum' => array_keys( bcgov_clarity_title_styles() ) ),
         '_bc_menu_visibility' => array( 'default' => 'branch', 'enum' => array( 'branch', 'page', 'hidden' ) ),
     ) as $key => $settings ) {
         register_post_meta( 'page', $key, array(
@@ -87,10 +87,10 @@ add_action( 'init', function () {
 
 add_action( 'enqueue_block_editor_assets', function () {
     $screen = get_current_screen();
-    if ( ! $screen || ! in_array( $screen->post_type, apply_filters( 'bc_practice_page_editor_types', array( 'page' ) ), true ) || 'post' !== $screen->base ) {
+    if ( ! $screen || ! in_array( $screen->post_type, apply_filters( 'bcgov_clarity_page_editor_types', array( 'page' ) ), true ) || 'post' !== $screen->base ) {
         return;
     }
-    wp_enqueue_script( 'bc-practice-page-settings', get_theme_file_uri( 'assets/js/page-settings.js' ), array( 'bc-practice-editor-tools', 'wp-blocks', 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-html-entities' ), wp_get_theme()->get( 'Version' ), true );
-    wp_add_inline_script( 'bc-practice-page-settings', 'window.bcPracticePageEditorTypes = ' . wp_json_encode( apply_filters( 'bc_practice_page_editor_types', array( 'page' ) ) ) . ';', 'before' );
-    wp_add_inline_script( 'bc-practice-page-settings', 'window.bcPracticeLegacyTemplates = ' . wp_json_encode( bc_practice_legacy_templates() ) . ';', 'before' );
+    wp_enqueue_script( 'bcgov-clarity-page-settings', get_theme_file_uri( 'assets/js/page-settings.js' ), array( 'bcgov-clarity-editor-tools', 'wp-blocks', 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-html-entities' ), wp_get_theme()->get( 'Version' ), true );
+    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageEditorTypes = ' . wp_json_encode( apply_filters( 'bcgov_clarity_page_editor_types', array( 'page' ) ) ) . ';', 'before' );
+    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityLegacyTemplates = ' . wp_json_encode( bcgov_clarity_legacy_templates() ) . ';', 'before' );
 } );

@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Text summaries: two columns
- * Slug: bc-practice/text-summaries-two
- * Categories: bc-text
+ * Slug: bcgov-clarity/text-summaries-two
+ * Categories: bcgov-clarity-text
  * Keywords: text, summaries, two columns, overview, information
  * Post Types: page, post
  * Description: Short summaries in two columns with separators. Change the layout in Pattern layout.

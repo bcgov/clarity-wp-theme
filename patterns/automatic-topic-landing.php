@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: Automatic topic landing page
- * Slug: bc-practice/automatic-topic-landing
+ * Slug: bcgov-clarity/automatic-topic-landing
  * Post Types: page
  * Description: Compatibility alias for an earlier page starter.
  * Viewport Width: 1440

@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Featured update
- * Slug: bc-practice/featured-update
- * Categories: bc-news, bc-cards
+ * Slug: bcgov-clarity/featured-update
+ * Categories: bcgov-clarity-news, bcgov-clarity-cards
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, feature, featured, update, highlight, news, announcement, card, cards, image, images, photo, picture, graphic, date, Featured update
  * Post Types: page, post, wp_template, wp_template_part
  * Description: One linked update with an optional date and a text-only, photo, solid-colour or theme-graphic appearance.
@@ -10,4 +10,4 @@
  * Inserter: yes
  */
 ?>
-<!-- wp:group {"className":"bc-pattern bc-responsive-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Featured update"}} --><div class="wp-block-group bc-pattern bc-responsive-pattern"><!-- wp:heading --><h2 class="wp-block-heading">Latest update</h2><!-- /wp:heading --><!-- wp:bc-practice/featured-update {"title":"New resources to help you get started","description":"Find practical tools and guidance for your next task.","visual":"none","fallback":"solid"} /--></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern bc-responsive-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Featured update"}} --><div class="wp-block-group bc-pattern bc-responsive-pattern"><!-- wp:heading --><h2 class="wp-block-heading">Latest update</h2><!-- /wp:heading --><!-- wp:bcgov-clarity/featured-update {"title":"New resources to help you get started","description":"Find practical tools and guidance for your next task.","visual":"none","fallback":"solid"} /--></div><!-- /wp:group -->

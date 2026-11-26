@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Lists: columns
- * Slug: bc-practice/three-column-lists
- * Categories: bc-lists
+ * Slug: bcgov-clarity/three-column-lists
+ * Categories: bcgov-clarity-lists
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, list, lists, column, columns, grid, tasks, requirements, resources, three columns, two columns, three-column lists, Lists: columns
  * Post Types: page, post, wp_template, wp_template_part
  * Description: Named lists arranged in columns. Change the column count without replacing the list content.

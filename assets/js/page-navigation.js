@@ -45,7 +45,7 @@
         var disclosure = nav.closest('.bc-topic-disclosure');
         var refresh = function () {};
         if (button) {
-            var key = 'bc-practice:topic-navigation:' + nav.dataset.bcTopicRoot + ':desktop';
+            var key = 'bcgov-clarity:topic-navigation:' + nav.dataset.bcTopicRoot + ':desktop';
             var desktopOpen = stored(key) !== 'collapsed';
             var mobileOpen = false;
             refresh = function () {

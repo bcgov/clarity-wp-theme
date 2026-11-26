@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: PSW Banner: image, tall
- * Slug: bc-practice/banner-image-tall
+ * Slug: bcgov-clarity/banner-image-tall
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, banner, feature, introduction, promotion, image, images, photo, picture, tall, taller image banner, Banner: image
  * Post Types: page, post
  * Description: A taller image banner with text on a translucent panel and an optional action.

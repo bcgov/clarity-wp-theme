@@ -97,9 +97,9 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 .bc-comparison-header { padding: 1.25rem; background: var(--wp--preset--color--pale-blue); border-start-start-radius: 3px; border-start-end-radius: 3px; }
 .wp-block-group.bc-comparison-header > * { margin-block: 0; }
 .bc-comparison-header > h3 { margin: 0; padding: 0; font-size: 1.375rem; line-height: 1.4; color: var(--wp--preset--color--primary); }
-.bc-comparison-cards:not(.bc-comparison-icons) .bc-comparison-header > :is(.bc-component-icon, .wp-block-bc-practice-icon) { display: none !important; }
-.bc-comparison-icons .bc-comparison-header:has(> .bc-component-icon, > .wp-block-bc-practice-icon) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; align-items: center; }
-.bc-comparison-header > .bc-component-icon, .bc-comparison-header > .wp-block-bc-practice-icon .bc-component-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0; background: white; border-radius: 50%; }
+.bc-comparison-cards:not(.bc-comparison-icons) .bc-comparison-header > :is(.bc-component-icon, .wp-block-bcgov-clarity-icon) { display: none !important; }
+.bc-comparison-icons .bc-comparison-header:has(> .bc-component-icon, > .wp-block-bcgov-clarity-icon) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; align-items: center; }
+.bc-comparison-header > .bc-component-icon, .bc-comparison-header > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0; background: white; border-radius: 50%; }
 .bc-comparison-header .bc-component-icon svg { width: 1.75rem; height: 1.75rem; }
 .bc-comparison-body { min-width: 0; padding: 1.25rem; font-size: 1.125rem; line-height: 1.6; }
 .wp-block-group.bc-comparison-body > * { margin-block: 0; }

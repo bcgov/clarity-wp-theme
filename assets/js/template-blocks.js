@@ -2,10 +2,10 @@
     'use strict';
     var el = wp.element.createElement;
     var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
-    var IconPicker = window.bcPracticeEditorTools.IconPicker;
-    Object.keys(window.bcPracticeTemplateBlocks || {}).forEach(function (slug) {
-        var settings = window.bcPracticeTemplateBlocks[slug];
-        wp.blocks.registerBlockType('bc-practice/' + slug, {
+    var IconPicker = window.bcgovClarityEditorTools.IconPicker;
+    Object.keys(window.bcgovClarityTemplateBlocks || {}).forEach(function (slug) {
+        var settings = window.bcgovClarityTemplateBlocks[slug];
+        wp.blocks.registerBlockType('bcgov-clarity/' + slug, {
             apiVersion: 3,
             title: settings.title,
             description: settings.description,
@@ -85,7 +85,7 @@
                 };
                 return el(wp.element.Fragment, {}, controls,
                     el('div', wp.blockEditor.useBlockProps(), el(ServerSideRender, {
-                        block: 'bc-practice/' + slug,
+                        block: 'bcgov-clarity/' + slug,
                         attributes: props.attributes,
                         urlQueryArgs: postId ? { post_id: postId } : {},
                         httpMethod: 'POST'

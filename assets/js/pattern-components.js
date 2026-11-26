@@ -1,6 +1,6 @@
 (function (wp) {
     'use strict';
-    var el = wp.element.createElement, be = wp.blockEditor, store = 'core/block-editor', tools = window.bcPracticeEditorTools;
+    var el = wp.element.createElement, be = wp.blockEditor, store = 'core/block-editor', tools = window.bcgovClarityEditorTools;
     function has(a, name) { return (' ' + (a.className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
     function classes(a, remove, add) { return (a.className || '').split(/\s+/).filter(function (c) { return c && remove.indexOf(c) < 0; }).concat(add || []).join(' '); }
     function html(value) { return value == null ? '' : (typeof value.toHTMLString === 'function' ? value.toHTMLString() : String(value)); }
@@ -9,13 +9,13 @@
     function para(content, className) { return wp.blocks.createBlock('core/paragraph', { content: content || '', className: className }); }
     function heading(content, level) { return wp.blocks.createBlock('core/heading', { level: level || 3, content: content || '' }); }
     function group(className, inner) { return wp.blocks.createBlock('core/group', { className: className, layout: { type: 'default' } }, inner); }
-    function session() { return wp.blocks.createBlock('bc-practice/event', {}, [heading('Session title', 4), para('Add the time and location.', 'bc-event-time'), para('Describe this session and add a link to its heading if needed.')]); }
-    function day() { return wp.blocks.createBlock('bc-practice/event-day', { date: 'Add a date' }, [session()]); }
+    function session() { return wp.blocks.createBlock('bcgov-clarity/event', {}, [heading('Session title', 4), para('Add the time and location.', 'bc-event-time'), para('Describe this session and add a link to its heading if needed.')]); }
+    function day() { return wp.blocks.createBlock('bcgov-clarity/event-day', { date: 'Add a date' }, [session()]); }
 
     function Featured(props) {
         var a = props.attributes, preview = tools.usePreview(), media = wp.data.useSelect(function (select) { return a.imageId ? select('core').getMedia(a.imageId) : null; }, [a.imageId]);
         var picture = media && media.source_url, visual = a.visual === 'photo' && picture ? 'photo' : (a.visual === 'photo' ? a.fallback : a.visual);
-        var image = visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : visual === 'graphic' ? el('img', { src: window.bcPracticePatternAssets.graphic, alt: '' }) : null;
+        var image = visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : visual === 'graphic' ? el('img', { src: window.bcgovClarityPatternAssets.graphic, alt: '' }) : null;
         var blockProps = be.useBlockProps({ className: 'bc-featured-update' });
         return el(wp.element.Fragment, {}, !preview && el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Featured update' },
             el(wp.components.TextControl, { label: 'Link destination', type: 'url', value: a.url, onChange: function (value) { props.setAttributes({ url: value }); }, help: 'The title becomes the link. Add a complete web address or a site-relative address.' }),
@@ -36,35 +36,35 @@
             )
         ));
     }
-    wp.blocks.registerBlockType('bc-practice/featured-update', {
-        apiVersion: 3, title: 'PSW Featured update', category: 'bc-components', icon: 'megaphone', description: 'One linked update with text only, a photo, solid colour or theme graphic.',
+    wp.blocks.registerBlockType('bcgov-clarity/featured-update', {
+        apiVersion: 3, title: 'PSW Featured update', category: 'bcgov-clarity-components', icon: 'megaphone', description: 'One linked update with text only, a photo, solid colour or theme graphic.',
         attributes: { title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic'], default: 'graphic' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
         supports: { html: false, anchor: true }, edit: Featured, save: function () { return null; }
     });
-    wp.blocks.registerBlockType('bc-practice/agenda', {
-        apiVersion: 3, title: 'PSW Event agenda', category: 'bc-components', icon: 'calendar', supports: { html: false, anchor: true },
+    wp.blocks.registerBlockType('bcgov-clarity/agenda', {
+        apiVersion: 3, title: 'PSW Event agenda', category: 'bcgov-clarity-components', icon: 'calendar', supports: { html: false, anchor: true },
         edit: function (props) {
-            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bc-practice/event-day'], template: [['bc-practice/event-day', { date: 'Add a date' }, [['bc-practice/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bc-practice/event-day', label: 'Add date group', create: day }); } });
+            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: 'Add a date' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: day }); } });
             return el('div', inner);
         },
         save: function () { return el('div', be.useBlockProps.save({ className: 'bc-agenda' }), el(be.InnerBlocks.Content)); }
     });
-    wp.blocks.registerBlockType('bc-practice/event-day', {
-        apiVersion: 3, title: 'PSW Event date', category: 'bc-components', icon: 'calendar', parent: ['bc-practice/agenda'], supports: { html: false, anchor: true }, attributes: { date: { type: 'string', source: 'html', selector: '.bc-event-date', default: '' } },
+    wp.blocks.registerBlockType('bcgov-clarity/event-day', {
+        apiVersion: 3, title: 'PSW Event date', category: 'bcgov-clarity-components', icon: 'calendar', parent: ['bcgov-clarity/agenda'], supports: { html: false, anchor: true }, attributes: { date: { type: 'string', source: 'html', selector: '.bc-event-date', default: '' } },
         edit: function (props) {
-            var preview = tools.usePreview(), inner = be.useInnerBlocksProps({ className: 'bc-event-sessions' }, { allowedBlocks: ['bc-practice/event'], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bc-practice/event', label: 'Add session', create: session }); } });
+            var preview = tools.usePreview(), inner = be.useInnerBlocksProps({ className: 'bc-event-sessions' }, { allowedBlocks: ['bcgov-clarity/event'], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event', label: 'Add session', create: session }); } });
             return el('section', be.useBlockProps({ className: 'bc-event-day' }),
                 preview ? el(be.RichText.Content, { tagName: 'h3', className: 'bc-event-date', value: props.attributes.date }) : el(be.RichText, { tagName: 'h3', className: 'bc-event-date', value: props.attributes.date, allowedFormats: [], role: 'textbox', 'aria-label': 'Event date', placeholder: 'Add a date', onChange: function (value) { props.setAttributes({ date: value }); } }),
-                el('div', inner), !preview && el(tools.ItemActions, { clientId: props.clientId, name: 'bc-practice/event-day', label: 'Date group controls', onlyWhenSelected: true, showLabel: true })
+                el('div', inner), !preview && el(tools.ItemActions, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Date group controls', onlyWhenSelected: true, showLabel: true })
             );
         },
         save: function (props) { return el('section', be.useBlockProps.save({ className: 'bc-event-day' }), el(be.RichText.Content, { tagName: 'h3', className: 'bc-event-date', value: props.attributes.date }), el('div', { className: 'bc-event-sessions' }, el(be.InnerBlocks.Content))); }
     });
-    wp.blocks.registerBlockType('bc-practice/event', {
-        apiVersion: 3, title: 'PSW Event session', category: 'bc-components', icon: 'clock', parent: ['bc-practice/event-day'], supports: { html: false, anchor: true },
+    wp.blocks.registerBlockType('bcgov-clarity/event', {
+        apiVersion: 3, title: 'PSW Event session', category: 'bcgov-clarity-components', icon: 'clock', parent: ['bcgov-clarity/event-day'], supports: { html: false, anchor: true },
         edit: function (props) {
             var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-event-session' }), { template: [['core/heading', { level: 4, placeholder: 'Session title' }], ['core/paragraph', { placeholder: 'Add the time and location.', className: 'bc-event-time' }], ['core/paragraph', { placeholder: 'Describe this session.' }]], allowedBlocks: ['core/heading', 'core/paragraph', 'core/image', 'core/list', 'core/buttons'], renderAppender: preview ? false : be.InnerBlocks.ButtonBlockAppender });
-            return el('div', inner, inner.children, !preview && el(tools.ItemActions, { clientId: props.clientId, name: 'bc-practice/event', label: 'Session controls', showLabel: true }));
+            return el('div', inner, inner.children, !preview && el(tools.ItemActions, { clientId: props.clientId, name: 'bcgov-clarity/event', label: 'Session controls', showLabel: true }));
         },
         save: function () { return el('div', be.useBlockProps.save({ className: 'bc-event-session' }), el(be.InnerBlocks.Content)); }
     });
@@ -86,8 +86,8 @@
                 var headers = editor.getBlocks(id).map(function (card) { return card.innerBlocks.find(function (b) { return b.name === 'core/group' && has(b.attributes, 'bc-comparison-header'); }); }).filter(Boolean);
                 for (var i = 0; i < headers.length; i++) {
                     var header = headers[i];
-                    if (!header.innerBlocks.some(function (b) { return b.name === 'bc-practice/icon'; }) && editor.canInsertBlockType('bc-practice/icon', header.clientId)) {
-                        await wp.data.dispatch(store).insertBlocks([wp.blocks.createBlock('bc-practice/icon', {icon:'info'})], 0, header.clientId, false);
+                    if (!header.innerBlocks.some(function (b) { return b.name === 'bcgov-clarity/icon'; }) && editor.canInsertBlockType('bcgov-clarity/icon', header.clientId)) {
+                        await wp.data.dispatch(store).insertBlocks([wp.blocks.createBlock('bcgov-clarity/icon', {icon:'info'})], 0, header.clientId, false);
                     }
                 }
             }, help: 'Choose an icon to change it. Turning icons off keeps them for later. Keep headings clear so the meaning is also available in text.' }));
@@ -163,7 +163,7 @@
         ));
         return el(wp.element.Fragment, {}, el(props.original, Object.assign({}, props, { setAttributes: change })), props.isSelected && panel);
     }
-    wp.hooks.addFilter('editor.BlockEdit', 'bc-practice/pattern-families', function (BlockEdit) {
+    wp.hooks.addFilter('editor.BlockEdit', 'bcgov-clarity/pattern-families', function (BlockEdit) {
         return function (props) {
             if (tools.usePreview()) return el(BlockEdit, props);
             if (props.name === 'core/table') return el(TableEdit, Object.assign({}, props, { original: BlockEdit }));
@@ -171,6 +171,6 @@
         };
     });
     wp.domReady(function () {
-        wp.blocks.registerBlockVariation('core/table', { name: 'bc-data-table', title: 'PSW Data table', description: 'A simple data table with required headings, a title and publication checks.', attributes: { metadata: { name: 'PSW Data table', bcDataTable: true }, className: 'bc-reference-table bc-data-table', hasFixedLayout: false, caption: '', head: [{ cells: [{ content: '', tag: 'th', scope: 'col' }, { content: '', tag: 'th', scope: 'col' }] }], body: [{ cells: [{ content: '', tag: 'td' }, { content: '', tag: 'td' }] }] }, isActive: function (a) { return has(a, 'bc-data-table'); }, scope: ['inserter'] });
+        wp.blocks.registerBlockVariation('core/table', { name: 'bcgov-clarity-data-table', title: 'PSW Data table', description: 'A simple data table with required headings, a title and publication checks.', attributes: { metadata: { name: 'PSW Data table', bcDataTable: true }, className: 'bc-reference-table bc-data-table', hasFixedLayout: false, caption: '', head: [{ cells: [{ content: '', tag: 'th', scope: 'col' }, { content: '', tag: 'th', scope: 'col' }] }], body: [{ cells: [{ content: '', tag: 'td' }, { content: '', tag: 'td' }] }] }, isActive: function (a) { return has(a, 'bc-data-table'); }, scope: ['inserter'] });
     });
 })(window.wp);

@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Text summaries: three columns
- * Slug: bc-practice/three-column-text
- * Categories: bc-text
+ * Slug: bcgov-clarity/three-column-text
+ * Categories: bcgov-clarity-text
  * Keywords: text, summaries, three columns, overview, information, three-column text
  * Post Types: page, post
  * Description: Short heading-and-paragraph summaries. Change columns and separators in Pattern layout.

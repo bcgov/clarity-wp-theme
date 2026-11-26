@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Cards: text links
- * Slug: bc-practice/related-topics
- * Categories: bc-cards, bc-links
+ * Slug: bcgov-clarity/related-topics
+ * Categories: bcgov-clarity-cards, bcgov-clarity-links
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, card, cards, link, links, text, grid, column, columns, related, topic, topics, related topics, Link cards: text, Cards: text links
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A group of text link cards with editable headings and descriptions. Add a destination to each heading.

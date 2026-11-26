@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: Practice page
- * Slug: bc-practice/practice-page
+ * Slug: bcgov-clarity/practice-page
  * Description: Compatibility alias for an earlier page starter.
  * Viewport Width: 1280
  * Inserter: no

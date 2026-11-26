@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: PSW Introduction: split text
- * Slug: bc-practice/split-introduction
- * Categories: bc-introductions
+ * Slug: bcgov-clarity/split-introduction
+ * Categories: bcgov-clarity-introductions
  * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, text, introduction, split, feature, overview, column, columns, action, button, statement, split introduction, Introduction: split text
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A prominent introduction beside supporting text and an optional action.
