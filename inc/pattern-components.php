@@ -96,6 +96,7 @@ function bcgov_clarity_data_table_issues( $block ) {
     return array_values( array_unique( $issues ) );
 }
 function bcgov_clarity_validate_data_tables( $content, $seen = array() ) {
+    $content = bcgov_clarity_normalize_identifiers( $content );
     $issues = array();
     foreach ( parse_blocks( $content ) as $block ) {
         if ( 'core/table' === $block['blockName'] && bcgov_clarity_is_data_table( $block ) ) { $issues = array_merge( $issues, bcgov_clarity_data_table_issues( $block ) ); }

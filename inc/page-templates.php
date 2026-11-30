@@ -282,6 +282,7 @@ function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth =
 
 /** Create a deterministic heading map without changing saved page content. */
 function bcgov_clarity_prepared_content( $content ) {
+    $content = bcgov_clarity_normalize_identifiers( $content );
     $blocks = bcgov_clarity_expand_content_blocks( parse_blocks( $content ) );
     $content = serialize_blocks( $blocks );
     static $cache = array();

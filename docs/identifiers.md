@@ -34,38 +34,44 @@ The old theme-specific `bc-practice-header` and `bc-practice-footer` classes cha
 
 For an in-place update, keep the installed theme directory as it is. WordPress associates saved templates and Global Styles with that directory. Use `bcgov-clarity` for a new installation; renaming an active directory requires a separately planned theme-switch and customization migration.
 
-## Updating an existing site
+## Updating an existing site from WordPress admin
 
-Version 2.0 is a breaking identifier update. Old block types and pattern namespaces are not registered as aliases. Applying the source patch does not modify WordPress database content.
+No terminal, hosting file manager or database login is required to use the conversion screen. You need WordPress administrator permissions (`manage_options`). The updated theme must first be deployed through the site's normal theme-update process. Keep the existing theme directory.
 
-For a fresh installation with no saved content, install the updated theme normally. For an existing test or staging site:
+1. Open **Appearance → Clarity update**.
+2. Select **Scan saved content**. The scan makes no changes to saved content. It lists affected record titles, types and statuses, plus any skipped items. The preview displays the first 100 matches and counts every matching record in the plan.
+3. Review the results and pause content editing. Select the acknowledgement, then **Update saved identifiers**.
+4. Keep the screen open while the short batches run. Every content write first saves a private copy. The screen reports completed changes and skipped records.
+5. Scan again to find remaining old identifiers. Clear any page/CDN cache available through your site's controls and test the affected pages. Ask the hosting maintainer to purge caches you cannot access.
 
-1. Back up the database and theme files. Export any Site Editor customizations. Stop editing while converting content.
-2. Apply the patch in the existing theme directory. Do not reset customized templates merely to adopt the new identifiers.
-3. Inspect custom plugins, child themes and snippets for `bc_practice_`, `bcPractice`, `bc-practice/` and old asset handles. Update theme-hook consumers and function callers to the new names. Plugin-owned APIs listed above retain their own names.
-4. Dry-run the content replacements below. Review the affected rows before repeating the commands without `--dry-run`.
-5. Clear page, object and asset caches. Reopen and save representative pages, synced patterns and customized templates; verify tabs, steps, agenda entries, icons, navigation and the Navigation page starter. Check Global Styles and custom CSS.
-6. Search the affected content again. Resolve any remaining old technical references before publishing.
+The tool converts exact technical tokens: old block/pattern namespace prefixes (including escaped JSON slashes), generated block classes and the theme-specific header/footer classes. Exact mentions of those tokens in prose or CSS within saved content also change. Ordinary mentions of the bare old theme name remain unchanged.
 
-Run these commands with WP-CLI from the WordPress installation directory on the appropriate site. On multisite, supply the intended site's `--url` consistently. The replacements are limited to the `post_content` column in that site's posts table, which includes saved pages/posts, revisions, synced patterns, templates, template parts, navigation and Global Styles. They leave post IDs, page settings, template ownership, titles and saved modification dates unchanged. WP-CLI writes directly; it does not create editorial revisions or invalidate all hosting caches.
+## Scope and safeguards
 
-```sh
-wp db prefix
-```
+The tool works only on this site's WordPress posts table and its `post_content` column. This includes pages, posts, revisions, synced and unsynced saved patterns, customized templates, template parts, navigation and Global Styles stored there. It includes custom post types explicitly declared through the theme’s page-editor integration or the `bcgov_clarity_identifier_post_types` filter, when the administrator can edit them. Other plugin post types and their revisions are excluded to protect opaque snapshots and approval records. Page IDs, publishing states, authors, dates, page settings, template ownership and taxonomy assignments stay unchanged.
 
-Use the returned prefix to identify the posts table. For example, with `wp_`:
+The scan records source hashes. A write checks permission, editing locks and the exact scanned source before changing a record. Changed, locked, inaccessible or oversized records are skipped. Native post caches and theme JSON caches are cleared; hosting caches still require their own purge. This storage migration intentionally bypasses normal content-save/editorial hooks and never publishes a draft.
 
-```sh
-wp search-replace 'bc-practice/' 'bcgov-clarity/' wp_posts --include-columns=post_content --precise --dry-run
-wp search-replace 'wp-block-bc-practice-' 'wp-block-bcgov-clarity-' wp_posts --include-columns=post_content --precise --dry-run
-wp search-replace 'bc-practice-header' 'bcgov-clarity-header' wp_posts --include-columns=post_content --precise --dry-run
-wp search-replace 'bc-practice-footer' 'bcgov-clarity-footer' wp_posts --include-columns=post_content --precise --dry-run
-```
+Records larger than 1 MiB require individual review. A scan exceeding 2,000 affected records cannot be applied; it reports the limit. Operations use authenticated administrator-only requests, nonces, per-user expiring plans, version checks and a short site-wide batch lock. No content changes run automatically on theme activation, screen load or scanning.
 
-Replace `wp_posts` with the actual table name. These are explicit text replacements inside the selected column, including any prose containing those exact strings. Review exported content if it intentionally documents the old identifiers. External CSS files, plugin code, options and other custom storage are not converted by these commands. Scan and update those separately; do not run a broad database-wide replacement.
+## Compatibility during the transition
 
-Existing translation catalogues need to be rebuilt or renamed for the new text domain. Regenerate JavaScript JSON catalogues using the updated source paths and translation domain. Any site-specific code that dequeues or depends on theme assets must use the new handles.
+Old block and pattern types are not separately registered. Compatibility code normalizes their technical names and corresponding markup in memory before rendering, in core editor REST raw-content responses, and on native WordPress post saves. This supports existing content before bulk conversion and old content restored or passed through a workflow later. New insertions and saved content use the canonical names.
 
-## Rollback
+The compatibility layer also bridges these existing companion filters to their new names: `context_page`, `footer_feedback`, `page_image`, `page_preview`, `page_terms`, `page_editor_types` and `page_meta`. New integrations should use `bcgov_clarity_`. This does not provide aliases for direct calls to old PHP function names or old JavaScript globals; update such custom code separately.
 
-Before making further content edits, restore the matching database backup and previous theme files together. Reversing only the source patch leaves converted content referencing block types that the previous version does not register. Keep a post-conversion backup if later edits need to be retained and reconciled.
+Custom plugin tables, private workflow snapshots, approval evidence, options and external stylesheets are not rewritten. Snapshot content that reaches the standard render/editor REST/native-save paths benefits from compatibility handling. A plugin that bypasses these paths needs its own adapter. Test its authoring, preview and publishing behaviour with the installed plugin; the theme cannot certify an unavailable plugin implementation. Existing workflow approvals are not edited or invalidated by this tool.
+
+Custom Global Styles selectors need bulk conversion before all renamed selectors can take effect. Compatibility rendering is not a substitute for converting persisted styles or purging stale caches.
+
+## Backups and rollback
+
+Before each conversion, the tool saves the exact original content and before/after hashes in a private, non-autoloaded option for that record. These copies remain available across theme updates; no public endpoint exposes them. They are affected-record restore copies, not a full database or hosting backup. Site maintainers should include them in their ordinary backup and records-retention practices.
+
+To undo converted records, open **Appearance → Clarity update → Scan restore options**, review the preview, acknowledge that editing is paused, and select **Restore unchanged records**. A restore checks backup integrity and only reverts a record that still matches its converted version. Later edits, locked records and inaccessible records are preserved and reported. Successful restores retain a marked backup record.
+
+If reverting the theme files too, restore the affected records first, then reinstall the matching previous theme version in the same directory. Do not overwrite later content edits to make a rollback fit. A fresh scan is required after interruptions; earlier completed writes retain their private copies. Interrupted pre-write copies are reused safely, and verified post-write copies can be restored even if their completion marker was interrupted.
+
+## Other integration changes
+
+Inspect custom plugins, child themes and snippets for old theme function names, globals, asset handles and CSS selectors. Existing translation catalogues need to use the new text domain. Regenerate JavaScript JSON catalogues from the updated sources. The page-feedback and page-workflow plugins retain their own API identities.
