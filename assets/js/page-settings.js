@@ -132,6 +132,8 @@
             var next = Object.assign({}, data.meta); next[key] = value;
             wp.data.dispatch('core/editor').editPost({ meta: next });
         }
+        var layout = (window.bcgovClarityPageLayouts || {})[data.template || 'default'] || '';
+        var guideOverview = !!layout && !!data.meta._bc_guide_start;
         var titleStyle = data.meta._bc_title_style || (window.bcgovClarityLegacyTemplates || {})[data.template] || 'plain';
         var options = window.bcgovClarityNavigationOptions || {};
         var disabled = window.bcgovClarityNavigationOptions && !options.ready;
@@ -146,7 +148,7 @@
         }
         return el(wp.element.Fragment, {},
             panel('bcgov-clarity-page-settings', 'Page title and introduction', el(wp.element.Fragment, {},
-                select({
+                layout ? el('p', { className: 'bc-page-sidebar-help' }, guideOverview ? 'Guide overview: framed introduction with an optional featured image.' : layout === 'navigation' ? 'Navigation page: compact blue title area.' : 'Topic page: blue title on white with the yellow rule.') : select({
                     label: 'Page title style', value: titleStyle,
                     options: [{ label: 'Plain', value: 'plain' }, { label: 'Compact image', value: 'image-compact' }, { label: 'Taller image', value: 'image-tall' }, { label: 'Compact solid colour', value: 'solid-compact' }, { label: 'Taller solid colour', value: 'solid-tall' }],
                     help: titleStyle.indexOf('image-') === 0 ? 'Uses this page’s featured image.' : undefined,
@@ -163,11 +165,11 @@
                 compatibilityNotice(),
                 el(wp.components.ToggleControl, { label: 'Show On this page', __nextHasNoMarginBottom: true, checked: ['both','page'].indexOf(data.meta._bc_navigation_panels || 'both') !== -1, disabled: disabled, onChange: function (value) { var section = ['both','section'].indexOf(data.meta._bc_navigation_panels || 'both') !== -1; update('_bc_navigation_panels', value ? (section ? 'both' : 'page') : (section ? 'section' : 'none')); }, help: 'Links to this page’s H2 headings in content and guide layouts.' }),
                 el(wp.components.ToggleControl, { label: 'Show In this section', __nextHasNoMarginBottom: true, checked: ['both','section'].indexOf(data.meta._bc_navigation_panels || 'both') !== -1, disabled: disabled, onChange: function (value) { var page = ['both','page'].indexOf(data.meta._bc_navigation_panels || 'both') !== -1; update('_bc_navigation_panels', value ? (page ? 'both' : 'section') : (page ? 'page' : 'none')); }, help: 'Links to other pages in this section.' }),
-                el('p', { className: 'bc-page-sidebar-help' }, 'Turn off both menus for a full-width title.')
+                el('p', { className: 'bc-page-sidebar-help' }, 'Reading menus change the available space. The page’s title treatment stays the same.')
             )),
             panel('bcgov-clarity-page-cards', 'Navigation cards', el(wp.element.Fragment, {},
                 compatibilityNotice(),
-                select({ label: 'Navigation card style', value: data.meta._bc_navigation_cards || 'standard', options: Object.keys(options.styles || {}).map(function (key) { return {value:key,label:options.styles[key]}; }), disabled: disabled, onChange: function (value) { update('_bc_navigation_cards', value); }, help: 'For this page’s automatic child-page cards.' }),
+                layout ? el('p', { className: 'bc-page-sidebar-help' }, guideOverview ? 'The guide overview uses compact icon rows for its chapters.' : layout === 'navigation' ? 'Navigation pages use standard child-page cards.' : 'Automatic child-page cards belong to Navigation pages and guide overviews.') : select({ label: 'Navigation card style', value: data.meta._bc_navigation_cards || 'standard', options: Object.keys(options.styles || {}).map(function (key) { return {value:key,label:options.styles[key]}; }), disabled: disabled, onChange: function (value) { update('_bc_navigation_cards', value); }, help: 'For this page’s automatic child-page cards.' }),
                 el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: disabled, onChange: function (value) { update('_bc_page_icon', value); }, help: 'Used on icon cards, panels and rows linking to this page.' })
             )),
             panel('bcgov-clarity-page-menu-guide', 'Site menu and guides', el(wp.element.Fragment, {},

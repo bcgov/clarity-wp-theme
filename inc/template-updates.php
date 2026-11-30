@@ -24,6 +24,7 @@ add_filter( 'get_block_template', function ( $template, $id, $type ) {
         return $template;
     }
     $alias = clone $base;
+    $alias->content = serialize_blocks( bcgov_clarity_legacy_layout_blocks( parse_blocks( $base->content ) ) );
     $alias->id = $id;
     $alias->slug = $parts[1];
     $alias->title = 'Standard content';

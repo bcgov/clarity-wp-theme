@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.0.2
+Version 2.1.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -12,14 +12,15 @@ Requirements
 
 Page layouts
 - Home: the site's static front page
-- Navigation page: a browsing hub with automatic child-page cards
-- Pages: standard content with independently controlled page and section navigation
-- Guide and reference: longer content with section navigation and guide controls
+- Navigation page: a browsing hub with a compact blue title and automatic child-page cards with grandchild links
+- Pages: the standard Topic layout, with a blue title on white, a yellow rule and optional reading navigation
+- Guide and reference: the Topic layout with the same title treatment and reading width
+- Guide overview: enable This page starts a guide on one of these standard templates. It uses a framed introduction, an optional featured image and automatic compact icon rows for its connected chapters in guide order. Chapters retain their Topic title and Previous/Next navigation.
 
 Page settings
 The page settings sidebar groups controls under Page title and introduction, Page navigation, Navigation cards, and Site menu and guides. Related pages has its own panel.
 
-Page-title appearance is separate from the page layout. Editors can choose title presentation, write an introduction, show or hide the reading menus, choose a navigation-card presentation, manage menu visibility and guide settings, and select related pages.
+The standard templates set title and automatic-card presentation consistently. Reading-menu switches change the available space without changing title appearance. Editors can write an introduction, manage reading menus and guide settings, and select related pages. Existing title/card overrides remain stored for custom and legacy layouts; saved Site Editor templates retain their own markup. No workflow plugin is required.
 
 Content patterns
 Pages and posts have 38 content patterns. The categories are:

@@ -5,14 +5,14 @@ require_once get_theme_file_path( 'inc/reading-navigation.php' );
 
 function bcgov_clarity_framework_blocks() {
     return array(
-        'page-title' => array( 'title' => 'Page title and introduction', 'icon' => 'heading', 'description' => 'Current page title, explicit excerpt, appearance and page information.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => true ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
+        'page-title' => array( 'title' => 'Page title and introduction', 'icon' => 'heading', 'description' => 'Current page title, explicit excerpt, appearance and page information.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => true ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
         'page-information' => array( 'title' => 'Page information', 'icon' => 'info', 'description' => 'Selected audience and applicability terms, with an optional saved modification date.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => false ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
         'guide-contents' => array( 'title' => 'In this section', 'icon' => 'editor-ol', 'description' => 'Lists published pages within the closest marked guide, in page order.' ),
-        'guide-navigation' => array( 'title' => 'Previous and next chapter', 'icon' => 'leftright', 'description' => 'Previous and next pages within an explicitly marked guide.' ),
+        'guide-navigation' => array( 'title' => 'Previous and next chapter', 'icon' => 'leftright', 'description' => 'Previous and next pages within an explicitly marked guide.', 'attributes' => array( 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
         'home-content' => array( 'title' => 'Home page content', 'icon' => 'admin-home', 'description' => 'The static home page body, or the posts index when Reading settings use latest posts.' ),
         'footer-feedback' => array( 'title' => 'Footer page feedback', 'icon' => 'feedback', 'description' => 'Page-linked feedback followed by selected related pages above the site footer. Feedback requires B.C. page feedback 1.1 or later.' ),
-        'reading-navigation' => array( 'title' => 'Reading navigation', 'icon' => 'menu', 'description' => 'A sticky page index with a separate section menu. The section menu appears after the article on mobile.' ),
-        'section-menu' => array( 'title' => 'Section menu at page end', 'icon' => 'editor-ul', 'description' => 'Published section pages, paired with the Reading navigation block.' ),
+        'reading-navigation' => array( 'title' => 'Reading navigation', 'icon' => 'menu', 'description' => 'A sticky page index with a separate section menu. The section menu appears after the article on mobile.', 'attributes' => array( 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
+        'section-menu' => array( 'title' => 'Section menu at page end', 'icon' => 'editor-ul', 'description' => 'Published section pages, paired with the Reading navigation block.', 'attributes' => array( 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
     );
 }
 
@@ -80,6 +80,10 @@ function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
         $copy .= '<div class="bc-page-introduction">' . wpautop( esc_html( $page->post_excerpt ), false ) . '</div>';
     }
     $information = bcgov_clarity_page_information( $page, $attributes['showUpdated'] ?? true, $attributes['showAudience'] ?? true );
+    $layout = bcgov_clarity_page_layout( $page, $attributes['layout'] ?? '' );
+    if ( $layout ) {
+        return bcgov_clarity_render_layout_title( $page, $layout, $copy, $information );
+    }
     $style = bcgov_clarity_title_style( $page->ID );
     $image = '';
     if ( 0 === strpos( $style, 'image-' ) && ! post_password_required( $page ) ) {
@@ -137,6 +141,9 @@ function bcgov_clarity_guide_order( $parent, $groups, &$ordered, &$seen, $depth 
 
 function bcgov_clarity_render_guide_navigation( $attributes, $content, $block ) {
     $page = bcgov_clarity_context_page( $block );
+    if ( 'guide' === bcgov_clarity_page_layout( $page, $attributes['layout'] ?? '' ) ) {
+        return '';
+    }
     $root = $page ? bcgov_clarity_guide_root( $page->ID ) : 0;
     if ( ! $root ) {
         return '';

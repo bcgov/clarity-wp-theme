@@ -1,3 +1,17 @@
+# Clarity 2.1.0 release notes
+
+## Consistent page layouts
+
+- Navigation hubs and subsections use a compact blue title area and standard automatic child-page cards.
+- Both Topic templates use a blue title on white with the yellow rule and a consistent reading width, independently of reading-menu preferences.
+- Marked guide overviews use a framed introduction, an optional featured image and compact icon chapter rows. Guide rows follow the same order and nested-guide boundaries as Previous/Next links.
+- Guide chapters retain Topic titles, automatic guide contents and Previous/Next links. Overviews use their chapter list instead of reading menus or separate Previous/Next links.
+- The standard editor explains template-controlled title and card presentation. Stored appearance preferences and legacy/custom template markup are preserved.
+
+The standard page templates work with the page workflow plugin inactive. This release does not alter page content, hierarchy, addresses, publishing permissions or the content-pattern catalogue. Saved Site Editor template overrides remain in control until deliberately updated.
+
+See [Page layouts](page-layouts.md) for the template mapping and compatibility behaviour.
+
 # Clarity 2.0.2 release notes
 
 ## Pattern and block names
