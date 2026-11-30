@@ -1,3 +1,15 @@
+# Clarity 2.2.0 release notes
+
+## Clear page setup and settings
+
+- Page setup offers Topic page and Navigation page, with a guide switch for connected chapters. Existing template identifiers and customized layouts remain supported.
+- Page address shows the containing path, editable final name and full address. Address and purpose changes use the native editor Save/Update action.
+- Reading navigation follows page role. Subsection hubs can opt into a section menu independently of Topic preferences; guide chapters receive guide context automatically.
+- Media controls appear where the template or parent listing uses them. Introduction, address and template controls are consolidated, and help text uses dark 14px type.
+- Public Discussion controls, comments, pingbacks and trackbacks are disabled. Editorial Notes remain supported on compatible WordPress versions; stored discussion data is preserved.
+
+No page content, location or template assignment is converted automatically. The page workflow plugin is optional. Searchable hierarchy selection, named sibling placement and guided creation are separate features.
+
 # Clarity 2.1.0 release notes
 
 ## Consistent page layouts

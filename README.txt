@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.1.0
+Version 2.2.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -11,16 +11,21 @@ Requirements
 - PHP 7.4 or later
 
 Page layouts
-- Home: the site's static front page
-- Navigation page: a browsing hub with a compact blue title and automatic child-page cards with grandchild links
-- Pages: the standard Topic layout, with a blue title on white, a yellow rule and optional reading navigation
-- Guide and reference: the Topic layout with the same title treatment and reading width
-- Guide overview: enable This page starts a guide on one of these standard templates. It uses a framed introduction, an optional featured image and automatic compact icon rows for its connected chapters in guide order. Chapters retain their Topic title and Previous/Next navigation.
+- Home: the site's static front page, managed through the shared home layout
+- Topic page: explain a topic or help someone complete a task, with optional reading navigation
+- Navigation page: help readers find pages within a section, using automatic child-page cards
+- Guide overview: turn on This page starts a guide for a Navigation page to connect chapters in reading order
+
+The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-The page settings sidebar groups controls under Page title and introduction, Page navigation, Navigation cards, and Site menu and guides. Related pages has its own panel.
+Page setup supplies purpose and guide settings. Page address shows the containing path, an editable final name and the full address. Short introduction supplies text beneath the title and in navigation cards. Reading navigation, guide images and page icons appear when relevant. Related pages and the existing audience terms are optional. Administrators retain a separate Site menu control.
 
-The standard templates set title and automatic-card presentation consistently. Reading-menu switches change the available space without changing title appearance. Editors can write an introduction, manage reading menus and guide settings, and select related pages. Existing title/card overrides remain stored for custom and legacy layouts; saved Site Editor templates retain their own markup. No workflow plugin is required.
+Top-level Navigation pages and guide overviews have no reading-menu controls. Subsection Navigation pages can opt into section navigation; their headings are not indexed. Topic pages can show an H2 contents list and a section menu. Guide chapters receive guide contents and Previous/Next automatically.
+
+Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes require an appropriate redirect process. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
+
+The standard templates set title and card presentation consistently. Saved appearance preferences remain available to custom and earlier layouts. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
 
 Content patterns
 Pages and posts have 38 content patterns. The categories are:

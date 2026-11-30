@@ -58,7 +58,7 @@
 
 .editor-styles-wrapper :is(.bc-event-session, .bc-step) > .block-list-appender .block-editor-button-block-appender { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
 
-/* Theme page settings use the same compact rhythm as the workflow sidebar. */
+/* Theme page settings use native admin controls and a consistent rhythm. */
 .bc-page-sidebar-panel { font-size: 13px; line-height: 1.5; }
 .bc-page-sidebar-panel > .components-panel__body-title .components-button { font-size: 13px; line-height: 1.4; }
 .bc-page-sidebar-fields { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -93,3 +93,22 @@
 .editor-styles-wrapper .bc-audience-editor-label { display: block; font-size: .875rem; color: var(--bcds-typography-color-secondary); margin-block-end: .375rem; }
 .editor-styles-wrapper .bc-audience-panel-title { margin-block: 0; padding: .25rem 0; }
 .editor-styles-wrapper .bc-audience-panel-content > .block-editor-inner-blocks > .block-editor-block-list__layout > .block-list-appender { position: static; width: 100%; margin-block: 1rem 0; }
+
+/* Page settings keep help and field values readable on native admin surfaces. */
+.bc-page-sidebar-panel { color: #172b3a; font-size: 14px; }
+.bc-page-sidebar-panel > .components-panel__body-title .components-button { font-size: 14px; }
+.bc-page-sidebar-panel p,
+.bc-page-sidebar-panel .components-base-control__help,
+.bc-page-sidebar-help,
+.bc-page-related-panel > p { color: #172b3a; font-size: 14px; line-height: 1.5; }
+.wp-admin .bc-page-sidebar-panel label.components-base-control__label,
+.wp-admin .bc-page-sidebar-panel .components-base-control__field label.components-input-control__label,
+.wp-admin .bc-page-sidebar-panel .components-toggle-control label { color: #172b3a; font-size: 14px; }
+.bc-page-sidebar-panel :is(.components-text-control__input, .components-textarea-control__input, .components-select-control__input, .components-combobox-control__input) { color: #172b3a; font-size: 16px; }
+.bc-page-sidebar-panel .components-notice__content { color: #172b3a; font-size: 14px; }
+.bc-page-address { overflow-wrap: anywhere; margin-block-start: .35rem; }
+.bc-page-image-preview { display: block; width: 100%; height: auto; border-radius: 3px; }
+/* Unified page controls replace the duplicate excerpt and image controls. */
+body.bc-clarity-page-editor .editor-post-excerpt,
+body.bc-clarity-page-editor .editor-post-featured-image,
+body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; }

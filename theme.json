@@ -371,7 +371,7 @@
     },
     {
       "name": "bc-long-reference",
-      "title": "Guide and reference",
+      "title": "Topic page (existing guide and reference)",
       "postTypes": [
         "page"
       ]

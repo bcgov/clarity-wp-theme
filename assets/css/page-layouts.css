@@ -35,3 +35,8 @@
     .bc-layout-guide-introduction.has-guide-image { display: block; }
     .bc-layout-guide-media { display: none; }
 }
+/* Subsection hubs may add section navigation without changing their title. */
+.bc-layout-consistent .bc-navigation-reading-layout { grid-template-areas: "rail body"; grid-template-rows: auto; padding-block-end: 0; }
+.bc-layout-consistent .bc-navigation-reading-layout > .bc-reading-body { max-width: none; }
+.bc-layout-consistent .bc-navigation-reading-layout:not(:has([data-bc-reading-navigation]:not([hidden]))) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "body"; justify-content: stretch; }
+.bc-layout-consistent:has(.bc-layout-title-guide) .bc-navigation-reading-layout { grid-template-areas: "body"; }

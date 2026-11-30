@@ -19,6 +19,9 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         return $cache[ $key ];
     }
     $panels = bcgov_clarity_navigation_panels( $page->ID );
+    if ( 'navigation' === $layout ) {
+        $panels = array( 'page' => false, 'section' => $page->post_parent && (int) $page->post_parent !== (int) get_option( 'page_on_front' ) && bcgov_clarity_page_meta( $page->ID, '_bc_hub_section_menu' ) );
+    }
     $root = bcgov_clarity_guide_root( $page->ID );
     if ( 'guide' === bcgov_clarity_page_layout( $page, $layout ) ) {
         return array( 'id' => 'bc-reading-' . $page->ID, 'root' => (int) $root, 'title' => '', 'section' => '', 'headings' => array() );
