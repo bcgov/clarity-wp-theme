@@ -15,8 +15,8 @@
 
     wp.blocks.registerBlockType('bcgov-clarity/steps', {
         apiVersion: 3,
-        title: __('PSW Steps', 'bcgov-clarity'),
-        description: __('An ordered process with editable headings, paragraphs and lists.', 'bcgov-clarity'),
+        title: __('Steps', 'bcgov-clarity'),
+        description: __("An ordered process with editable headings, paragraphs and lists. Included with this site's theme.", 'bcgov-clarity'),
         category: 'bcgov-clarity-components',
         icon: 'editor-ol',
         attributes: { presentation: { type: 'string', enum: ['simple', 'connected', 'cards', 'roadmap'], default: 'connected' }, markers: { type: 'string', enum: ['', 'numbers', 'icons'], default: '' } },
@@ -70,8 +70,9 @@
     });
 
     wp.blocks.registerBlockType('bcgov-clarity/step', {
+        description: __("One editable step in an ordered process. Included with this site's theme.", 'bcgov-clarity'),
         apiVersion: 3,
-        title: __('PSW Step', 'bcgov-clarity'),
+        title: __('Step', 'bcgov-clarity'),
         category: 'bcgov-clarity-components',
         icon: 'editor-ol',
         parent: ['bcgov-clarity/steps'],
@@ -93,8 +94,8 @@
 
     wp.blocks.registerBlockType('bcgov-clarity/resource-tabs', {
         apiVersion: 3,
-        title: __('PSW Resource tabs', 'bcgov-clarity'),
-        description: __('Groups of related resources, with tabs on the published page.', 'bcgov-clarity'),
+        title: __('Resource tabs', 'bcgov-clarity'),
+        description: __("Groups of related resources, with tabs on the published page. Included with this site's theme.", 'bcgov-clarity'),
         category: 'bcgov-clarity-components', icon: 'index-card',
         attributes: { label: { type: 'string', default: 'Resource categories' } },
         supports: { html: false, anchor: true },
@@ -124,7 +125,8 @@
     });
 
     wp.blocks.registerBlockType('bcgov-clarity/resource-panel', {
-        apiVersion: 3, title: __('PSW Resource group', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'screenoptions',
+        description: __("One named group of resources within resource tabs. Included with this site's theme.", 'bcgov-clarity'),
+        apiVersion: 3, title: __('Resource group', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'screenoptions',
         parent: ['bcgov-clarity/resource-tabs'],
         attributes: { title: { type: 'string', source: 'html', selector: '.bc-tab-panel-title', default: 'Resource group' } },
         supports: { html: false, anchor: true, reusable: false },
@@ -152,8 +154,8 @@
     });
     wp.blocks.registerBlockType('bcgov-clarity/audience-tabs', {
         apiVersion: 3,
-        title: __('PSW Audience tabs', 'bcgov-clarity'),
-        description: __('Labelled tabs containing editable text, blocks and patterns.', 'bcgov-clarity'),
+        title: __('Audience tabs', 'bcgov-clarity'),
+        description: __("Labelled tabs containing editable text, blocks and patterns. Included with this site's theme.", 'bcgov-clarity'),
         category: 'bcgov-clarity-components', icon: 'index-card',
         keywords: [__('audience', 'bcgov-clarity'), __('tabs', 'bcgov-clarity'), __('content', 'bcgov-clarity')],
         attributes: { label: { type: 'string', default: 'Audience guidance' }, presentation: { type: 'string', enum: ['underlined', 'framed'], default: 'underlined' } },
@@ -190,7 +192,8 @@
     });
 
     wp.blocks.registerBlockType('bcgov-clarity/audience-panel', {
-        apiVersion: 3, title: __('PSW Audience tab', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'excerpt-view',
+        description: __("One named audience tab with editable content. Included with this site's theme.", 'bcgov-clarity'),
+        apiVersion: 3, title: __('Audience tab', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'excerpt-view',
         parent: ['bcgov-clarity/audience-tabs'],
         attributes: { title: { type: 'string', source: 'html', selector: '.bc-audience-panel-title', default: '' } },
         supports: { html: false, anchor: true, reusable: false },

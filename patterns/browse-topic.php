@@ -5,7 +5,7 @@
  * Categories: bcgov-clarity-page-information
  * Keywords: navigation, contents, metadata, page information
  * Post Types: page
- * Description: A compact disclosure containing the surrounding topic hierarchy.
+ * Description: A compact disclosure containing the surrounding topic hierarchy. Included with this site's theme.
  * Inserter: no
  */
 ?>

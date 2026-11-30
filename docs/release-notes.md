@@ -1,23 +1,26 @@
-# Clarity 2.0.1 release notes
+# Clarity 2.0.2 release notes
 
-## Technical identity
+## Pattern and block names
 
-Clarity uses `bcgov-clarity` for block/pattern namespaces, translations, asset handles, categories and editor registration identifiers; `bcgov_clarity_` for PHP functions/theme hooks; and `bcgovClarity` for JavaScript globals. The public theme name and PSW editor labels stay the same.
+Pattern and custom block names describe their purpose without a brand or acronym prefix. For example, editors can find **Audience tabs**, **Outlined text card**, **Text columns** and **Comparison cards** directly by their visible features.
 
-## Administrator migration
+All 66 theme pattern descriptions and all 27 custom block descriptions identify their source with “Included with this site's theme.” The custom block category is **Site components**. The 14 functional pattern categories and existing page/template availability remain the same.
 
-**Appearance → Clarity update** provides a read-only scan, a review step, batched conversion and conditional restore. Administrators can update saved identifiers without WP-CLI or database access. Each conversion saves a private original-content copy before a conditional write. Changed, locked, oversized or inaccessible records are skipped. Dates and publishing states are preserved.
+The pattern catalogue and README use the current names. Feature keywords remain available; the old acronym is removed from pattern search keywords. Clarity remains an optional theme search keyword.
 
-Compatibility handling normalizes old names in supported render, editor REST and native-save paths during the transition, and bridges existing companion filter consumers. Old block types are not separately registered. Private workflow snapshots and approval evidence are left untouched. Plugin-specific paths and integrations still require installed testing.
+## Existing content
 
-See `docs/identifiers.md` for the browser workflow, scope, limits and rollback. Keep the installed directory during an in-place update. Page-setting keys, audience taxonomies, template assignments, component styling and companion-plugin APIs retain their established contracts.
+The `bcgov-clarity` namespace, stored block and pattern IDs, block attributes, render callbacks, category identifiers, styles and layouts remain stable. No database conversion is required for this release.
 
-## Source baseline
+Newly inserted patterns and the Data table variation use the descriptive names in editor outline metadata. Names already saved in existing content, including manually assigned names, are retained. Those names are cosmetic and can be edited normally.
 
-The namespace update is based on `bcgov/clarity-wp-theme` main at `75fc624e409f37a830a795dfa56b55b77d09f049` (version 1.19.0). This release adds administrator migration and compatibility handling to version 2.0.0. Upstream asset licences and source records remain unchanged.
+The compatibility handling and optional administrator migration tools introduced in 2.0.1 remain available. This release does not change their operation. Existing template customizations and Global Styles retain their current settings.
 
-## Verification
+## Validation
 
-The migration is tested in disposable WordPress Playground installations with SQLite. Checks cover source normalization, actual rendering and core editor REST reads, native saves from old content, read-only scans, backup integrity, metadata/date/state preservation, skipped concurrent edits and locks, conditional restores, batch locking and protected AJAX operations. Detailed results are in `docs/identifier-migration-testing.md`.
+- WordPress registration checks compare 2.0.1 and 2.0.2 to verify stable IDs, attributes, supports, parents, render callbacks, category memberships and availability.
+- Source comparisons verify that pattern bodies only change their display-name metadata; styles, templates, theme.json and identifier migration/compatibility code remain byte-identical.
+- Server and client registration checks verify unprefixed names and source descriptions.
+- PHP and JavaScript syntax checks and patch application/reversal checks are run for this update.
 
-Hosting/MySQL configuration, page/CDN cache purges and end-to-end behaviour of the site's actual companion plugins remain staging checks. Private plugin tables and approvals are not migrated by this tool.
+After deployment, reload the editor to pick up the updated script version and check pattern search and Site components. Existing authored outline names are not automatically renamed.

@@ -5,7 +5,7 @@
  * Categories: bcgov-clarity-page-information
  * Keywords: navigation, contents, metadata, page information
  * Post Types: page
- * Description: Expandable topic hierarchy with a desktop sidebar control.
+ * Description: Expandable topic hierarchy with a desktop sidebar control. Included with this site's theme.
  * Inserter: no
  */
 ?>

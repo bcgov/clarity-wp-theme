@@ -1,6 +1,6 @@
 # Clarity identifiers
 
-Clarity: BC Public Service Web Theme uses `bcgov-clarity` as its technical identity. Theme-owned editor labels continue to start with `PSW `.
+Clarity: BC Public Service Web Theme uses `bcgov-clarity` as its technical identity. Editor labels describe each component without a brand or acronym prefix. Descriptions identify items included with this site’s theme; the custom block category is Site components.
 
 ## Naming conventions
 

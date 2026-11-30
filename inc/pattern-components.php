@@ -6,7 +6,8 @@ add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
     wp_register_script( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/js/pattern-components.js' ), array( 'bcgov-clarity-component-blocks', 'wp-dom-ready', 'wp-html-entities' ), $version, true );
     register_block_type( 'bcgov-clarity/featured-update', array(
-        'api_version' => 3, 'title' => 'PSW Featured update', 'category' => 'bcgov-clarity-components', 'icon' => 'megaphone',
+        'description' => __( 'One linked update with text only, a photo, solid colour or theme graphic. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => 'Featured update', 'category' => 'bcgov-clarity-components', 'icon' => 'megaphone',
         'attributes' => array(
             'title' => array( 'type' => 'string', 'default' => '' ), 'description' => array( 'type' => 'string', 'default' => '' ),
             'url' => array( 'type' => 'string', 'default' => '' ), 'date' => array( 'type' => 'string', 'default' => '' ),
@@ -17,8 +18,14 @@ add_action( 'init', function () {
         'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-pattern-components',
         'render_callback' => 'bcgov_clarity_render_featured_update',
     ) );
-    foreach ( array( 'agenda' => array( 'PSW Event agenda', null ), 'event-day' => array( 'PSW Event date', array( 'bcgov-clarity/agenda' ) ), 'event' => array( 'PSW Event session', array( 'bcgov-clarity/event-day' ) ) ) as $name => $settings ) {
+    $descriptions = array(
+        'agenda' => 'Event sessions grouped under editable dates.',
+        'event-day' => 'One date group containing event sessions.',
+        'event' => 'One event session with its heading and supporting details.',
+    );
+    foreach ( array( 'agenda' => array( 'Event agenda', null ), 'event-day' => array( 'Event date', array( 'bcgov-clarity/agenda' ) ), 'event' => array( 'Event session', array( 'bcgov-clarity/event-day' ) ) ) as $name => $settings ) {
         $args = array( 'api_version' => 3, 'title' => $settings[0], 'category' => 'bcgov-clarity-components', 'icon' => 'calendar', 'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-pattern-components' );
+        $args['description'] = $descriptions[ $name ] . ' ' . __( "Included with this site's theme.", 'bcgov-clarity' );
         if ( $settings[1] ) { $args['parent'] = $settings[1]; }
         if ( 'event-day' === $name ) { $args['attributes'] = array( 'date' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-event-date', 'default' => '' ) ); }
         register_block_type( 'bcgov-clarity/' . $name, $args );

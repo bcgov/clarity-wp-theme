@@ -18,8 +18,8 @@ add_action( 'init', function () {
     wp_add_inline_script( 'bcgov-clarity-mega-editor', 'window.bcgovClarityMegaAttributes = ' . wp_json_encode( bcgov_clarity_mega_attributes() ) . ';', 'before' );
     register_block_type( 'bcgov-clarity/mega-menu', array(
         'api_version' => 3,
-        'title' => 'PSW Mega menu',
-        'description' => 'A global drill-down menu populated from published page hierarchies.',
+        'title' => 'Mega menu',
+        'description' => 'A global drill-down menu populated from published page hierarchies. Included with this site\'s theme.',
         'category' => 'theme',
         'icon' => 'menu-alt3',
         'attributes' => bcgov_clarity_mega_attributes(),

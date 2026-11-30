@@ -5,7 +5,7 @@
  * Categories: bcgov-clarity-links
  * Keywords: links, cards, popular, resources
  * Post Types: page, post
- * Description: One editable card. Add the destination link to its heading before publishing.
+ * Description: One editable card. Add the destination link to its heading before publishing. Included with this site's theme.
  * Viewport Width: 1100
  * Inserter: no
  */

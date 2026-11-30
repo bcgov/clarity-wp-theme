@@ -1,10 +1,10 @@
 Clarity: BC Public Service Web Theme
-Version 2.0.1
+Version 2.0.2
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
 
-Theme-provided patterns and custom blocks use PSW followed by one space in their editor labels. Search for PSW or Clarity to find them.
+Pattern and custom block names describe their purpose without a brand or acronym prefix. Search by features such as card, tab, icon or column. Descriptions identify items included with this site’s theme; custom blocks are grouped under Site components.
 
 Requirements
 - WordPress 6.6 or later
@@ -37,9 +37,9 @@ Pages and posts have 38 content patterns. The categories are:
 
 Patterns may appear in more than one relevant category. Search keywords describe features such as card, icon, numbered, image, column, feature, callout, box and tab.
 
-PSW Text columns provides two columns, three columns or fit available space, with optional separators. PSW Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
+Text columns provides two columns, three columns or fit available space, with optional separators. Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
 
-PSW Card: outlined text provides a neutral bordered container with padding and a transparent background. Add ordinary headings, paragraphs, lists and optional links. It does not require a destination link.
+Outlined text card provides a neutral bordered container with padding and a transparent background. Add ordinary headings, paragraphs, lists and optional links. It does not require a destination link.
 
 The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md.
 

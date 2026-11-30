@@ -59,14 +59,14 @@ function bcgov_clarity_component_blocks() {
         $options[] = array( 'value' => $value, 'label' => $icon['label'], 'paths' => $icon['paths'] );
     }
     return array(
-        'icon' => array( 'title' => __( 'PSW Component icon', 'bcgov-clarity' ), 'icon' => 'info', 'description' => __( 'A decorative icon accompanying a heading or message.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'iconOptions' => $options, 'attributes' => array( 'icon' => array( 'type' => 'string', 'enum' => array_keys( bcgov_clarity_component_icons() ), 'default' => 'info' ) ) ),
-        'accordion-controls' => array( 'title' => __( 'PSW Accordion controls', 'bcgov-clarity' ), 'icon' => 'list-view', 'description' => __( 'Expand all and Collapse all for the Details blocks in an accordion group.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components' ),
-        'last-updated' => array( 'title' => __( 'PSW Last updated', 'bcgov-clarity' ), 'icon' => 'calendar-alt', 'description' => __( 'Shows the last saved modification date using the site date format and time zone.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components' ),
+        'icon' => array( 'title' => __( 'Component icon', 'bcgov-clarity' ), 'icon' => 'info', 'description' => __( 'A decorative icon accompanying a heading or message.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'iconOptions' => $options, 'attributes' => array( 'icon' => array( 'type' => 'string', 'enum' => array_keys( bcgov_clarity_component_icons() ), 'default' => 'info' ) ) ),
+        'accordion-controls' => array( 'title' => __( 'Accordion controls', 'bcgov-clarity' ), 'icon' => 'list-view', 'description' => __( 'Expand all and Collapse all for the Details blocks in an accordion group.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components' ),
+        'last-updated' => array( 'title' => __( 'Last updated', 'bcgov-clarity' ), 'icon' => 'calendar-alt', 'description' => __( 'Shows the last saved modification date using the site date format and time zone.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components' ),
     );
 }
 
 add_filter( 'block_categories_all', function ( $categories ) {
-    $categories[] = array( 'slug' => 'bcgov-clarity-components', 'title' => __( 'Clarity components', 'bcgov-clarity' ) );
+    $categories[] = array( 'slug' => 'bcgov-clarity-components', 'title' => __( 'Site components', 'bcgov-clarity' ) );
     return $categories;
 } );
 
@@ -77,17 +77,20 @@ add_action( 'init', function () {
     wp_set_script_translations( 'bcgov-clarity-editor-tools', 'bcgov-clarity', get_theme_file_path( 'languages' ) );
     wp_set_script_translations( 'bcgov-clarity-component-blocks', 'bcgov-clarity', get_theme_file_path( 'languages' ) );
     register_block_type( 'bcgov-clarity/steps', array(
-        'api_version' => 3, 'title' => __( 'PSW Steps', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'editor-ol',
+        'description' => __( 'An ordered process with editable headings, paragraphs and lists. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => __( 'Steps', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'editor-ol',
         'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'simple', 'connected', 'cards', 'roadmap' ), 'default' => 'connected' ), 'markers' => array( 'type' => 'string', 'enum' => array( '', 'numbers', 'icons' ), 'default' => '' ) ),
         'supports' => array( 'html' => false ), 'editor_script' => 'bcgov-clarity-component-blocks',
     ) );
     register_block_type( 'bcgov-clarity/resource-tabs', array(
-        'api_version' => 3, 'title' => __( 'PSW Resource tabs', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'index-card',
+        'description' => __( 'Groups of related resources, with tabs on the published page. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => __( 'Resource tabs', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'index-card',
         'attributes' => array( 'label' => array( 'type' => 'string', 'default' => 'Resource categories' ) ),
         'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-component-blocks',
     ) );
     register_block_type( 'bcgov-clarity/resource-panel', array(
-        'api_version' => 3, 'title' => __( 'PSW Resource group', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'screenoptions',
+        'description' => __( 'One named group of resources within resource tabs. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => __( 'Resource group', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'screenoptions',
         'attributes' => array( 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-tab-panel-title', 'default' => 'Resource group' ) ),
         'parent' => array( 'bcgov-clarity/resource-tabs' ), 'supports' => array( 'html' => false, 'anchor' => true, 'reusable' => false ),
         'editor_script' => 'bcgov-clarity-component-blocks',
@@ -96,19 +99,22 @@ add_action( 'init', function () {
     wp_localize_script( 'bcgov-clarity-audience-tabs', 'bcgovClarityAudienceTabsLabels', array( 'group' => __( 'Audience guidance', 'bcgov-clarity' ), 'tab' => __( 'Tab', 'bcgov-clarity' ) ) );
     wp_register_style( 'bcgov-clarity-audience-tabs', get_theme_file_uri( 'assets/css/audience-tabs.css' ), array( 'bcgov-clarity-components' ), $version );
     register_block_type( 'bcgov-clarity/audience-tabs', array(
-        'api_version' => 3, 'title' => __( 'PSW Audience tabs', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'index-card',
+        'description' => __( 'Labelled tabs containing editable text, blocks and patterns. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => __( 'Audience tabs', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'index-card',
         'attributes' => array( 'label' => array( 'type' => 'string', 'default' => 'Audience guidance' ), 'presentation' => array( 'type' => 'string', 'enum' => array( 'underlined', 'framed' ), 'default' => 'underlined' ) ),
         'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-component-blocks',
         'style' => 'bcgov-clarity-audience-tabs', 'view_script' => 'bcgov-clarity-audience-tabs',
     ) );
     register_block_type( 'bcgov-clarity/audience-panel', array(
-        'api_version' => 3, 'title' => __( 'PSW Audience tab', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'excerpt-view',
+        'description' => __( 'One named audience tab with editable content. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => __( 'Audience tab', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'excerpt-view',
         'attributes' => array( 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-audience-panel-title', 'default' => '' ) ),
         'parent' => array( 'bcgov-clarity/audience-tabs' ), 'supports' => array( 'html' => false, 'anchor' => true, 'reusable' => false ),
         'editor_script' => 'bcgov-clarity-component-blocks',
     ) );
     register_block_type( 'bcgov-clarity/step', array(
-        'api_version' => 3, 'title' => __( 'PSW Step', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'editor-ol',
+        'description' => __( 'One editable step in an ordered process. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'api_version' => 3, 'title' => __( 'Step', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'editor-ol',
         'parent' => array( 'bcgov-clarity/steps' ), 'supports' => array( 'html' => false, 'reusable' => false ),
         'editor_script' => 'bcgov-clarity-component-blocks',
     ) );

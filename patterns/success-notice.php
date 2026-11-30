@@ -1,13 +1,13 @@
 <?php
 /**
- * Title: PSW Notice: success
+ * Title: Notice: success
  * Slug: bcgov-clarity/success-notice
  * Categories: bcgov-clarity-notices
- * Keywords: PSW, Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, notice, success, confirmation, message, alert, callout, icon, icons, success notice, Notice: success
+ * Keywords: Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, notice, success, confirmation, message, alert, callout, icon, icons, success notice, Notice: success
  * Post Types: page, post, wp_template, wp_template_part
- * Description: A static confirmation message with a heading, decorative icon and space for next steps.
+ * Description: A static confirmation message with a heading, decorative icon and space for next steps. Included with this site's theme.
  * Viewport Width: 1100
  * Inserter: yes
  */
 ?>
-<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"PSW Notice: success"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-icon-text bc-notice bc-notice-success","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text bc-notice bc-notice-success"><!-- wp:bcgov-clarity/icon {"icon":"check"} /--><!-- wp:group {"className":"bc-icon-text-body","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Success</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Confirm what has been completed and explain any next steps.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"Notice: success"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-icon-text bc-notice bc-notice-success","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text bc-notice bc-notice-success"><!-- wp:bcgov-clarity/icon {"icon":"check"} /--><!-- wp:group {"className":"bc-icon-text-body","layout":{"type":"default"}} --><div class="wp-block-group bc-icon-text-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Success</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Confirm what has been completed and explain any next steps.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group --></div><!-- /wp:group -->

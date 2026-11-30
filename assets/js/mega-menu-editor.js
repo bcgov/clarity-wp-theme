@@ -48,8 +48,8 @@
         );
     }
     wp.blocks.registerBlockType('bcgov-clarity/mega-menu', {
-        apiVersion: 3, title: 'PSW Mega menu', icon: 'menu-alt3', category: 'theme',
-        description: 'A global drill-down menu populated from published page hierarchies.',
+        apiVersion: 3, title: 'Mega menu', icon: 'menu-alt3', category: 'theme',
+        description: "A global drill-down menu populated from published page hierarchies. Included with this site's theme.",
         attributes: window.bcgovClarityMegaAttributes,
         supports: { html: false, align: ['full', 'wide'] },
         edit: function (props) {
