@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     var sequence = 0, instances = [];
-    var labels = window.bcPracticeAudienceTabsLabels || { group: 'Audience guidance', tab: 'Tab' };
+    var labels = window.bcgovClarityAudienceTabsLabels || { group: 'Audience guidance', tab: 'Tab' };
     function uniqueId(prefix) {
         var id;
         do { id = prefix + (++sequence); } while (document.getElementById(id));

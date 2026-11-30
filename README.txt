@@ -1,10 +1,10 @@
 Clarity: BC Public Service Web Theme
-Version 1.19.0
+Version 2.0.2
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
 
-Theme-provided patterns and custom blocks use PSW followed by one space in their editor labels. Search for PSW or Clarity to find them.
+Pattern and custom block names describe their purpose without a brand or acronym prefix. Search by features such as card, tab, icon or column. Descriptions identify items included with this site’s theme; custom blocks are grouped under Site components.
 
 Requirements
 - WordPress 6.6 or later
@@ -37,9 +37,9 @@ Pages and posts have 38 content patterns. The categories are:
 
 Patterns may appear in more than one relevant category. Search keywords describe features such as card, icon, numbered, image, column, feature, callout, box and tab.
 
-PSW Text columns provides two columns, three columns or fit available space, with optional separators. PSW Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
+Text columns provides two columns, three columns or fit available space, with optional separators. Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
 
-PSW Card: outlined text provides a neutral bordered container with padding and a transparent background. Add ordinary headings, paragraphs, lists and optional links. It does not require a destination link.
+Outlined text card provides a neutral bordered container with padding and a transparent background. Add ordinary headings, paragraphs, lists and optional links. It does not require a destination link.
 
 The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md.
 
@@ -69,9 +69,16 @@ Site customization
 Use the Site Editor for templates, template parts and Global Styles. Saved template and style customizations can override the theme's file-based defaults.
 
 Theme details
-- Installed directory: theplainanswer
-- Block and pattern namespace: bc-practice
-- Translation domain: bc-practice
+- Recommended directory for new installations: bcgov-clarity
+- Existing installations: keep the current directory when applying an in-place update
+- Block and pattern namespace: bcgov-clarity
+- Translation domain: bcgov-clarity
+- PHP function and hook prefix: bcgov_clarity_
+- JavaScript global prefix: bcgovClarity
+- Asset and category prefix: bcgov-clarity-
 - Theme licence: GNU General Public License v3 or later
 
 Bundled fonts, design tokens and other assets retain their upstream licences supplied with the theme.
+
+Identifier changes
+Clarity uses bcgov-clarity for its technical identifiers. Administrators can open Appearance > Clarity update to scan saved content, review affected records and convert earlier identifiers without terminal or database access. The tool saves private restore copies and skips conflicting edits. Compatibility handling supports old content during the transition. See docs/identifiers.md for the workflow, scope and rollback. Page-setting keys, audience taxonomies, template slugs and the page-feedback integration remain stable.

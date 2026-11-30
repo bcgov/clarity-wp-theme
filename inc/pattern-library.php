@@ -3,48 +3,48 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Resolve the one setup-only starter without changing saved pattern content. */
-function bc_practice_navigation_starter_settings( $context ) {
-    $page_types = apply_filters( 'bc_practice_page_editor_types', array( 'page' ) );
+function bcgov_clarity_navigation_starter_settings( $context ) {
+    $page_types = apply_filters( 'bcgov_clarity_page_editor_types', array( 'page' ) );
     if ( 'core/edit-site' === ( $context->name ?? '' ) || empty( $context->post ) || ! in_array( $context->post->post_type, $page_types, true ) ) {
         return array();
     }
     $registry = WP_Block_Patterns_Registry::get_instance();
-    if ( ! $registry->is_registered( 'bc-practice/page-topic' ) ) {
+    if ( ! $registry->is_registered( 'bcgov-clarity/page-topic' ) ) {
         return array();
     }
-    $pattern = $registry->get_registered( 'bc-practice/page-topic' );
+    $pattern = $registry->get_registered( 'bcgov-clarity/page-topic' );
     return array(
         'template' => 'bc-topic-landing',
-        'content' => serialize_blocks( bc_practice_expand_content_blocks( parse_blocks( $pattern['content'] ) ) ),
+        'content' => serialize_blocks( bcgov_clarity_expand_content_blocks( parse_blocks( $pattern['content'] ) ) ),
     );
 }
 
 /** Independent pattern copies use normal block editing; authored locks still apply. */
 add_filter( 'block_editor_settings_all', function ( $settings, $context ) {
     $settings['disableContentOnlyForUnsyncedPatterns'] = true;
-    $starter = bc_practice_navigation_starter_settings( $context );
+    $starter = bcgov_clarity_navigation_starter_settings( $context );
     if ( $starter ) {
-        $settings['bcNavigationStarter'] = $starter;
+        $settings['bcgovClarityNavigationStarter'] = $starter;
     }
     return $settings;
 }, 10, 2 );
 
 add_action( 'init', function () {
     foreach ( array(
-        'bc-cards' => 'Cards and panels',
-        'bc-text' => 'Text and columns',
-        'bc-introductions' => 'Images and introductions',
-        'bc-lists' => 'Lists and checklists',
-        'bc-links' => 'Links',
-        'bc-tabs-accordions' => 'Tabs and accordions',
-        'bc-processes' => 'Steps and processes',
-        'bc-comparisons-tables' => 'Comparisons and tables',
-        'bc-notices' => 'Notices and callouts',
-        'bc-news' => 'News and events',
-        'bc-contact' => 'Contact and support',
-        'bc-site-header' => 'Header and site navigation',
-        'bc-section-navigation' => 'Page and section navigation',
-        'bc-page-information' => 'Page information',
+        'bcgov-clarity-cards' => 'Cards and panels',
+        'bcgov-clarity-text' => 'Text and columns',
+        'bcgov-clarity-introductions' => 'Images and introductions',
+        'bcgov-clarity-lists' => 'Lists and checklists',
+        'bcgov-clarity-links' => 'Links',
+        'bcgov-clarity-tabs-accordions' => 'Tabs and accordions',
+        'bcgov-clarity-processes' => 'Steps and processes',
+        'bcgov-clarity-comparisons-tables' => 'Comparisons and tables',
+        'bcgov-clarity-notices' => 'Notices and callouts',
+        'bcgov-clarity-news' => 'News and events',
+        'bcgov-clarity-contact' => 'Contact and support',
+        'bcgov-clarity-site-header' => 'Header and site navigation',
+        'bcgov-clarity-section-navigation' => 'Page and section navigation',
+        'bcgov-clarity-page-information' => 'Page information',
     ) as $slug => $label ) {
         register_block_pattern_category( $slug, array( 'label' => $label ) );
     }
@@ -53,7 +53,7 @@ add_action( 'init', function () {
 /** Reserve generated page structure for template authors; registrations remain. */
 add_filter( 'allowed_block_types_all', function ( $allowed, $context ) {
     // These dynamic layout blocks remain available to template authors.
-    $page_types = apply_filters( 'bc_practice_page_editor_types', array( 'page', 'post' ) );
+    $page_types = apply_filters( 'bcgov_clarity_page_editor_types', array( 'page', 'post' ) );
     if ( 'core/edit-site' === ( $context->name ?? '' ) || empty( $context->post ) || ! in_array( $context->post->post_type, $page_types, true ) ) {
         return $allowed;
     }
@@ -62,11 +62,11 @@ add_filter( 'allowed_block_types_all', function ( $allowed, $context ) {
     }
     $types = true === $allowed ? array_keys( WP_Block_Type_Registry::get_instance()->get_all_registered() ) : $allowed;
     return array_values( array_diff( $types, array(
-        'bc-practice/page-title', 'bc-practice/home-content', 'bc-practice/footer-feedback',
-        'bc-practice/reading-navigation', 'bc-practice/section-menu', 'bc-practice/breadcrumbs',
-        'bc-practice/page-introduction', 'bc-practice/topic-navigation', 'bc-practice/child-page-cards',
-        'bc-practice/page-information', 'bc-practice/last-updated', 'bc-practice/mega-menu',
-        'bc-practice/page-contents', 'bc-practice/guide-contents', 'bc-practice/guide-navigation',
+        'bcgov-clarity/page-title', 'bcgov-clarity/home-content', 'bcgov-clarity/footer-feedback',
+        'bcgov-clarity/reading-navigation', 'bcgov-clarity/section-menu', 'bcgov-clarity/breadcrumbs',
+        'bcgov-clarity/page-introduction', 'bcgov-clarity/topic-navigation', 'bcgov-clarity/child-page-cards',
+        'bcgov-clarity/page-information', 'bcgov-clarity/last-updated', 'bcgov-clarity/mega-menu',
+        'bcgov-clarity/page-contents', 'bcgov-clarity/guide-contents', 'bcgov-clarity/guide-navigation',
     ) ) );
 }, 10, 2 );
 
@@ -75,20 +75,20 @@ add_filter( 'theme_page_templates', function ( $templates ) {
     if ( isset( $templates['bc-topic-landing'] ) ) { $templates['bc-topic-landing'] = 'Navigation page'; }
     return $templates;
 } );
-function bc_practice_navigation_template_label( $template ) {
+function bcgov_clarity_navigation_template_label( $template ) {
     if ( $template && 'bc-topic-landing' === $template->slug && in_array( $template->theme, array( get_stylesheet(), get_template() ), true ) ) {
         $template = clone $template; $template->title = 'Navigation page';
     }
     return $template;
 }
-add_filter( 'get_block_templates', function ( $templates ) { return array_map( 'bc_practice_navigation_template_label', $templates ); } );
-add_filter( 'get_block_template', 'bc_practice_navigation_template_label' );
+add_filter( 'get_block_templates', function ( $templates ) { return array_map( 'bcgov_clarity_navigation_template_label', $templates ); } );
+add_filter( 'get_block_template', 'bcgov_clarity_navigation_template_label' );
 // WordPress returns customized templates before its final get_block_template filter.
 add_filter( 'pre_get_block_template', function ( $value, $id, $type ) {
     static $resolving = false;
     if ( $resolving || 'wp_template' !== $type || ! in_array( $id, array( get_stylesheet() . '//bc-topic-landing', get_template() . '//bc-topic-landing' ), true ) ) { return $value; }
-    if ( null !== $value ) { return bc_practice_navigation_template_label( $value ); }
+    if ( null !== $value ) { return bcgov_clarity_navigation_template_label( $value ); }
     $resolving = true;
-    try { return bc_practice_navigation_template_label( get_block_template( $id, $type ) ); }
+    try { return bcgov_clarity_navigation_template_label( get_block_template( $id, $type ) ); }
     finally { $resolving = false; }
 }, 99, 3 );

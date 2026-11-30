@@ -3,25 +3,25 @@
 defined( 'ABSPATH' ) || exit;
 require_once get_theme_file_path( 'inc/reading-navigation.php' );
 
-function bc_practice_framework_blocks() {
+function bcgov_clarity_framework_blocks() {
     return array(
-        'page-title' => array( 'title' => 'PSW Page title and introduction', 'icon' => 'heading', 'description' => 'Current page title, explicit excerpt, appearance and page information.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => true ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
-        'page-information' => array( 'title' => 'PSW Page information', 'icon' => 'info', 'description' => 'Selected audience and applicability terms, with an optional saved modification date.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => false ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
-        'guide-contents' => array( 'title' => 'PSW In this section', 'icon' => 'editor-ol', 'description' => 'Lists published pages within the closest marked guide, in page order.' ),
-        'guide-navigation' => array( 'title' => 'PSW Previous and next chapter', 'icon' => 'leftright', 'description' => 'Previous and next pages within an explicitly marked guide.' ),
-        'home-content' => array( 'title' => 'PSW Home page content', 'icon' => 'admin-home', 'description' => 'The static home page body, or the posts index when Reading settings use latest posts.' ),
-        'footer-feedback' => array( 'title' => 'PSW Footer page feedback', 'icon' => 'feedback', 'description' => 'Page-linked feedback followed by selected related pages above the site footer. Feedback requires B.C. page feedback 1.1 or later.' ),
-        'reading-navigation' => array( 'title' => 'PSW Reading navigation', 'icon' => 'menu', 'description' => 'A sticky page index with a separate section menu. The section menu appears after the article on mobile.' ),
-        'section-menu' => array( 'title' => 'PSW Section menu at page end', 'icon' => 'editor-ul', 'description' => 'Published section pages, paired with the Reading navigation block.' ),
+        'page-title' => array( 'title' => 'Page title and introduction', 'icon' => 'heading', 'description' => 'Current page title, explicit excerpt, appearance and page information.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => true ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
+        'page-information' => array( 'title' => 'Page information', 'icon' => 'info', 'description' => 'Selected audience and applicability terms, with an optional saved modification date.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => false ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
+        'guide-contents' => array( 'title' => 'In this section', 'icon' => 'editor-ol', 'description' => 'Lists published pages within the closest marked guide, in page order.' ),
+        'guide-navigation' => array( 'title' => 'Previous and next chapter', 'icon' => 'leftright', 'description' => 'Previous and next pages within an explicitly marked guide.' ),
+        'home-content' => array( 'title' => 'Home page content', 'icon' => 'admin-home', 'description' => 'The static home page body, or the posts index when Reading settings use latest posts.' ),
+        'footer-feedback' => array( 'title' => 'Footer page feedback', 'icon' => 'feedback', 'description' => 'Page-linked feedback followed by selected related pages above the site footer. Feedback requires B.C. page feedback 1.1 or later.' ),
+        'reading-navigation' => array( 'title' => 'Reading navigation', 'icon' => 'menu', 'description' => 'A sticky page index with a separate section menu. The section menu appears after the article on mobile.' ),
+        'section-menu' => array( 'title' => 'Section menu at page end', 'icon' => 'editor-ul', 'description' => 'Published section pages, paired with the Reading navigation block.' ),
     );
 }
 
-function bc_practice_updated_date( $post ) {
+function bcgov_clarity_updated_date( $post ) {
     if ( ! $post || post_password_required( $post ) ) {
         return '';
     }
     $editor = defined( 'REST_REQUEST' ) && REST_REQUEST;
-    if ( ! $editor && ! empty( $GLOBALS['bc_practice_updated'][ $post->ID ] ) ) {
+    if ( ! $editor && ! empty( $GLOBALS['bcgov_clarity_updated'][ $post->ID ] ) ) {
         return '';
     }
     $date = get_post_datetime( $post, 'modified' );
@@ -29,23 +29,23 @@ function bc_practice_updated_date( $post ) {
         return '';
     }
     if ( ! $editor ) {
-        $GLOBALS['bc_practice_updated'][ $post->ID ] = true;
+        $GLOBALS['bcgov_clarity_updated'][ $post->ID ] = true;
     }
     return '<time datetime="' . esc_attr( $date->format( DATE_W3C ) ) . '">' . esc_html( wp_date( get_option( 'date_format' ) ?: 'F j, Y', $date->getTimestamp() ) ) . '</time>';
 }
 
-function bc_practice_page_information( $page, $updated, $audience ) {
+function bcgov_clarity_page_information( $page, $updated, $audience ) {
     if ( ! $page || post_password_required( $page ) ) {
         return '';
     }
     $items = '';
     $editor = defined( 'REST_REQUEST' ) && REST_REQUEST;
-    if ( $audience && ( $editor || empty( $GLOBALS['bc_practice_audience'][ $page->ID ] ) ) ) {
+    if ( $audience && ( $editor || empty( $GLOBALS['bcgov_clarity_audience'][ $page->ID ] ) ) ) {
         foreach ( array( 'bc_audience' => 'Written for', 'bc_applicability' => 'Applies to' ) as $taxonomy => $label ) {
-            if ( 'bc_audience' === $taxonomy && 'bc-topic-landing' === bc_practice_page_meta( $page->ID, '_wp_page_template' ) ) {
+            if ( 'bc_audience' === $taxonomy && 'bc-topic-landing' === bcgov_clarity_page_meta( $page->ID, '_wp_page_template' ) ) {
                 continue;
             }
-            $terms = apply_filters( 'bc_practice_page_terms', get_the_terms( $page, $taxonomy ), $page, $taxonomy );
+            $terms = apply_filters( 'bcgov_clarity_page_terms', get_the_terms( $page, $taxonomy ), $page, $taxonomy );
             if ( ! $terms || is_wp_error( $terms ) ) {
                 continue;
             }
@@ -53,11 +53,11 @@ function bc_practice_page_information( $page, $updated, $audience ) {
             $items .= '<div><dt>' . esc_html( $label ) . '</dt><dd>' . implode( ', ', $names ) . '</dd></div>';
         }
         if ( $items && ! $editor ) {
-            $GLOBALS['bc_practice_audience'][ $page->ID ] = true;
+            $GLOBALS['bcgov_clarity_audience'][ $page->ID ] = true;
         }
     }
     if ( $updated ) {
-        $date = bc_practice_updated_date( $page );
+        $date = bcgov_clarity_updated_date( $page );
         if ( $date ) {
             $items .= '<div><dt>Last updated</dt><dd>' . $date . '</dd></div>';
         }
@@ -65,26 +65,26 @@ function bc_practice_page_information( $page, $updated, $audience ) {
     return $items ? '<dl class="bc-page-information">' . $items . '</dl>' : '';
 }
 
-function bc_practice_render_page_information( $attributes, $content, $block ) {
-    $html = bc_practice_page_information( bc_practice_context_page( $block ), ! empty( $attributes['showUpdated'] ), $attributes['showAudience'] ?? true );
-    return $html ? '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-information-block' ) ) . '>' . $html . '</div>' : bc_practice_empty_preview( 'Select Written for or Applies to terms in the page settings. Empty fields are omitted.' );
+function bcgov_clarity_render_page_information( $attributes, $content, $block ) {
+    $html = bcgov_clarity_page_information( bcgov_clarity_context_page( $block ), ! empty( $attributes['showUpdated'] ), $attributes['showAudience'] ?? true );
+    return $html ? '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-information-block' ) ) . '>' . $html . '</div>' : bcgov_clarity_empty_preview( 'Select Written for or Applies to terms in the page settings. Empty fields are omitted.' );
 }
 
-function bc_practice_render_page_title( $attributes, $content, $block ) {
-    $page = bc_practice_context_page( $block );
+function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
+    $page = bcgov_clarity_context_page( $block );
     if ( ! $page ) {
-        return ( is_front_page() && is_home() ) ? '<div class="bc-page-hero bc-page-title"><h1>' . esc_html( get_bloginfo( 'name' ) ) . '</h1></div>' : bc_practice_empty_preview( 'The page title, Excerpt, selected appearance and page information appear here.' );
+        return ( is_front_page() && is_home() ) ? '<div class="bc-page-hero bc-page-title"><h1>' . esc_html( get_bloginfo( 'name' ) ) . '</h1></div>' : bcgov_clarity_empty_preview( 'The page title, Excerpt, selected appearance and page information appear here.' );
     }
-    $copy = '<h1 class="wp-block-post-title">' . esc_html( bc_practice_card_title( $page ) ) . '</h1>';
+    $copy = '<h1 class="wp-block-post-title">' . esc_html( bcgov_clarity_card_title( $page ) ) . '</h1>';
     if ( ! post_password_required( $page ) && '' !== trim( $page->post_excerpt ) ) {
         $copy .= '<div class="bc-page-introduction">' . wpautop( esc_html( $page->post_excerpt ), false ) . '</div>';
     }
-    $information = bc_practice_page_information( $page, $attributes['showUpdated'] ?? true, $attributes['showAudience'] ?? true );
-    $style = bc_practice_title_style( $page->ID );
+    $information = bcgov_clarity_page_information( $page, $attributes['showUpdated'] ?? true, $attributes['showAudience'] ?? true );
+    $style = bcgov_clarity_title_style( $page->ID );
     $image = '';
     if ( 0 === strpos( $style, 'image-' ) && ! post_password_required( $page ) ) {
         $image_attributes = array( 'alt' => '', 'class' => 'bc-title-image', 'loading' => 'eager' );
-        $image = apply_filters( 'bc_practice_page_image', get_the_post_thumbnail( $page, 'large', $image_attributes ), $page, $image_attributes );
+        $image = apply_filters( 'bcgov_clarity_page_image', get_the_post_thumbnail( $page, 'large', $image_attributes ), $page, $image_attributes );
     }
     if ( 'plain' === $style || ( 0 === strpos( $style, 'image-' ) && ! $image ) ) {
         return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-title bc-page-hero' ) ) . '>' . $copy . $information . '</div>';
@@ -99,29 +99,29 @@ function bc_practice_render_page_title( $attributes, $content, $block ) {
     return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-title bc-banner-frame' ) ) . '>' . $banner . $information . '</div>';
 }
 
-function bc_practice_guide_pages( $root ) {
+function bcgov_clarity_guide_pages( $root ) {
     return get_pages( array( 'child_of' => $root, 'sort_column' => 'menu_order,post_title,ID', 'post_status' => 'publish' ) );
 }
 
-function bc_practice_render_guide_contents( $attributes, $content, $block ) {
-    $page = bc_practice_context_page( $block );
-    if ( $page && ! bc_practice_navigation_panels( $page->ID )['section'] ) { return ''; }
-    if ( $page && ( ! empty( $GLOBALS['bc_practice_automatic_cards'][ $page->ID ] ) || ! empty( $GLOBALS['bc_practice_reading_layout'][ $page->ID ] ) ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+function bcgov_clarity_render_guide_contents( $attributes, $content, $block ) {
+    $page = bcgov_clarity_context_page( $block );
+    if ( $page && ! bcgov_clarity_navigation_panels( $page->ID )['section'] ) { return ''; }
+    if ( $page && ( ! empty( $GLOBALS['bcgov_clarity_automatic_cards'][ $page->ID ] ) || ! empty( $GLOBALS['bcgov_clarity_reading_layout'][ $page->ID ] ) ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
         return '';
     }
-    $root = $page ? bc_practice_guide_root( $page->ID ) : 0;
+    $root = $page ? bcgov_clarity_guide_root( $page->ID ) : 0;
     if ( ! $root ) {
-        return bc_practice_empty_preview( 'Mark the guide’s starting page in Page presentation and navigation.' );
+        return bcgov_clarity_empty_preview( 'Mark the guide’s starting page in Page presentation and navigation.' );
     }
-    $pages = bc_practice_guide_pages( $root );
+    $pages = bcgov_clarity_guide_pages( $root );
     if ( ! $pages ) {
-        return bc_practice_empty_preview( 'Publish child pages to populate the guide contents.' );
+        return bcgov_clarity_empty_preview( 'Publish child pages to populate the guide contents.' );
     }
     $list = wp_list_pages( array( 'pages' => $pages, 'child_of' => $root, 'title_li' => '', 'echo' => false, 'current_page' => $page->ID, 'sort_column' => 'menu_order,post_title,ID' ) );
     return '<nav ' . get_block_wrapper_attributes( array( 'class' => 'bc-guide-contents' ) ) . ' aria-label="In this section"><h2>In this section</h2><ul>' . $list . '</ul></nav>';
 }
 
-function bc_practice_guide_order( $parent, $groups, &$ordered, &$seen, $depth = 0 ) {
+function bcgov_clarity_guide_order( $parent, $groups, &$ordered, &$seen, $depth = 0 ) {
     if ( $depth > 20 || empty( $groups[ $parent ] ) ) {
         return;
     }
@@ -131,23 +131,23 @@ function bc_practice_guide_order( $parent, $groups, &$ordered, &$seen, $depth = 
         }
         $seen[ $page->ID ] = true;
         $ordered[] = $page;
-        bc_practice_guide_order( $page->ID, $groups, $ordered, $seen, $depth + 1 );
+        bcgov_clarity_guide_order( $page->ID, $groups, $ordered, $seen, $depth + 1 );
     }
 }
 
-function bc_practice_render_guide_navigation( $attributes, $content, $block ) {
-    $page = bc_practice_context_page( $block );
-    $root = $page ? bc_practice_guide_root( $page->ID ) : 0;
+function bcgov_clarity_render_guide_navigation( $attributes, $content, $block ) {
+    $page = bcgov_clarity_context_page( $block );
+    $root = $page ? bcgov_clarity_guide_root( $page->ID ) : 0;
     if ( ! $root ) {
         return '';
     }
     $groups = array();
-    foreach ( bc_practice_guide_pages( $root ) as $item ) {
+    foreach ( bcgov_clarity_guide_pages( $root ) as $item ) {
         $groups[ $item->post_parent ][] = $item;
     }
     $ordered = array( get_post( $root ) );
     $seen = array( $root => true );
-    bc_practice_guide_order( $root, $groups, $ordered, $seen );
+    bcgov_clarity_guide_order( $root, $groups, $ordered, $seen );
     $position = array_search( (int) $page->ID, array_map( 'intval', wp_list_pluck( $ordered, 'ID' ) ), true );
     if ( false === $position || count( $ordered ) < 2 ) {
         return '';
@@ -160,13 +160,13 @@ function bc_practice_render_guide_navigation( $attributes, $content, $block ) {
         $target = $ordered[ $position + $offset ];
         $direction = $offset < 0 ? 'previous' : 'next';
         $arrow = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="' . ( $offset < 0 ? 'M20 12H4m6-6-6 6 6 6' : 'M4 12h16m-6-6 6 6-6 6' ) . '" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-        $links .= '<a class="bc-guide-' . $direction . '" rel="' . ( $offset < 0 ? 'prev' : 'next' ) . '" href="' . esc_url( get_permalink( $target ) ) . '"><span>' . $arrow . esc_html( $label ) . '</span><strong>' . esc_html( bc_practice_card_title( $target ) ) . '</strong></a>';
+        $links .= '<a class="bc-guide-' . $direction . '" rel="' . ( $offset < 0 ? 'prev' : 'next' ) . '" href="' . esc_url( get_permalink( $target ) ) . '"><span>' . $arrow . esc_html( $label ) . '</span><strong>' . esc_html( bcgov_clarity_card_title( $target ) ) . '</strong></a>';
     }
     return '<nav ' . get_block_wrapper_attributes( array( 'class' => 'bc-guide-navigation' ) ) . ' aria-label="Guide chapters">' . $links . '</nav>';
 }
 
-function bc_practice_render_home_content( $attributes, $content, $block ) {
-    $page = bc_practice_context_page( $block );
+function bcgov_clarity_render_home_content( $attributes, $content, $block ) {
+    $page = bcgov_clarity_context_page( $block );
     if ( $page ) {
         $parsed = parse_blocks( '<!-- wp:post-content {"className":"bc-home-content","layout":{"type":"default"}} /-->' );
         $body = new WP_Block( $parsed[0], array( 'postId' => $page->ID, 'postType' => 'page' ) );
@@ -175,19 +175,19 @@ function bc_practice_render_home_content( $attributes, $content, $block ) {
     if ( is_home() ) {
         return do_blocks( '<!-- wp:heading --><h2 class="wp-block-heading">Latest updates</h2><!-- /wp:heading --><!-- wp:query {"query":{"inherit":true}} --><div class="wp-block-query"><!-- wp:post-template --><!-- wp:post-title {"level":3,"isLink":true} /--><!-- wp:post-excerpt /--><!-- /wp:post-template --><!-- wp:query-pagination --><!-- wp:query-pagination-previous /--><!-- wp:query-pagination-numbers /--><!-- wp:query-pagination-next /--><!-- /wp:query-pagination --><!-- wp:query-no-results --><!-- wp:paragraph --><p>No updates have been published yet.</p><!-- /wp:paragraph --><!-- /wp:query-no-results --></div><!-- /wp:query -->' );
     }
-    return bc_practice_empty_preview( 'Choose a static home page under Settings → Reading. Its body content appears here.' );
+    return bcgov_clarity_empty_preview( 'Choose a static home page under Settings → Reading. Its body content appears here.' );
 }
 
 /** Related cards follow the queried page, independently of loops inside its content. */
-function bc_practice_render_related_pages() {
+function bcgov_clarity_render_related_pages() {
     if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! is_singular( 'page' ) ) {
         return '';
     }
-    $page = apply_filters( 'bc_practice_context_page', get_post( get_queried_object_id() ), null );
-    if ( ! $page || ( ! is_post_publicly_viewable( $page ) && ! apply_filters( 'bc_practice_page_preview', false, $page->ID ) ) || ! empty( $page->post_password ) || ! empty( $GLOBALS['bc_practice_related_rendered'][ $page->ID ] ) ) {
+    $page = apply_filters( 'bcgov_clarity_context_page', get_post( get_queried_object_id() ), null );
+    if ( ! $page || ( ! is_post_publicly_viewable( $page ) && ! apply_filters( 'bcgov_clarity_page_preview', false, $page->ID ) ) || ! empty( $page->post_password ) || ! empty( $GLOBALS['bcgov_clarity_related_rendered'][ $page->ID ] ) ) {
         return '';
     }
-    $ids = bc_practice_page_meta( $page->ID, '_bc_related_pages' );
+    $ids = bcgov_clarity_page_meta( $page->ID, '_bc_related_pages' );
     $ids = is_array( $ids ) ? array_values( array_diff( array_unique( array_filter( array_map( 'absint', $ids ) ) ), array( $page->ID ) ) ) : array();
     if ( ! $ids ) {
         return '';
@@ -198,7 +198,7 @@ function bc_practice_render_related_pages() {
         if ( ! is_post_publicly_viewable( $related ) ) {
             continue;
         }
-        $cards .= '<li class="bc-related-page-card"><h3><a href="' . esc_url( get_permalink( $related ) ) . '">' . esc_html( bc_practice_card_title( $related ) ) . '</a></h3>';
+        $cards .= '<li class="bc-related-page-card"><h3><a href="' . esc_url( get_permalink( $related ) ) . '">' . esc_html( bcgov_clarity_card_title( $related ) ) . '</a></h3>';
         if ( '' !== trim( $related->post_excerpt ) ) {
             $cards .= '<div class="bc-related-page-excerpt">' . wpautop( esc_html( $related->post_excerpt ) ) . '</div>';
         }
@@ -207,15 +207,15 @@ function bc_practice_render_related_pages() {
     if ( ! $cards ) {
         return '';
     }
-    $GLOBALS['bc_practice_related_rendered'][ $page->ID ] = true;
+    $GLOBALS['bcgov_clarity_related_rendered'][ $page->ID ] = true;
     $heading = wp_unique_id( 'bc-related-pages-' );
     return '<section class="bc-related-pages" aria-labelledby="' . esc_attr( $heading ) . '"><div class="bc-page-shell"><h2 id="' . esc_attr( $heading ) . '">Related pages</h2><ul class="bc-related-page-grid">' . $cards . '</ul></div></section>';
 }
 
-function bc_practice_render_footer_feedback( $attributes = array(), $content = '', $block = null ) {
-    $form = apply_filters( 'bc_practice_footer_feedback', function_exists( 'bc_pf_render_footer' ) ? bc_pf_render_footer() : '' );
+function bcgov_clarity_render_footer_feedback( $attributes = array(), $content = '', $block = null ) {
+    $form = apply_filters( 'bcgov_clarity_footer_feedback', function_exists( 'bc_pf_render_footer' ) ? bc_pf_render_footer() : '' );
     $strip = $form ? '<div class="bc-footer-feedback"><div class="bc-page-shell">' . $form . '</div></div>' : '';
-    return $strip . bc_practice_render_related_pages();
+    return $strip . bcgov_clarity_render_related_pages();
 }
 
 /** Saved footer customizations also receive the shared strip, without rewriting them. */
@@ -223,7 +223,7 @@ add_filter( 'render_block_core/template-part', function ( $html, $block ) {
     if ( 'footer' !== ( $block['attrs']['slug'] ?? '' ) && 'footer' !== ( $block['attrs']['tagName'] ?? '' ) ) {
         return $html;
     }
-    $strip = bc_practice_render_footer_feedback();
+    $strip = bcgov_clarity_render_footer_feedback();
     if ( ! $strip ) {
         return $html;
     }

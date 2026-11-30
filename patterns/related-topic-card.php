@@ -1,11 +1,11 @@
 <?php
 /**
  * Title: Related topic card
- * Slug: bc-practice/related-topic-card
- * Categories: bc-links
+ * Slug: bcgov-clarity/related-topic-card
+ * Categories: bcgov-clarity-links
  * Keywords: links, cards, popular, resources
  * Post Types: page, post
- * Description: One editable card. Add the destination link to its heading before publishing.
+ * Description: One editable card. Add the destination link to its heading before publishing. Included with this site's theme.
  * Viewport Width: 1100
  * Inserter: no
  */

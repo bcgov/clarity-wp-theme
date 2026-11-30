@@ -1,6 +1,6 @@
 # Clarity pattern catalogue
 
-Clarity: BC Public Service Web Theme, version 1.19.0. Theme patterns and custom blocks use the prefix **PSW** followed by one space. This identifies the project-developed theme; it does not designate a standard for every B.C. government website.
+Clarity: BC Public Service Web Theme, version 2.0.2. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
 
 ## Availability
 
@@ -22,94 +22,94 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Card: outlined text | An outlined text card with a neutral border, padding and the surrounding page background. Add a heading, paragraphs, lists and optional links. | — |
-| PSW Cards: icon links | A compact grid of icon link cards for common tasks and resources. | Links |
-| PSW Cards: icons and sublinks | Icon link cards with headings, descriptions and supporting links. Choose the card columns in Pattern layout. | Links |
-| PSW Cards: image links | Image link cards with editable headings and descriptions. Add an image and destination for each card. | Links, Images and introductions |
-| PSW Cards: images and sublinks | Image link cards with headings, descriptions and supporting links. Choose the card columns in Pattern layout. | Links, Images and introductions |
-| PSW Cards: text links | A group of text link cards with editable headings and descriptions. Add a destination to each heading. | Links |
-| PSW Panels: icon links | Icon link panels with headings, descriptions and a main link. Choose the panel columns in Pattern layout. | Links |
+| Outlined text card | An outlined text card with a neutral border, padding and the surrounding page background. Add a heading, paragraphs, lists and optional links. | — |
+| Cards: icon links | A compact grid of icon link cards for common tasks and resources. | Links |
+| Cards: icons and sublinks | Icon link cards with headings, descriptions and supporting links. Choose the card columns in Pattern layout. | Links |
+| Cards: image links | Image link cards with editable headings and descriptions. Add an image and destination for each card. | Links, Images and introductions |
+| Cards: images and sublinks | Image link cards with headings, descriptions and supporting links. Choose the card columns in Pattern layout. | Links, Images and introductions |
+| Cards: text links | A group of text link cards with editable headings and descriptions. Add a destination to each heading. | Links |
+| Panels: icon links | Icon link panels with headings, descriptions and a main link. Choose the panel columns in Pattern layout. | Links |
 
 ### Text and columns
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Heading and paragraph | An editable section heading and paragraph for ordinary page content. | — |
-| PSW Icon and text | A changeable decorative icon beside a heading and supporting text. | — |
-| PSW Icon summaries | Short icon-and-text summaries. Choose a list or two columns in Pattern layout. | — |
-| PSW Text columns | Editable heading-and-text summaries with two columns, three columns or fit available space. Choose columns and optional dividers in Pattern layout. | — |
+| Heading and paragraph | An editable section heading and paragraph for ordinary page content. | — |
+| Icon and text | A changeable decorative icon beside a heading and supporting text. | — |
+| Icon summaries | Short icon-and-text summaries. Choose a list or two columns in Pattern layout. | — |
+| Text columns | Editable heading-and-text summaries with two columns, three columns or fit available space. Choose columns and optional dividers in Pattern layout. | — |
 
 ### Images and introductions
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Introduction: image and text | Images beside an editable introduction. Choose a single image or overlapping images in Pattern layout. | — |
-| PSW Introduction: split text | A prominent introduction beside supporting text and an optional action. | — |
+| Introduction: image and text | Images beside an editable introduction. Choose a single image or overlapping images in Pattern layout. | — |
+| Introduction: split text | A prominent introduction beside supporting text and an optional action. | — |
 
 ### Lists and checklists
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Checklist: before you start | A preparation checklist with an editable heading and a changeable decorative icon. | — |
-| PSW Checklist: with icon | An icon, heading and introduction with a static checklist. Edit the list items using ordinary blocks. | — |
-| PSW Lists: columns | Named lists arranged in columns. Change the column count without replacing the list content. | — |
+| Checklist: before you start | A preparation checklist with an editable heading and a changeable decorative icon. | — |
+| Checklist: with icon | An icon, heading and introduction with a static checklist. Edit the list items using ordinary blocks. | — |
+| Lists: columns | Named lists arranged in columns. Change the column count without replacing the list content. | — |
 
 ### Links
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Links: compact list | A compact boxed list of resource links. Choose one or two link columns in Pattern layout. | — |
-| PSW Links: icon rows | Rows containing a decorative icon, linked heading and description. | — |
-| PSW Links: task list with introduction | Introductory text beside a list of common task links. | — |
+| Links: compact list | A compact boxed list of resource links. Choose one or two link columns in Pattern layout. | — |
+| Links: icon rows | Rows containing a decorative icon, linked heading and description. | — |
+| Links: task list with introduction | Introductory text beside a list of common task links. | — |
 
 ### Tabs and accordions
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Accordion: group | A group of collapsible panels with Expand all and Collapse all controls. | — |
-| PSW Accordion: single panel | One collapsible panel, usable on its own or inside an accordion group. | — |
-| PSW Tabs: audience guidance | Tabbed guidance for different audiences, with editable labels and ordinary content blocks. Choose underlined or framed tabs in block settings. | — |
-| PSW Tabs: resource cards | Resource cards arranged in named tabs. Edit each resource group heading to name its tab. | Cards and panels, Links |
+| Accordion: group | A group of collapsible panels with Expand all and Collapse all controls. | — |
+| Accordion: single panel | One collapsible panel, usable on its own or inside an accordion group. | — |
+| Audience tabs | Tabbed guidance for different audiences, with editable labels and ordinary content blocks. Choose underlined or framed tabs in block settings. | — |
+| Tabs: resource cards | Resource cards arranged in named tabs. Edit each resource group heading to name its tab. | Cards and panels, Links |
 
 ### Steps and processes
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Steps: cards | Boxed process steps with editable content. Choose numbers or icons in block settings. | Cards and panels |
-| PSW Steps: connected | Connected process steps with editable headings, paragraphs and lists. Choose numbers or icons in block settings. | — |
-| PSW Steps: horizontal | An ordered horizontal process that stacks in narrow spaces. Choose numbers or icons in block settings. | — |
-| PSW Steps: simple | Short ordered instructions with separators. Choose numbers or icons in block settings. | — |
+| Steps: cards | Boxed process steps with editable content. Choose numbers or icons in block settings. | Cards and panels |
+| Steps: connected | Connected process steps with editable headings, paragraphs and lists. Choose numbers or icons in block settings. | — |
+| Steps: horizontal | An ordered horizontal process that stacks in narrow spaces. Choose numbers or icons in block settings. | — |
+| Steps: simple | Short ordered instructions with separators. Choose numbers or icons in block settings. | — |
 
 ### Comparisons and tables
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Comparison cards | Two comparison cards with editable headings, paragraphs and lists. Show or hide icons in Pattern layout. | Cards and panels |
-| PSW Data table | A simple data table with a title, column headings and checks before publication. | — |
+| Comparison cards | Two comparison cards with editable headings, paragraphs and lists. Show or hide icons in Pattern layout. | Cards and panels |
+| Data table | A simple data table with a title, column headings and checks before publication. | — |
 
 ### Notices and callouts
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Callout: text only | A short inset note containing text without a heading. | — |
-| PSW Callout: with heading | An inset heading and paragraph for information that needs emphasis. | — |
-| PSW Notice: error | A static message explaining a problem and what to do next, with a decorative icon. | — |
-| PSW Notice: information | A static information message with a heading and decorative icon. | — |
-| PSW Notice: success | A static confirmation message with a heading, decorative icon and space for next steps. | — |
-| PSW Notice: warning | A static warning explaining a risk and any action needed. | — |
+| Callout: text only | A short inset note containing text without a heading. | — |
+| Callout: with heading | An inset heading and paragraph for information that needs emphasis. | — |
+| Notice: error | A static message explaining a problem and what to do next, with a decorative icon. | — |
+| Notice: information | A static information message with a heading and decorative icon. | — |
+| Notice: success | A static confirmation message with a heading, decorative icon and space for next steps. | — |
+| Notice: warning | A static warning explaining a risk and any action needed. | — |
 
 ### News and events
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Event agenda | Event sessions grouped under editable dates, with controls to add dates and sessions. | — |
-| PSW Featured update | One linked update with an optional date and a text-only, photo, solid-colour or theme-graphic appearance. | Cards and panels |
+| Event agenda | Event sessions grouped under editable dates, with controls to add dates and sessions. | — |
+| Featured update | One linked update with an optional date and a text-only, photo, solid-colour or theme-graphic appearance. | Cards and panels |
 
 ### Contact and support
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Contact and support | Contact information and supporting text with a changeable decorative icon. | — |
+| Contact and support | Contact information and supporting text with a changeable decorative icon. | — |
 
 ## Additional patterns for template development
 
@@ -119,23 +119,23 @@ These seven patterns are available in template and template-part editing. Their 
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Header with mega menu | A shared header starting layout with site identity, search and global navigation. | — |
-| PSW Mega menu | Global navigation generated from parent pages selected in block settings. | — |
+| Header with mega menu | A shared header starting layout with site identity, search and global navigation. | — |
+| Mega menu | Global navigation generated from parent pages selected in block settings. | — |
 
 ### Page and section navigation
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Page contents: inline | Automatically generated links to page headings for an inline template layout. | — |
-| PSW Page contents: sidebar | Automatically generated links to page headings for a template sidebar. | — |
-| PSW Section contents: automatic | Automatically generated section contents for a page marked as a guide overview. | — |
+| Page contents: inline | Automatically generated links to page headings for an inline template layout. | — |
+| Page contents: sidebar | Automatically generated links to page headings for a template sidebar. | — |
+| Section contents: automatic | Automatically generated section contents for a page marked as a guide overview. | — |
 
 ### Page information
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| PSW Audience information | Automatically displays the Written for and Applies to groups selected in page settings. | — |
-| PSW Last updated | Automatically displays the saved modification date. Standard content and guide templates already supply this information. | — |
+| Audience information | Automatically displays the Written for and Applies to groups selected in page settings. | — |
+| Last updated | Automatically displays the saved modification date. Standard content and guide templates already supply this information. | — |
 
 ## Navigation page starter
 
@@ -147,11 +147,11 @@ This starter is separate from the general pattern picker. The retired Home, stan
 
 ## Search and layout controls
 
-Search by the visible feature or by **PSW** or **Clarity**. Keywords include singular/plural forms and useful synonyms for card, icon, numbered, image, column, feature, callout, box and tab. A pattern can be listed in more than one relevant category.
+Search by the visible feature, such as card, tab, icon or column. Clarity remains an optional search keyword; knowing the theme name is unnecessary. Keywords include singular/plural forms and useful synonyms for card, icon, numbered, image, column, feature, callout, box and tab. A pattern can be listed in more than one relevant category.
 
-- **PSW Text columns** provides two columns, three columns or fit available space, with optional separators, through **Block > Pattern layout**
-- **PSW Comparison cards** provides one configurable comparison layout with a **Show icons** option in **Pattern layout**
-- **PSW Card: outlined text** provides a neutral bordered container with padding and a transparent background; headings, paragraphs, lists and optional links remain ordinary editable content
+- **Text columns** provides two columns, three columns or fit available space, with optional separators, through **Block > Pattern layout**
+- **Comparison cards** provides one configurable comparison layout with a **Show icons** option in **Pattern layout**
+- **Outlined text card** provides a neutral bordered container with padding and a transparent background; headings, paragraphs, lists and optional links remain ordinary editable content
 
 Column counts and icon visibility are settings within these patterns. Existing instances of the earlier summary and comparison patterns remain compatible.
 
@@ -169,78 +169,78 @@ The existing section wrappers, unboxed native Group blocks and editor root deter
 
 These identifiers remain registered. They are not general inserter choices. Their saved bodies and include targets are retained so earlier content can continue to resolve.
 
-| Registered identifier | Earlier name | Current role or replacement |
+| Registered identifier | Pattern label | Current role or replacement |
 | --- | --- | --- |
-| `bc-practice/automatic-topic-landing` | Automatic topic landing page | Compatibility alias for the Navigation page starter |
-| `bc-practice/banner-image-compact` | PSW Banner: image, compact | Retired promotional banner; page-title appearances remain separate settings |
-| `bc-practice/banner-image-tall` | PSW Banner: image, tall | Retired promotional banner; page-title appearances remain separate settings |
-| `bc-practice/banner-solid-compact` | PSW Banner: solid colour, compact | Retired promotional banner; page-title appearances remain separate settings |
-| `bc-practice/banner-solid-tall` | PSW Banner: solid colour, tall | Retired promotional banner; page-title appearances remain separate settings |
-| `bc-practice/browse-topic` | Browse this topic | Legacy generated-navigation pattern; use page navigation settings and template blocks |
-| `bc-practice/comparison-icons` | PSW Comparison: with icons | Superseded by PSW Comparison cards; use Show icons as needed |
-| `bc-practice/comparison-options` | PSW Comparison: two options | Superseded by PSW Comparison cards; use Show icons as needed |
-| `bc-practice/detailed-content` | Detailed content page | Compatibility alias for the retired standard-content starter |
-| `bc-practice/long-reference` | Long reference page | Compatibility alias for the retired guide/reference starter |
-| `bc-practice/page-guide` | PSW Page starter: guide and reference | Retired guide/reference starter; retained for earlier references |
-| `bc-practice/page-home` | PSW Page starter: home | Retired Home starter; retained for earlier references |
-| `bc-practice/page-standard` | PSW Page starter: standard content | Retired standard-content starter; retained for earlier references |
-| `bc-practice/page-topic` | PSW Navigation page starter | Setup-only Navigation page starter; available through page settings |
-| `bc-practice/practice-page` | Practice page | Compatibility alias for the retired Home starter |
-| `bc-practice/related-topic-card` | Related topic card | Legacy individual link card; PSW Cards: text links provides the current grouped pattern |
-| `bc-practice/text-summaries-two` | PSW Text summaries: two columns | Superseded by PSW Text columns; choose the column count and separators in Pattern layout |
-| `bc-practice/three-column-text` | PSW Text summaries: three columns | Superseded by PSW Text columns; choose the column count and separators in Pattern layout |
-| `bc-practice/topic-banner` | Topic banner | Legacy topic banner; no new general inserter entry |
-| `bc-practice/topic-landing` | Topic landing page | Compatibility alias for the Navigation page starter |
-| `bc-practice/topic-navigation` | Topic navigation | Legacy generated-navigation pattern; use page navigation settings and template blocks |
+| `bcgov-clarity/automatic-topic-landing` | Automatic topic landing page | Compatibility alias for the Navigation page starter |
+| `bcgov-clarity/banner-image-compact` | Banner: image, compact | Retired promotional banner; page-title appearances remain separate settings |
+| `bcgov-clarity/banner-image-tall` | Banner: image, tall | Retired promotional banner; page-title appearances remain separate settings |
+| `bcgov-clarity/banner-solid-compact` | Banner: solid colour, compact | Retired promotional banner; page-title appearances remain separate settings |
+| `bcgov-clarity/banner-solid-tall` | Banner: solid colour, tall | Retired promotional banner; page-title appearances remain separate settings |
+| `bcgov-clarity/browse-topic` | Browse this topic | Legacy generated-navigation pattern; use page navigation settings and template blocks |
+| `bcgov-clarity/comparison-icons` | Comparison: with icons | Superseded by Comparison cards; use Show icons as needed |
+| `bcgov-clarity/comparison-options` | Comparison: two options | Superseded by Comparison cards; use Show icons as needed |
+| `bcgov-clarity/detailed-content` | Detailed content page | Compatibility alias for the retired standard-content starter |
+| `bcgov-clarity/long-reference` | Long reference page | Compatibility alias for the retired guide/reference starter |
+| `bcgov-clarity/page-guide` | Page starter: guide and reference | Retired guide/reference starter; retained for earlier references |
+| `bcgov-clarity/page-home` | Page starter: home | Retired Home starter; retained for earlier references |
+| `bcgov-clarity/page-standard` | Page starter: standard content | Retired standard-content starter; retained for earlier references |
+| `bcgov-clarity/page-topic` | Navigation page starter | Setup-only Navigation page starter; available through page settings |
+| `bcgov-clarity/practice-page` | Practice page | Compatibility alias for the retired Home starter |
+| `bcgov-clarity/related-topic-card` | Related topic card | Legacy individual link card; Cards: text links provides the current grouped pattern |
+| `bcgov-clarity/text-summaries-two` | Text summaries: two columns | Superseded by Text columns; choose the column count and separators in Pattern layout |
+| `bcgov-clarity/three-column-text` | Text summaries: three columns | Superseded by Text columns; choose the column count and separators in Pattern layout |
+| `bcgov-clarity/topic-banner` | Topic banner | Legacy topic banner; no new general inserter entry |
+| `bcgov-clarity/topic-landing` | Topic landing page | Compatibility alias for the Navigation page starter |
+| `bcgov-clarity/topic-navigation` | Topic navigation | Legacy generated-navigation pattern; use page navigation settings and template blocks |
 
 ## Registered identifiers
 
-Display labels use PSW; stored identifiers retain the `bc-practice` namespace. This table provides the exact source mapping for maintenance.
+Display labels describe the component; stored identifiers retain the `bcgov-clarity` namespace. This table provides the exact source mapping for maintenance.
 
 | Pattern | Identifier | Source file |
 | --- | --- | --- |
-| PSW Accordion: group | `bc-practice/accordion-group` | `patterns/accordion-group.php` |
-| PSW Accordion: single panel | `bc-practice/accordion-item` | `patterns/accordion-item.php` |
-| PSW Audience information | `bc-practice/page-information` | `patterns/page-information.php` |
-| PSW Callout: text only | `bc-practice/callout-paragraph` | `patterns/callout-paragraph.php` |
-| PSW Callout: with heading | `bc-practice/callout-box` | `patterns/callout-box.php` |
-| PSW Card: outlined text | `bc-practice/outlined-text-card` | `patterns/outlined-text-card.php` |
-| PSW Cards: icon links | `bc-practice/quick-action-tiles` | `patterns/quick-action-tiles.php` |
-| PSW Cards: icons and sublinks | `bc-practice/navigation-icons` | `patterns/navigation-icons.php` |
-| PSW Cards: image links | `bc-practice/image-card-grid` | `patterns/image-card-grid.php` |
-| PSW Cards: images and sublinks | `bc-practice/navigation-image` | `patterns/navigation-image.php` |
-| PSW Cards: text links | `bc-practice/related-topics` | `patterns/related-topics.php` |
-| PSW Checklist: before you start | `bc-practice/before-you-start` | `patterns/before-you-start.php` |
-| PSW Checklist: with icon | `bc-practice/icon-and-checklist` | `patterns/icon-and-checklist.php` |
-| PSW Comparison cards | `bc-practice/comparison-cards` | `patterns/comparison-cards.php` |
-| PSW Contact and support | `bc-practice/contact-and-support` | `patterns/contact-and-support.php` |
-| PSW Data table | `bc-practice/reference-table` | `patterns/reference-table.php` |
-| PSW Event agenda | `bc-practice/event-agenda` | `patterns/event-agenda.php` |
-| PSW Featured update | `bc-practice/featured-update` | `patterns/featured-update.php` |
-| PSW Header with mega menu | `bc-practice/header-mega-menu` | `patterns/header-mega-menu.php` |
-| PSW Heading and paragraph | `bc-practice/heading-and-paragraph` | `patterns/heading-and-paragraph.php` |
-| PSW Icon and text | `bc-practice/icon-and-text` | `patterns/icon-and-text.php` |
-| PSW Icon summaries | `bc-practice/icon-information-list` | `patterns/icon-information-list.php` |
-| PSW Introduction: image and text | `bc-practice/image-and-text-introduction` | `patterns/image-and-text-introduction.php` |
-| PSW Introduction: split text | `bc-practice/split-introduction` | `patterns/split-introduction.php` |
-| PSW Last updated | `bc-practice/last-updated` | `patterns/last-updated.php` |
-| PSW Links: compact list | `bc-practice/quick-access-links` | `patterns/quick-access-links.php` |
-| PSW Links: icon rows | `bc-practice/icon-link-rows` | `patterns/icon-link-rows.php` |
-| PSW Links: task list with introduction | `bc-practice/task-links-panel` | `patterns/task-links-panel.php` |
-| PSW Lists: columns | `bc-practice/three-column-lists` | `patterns/three-column-lists.php` |
-| PSW Mega menu | `bc-practice/mega-menu` | `patterns/mega-menu.php` |
-| PSW Notice: error | `bc-practice/error-notice` | `patterns/error-notice.php` |
-| PSW Notice: information | `bc-practice/information-notice` | `patterns/information-notice.php` |
-| PSW Notice: success | `bc-practice/success-notice` | `patterns/success-notice.php` |
-| PSW Notice: warning | `bc-practice/warning-notice` | `patterns/warning-notice.php` |
-| PSW Page contents: inline | `bc-practice/on-this-page-inline` | `patterns/on-this-page-inline.php` |
-| PSW Page contents: sidebar | `bc-practice/on-this-page-sticky` | `patterns/on-this-page-sticky.php` |
-| PSW Panels: icon links | `bc-practice/navigation-panels` | `patterns/navigation-panels.php` |
-| PSW Section contents: automatic | `bc-practice/guide-contents` | `patterns/guide-contents.php` |
-| PSW Steps: cards | `bc-practice/numbered-step-cards` | `patterns/numbered-step-cards.php` |
-| PSW Steps: connected | `bc-practice/numbered-steps` | `patterns/numbered-steps.php` |
-| PSW Steps: horizontal | `bc-practice/icon-roadmap` | `patterns/icon-roadmap.php` |
-| PSW Steps: simple | `bc-practice/simple-steps` | `patterns/simple-steps.php` |
-| PSW Tabs: audience guidance | `bc-practice/audience-tabs` | `patterns/audience-tabs.php` |
-| PSW Tabs: resource cards | `bc-practice/tabbed-resource-cards` | `patterns/tabbed-resource-cards.php` |
-| PSW Text columns | `bc-practice/text-columns` | `patterns/text-columns.php` |
+| Accordion: group | `bcgov-clarity/accordion-group` | `patterns/accordion-group.php` |
+| Accordion: single panel | `bcgov-clarity/accordion-item` | `patterns/accordion-item.php` |
+| Audience information | `bcgov-clarity/page-information` | `patterns/page-information.php` |
+| Callout: text only | `bcgov-clarity/callout-paragraph` | `patterns/callout-paragraph.php` |
+| Callout: with heading | `bcgov-clarity/callout-box` | `patterns/callout-box.php` |
+| Outlined text card | `bcgov-clarity/outlined-text-card` | `patterns/outlined-text-card.php` |
+| Cards: icon links | `bcgov-clarity/quick-action-tiles` | `patterns/quick-action-tiles.php` |
+| Cards: icons and sublinks | `bcgov-clarity/navigation-icons` | `patterns/navigation-icons.php` |
+| Cards: image links | `bcgov-clarity/image-card-grid` | `patterns/image-card-grid.php` |
+| Cards: images and sublinks | `bcgov-clarity/navigation-image` | `patterns/navigation-image.php` |
+| Cards: text links | `bcgov-clarity/related-topics` | `patterns/related-topics.php` |
+| Checklist: before you start | `bcgov-clarity/before-you-start` | `patterns/before-you-start.php` |
+| Checklist: with icon | `bcgov-clarity/icon-and-checklist` | `patterns/icon-and-checklist.php` |
+| Comparison cards | `bcgov-clarity/comparison-cards` | `patterns/comparison-cards.php` |
+| Contact and support | `bcgov-clarity/contact-and-support` | `patterns/contact-and-support.php` |
+| Data table | `bcgov-clarity/reference-table` | `patterns/reference-table.php` |
+| Event agenda | `bcgov-clarity/event-agenda` | `patterns/event-agenda.php` |
+| Featured update | `bcgov-clarity/featured-update` | `patterns/featured-update.php` |
+| Header with mega menu | `bcgov-clarity/header-mega-menu` | `patterns/header-mega-menu.php` |
+| Heading and paragraph | `bcgov-clarity/heading-and-paragraph` | `patterns/heading-and-paragraph.php` |
+| Icon and text | `bcgov-clarity/icon-and-text` | `patterns/icon-and-text.php` |
+| Icon summaries | `bcgov-clarity/icon-information-list` | `patterns/icon-information-list.php` |
+| Introduction: image and text | `bcgov-clarity/image-and-text-introduction` | `patterns/image-and-text-introduction.php` |
+| Introduction: split text | `bcgov-clarity/split-introduction` | `patterns/split-introduction.php` |
+| Last updated | `bcgov-clarity/last-updated` | `patterns/last-updated.php` |
+| Links: compact list | `bcgov-clarity/quick-access-links` | `patterns/quick-access-links.php` |
+| Links: icon rows | `bcgov-clarity/icon-link-rows` | `patterns/icon-link-rows.php` |
+| Links: task list with introduction | `bcgov-clarity/task-links-panel` | `patterns/task-links-panel.php` |
+| Lists: columns | `bcgov-clarity/three-column-lists` | `patterns/three-column-lists.php` |
+| Mega menu | `bcgov-clarity/mega-menu` | `patterns/mega-menu.php` |
+| Notice: error | `bcgov-clarity/error-notice` | `patterns/error-notice.php` |
+| Notice: information | `bcgov-clarity/information-notice` | `patterns/information-notice.php` |
+| Notice: success | `bcgov-clarity/success-notice` | `patterns/success-notice.php` |
+| Notice: warning | `bcgov-clarity/warning-notice` | `patterns/warning-notice.php` |
+| Page contents: inline | `bcgov-clarity/on-this-page-inline` | `patterns/on-this-page-inline.php` |
+| Page contents: sidebar | `bcgov-clarity/on-this-page-sticky` | `patterns/on-this-page-sticky.php` |
+| Panels: icon links | `bcgov-clarity/navigation-panels` | `patterns/navigation-panels.php` |
+| Section contents: automatic | `bcgov-clarity/guide-contents` | `patterns/guide-contents.php` |
+| Steps: cards | `bcgov-clarity/numbered-step-cards` | `patterns/numbered-step-cards.php` |
+| Steps: connected | `bcgov-clarity/numbered-steps` | `patterns/numbered-steps.php` |
+| Steps: horizontal | `bcgov-clarity/icon-roadmap` | `patterns/icon-roadmap.php` |
+| Steps: simple | `bcgov-clarity/simple-steps` | `patterns/simple-steps.php` |
+| Audience tabs | `bcgov-clarity/audience-tabs` | `patterns/audience-tabs.php` |
+| Tabs: resource cards | `bcgov-clarity/tabbed-resource-cards` | `patterns/tabbed-resource-cards.php` |
+| Text columns | `bcgov-clarity/text-columns` | `patterns/text-columns.php` |
