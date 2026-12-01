@@ -356,6 +356,6 @@
         return function (props) {
             return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props));
         };
-    });
+    }, 99);
     window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);

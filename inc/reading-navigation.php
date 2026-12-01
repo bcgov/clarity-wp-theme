@@ -75,6 +75,8 @@ function bcgov_clarity_section_disclosure( $data ) {
 /** Title-owned controls also work in saved templates using the dynamic title. */
 function bcgov_clarity_title_navigation( $page, $layout ) {
     $empty = array( 'trigger' => '', 'panel' => '' );
+    if ( (int) $page->ID === (int) get_option( 'page_on_front' ) || bcgov_clarity_page_meta( $page->ID, '_bc_guide_start' ) ) { return $empty; }
+    if ( '' === $layout && 'bc-topic-landing' === bcgov_clarity_page_meta( $page->ID, '_wp_page_template' ) ) { $layout = 'navigation'; }
     $data = bcgov_clarity_reading_data( $page, $layout );
     if ( ! $data['section'] || ( ! bcgov_clarity_reading_is_editor() && ! empty( $GLOBALS['bcgov_clarity_section_menu'][ $page->ID ] ) ) ) { return $empty; }
     if ( ! bcgov_clarity_reading_is_editor() ) { $GLOBALS['bcgov_clarity_section_menu'][ $page->ID ] = true; }

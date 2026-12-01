@@ -17,11 +17,19 @@ On this page indexes the article's H2 headings and keeps its own desktop rail. S
 
 Guide chapters use Guide contents in the same position, with Chapter N of M when the current page is in the published sequence. The overview link and numbered chapter list use the same traversal as overview cards and Previous/Next, including nested chapters and separate-guide boundaries. Guide overviews list their chapters once and omit the duplicate dropdown, H2 contents list and Previous/Next links. The first chapter links back to the overview. The earlier overview-menu preference remains stored for compatibility but has no effect in the standard overview layout.
 
-The title renderer owns its disclosure, so saved templates containing the standard dynamic title receive the new position without a template reset. The existing Section menu block remains as an inline fallback for customized templates without that title. Without JavaScript, a native disclosure summary remains available below the divider; with JavaScript, its trigger sits beside the metadata. Escape closes the disclosure and returns focus to its trigger. Opening the list leaves the page index available.
+The title renderer owns its disclosure, so saved templates containing the dynamic title receive the new position without a template reset, including older title blocks without the layout attribute. The existing Section menu block remains as an inline fallback for customized templates without that title. Without JavaScript, a native disclosure summary remains available below the divider; with JavaScript, its trigger sits beside the metadata. Escape closes the disclosure and returns focus to its trigger. Opening the list leaves the page index available.
 
 Navigation-page blue and gold title backgrounds extend to the screen edges; the title and introduction retain the shared inner content margins. The feedback strip uses a full-width neutral background above Related pages. Body content retains its reading measure.
 
 Both Topic templates use a 52rem maximum reading width for ordinary content. Comparison groups may use a wider area when space permits. Titles and articles stay aligned at desktop sizes. Layouts stack on smaller screens. Unboxed section H2s retain their existing 2rem type and yellow accent; card and menu headings keep their component styles.
+
+## Home title and template choices
+
+The homepage title/image area spans the screen. Its content below the title retains the shared 80rem shell and responsive padding. The static homepage editor offers Page title → Presentation and Page image for image presentations. The existing featured image and `_bc_title_style` remain the page-level source.
+
+For Page title and introduction blocks without a fixed Topic or Navigation layout, the template editor also offers Presentation and a title-image picker. Use page setting inherits the page presentation; an explicit template presentation overrides it. A selected template title image overrides the page's featured image; Use page image clears that override. Missing or non-public template images fall back to the page image, and an image presentation without an available image falls back to a readable plain title. Template overrides are block attributes; they do not rewrite page metadata or existing templates.
+
+The front-page template preview uses the configured static homepage when no page context is available. Other templates keep their own context. Fixed standard Topic/Navigation title treatments retain their existing settings.
 
 ## Content and media
 

@@ -5,7 +5,7 @@ require_once get_theme_file_path( 'inc/reading-navigation.php' );
 
 function bcgov_clarity_framework_blocks() {
     return array(
-        'page-title' => array( 'title' => 'Page title and introduction', 'icon' => 'heading', 'description' => 'Current page title, explicit excerpt, appearance and page information.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => true ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
+        'page-title' => array( 'title' => 'Page title and introduction', 'icon' => 'heading', 'description' => 'Current page title, explicit excerpt, appearance and page information.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => true ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ), 'presentation' => array( 'type' => 'string', 'enum' => array( '', 'plain', 'image-compact', 'image-tall', 'solid-compact', 'solid-tall' ), 'default' => '' ), 'imageId' => array( 'type' => 'integer', 'default' => 0 ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
         'page-information' => array( 'title' => 'Page information', 'icon' => 'info', 'description' => 'Selected audience and applicability terms, with an optional saved modification date.', 'attributes' => array( 'showUpdated' => array( 'type' => 'boolean', 'default' => false ), 'showAudience' => array( 'type' => 'boolean', 'default' => true ) ) ),
         'guide-contents' => array( 'title' => 'Guide contents', 'icon' => 'editor-ol', 'description' => 'Lists published pages within the closest marked guide, in page order.' ),
         'guide-navigation' => array( 'title' => 'Previous and next chapter', 'icon' => 'leftright', 'description' => 'Previous and next pages within an explicitly marked guide.', 'attributes' => array( 'layout' => array( 'type' => 'string', 'enum' => array( '', 'topic', 'navigation' ), 'default' => '' ) ) ),
@@ -84,14 +84,26 @@ function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
     if ( $layout ) {
         return bcgov_clarity_render_layout_title( $page, $layout, $copy, $information );
     }
-    $style = bcgov_clarity_title_style( $page->ID );
+    $style = $attributes['presentation'] ?? '';
+    $style = $style && isset( bcgov_clarity_title_styles()[ $style ] ) ? $style : bcgov_clarity_title_style( $page->ID );
+    $navigation = bcgov_clarity_title_navigation( $page, '' );
+    $row = $navigation['trigger'] ? '<div class="bc-title-information-row">' . $information . $navigation['trigger'] . '</div>' : $information;
+    $title_class = $navigation['panel'] ? ' bc-title-with-navigation' : '';
     $image = '';
     if ( 0 === strpos( $style, 'image-' ) && ! post_password_required( $page ) ) {
         $image_attributes = array( 'alt' => '', 'class' => 'bc-title-image', 'loading' => 'eager' );
-        $image = apply_filters( 'bcgov_clarity_page_image', get_the_post_thumbnail( $page, 'large', $image_attributes ), $page, $image_attributes );
+        $image_size = (int) $page->ID === (int) get_option( 'page_on_front' ) ? 'full' : 'large';
+        $image_id = absint( $attributes['imageId'] ?? 0 );
+        $attachment = $image_id ? get_post( $image_id ) : null;
+        // Template images are public attachments; never expose private media here.
+        if ( $attachment && 'attachment' === $attachment->post_type && wp_attachment_is_image( $image_id ) && is_post_publicly_viewable( $attachment ) ) {
+            $image = wp_get_attachment_image( $image_id, $image_size, false, $image_attributes );
+        } else {
+            $image = apply_filters( 'bcgov_clarity_page_image', get_the_post_thumbnail( $page, $image_size, $image_attributes ), $page, $image_attributes );
+        }
     }
     if ( 'plain' === $style || ( 0 === strpos( $style, 'image-' ) && ! $image ) ) {
-        return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-title bc-page-hero' ) ) . '>' . $copy . $information . '</div>';
+        return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-title bc-page-hero' . $title_class ) ) . '>' . ( $navigation['panel'] ? '<div class="bc-layout-title-header">' . $copy . $row . '</div>' . $navigation['panel'] : $copy . $information ) . '</div>';
     }
     if ( 'image-compact' === $style ) {
         $banner = '<div class="bc-banner bc-banner-image-compact"><div class="bc-banner-copy">' . $copy . '</div><figure class="bc-banner-media">' . $image . '</figure></div>';
@@ -100,7 +112,7 @@ function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
     } else {
         $banner = '<div class="bc-banner bc-banner-solid ' . ( 'solid-tall' === $style ? 'bc-banner-tall' : 'bc-banner-compact' ) . '"><div class="bc-banner-copy">' . $copy . '</div></div>';
     }
-    return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-title bc-banner-frame' ) ) . '>' . $banner . $information . '</div>';
+    return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-page-title bc-banner-frame' . $title_class ) ) . '>' . ( $navigation['panel'] ? '<div class="bc-layout-title-header">' . $banner . $row . '</div>' . $navigation['panel'] : $banner . $information ) . '</div>';
 }
 
 function bcgov_clarity_guide_pages( $root ) {

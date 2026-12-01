@@ -1,3 +1,13 @@
+# Clarity 2.14.1 release notes
+
+## Saved titles and home-page editing
+
+- Add the title-area Section pages and Guide contents controls to earlier saved Page title blocks without a layout attribute, while keeping their selected title presentation. Respect the existing navigation switch and avoid duplicate page-end menus.
+- Extend the homepage title/image area to the screen edges and keep the editable home content within the shared content margins.
+- Restore Page title presentation and Page image controls when editing the static homepage. Add optional presentation and image choices directly to the Page title and introduction block for templates without a fixed standard title treatment. Use page setting inherits the page's existing choices; template choices override them. Existing defaults and saved page values are retained.
+- Preview the configured static homepage when editing its front-page template without a page context. Other templates retain their own context.
+- Place Select entire pattern after the existing content and layout controls in the Block sidebar.
+
 # Clarity 2.14.0 release notes
 
 ## Page navigation and template bands

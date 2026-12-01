@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.14.0
+Version 2.14.1
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -27,9 +27,11 @@ Position in this section offers First in this section or After another page. The
 
 Top-level Navigation pages have no reading-menu controls. Subsection Navigation pages can enable Show section pages; their headings are not indexed. Topic pages can show an H2 contents list and optional Section pages. Section pages and automatic Guide contents sit beside page information above the title divider; their lists expand below it. On this page stays in its own rail. Guide overviews list chapters once, without a duplicate menu. Guide chapters receive Guide contents, a chapter count and Previous/Next automatically.
 
-Navigation-page title backgrounds and the feedback background span the screen, with their text aligned to the shared content margins. Article reading widths remain constrained.
+Navigation-page title backgrounds, the homepage title/image area and the feedback background span the screen, with their text aligned to the shared content margins. Article reading widths remain constrained.
 
-Component settings in the selected block toolbar selects the nearest theme component that owns its layout controls and opens the Block sidebar. Select entire pattern in the sidebar selects its enclosing pattern, including the heading. Ordinary text outside theme components keeps its usual controls.
+On the static homepage, Page title → Presentation and Page image control the title area. In the Home template, select Page title and introduction to inherit those page choices or choose a template presentation and title image.
+
+Component settings in the selected block toolbar selects the nearest theme component that owns its layout controls and opens the Block sidebar. Select entire pattern follows the layout controls in the sidebar and selects its enclosing pattern, including the heading. Ordinary text outside theme components keeps its usual controls.
 
 Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
 
