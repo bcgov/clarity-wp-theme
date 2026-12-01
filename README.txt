@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.11.0
+Version 2.13.2
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,7 +19,7 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Authors who can edit the page also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional.
 
 Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 

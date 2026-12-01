@@ -1,3 +1,42 @@
+# Clarity 2.13.2 release notes
+
+## Content sections accordions
+
+- Give the Accordion presentation the shared Details styling class used by the existing theme accordion pattern. Summary typography, borders, spacing and open content now use the same rules.
+- Keep the Content sections registration, saved content, anchors, icons, open state and layout switching unchanged. Existing saved Content sections receive the rendering fix without reinsertion. Tabs and Icon summaries are unaffected.
+
+# Clarity 2.13.1 release notes
+
+## Editor refinements
+
+- Label the general Written for audience as Everyone in Related pages cards. Other audience and applicability labels keep their existing wording.
+- Remove Theme graphic from Featured update's Visual and unavailable-photo choices. Earlier saved graphic values render as the shared document icon; no content migration is required. Icon, Photo, Solid colour and Text only remain available. An unavailable photo can use Icon or Solid colour.
+- Reserve space for the native table toolbar below the editor's required table-title field. The title still updates the existing caption; public table markup and publication checks are unchanged.
+
+# Clarity 2.13.0 release notes
+
+## Page block-access trial
+
+- Curate known core and theme insertion choices in ordinary Pages editing. Keep paragraphs, headings, lists, quotes, media, buttons, Groups/Rows/Stacks/Grids, Columns, separators, search, embeds and the theme's content components.
+- Keep the underlying Table and Details registrations; make Data table and styled Accordion panel their default inserter choices. Component icons and Accordion controls are contextual children. Retain Cover for the existing image-banner pattern.
+- Hide native Accordion, Tabs and Icon duplicates, decorative/unused blocks, blog widgets, discussion blocks and template-only blocks from new page insertion. Existing saved blocks keep their registrations and rendering.
+- Offer Custom HTML, Shortcode, Code, Preformatted, Math and Classic Block to users with manage_options by default. The technical-blocks filter can use a dedicated capability; no role capabilities change.
+- Reduce ordinary authors' provider tiles to YouTube, Vimeo and WordPress plus the generic Embed block. This is inserter curation, not a provider-security policy; pasted URLs still use WordPress embedding rules.
+- Keep the Site Editor and non-page editing contexts unchanged. Preserve stricter existing allowed-block lists and unrelated plugin namespaces. The block-access-enabled filter provides a developer opt-out.
+
+# Clarity 2.12.0 release notes
+
+## Maintenance and content layouts
+
+- Show site-menu visibility to authors who can edit the current page, in Page setup and guided creation. Retain the existing server-side page-edit permission.
+- Include Written for terms, including Everyone, and separately labelled Applies to terms below Related pages excerpts. Retain the current card sizing, selection order and publication exclusions.
+- Allow comparison groups a wider Topic content area while keeping other direct content and patterns at the reading measure. Three comparisons still require 58rem; smaller areas wrap to two or one columns.
+- Add Content sections with Accordion, Tabs and Icon summaries presentations. Supported theme Accordion groups, Resource tabs, Audience tabs and Icon summaries can be converted explicitly through Display as. Keep nested content blocks, order, links, anchors and chosen icons; changing presentation afterwards updates one parent attribute. No saved pages are migrated automatically.
+- Keep conversion unavailable for unrecognized or interleaved structures and locked items. Native Undo applies to the explicit replacement action. All section bodies remain visible while editing; preview the page to test tabs or disclosure behaviour.
+- Add a selectable shared icon to Featured update. New pattern and inserter previews use a document icon on blue. Existing text-only, graphic, solid-colour and photo choices retain their behaviour.
+- Show the required Data table title in the editing canvas, using the existing caption attribute and publishing checks.
+- Separate editor interface CSS from canvas CSS to remove the theme's compatibility iframe-loading warning. No change to the separate core/global-styles warning is claimed.
+
 # Clarity 2.11.0 release notes
 
 ## Cards and step markers

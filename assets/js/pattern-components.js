@@ -15,18 +15,21 @@
 
     function Featured(props) {
         var a = props.attributes, preview = tools.usePreview(), media = wp.data.useSelect(function (select) { return a.imageId ? select('core').getMedia(a.imageId) : null; }, [a.imageId]);
-        var picture = media && media.source_url, visual = a.visual === 'photo' && picture ? 'photo' : (a.visual === 'photo' ? a.fallback : a.visual);
-        var image = visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : visual === 'graphic' ? el('img', { src: window.bcgovClarityPatternAssets.graphic, alt: '' }) : null;
+        var selectedVisual = a.visual === 'graphic' ? 'icon' : a.visual, fallback = a.fallback === 'graphic' ? 'icon' : a.fallback;
+        var picture = media && media.source_url, visual = selectedVisual === 'photo' && picture ? 'photo' : (selectedVisual === 'photo' ? fallback : selectedVisual);
+        var chosenIcon = (window.bcgovClarityIconOptions || []).find(function (option) { return option.value === a.icon; });
+        var image = visual === 'icon' ? el(tools.IconGraphic, { icon: chosenIcon, size: 96 }) : visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : null;
         var blockProps = be.useBlockProps({ className: 'bc-featured-update' });
         return el(wp.element.Fragment, {}, !preview && el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Featured update' },
             el(tools.HeadingLevelControl, { value: a.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }),
             el(wp.components.TextControl, { label: 'Link destination', type: 'url', value: a.url, onChange: function (value) { props.setAttributes({ url: value }); }, help: 'The title becomes the link. Add a complete web address or a site-relative address.' }),
-            el(wp.components.SelectControl, { label: 'Visual', value: a.visual, options: [{ label: 'Text only', value: 'none' }, { label: 'Photo', value: 'photo' }, { label: 'Solid colour', value: 'solid' }, { label: 'Theme graphic', value: 'graphic' }], onChange: function (value) { props.setAttributes({ visual: value }); } }),
+            el(wp.components.SelectControl, { label: 'Visual', value: selectedVisual, options: [{ label: 'Icon', value: 'icon' }, { label: 'Text only', value: 'none' }, { label: 'Photo', value: 'photo' }, { label: 'Solid colour', value: 'solid' }], onChange: function (value) { props.setAttributes({ visual: value }); } }),
+            (selectedVisual === 'icon' || (selectedVisual === 'photo' && fallback === 'icon')) && el(tools.IconPicker, { value: a.icon, options: window.bcgovClarityIconOptions || [], onChange: function (value) { props.setAttributes({ icon: value }); } }),
             a.visual === 'photo' && el(wp.element.Fragment, {},
                 el(be.MediaUploadCheck, {}, el(be.MediaUpload, { allowedTypes: ['image'], value: a.imageId, onSelect: function (value) { props.setAttributes({ imageId: value.id, imageAlt: value.alt || '' }); }, render: function (open) { return el(wp.components.Button, { variant: 'secondary', onClick: open.open }, a.imageId ? 'Replace image' : 'Choose image'); } })),
                 a.imageId > 0 && el(wp.components.Button, { variant: 'tertiary', onClick: function () { props.setAttributes({ imageId: 0 }); } }, 'Remove image'),
                 el(wp.components.TextControl, { label: 'Image alt text', value: a.imageAlt, onChange: function (value) { props.setAttributes({ imageAlt: value }); }, help: 'Describe information the image adds. Leave blank for a decorative image.' }),
-                el(wp.components.SelectControl, { label: 'When the photo is unavailable', value: a.fallback, options: [{ label: 'Theme graphic', value: 'graphic' }, { label: 'Solid colour', value: 'solid' }], onChange: function (value) { props.setAttributes({ fallback: value }); } })
+                el(wp.components.SelectControl, { label: 'When the photo is unavailable', value: fallback, options: [{ label: 'Icon', value: 'icon' }, { label: 'Solid colour', value: 'solid' }], onChange: function (value) { props.setAttributes({ fallback: value }); } })
             ),
             el(wp.components.ToggleControl, { label: 'Show date', checked: a.showDate, onChange: function (value) { props.setAttributes({ showDate: value }); }, help: 'Enter a relevant date in the card. No author name is displayed.' })
         )), el('div', blockProps,
@@ -39,8 +42,9 @@
         ));
     }
     wp.blocks.registerBlockType('bcgov-clarity/featured-update', {
-        apiVersion: 3, title: 'Featured update', category: 'bcgov-clarity-components', icon: 'megaphone', description: "One linked update with text only, a photo, solid colour or theme graphic. Included with this site's theme.",
-        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic'], default: 'graphic' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
+        apiVersion: 3, title: 'Featured update', category: 'bcgov-clarity-components', icon: 'megaphone', description: "One linked update with an icon, photo, colour block or text. Included with this site's theme.",
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic', 'icon'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic', 'icon'], default: 'graphic' }, icon: { type: 'string', default: 'document' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
+        example: { attributes: { title: 'New resources to help you get started', description: 'Find practical tools and guidance for your next task.', visual: 'icon', icon: 'document' } },
         supports: { html: false, anchor: true }, edit: Featured, save: function () { return null; }
     });
     wp.blocks.registerBlockType('bcgov-clarity/agenda', {
@@ -158,7 +162,6 @@
         }
         var errors = managed ? tableIssues(a) : [], panel = el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Table headings', initialOpen: true },
             managed ? el(wp.element.Fragment, {},
-                el(wp.components.TextControl, { label: 'Table title (required)', value: plainText(a.caption), onChange: function (value) { props.setAttributes({ caption: escaped(value) }); }, help: 'Describe the table. It will be displayed as its caption.' }),
                 el(wp.components.ToggleControl, { label: 'First column contains row headings', checked: has(a, 'bc-data-table-row-headers'), onChange: function (value) { var next = Object.assign({}, a, { className: classes(a, ['bc-data-table-row-headers'], value ? ['bc-data-table-row-headers'] : []) }); props.setAttributes(Object.assign({ className: next.className }, normalizeTable(next))); } }),
                 (!a.head || !a.head.length) && el(wp.components.Button, { variant: 'secondary', onClick: function () { var width = a.body && a.body[0] ? a.body[0].cells.length : 2; change({ head: [{ cells: Array.from({ length: width }, function () { return { content: '', tag: 'th', scope: 'col' }; }) }] }); } }, 'Add heading row'),
                 el('p', {}, 'Column headings stay enabled. Use the table toolbar to add or remove rows and columns. Drafts can be saved while you work.'),
@@ -166,7 +169,7 @@
                 message && el(wp.components.Notice, { status: 'info', isDismissible: true, onRemove: function () { setMessage(''); } }, message)
             ) : el(wp.element.Fragment, {}, el('p', {}, 'This table uses the standard WordPress editor. Check its headings and caption before publishing.'), el(wp.components.Button, { variant: 'secondary', onClick: function () { var next = Object.assign({}, a, { className: classes(a, [], ['bc-data-table']) }); var rows = normalizeTable(next); if (!rows.head.length) { var width = rows.body[0] ? rows.body[0].cells.length : 2; rows.head = [{ cells: Array.from({ length: width }, function () { return { content: '', tag: 'th', scope: 'col' }; }) }]; } props.setAttributes(Object.assign({ className: next.className, metadata: Object.assign({}, a.metadata || {}, { name: 'Data table', bcDataTable: true }) }, rows)); } }, 'Use Data table checks'), el('p', {}, 'Adds a heading row if needed and keeps all existing data. A title and headings are required before publication.'))
         ));
-        return el(wp.element.Fragment, {}, el(props.original, Object.assign({}, props, { setAttributes: change })), props.isSelected && panel);
+        return el(wp.element.Fragment, {}, managed && (props.isSelected || !text(a.caption)) && el('div', { className: 'bc-editor-table-title' }, el(wp.components.TextControl, { label: 'Table title (required)', value: plainText(a.caption), onChange: function (value) { change({ caption: escaped(value) }); } })), el(props.original, Object.assign({}, props, { setAttributes: change })), props.isSelected && panel);
     }
     wp.hooks.addFilter('editor.BlockEdit', 'bcgov-clarity/pattern-families', function (BlockEdit) {
         return function (props) {
@@ -176,6 +179,7 @@
         };
     });
     wp.domReady(function () {
+        wp.blocks.registerBlockVariation('bcgov-clarity/featured-update', { name: 'bcgov-clarity-featured-icon', title: 'Featured update', isDefault: true, attributes: { visual: 'icon', icon: 'document' }, scope: ['inserter'] });
         wp.blocks.registerBlockVariation('core/table', { name: 'bcgov-clarity-data-table', title: 'Data table', description: "A simple data table with required headings, a title and publication checks. Included with this site's theme.", attributes: { metadata: { name: 'Data table', bcDataTable: true }, className: 'bc-reference-table bc-data-table', hasFixedLayout: false, caption: '', head: [{ cells: [{ content: '', tag: 'th', scope: 'col' }, { content: '', tag: 'th', scope: 'col' }] }], body: [{ cells: [{ content: '', tag: 'td' }, { content: '', tag: 'td' }] }] }, isActive: function (a) { return has(a, 'bc-data-table'); }, scope: ['inserter'] });
     });
 })(window.wp);

@@ -54,14 +54,15 @@ add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
     wp_register_script( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/js/pattern-components.js' ), array( 'bcgov-clarity-component-blocks', 'wp-dom-ready', 'wp-rich-text' ), $version, true );
     register_block_type( 'bcgov-clarity/featured-update', array(
-        'description' => __( 'One linked update with text only, a photo, solid colour or theme graphic. Included with this site\'s theme.', 'bcgov-clarity' ),
+        'description' => __( 'One linked update with an icon, photo, colour block or text. Included with this site\'s theme.', 'bcgov-clarity' ),
         'api_version' => 3, 'title' => 'Featured update', 'category' => 'bcgov-clarity-components', 'icon' => 'megaphone',
         'attributes' => array(
             'headingLevel' => bcgov_clarity_heading_level_attribute(),
             'title' => array( 'type' => 'string', 'default' => '' ), 'description' => array( 'type' => 'string', 'default' => '' ),
             'url' => array( 'type' => 'string', 'default' => '' ), 'date' => array( 'type' => 'string', 'default' => '' ),
-            'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'graphic' ), 'default' => 'none' ),
-            'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'graphic' ), 'default' => 'graphic' ),
+            'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'graphic', 'icon' ), 'default' => 'none' ),
+            'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'graphic', 'icon' ), 'default' => 'graphic' ),
+            'icon' => array( 'type' => 'string', 'default' => 'document', 'enum' => array_keys( bcgov_clarity_component_icons() ) ),
             'imageId' => array( 'type' => 'number', 'default' => 0 ), 'imageAlt' => array( 'type' => 'string', 'default' => '' ),
         ),
         'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-pattern-components',
@@ -82,7 +83,6 @@ add_action( 'init', function () {
 } );
 add_action( 'enqueue_block_editor_assets', function () {
     wp_enqueue_script( 'bcgov-clarity-pattern-components' );
-    wp_add_inline_script( 'bcgov-clarity-pattern-components', 'window.bcgovClarityPatternAssets = ' . wp_json_encode( array( 'graphic' => get_theme_file_uri( 'assets/images/update-graphic.svg' ) ) ) . ';', 'before' );
 } );
 add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/css/pattern-components.css' ), array( 'bcgov-clarity-framework' ), wp_get_theme()->get( 'Version' ) );
@@ -91,12 +91,15 @@ add_action( 'enqueue_block_assets', function () {
 function bcgov_clarity_render_featured_update( $a ) {
     $heading_level = in_array( $a['headingLevel'] ?? 3, array( 2, 3, 4, 5, 6 ), true ) ? ( $a['headingLevel'] ?? 3 ) : 3;
     $visual = $a['visual'] ?? 'none'; $media = '';
+    // Retain earlier saved values while replacing the retired graphic with its icon equivalent.
+    if ( 'graphic' === $visual ) { $visual = 'icon'; }
     if ( 'photo' === $visual && ! empty( $a['imageId'] ) && wp_attachment_is_image( $a['imageId'] ) ) {
         $media = wp_get_attachment_image( $a['imageId'], 'large', false, array( 'alt' => $a['imageAlt'] ?? '', 'class' => 'bc-featured-photo' ) );
     }
     if ( ! $media && 'none' !== $visual ) {
         $visual = 'photo' === $visual ? ( $a['fallback'] ?? 'graphic' ) : $visual;
-        if ( 'graphic' === $visual ) { $media = '<img src="' . esc_url( get_theme_file_uri( 'assets/images/update-graphic.svg' ) ) . '" alt="" loading="lazy" />'; }
+        if ( 'graphic' === $visual ) { $visual = 'icon'; }
+        if ( 'icon' === $visual ) { $media = bcgov_clarity_component_svg( $a['icon'] ?? 'document' ); }
     }
     $title = esc_html( html_entity_decode( wp_strip_all_tags( $a['title'] ?? '' ), ENT_QUOTES, 'UTF-8' ) ); $url = esc_url( $a['url'] ?? '' );
     if ( $url ) { $title = '<a href="' . $url . '">' . $title . '</a>'; }

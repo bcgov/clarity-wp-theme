@@ -209,18 +209,17 @@ function bcgov_clarity_render_related_pages() {
         if ( '' !== trim( $related->post_excerpt ) ) {
             $cards .= '<div class="bc-related-page-excerpt">' . wpautop( esc_html( $related->post_excerpt ) ) . '</div>';
         }
-        $audiences = wp_get_post_terms( $related->ID, 'bc_audience' );
         $tags = '';
-        if ( ! is_wp_error( $audiences ) ) {
-            $labels = array( 'employees' => __( 'For employees', 'bcgov-clarity' ), 'supervisors' => __( 'For supervisors', 'bcgov-clarity' ) );
-            foreach ( $audiences as $audience ) {
-                if ( in_array( $audience->slug, array( 'everyone', 'all', 'all-audiences' ), true ) || in_array( strtolower( trim( $audience->name ) ), array( 'everyone', 'all', 'all audiences' ), true ) ) { continue; }
-                /* Preserve proper names and acronyms in site-managed audience terms. */
-                $label = $labels[ $audience->slug ] ?? sprintf( __( 'For %s', 'bcgov-clarity' ), $audience->name );
-                $tags .= '<span class="bc-related-page-audience">' . esc_html( $label ) . '</span>';
+        foreach ( array( 'bc_audience' => __( 'Written for', 'bcgov-clarity' ), 'bc_applicability' => __( 'Applies to', 'bcgov-clarity' ) ) as $taxonomy => $group_label ) {
+            $terms = apply_filters( 'bcgov_clarity_page_terms', get_the_terms( $related, $taxonomy ), $related, $taxonomy );
+            if ( ! $terms || is_wp_error( $terms ) ) { continue; }
+            $labels = array( 'employees' => __( 'For employees', 'bcgov-clarity' ), 'supervisors' => __( 'For supervisors', 'bcgov-clarity' ), 'everyone' => __( 'Everyone', 'bcgov-clarity' ), 'all' => __( 'Everyone', 'bcgov-clarity' ), 'all-audiences' => __( 'Everyone', 'bcgov-clarity' ) );
+            foreach ( $terms as $term ) {
+                $label = 'bc_audience' === $taxonomy ? ( $labels[ $term->slug ] ?? sprintf( __( 'For %s', 'bcgov-clarity' ), $term->name ) ) : sprintf( __( 'Applies to: %s', 'bcgov-clarity' ), $term->name );
+                $tags .= '<span class="bc-related-page-audience" data-taxonomy="' . esc_attr( $taxonomy ) . '">' . esc_html( $label ) . '</span>';
             }
         }
-        if ( $tags ) { $cards .= '<div class="bc-related-page-audiences" aria-label="' . esc_attr__( 'Written for', 'bcgov-clarity' ) . '">' . $tags . '</div>'; }
+        if ( $tags ) { $cards .= '<div class="bc-related-page-audiences" aria-label="' . esc_attr__( 'Audience and applicability', 'bcgov-clarity' ) . '">' . $tags . '</div>'; }
         $cards .= '</li>';
     }
     if ( ! $cards ) {
