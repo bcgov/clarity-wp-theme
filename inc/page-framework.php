@@ -213,7 +213,7 @@ function bcgov_clarity_render_related_pages() {
         foreach ( array( 'bc_audience' => __( 'Written for', 'bcgov-clarity' ), 'bc_applicability' => __( 'Applies to', 'bcgov-clarity' ) ) as $taxonomy => $group_label ) {
             $terms = apply_filters( 'bcgov_clarity_page_terms', get_the_terms( $related, $taxonomy ), $related, $taxonomy );
             if ( ! $terms || is_wp_error( $terms ) ) { continue; }
-            $labels = array( 'employees' => __( 'For employees', 'bcgov-clarity' ), 'supervisors' => __( 'For supervisors', 'bcgov-clarity' ), 'everyone' => __( 'For everyone', 'bcgov-clarity' ), 'all' => __( 'For everyone', 'bcgov-clarity' ), 'all-audiences' => __( 'For everyone', 'bcgov-clarity' ) );
+            $labels = array( 'employees' => __( 'For employees', 'bcgov-clarity' ), 'supervisors' => __( 'For supervisors', 'bcgov-clarity' ), 'everyone' => __( 'Everyone', 'bcgov-clarity' ), 'all' => __( 'Everyone', 'bcgov-clarity' ), 'all-audiences' => __( 'Everyone', 'bcgov-clarity' ) );
             foreach ( $terms as $term ) {
                 $label = 'bc_audience' === $taxonomy ? ( $labels[ $term->slug ] ?? sprintf( __( 'For %s', 'bcgov-clarity' ), $term->name ) ) : sprintf( __( 'Applies to: %s', 'bcgov-clarity' ), $term->name );
                 $tags .= '<span class="bc-related-page-audience" data-taxonomy="' . esc_attr( $taxonomy ) . '">' . esc_html( $label ) . '</span>';

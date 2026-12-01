@@ -45,7 +45,7 @@ Starter wording and initial item counts affect new insertions. Existing inserted
 
 ## Related pages
 
-Selected Related pages follow the feedback area and precede site information. They remain available when feedback is off. Each destination supplies its current title, explicit short introduction/excerpt and Written for audience terms. Everyone and other Written for terms are included. Applies to terms appear separately with an Applies to prefix.
+Selected Related pages follow the feedback area and precede site information. They remain available when feedback is off. Each destination supplies its current title, explicit short introduction/excerpt and Written for audience terms. Everyone appears without a For prefix; other Written for terms retain their audience labels. Applies to terms appear separately with an Applies to prefix.
 
 Audience tags follow the excerpt and align at the bottom. Cards share the height needed by the longest content; their text remains complete. Keep introductions concise. The existing picker, saved order and visibility exclusions are retained. A title provides one native link, with surrounding card space included in its target; descriptions and audience text remain selectable.
 
@@ -68,6 +68,6 @@ Select the whole Accordion group, Resource tabs, Audience tabs or Icon summaries
 
 The first conversion creates Content sections and Content section blocks; it retains the original nested content. Later switches change presentation only. Original tab and section anchors, nested anchors, icon choices, item order and accordion open state are retained when present. A source without an icon receives Information. Unrecognized item structures, interleaved content and locked source items are not offered for conversion. Synced content and other nested blocks remain nested; the conversion does not expand them. Use native Undo to reverse the initial conversion before saving. Existing content is not converted automatically.
 
-New Featured updates start with Icon. Choose the shared icon in Featured update settings, or choose Solid colour, Photo, Theme graphic or Text only. Older updates retain their saved presentation, including text-only blocks whose visual attribute was omitted.
+New Featured updates start with Icon. Choose the shared icon in Featured update settings, or choose Solid colour, Photo or Text only. Earlier Theme graphic values now use the document icon, including unavailable-photo fallbacks. Text-only blocks whose visual attribute was omitted remain text-only.
 
 Comparison groups may use a wider Topic layout where there is sufficient space. Other direct body content keeps its usual reading width; comparison cards wrap in smaller spaces. Check pages with and without the section navigator at desktop and mobile widths.

@@ -61,7 +61,7 @@ add_action( 'init', function () {
             'title' => array( 'type' => 'string', 'default' => '' ), 'description' => array( 'type' => 'string', 'default' => '' ),
             'url' => array( 'type' => 'string', 'default' => '' ), 'date' => array( 'type' => 'string', 'default' => '' ),
             'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'graphic', 'icon' ), 'default' => 'none' ),
-            'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'graphic' ), 'default' => 'graphic' ),
+            'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'graphic', 'icon' ), 'default' => 'graphic' ),
             'icon' => array( 'type' => 'string', 'default' => 'document', 'enum' => array_keys( bcgov_clarity_component_icons() ) ),
             'imageId' => array( 'type' => 'number', 'default' => 0 ), 'imageAlt' => array( 'type' => 'string', 'default' => '' ),
         ),
@@ -83,7 +83,6 @@ add_action( 'init', function () {
 } );
 add_action( 'enqueue_block_editor_assets', function () {
     wp_enqueue_script( 'bcgov-clarity-pattern-components' );
-    wp_add_inline_script( 'bcgov-clarity-pattern-components', 'window.bcgovClarityPatternAssets = ' . wp_json_encode( array( 'graphic' => get_theme_file_uri( 'assets/images/update-graphic.svg' ) ) ) . ';', 'before' );
 } );
 add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/css/pattern-components.css' ), array( 'bcgov-clarity-framework' ), wp_get_theme()->get( 'Version' ) );
@@ -92,13 +91,15 @@ add_action( 'enqueue_block_assets', function () {
 function bcgov_clarity_render_featured_update( $a ) {
     $heading_level = in_array( $a['headingLevel'] ?? 3, array( 2, 3, 4, 5, 6 ), true ) ? ( $a['headingLevel'] ?? 3 ) : 3;
     $visual = $a['visual'] ?? 'none'; $media = '';
+    // Retain earlier saved values while replacing the retired graphic with its icon equivalent.
+    if ( 'graphic' === $visual ) { $visual = 'icon'; }
     if ( 'photo' === $visual && ! empty( $a['imageId'] ) && wp_attachment_is_image( $a['imageId'] ) ) {
         $media = wp_get_attachment_image( $a['imageId'], 'large', false, array( 'alt' => $a['imageAlt'] ?? '', 'class' => 'bc-featured-photo' ) );
     }
     if ( ! $media && 'none' !== $visual ) {
         $visual = 'photo' === $visual ? ( $a['fallback'] ?? 'graphic' ) : $visual;
+        if ( 'graphic' === $visual ) { $visual = 'icon'; }
         if ( 'icon' === $visual ) { $media = bcgov_clarity_component_svg( $a['icon'] ?? 'document' ); }
-        if ( 'graphic' === $visual ) { $media = '<img src="' . esc_url( get_theme_file_uri( 'assets/images/update-graphic.svg' ) ) . '" alt="" loading="lazy" />'; }
     }
     $title = esc_html( html_entity_decode( wp_strip_all_tags( $a['title'] ?? '' ), ENT_QUOTES, 'UTF-8' ) ); $url = esc_url( $a['url'] ?? '' );
     if ( $url ) { $title = '<a href="' . $url . '">' . $title . '</a>'; }

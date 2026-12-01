@@ -1,3 +1,18 @@
+# Clarity 2.13.2 release notes
+
+## Content sections accordions
+
+- Give the Accordion presentation the shared Details styling class used by the existing theme accordion pattern. Summary typography, borders, spacing and open content now use the same rules.
+- Keep the Content sections registration, saved content, anchors, icons, open state and layout switching unchanged. Existing saved Content sections receive the rendering fix without reinsertion. Tabs and Icon summaries are unaffected.
+
+# Clarity 2.13.1 release notes
+
+## Editor refinements
+
+- Label the general Written for audience as Everyone in Related pages cards. Other audience and applicability labels keep their existing wording.
+- Remove Theme graphic from Featured update's Visual and unavailable-photo choices. Earlier saved graphic values render as the shared document icon; no content migration is required. Icon, Photo, Solid colour and Text only remain available. An unavailable photo can use Icon or Solid colour.
+- Reserve space for the native table toolbar below the editor's required table-title field. The title still updates the existing caption; public table markup and publication checks are unchanged.
+
 # Clarity 2.13.0 release notes
 
 ## Page block-access trial

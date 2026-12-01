@@ -15,20 +15,21 @@
 
     function Featured(props) {
         var a = props.attributes, preview = tools.usePreview(), media = wp.data.useSelect(function (select) { return a.imageId ? select('core').getMedia(a.imageId) : null; }, [a.imageId]);
-        var picture = media && media.source_url, visual = a.visual === 'photo' && picture ? 'photo' : (a.visual === 'photo' ? a.fallback : a.visual);
+        var selectedVisual = a.visual === 'graphic' ? 'icon' : a.visual, fallback = a.fallback === 'graphic' ? 'icon' : a.fallback;
+        var picture = media && media.source_url, visual = selectedVisual === 'photo' && picture ? 'photo' : (selectedVisual === 'photo' ? fallback : selectedVisual);
         var chosenIcon = (window.bcgovClarityIconOptions || []).find(function (option) { return option.value === a.icon; });
-        var image = visual === 'icon' ? el(tools.IconGraphic, { icon: chosenIcon, size: 96 }) : visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : visual === 'graphic' ? el('img', { src: window.bcgovClarityPatternAssets.graphic, alt: '' }) : null;
+        var image = visual === 'icon' ? el(tools.IconGraphic, { icon: chosenIcon, size: 96 }) : visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : null;
         var blockProps = be.useBlockProps({ className: 'bc-featured-update' });
         return el(wp.element.Fragment, {}, !preview && el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Featured update' },
             el(tools.HeadingLevelControl, { value: a.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }),
             el(wp.components.TextControl, { label: 'Link destination', type: 'url', value: a.url, onChange: function (value) { props.setAttributes({ url: value }); }, help: 'The title becomes the link. Add a complete web address or a site-relative address.' }),
-            el(wp.components.SelectControl, { label: 'Visual', value: a.visual, options: [{ label: 'Icon', value: 'icon' }, { label: 'Text only', value: 'none' }, { label: 'Photo', value: 'photo' }, { label: 'Solid colour', value: 'solid' }, { label: 'Theme graphic', value: 'graphic' }], onChange: function (value) { props.setAttributes({ visual: value }); } }),
-            a.visual === 'icon' && el(tools.IconPicker, { value: a.icon, options: window.bcgovClarityIconOptions || [], onChange: function (value) { props.setAttributes({ icon: value }); } }),
+            el(wp.components.SelectControl, { label: 'Visual', value: selectedVisual, options: [{ label: 'Icon', value: 'icon' }, { label: 'Text only', value: 'none' }, { label: 'Photo', value: 'photo' }, { label: 'Solid colour', value: 'solid' }], onChange: function (value) { props.setAttributes({ visual: value }); } }),
+            (selectedVisual === 'icon' || (selectedVisual === 'photo' && fallback === 'icon')) && el(tools.IconPicker, { value: a.icon, options: window.bcgovClarityIconOptions || [], onChange: function (value) { props.setAttributes({ icon: value }); } }),
             a.visual === 'photo' && el(wp.element.Fragment, {},
                 el(be.MediaUploadCheck, {}, el(be.MediaUpload, { allowedTypes: ['image'], value: a.imageId, onSelect: function (value) { props.setAttributes({ imageId: value.id, imageAlt: value.alt || '' }); }, render: function (open) { return el(wp.components.Button, { variant: 'secondary', onClick: open.open }, a.imageId ? 'Replace image' : 'Choose image'); } })),
                 a.imageId > 0 && el(wp.components.Button, { variant: 'tertiary', onClick: function () { props.setAttributes({ imageId: 0 }); } }, 'Remove image'),
                 el(wp.components.TextControl, { label: 'Image alt text', value: a.imageAlt, onChange: function (value) { props.setAttributes({ imageAlt: value }); }, help: 'Describe information the image adds. Leave blank for a decorative image.' }),
-                el(wp.components.SelectControl, { label: 'When the photo is unavailable', value: a.fallback, options: [{ label: 'Theme graphic', value: 'graphic' }, { label: 'Solid colour', value: 'solid' }], onChange: function (value) { props.setAttributes({ fallback: value }); } })
+                el(wp.components.SelectControl, { label: 'When the photo is unavailable', value: fallback, options: [{ label: 'Icon', value: 'icon' }, { label: 'Solid colour', value: 'solid' }], onChange: function (value) { props.setAttributes({ fallback: value }); } })
             ),
             el(wp.components.ToggleControl, { label: 'Show date', checked: a.showDate, onChange: function (value) { props.setAttributes({ showDate: value }); }, help: 'Enter a relevant date in the card. No author name is displayed.' })
         )), el('div', blockProps,
@@ -42,7 +43,7 @@
     }
     wp.blocks.registerBlockType('bcgov-clarity/featured-update', {
         apiVersion: 3, title: 'Featured update', category: 'bcgov-clarity-components', icon: 'megaphone', description: "One linked update with an icon, photo, colour block or text. Included with this site's theme.",
-        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic', 'icon'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic'], default: 'graphic' }, icon: { type: 'string', default: 'document' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic', 'icon'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic', 'icon'], default: 'graphic' }, icon: { type: 'string', default: 'document' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
         example: { attributes: { title: 'New resources to help you get started', description: 'Find practical tools and guidance for your next task.', visual: 'icon', icon: 'document' } },
         supports: { html: false, anchor: true }, edit: Featured, save: function () { return null; }
     });

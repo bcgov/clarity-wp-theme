@@ -36,7 +36,7 @@ add_action( 'init', function () {
             $title = wp_kses_post( $a['title'] ?? '' );
             $title_id = empty( $a['titleAnchor'] ) ? '' : ' id="' . esc_attr( $a['titleAnchor'] ) . '"';
             if ( 'accordion' === $mode ) {
-                return '<details ' . get_block_wrapper_attributes( array( 'class' => 'bc-content-section bc-accordion-item', 'id' => $a['anchor'] ?? '' ) ) . ( ! empty( $a['open'] ) ? ' open' : '' ) . '><summary' . $title_id . '>' . $title . '</summary>' . $content . '</details>';
+                return '<details ' . get_block_wrapper_attributes( array( 'class' => 'wp-block-details bc-content-section bc-accordion-item', 'id' => $a['anchor'] ?? '' ) ) . ( ! empty( $a['open'] ) ? ' open' : '' ) . '><summary' . $title_id . '>' . $title . '</summary>' . $content . '</details>';
             }
             $level = in_array( $a['headingLevel'] ?? 3, range( 2, 6 ), true ) ? ( $a['headingLevel'] ?? 3 ) : 3;
             $heading = '<h' . $level . $title_id . ' class="' . ( 'tabs' === $mode ? 'bc-tab-panel-title' : 'bc-content-section-title' ) . '">' . $title . '</h' . $level . '>';
