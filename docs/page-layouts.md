@@ -27,22 +27,24 @@ Child links use published pages. Password-protected pages do not expose their ex
 
 The updated file-based templates opt into these treatments through their template-block attributes. Existing saved Site Editor templates retain their own markup until deliberately updated or reset. Existing legacy title-template aliases keep their earlier rendering. Stored title and card preferences remain available to layouts that use them; rendering does not rewrite page records.
 
-The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Guide and reference remains supported for existing assignments and appears as an existing Topic template in advanced template listings. Custom layouts retain their existing appearance controls. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
+The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Guide and reference remains supported for existing assignments and appears as an existing Topic template in advanced template listings. Per-page title and card-style selectors are hidden, including on custom and earlier layouts. Their stored values and existing rendering remain intact. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
 
 Headers, footers, existing page addresses, page content, related pages and publishing permissions are preserved. Page address is a normal visible setting; an explicitly edited address is saved through WordPress. The existing publishing workflow remains in use.
 
 
 ## Page settings
 
-- **Page setup:** Topic or Navigation purpose; Navigation guide switch; current guide context; presentation summary. Home retains its centrally managed layout.
-- **Page address:** containing path, editable final name and full address. The inherited prefix is read-only. If location changes, the current address is labelled as preceding that change until WordPress confirms the saved path. An explicit published-address edit shows a redirect reminder.
-- **Short introduction:** one excerpt field used beneath the title and in navigation cards. Drafts may leave it unfinished.
-- **Reading navigation:** Topic contents/section preferences; subsection-hub section preference, initially off; automatic guide context for chapters. Top-level hubs and guide overviews have no reading-menu panel.
+- **Page setup:** Topic or Navigation purpose, Navigation guide switch and current guide name. Home retains its centrally managed layout.
+- **Page address:** one Page name field and one full-address preview. New pages suggest a name from their title until the writer edits it. Saved names do not change with later title edits. On standard WordPress permalinks, the preview includes the selected parent's path; it waits for ancestor records before showing a changed path. Plain permalinks retain their native page-ID address. WordPress confirms name uniqueness on save. A published-address change shows a redirect reminder.
+- **Short introduction:** one excerpt field used beneath the title and in navigation cards.
+- **Reading navigation:** Topic contents/section preferences; subsection-hub section preference, initially off; automatic guide menus for chapters. Top-level hubs and guide overviews have no reading-menu panel.
 - **Guide image / Page image / Page icon:** shown only when the resolved template or parent listing uses that media. Existing media values remain stored when the controls are hidden.
 - **Related pages:** optional existing search and named reordering controls. The hierarchy picker is separate work.
 - **Site menu:** existing visibility control, presented to administrators. It never controls access.
 
 Native title/content, parent/order and controlled audience terms remain available. Duplicate native excerpt, featured-image, template and slug controls are replaced by the unified Page settings. Custom and existing template assignments remain supported; selecting a new purpose is an explicit edit.
+
+Settings use concise labels and controls. Routine explanatory text is omitted; loading states, failures and warnings about consequential edits remain visible. The address preview is provisional until WordPress saves it; custom permalink plugins may apply additional routing rules.
 
 Subsection section-menu preference is stored separately from Topic reading-menu preferences. Changing purpose does not erase inactive appearance or navigation preferences. Choosing Topic explicitly turns off the guide-start flag; changing a guide relationship changes the guide links when saved.
 

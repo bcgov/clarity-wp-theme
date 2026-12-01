@@ -34,7 +34,6 @@
             next[index] = ids[other]; next[other] = ids[index]; props.update('_bc_related_pages', next);
         }
         return el(Panel, { name: 'bcgov-clarity-related-pages', title: 'Related pages', className: 'bc-page-sidebar-panel bc-page-related-panel' },
-            el('p', {}, 'Choose pages to show as cards below page feedback. Cards use each page’s current title and Page introduction (excerpt).'),
             el(wp.components.ComboboxControl, {
                 label: 'Add a related page', value: null, options: options, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
                 onFilterValueChange: setInput,
@@ -42,7 +41,7 @@
                     var id = Number(value);
                     if (id && ids.indexOf(id) === -1) { props.update('_bc_related_pages', ids.concat(id)); setInput(''); setSearch(''); }
                 },
-                help: data.failed ? 'The page list could not be loaded. Reload the editor and try again.' : !data.matches ? 'Loading pages…' : 'Type to search published pages. Password-protected pages are excluded.'
+                help: data.failed ? 'The page list could not be loaded. Reload the editor and try again.' : !data.matches ? 'Loading pages…' : undefined
             }),
             ids.length ? el('ol', { className: 'bc-editor-related-list' }, ids.map(function (id, index) {
                 var page = data.selected[index], title = pageTitle(page, id);
@@ -55,7 +54,7 @@
                         el(wp.components.Button, { variant: 'tertiary', label: 'Unselect ' + title, onClick: function () { props.update('_bc_related_pages', ids.filter(function (value) { return value !== id; })); } }, 'Unselect')
                     )
                 );
-            })) : el('p', {}, 'No related pages selected. The section stays hidden until you choose a page.')
+            })) : null
         );
     }
     function navigationPageIsEmpty(blocks) {
@@ -114,7 +113,6 @@
         }
         return el(Panel, { name: 'bcgov-clarity-navigation-starter', title: 'Navigation page setup', className: 'bc-page-sidebar-panel' },
             el('div', { className: 'bc-page-sidebar-fields' },
-                el('p', {}, 'Add optional related links below the automatic child-page cards.'),
                 error && el(wp.components.Notice, { status: 'error', isDismissible: false }, error),
                 el(wp.components.Button, { variant: 'secondary', disabled: !data.canInsert, onClick: insertStarter }, 'Insert navigation page starter'),
                 !data.canInsert && el('p', { className: 'bc-page-sidebar-help' }, 'The page’s editing permissions or block locks prevent inserting this starter.')
@@ -123,15 +121,17 @@
     }
 
     function PageSettings() {
+        var slugEdit = wp.element.useState(null), slugEditedId = slugEdit[0], setSlugEditedId = slugEdit[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select('core/editor'), core = select('core');
-            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, contextLoading = false, contextFailed = false;
+            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, parentPath = [], contextLoading = false, contextFailed = false;
             for (var depth = 0; current && depth < 20 && !seen[current]; depth++) {
                 seen[current] = true;
                 var record = core.getEntityRecord('postType', 'page', current);
                 if (!record) { contextFailed = !!core.hasResolutionFailed('getEntityRecord', ['postType', 'page', current]); contextLoading = !contextFailed; break; }
                 if (!parent) parent = record;
-                if (record.meta && record.meta._bc_guide_start) { guide = record; break; }
+                parentPath.unshift(record.slug);
+                if (!guide && record.meta && record.meta._bc_guide_start) guide = record;
                 current = Number(record.parent || 0);
             }
             var mediaId = Number(editor.getEditedPostAttribute('featured_media') || 0);
@@ -140,12 +140,23 @@
                 type: editor.getCurrentPostType(), template: editor.getEditedPostAttribute('template') || 'default',
                 meta: editor.getEditedPostAttribute('meta') || {}, excerpt: editor.getEditedPostAttribute('excerpt') || '',
                 slug: editor.getEditedPostAttribute('slug') || '', savedSlug: editor.getCurrentPostAttribute('slug') || '',
+                title: editor.getEditedPostAttribute('title') || '', link: editor.getCurrentPostAttribute('link') || '',
+                parentPath: parentPath, pathReady: current === 0,
                 contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
                 status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start, permalink: editor.getPermalinkParts(),
                 mediaId: mediaId, media: mediaId ? core.getMedia(mediaId) : null,
                 canManage: core.canUser('update', 'settings')
             };
         }, []);
+        var clean = wp.url && wp.url.cleanForSlug ? wp.url.cleanForSlug : function (value) { return value.trim(); };
+        // Keep a new page's suggestion in the native slug field so the first draft saves it.
+        var suggestSlug = data.status === 'auto-draft' && slugEditedId !== data.id && (!data.savedSlug || data.savedSlug === 'auto-draft');
+        var pageName = suggestSlug ? clean(data.title) : data.slug;
+        wp.element.useEffect(function () {
+            if ((window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) !== -1 && suggestSlug && data.slug !== pageName) {
+                wp.data.dispatch('core/editor').editPost({ slug: pageName });
+            }
+        }, [data.id, data.type, suggestSlug, data.slug, pageName]);
         wp.element.useEffect(function () {
             if ((window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) === -1) return;
             document.body.classList.add('bc-clarity-page-editor');
@@ -216,53 +227,53 @@
             var page = ['both', 'page'].indexOf(mode) !== -1;
             update('_bc_navigation_panels', value ? (page ? 'both' : 'section') : (page ? 'page' : 'none'));
         }
-        var clean = wp.url && wp.url.cleanForSlug ? wp.url.cleanForSlug : function (value) { return value.trim(); };
-        var proposedSlug = clean(data.slug || data.permalink && data.permalink.postName || '');
-        var address = data.permalink ? data.permalink.prefix + proposedSlug + data.permalink.suffix : '';
+        var proposedSlug = clean(pageName);
         var parentChanged = data.parentId !== data.savedParent;
-        var addressChanged = parentChanged || data.slug !== data.savedSlug;
+        var address = '';
+        if (config.pagePath && proposedSlug) {
+            if ((parentChanged || data.status === 'auto-draft') && data.pathReady) {
+                address = config.pagePath.replace('%pagename%', data.parentPath.concat(proposedSlug).join('/'));
+            } else if (!parentChanged && data.permalink) {
+                address = data.permalink.prefix + proposedSlug + data.permalink.suffix;
+            }
+        } else if (!config.pagePath) {
+            address = data.link;
+        }
+        var addressChanged = !!config.pagePath && (parentChanged || data.slug !== data.savedSlug);
         var purposeOptions = [{ label: 'Topic page', value: 'topic' }, { label: 'Navigation page', value: 'navigation' }];
         if (!standardAssignment) purposeOptions.unshift({ label: 'Keep existing layout', value: 'existing' });
         var reading = null;
         if (!home && (!managed || family === 'topic' || nestedHub || chapter)) {
             reading = panel('bcgov-clarity-reading-navigation', 'Reading navigation', el(wp.element.Fragment, {},
                 unavailable && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'The active workflow integration does not support these settings.'),
-                (!managed || family === 'topic') && el(wp.components.ToggleControl, { label: 'Show a contents list for this page', __nextHasNoMarginBottom: true, checked: ['both', 'page'].indexOf(mode) !== -1, disabled: unavailable, onChange: pageIndex, help: 'Links to this page’s H2 headings. Appears when there are at least two.' }),
-                data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : chapter ? help('Guide contents and Previous/Next links are supplied automatically for this chapter.') : el(wp.components.ToggleControl, { label: 'Show links to other pages in this section', __nextHasNoMarginBottom: true, checked: nestedHub ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: nestedHub ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex, help: data.parent ? 'Adds a menu for the pages under “' + pageTitle(data.parent, data.parentId) + '”.' : 'Adds a menu for the other pages in this section.' })
+                (!managed || family === 'topic') && el(wp.components.ToggleControl, { label: 'Show a contents list for this page', __nextHasNoMarginBottom: true, checked: ['both', 'page'].indexOf(mode) !== -1, disabled: unavailable, onChange: pageIndex }),
+                data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : !chapter && el(wp.components.ToggleControl, { label: 'Show links to other pages in this section', __nextHasNoMarginBottom: true, checked: nestedHub ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: nestedHub ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex })
             ));
         }
         var showImage = !home && (managed && overview || !managed && titleStyle.indexOf('image-') === 0 || parentImage);
         var media = showImage && panel('bcgov-clarity-page-image', managed && overview ? 'Guide image (optional)' : 'Page image (optional)', el(wp.element.Fragment, {},
-            help(managed && overview ? 'The framed introduction works with or without an image.' : 'Used by a title or listing that displays images.'),
             data.media && el('img', { className: 'bc-page-image-preview', src: data.media.source_url, alt: '' }),
             el(wp.blockEditor.MediaUploadCheck, {}, el(wp.blockEditor.MediaUpload, { allowedTypes: ['image'], value: data.mediaId, onSelect: function (image) { edit({ featured_media: image.id }); }, render: function (control) { return el(wp.components.Button, { variant: 'secondary', onClick: control.open }, data.mediaId ? 'Change image' : 'Choose image'); } })),
             !!data.mediaId && el(wp.components.Button, { variant: 'tertiary', onClick: function () { edit({ featured_media: 0 }); } }, 'Remove image')
         ));
         return el(wp.element.Fragment, {},
-            panel('bcgov-clarity-page-setup', 'Page setup', home ? help('Home page: uses the site’s shared home layout.') : el(wp.element.Fragment, {},
-                select({ label: 'Page purpose', value: family, options: purposeOptions, onChange: purpose, help: family === 'navigation' ? 'Help readers find pages in this section.' : family === 'topic' ? 'Explain a topic or help someone complete a task.' : 'Your existing layout is retained. Choose a purpose to adopt a standard layout.' }),
-                (family === 'navigation' || !managed && overview) && el(wp.components.ToggleControl, { label: 'This page starts a guide', __nextHasNoMarginBottom: true, checked: overview, onChange: guide, help: 'A guide connects chapters into one ordered reading sequence. Readers move between them using Previous and Next.' }),
+            panel('bcgov-clarity-page-setup', 'Page setup', home ? el('div', {}, el('strong', {}, 'Page purpose'), el('div', {}, 'Home page')) : el(wp.element.Fragment, {},
+                select({ label: 'Page purpose', value: family, options: purposeOptions, onChange: purpose }),
+                (family === 'navigation' || !managed && overview) && el(wp.components.ToggleControl, { label: 'This page starts a guide', __nextHasNoMarginBottom: true, checked: overview, onChange: guide }),
                 data.savedGuide && !overview && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Saving this change ends the guide sequence. Existing chapter pages and content stay in place.'),
-                overview ? help('Guide overview: framed introduction and compact chapter rows.') : managed && help(family === 'navigation' ? 'Compact blue title area and automatic child-page cards.' : 'Blue title on white with the yellow rule.'),
-                chapter && help('Part of “' + pageTitle(data.guide, data.guide.id) + '”, a connected guide.'),
-                !managed && help('This page retains a customized or earlier template. Its presentation can differ from the standard layout.'),
-                !managed && select({ label: 'Existing title appearance', value: titleStyle, options: [{ label: 'Plain', value: 'plain' }, { label: 'Compact image', value: 'image-compact' }, { label: 'Taller image', value: 'image-tall' }, { label: 'Compact solid colour', value: 'solid-compact' }, { label: 'Taller solid colour', value: 'solid-tall' }], onChange: function (value) { update('_bc_title_style', value); } })
+                chapter && el('div', {}, el('strong', {}, 'Guide'), el('div', {}, pageTitle(data.guide, data.guide.id)))
             ), true),
-            panel('bcgov-clarity-page-address', 'Page address', home ? help(config.siteUrl || 'The site home address.') : el(wp.element.Fragment, {},
-                el('div', {}, el('strong', {}, parentChanged ? 'Containing path (before location change)' : 'Containing path'), el('div', { className: 'bc-page-address' }, data.permalink ? data.permalink.prefix : 'Save a draft to confirm the containing path.')),
-                el(wp.components.TextControl, { label: 'This page’s name in the address', value: data.slug, placeholder: data.permalink && data.permalink.postName || '', __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, onChange: function (value) { edit({ slug: value }); }, help: 'Aim for 1–4 descriptive words, joined with hyphens. Avoid repeating the containing path.' }),
-                el('div', {}, el('strong', {}, parentChanged ? 'Address before location change' : 'Full address'), el('div', { className: 'bc-page-address' }, address || 'Save a draft to confirm the full address.')),
-                parentChanged && help('Save the page to confirm its address in the new location.'),
-                data.status === 'publish' && addressChanged && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Changing a published address can break existing links. Arrange a redirect before updating.'),
-                help('WordPress confirms the address and any uniqueness suffix when the page is saved.')
+            panel('bcgov-clarity-page-address', 'Page address', home ? el('div', { className: 'bc-page-address' }, config.siteUrl) : el(wp.element.Fragment, {},
+                el(wp.components.TextControl, { label: 'Page name', value: pageName, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, onChange: function (value) { setSlugEditedId(data.id); edit({ slug: value }); } }),
+                address && el('div', { className: 'bc-page-address', 'aria-label': 'Full address' }, address),
+                data.status === 'publish' && addressChanged && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Changing this address requires a redirect.')
             ), true),
-            panel('bcgov-clarity-page-introduction', 'Short introduction', el(wp.components.TextareaControl, { label: 'Introduction', value: data.excerpt, rows: 4, __nextHasNoMarginBottom: true, help: 'Shown below the title and in navigation cards. You can finish it while drafting.', onChange: function (value) { edit({ excerpt: value }); } }), true),
+            panel('bcgov-clarity-page-introduction', 'Short introduction', el(wp.components.TextareaControl, { label: 'Introduction', value: data.excerpt, rows: 4, __nextHasNoMarginBottom: true, onChange: function (value) { edit({ excerpt: value }); } }), true),
             family === 'navigation' && !overview && !home && el(NavigationStarter),
             reading,
             media,
-            !home && parentIcons && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Icon in the parent’s listing', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); }, help: 'The default document icon is used if you leave this unchanged.' })),
-            !managed && panel('bcgov-clarity-legacy-cards', 'Existing navigation presentation', select({ label: 'Automatic child-page cards', value: data.meta._bc_navigation_cards || 'standard', options: Object.keys(options.styles || {}).map(function (key) { return { value: key, label: options.styles[key] }; }), disabled: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); } })),
-            data.canManage && panel('bcgov-clarity-site-menu', 'Site menu (administrator)', select({ label: 'Visibility in the site menu', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], help: 'Controls menu links. This setting does not restrict access to the page.', onChange: function (value) { update('_bc_menu_visibility', value); } })),
+            !home && parentIcons && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Icon in the parent’s listing', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
+            data.canManage && panel('bcgov-clarity-site-menu', 'Site menu (administrator)', select({ label: 'Visibility in the site menu', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })),
             el(RelatedPages, { id: data.id, meta: data.meta, update: update })
         );
     }

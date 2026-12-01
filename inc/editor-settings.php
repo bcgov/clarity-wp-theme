@@ -64,5 +64,8 @@ add_action( 'enqueue_block_editor_assets', function () {
         return;
     }
     $id = (int) get_option( 'page_on_front' );
-    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageSettings = ' . wp_json_encode( array( 'homeId' => $id, 'siteUrl' => home_url( '/' ) ) ) . ';', 'before' );
+    global $wp_rewrite;
+    $structure = $wp_rewrite->get_page_permastruct();
+    $page_path = $structure ? home_url( user_trailingslashit( $structure, 'page' ) ) : '';
+    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageSettings = ' . wp_json_encode( array( 'homeId' => $id, 'siteUrl' => home_url( '/' ), 'pagePath' => $page_path ) ) . ';', 'before' );
 }, 35 );

@@ -1,3 +1,14 @@
+# Clarity 2.2.1 release notes
+
+## Simpler page settings
+
+- Remove routine explanatory text from Page settings while retaining loading states, errors and consequential-change warnings.
+- Replace the address explanation with one Page name field and a full-address preview. New pages suggest a name from their title; existing names and explicit edits are preserved. Standard permalink previews follow parent changes.
+- Remove per-page title and navigation-card appearance selectors, including on earlier and custom layouts. Existing stored preferences and rendering remain unchanged.
+- Show a chapter's guide as a label and name in Page setup.
+
+Page content, template assignments, location, ordering and publishing permissions are unchanged. Navigation presets and hierarchy selection are separate work; the workflow plugin remains optional.
+
 # Clarity 2.2.0 release notes
 
 ## Clear page setup and settings
