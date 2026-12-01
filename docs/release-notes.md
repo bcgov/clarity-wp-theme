@@ -1,3 +1,14 @@
+# Clarity 2.13.0 release notes
+
+## Page block-access trial
+
+- Curate known core and theme insertion choices in ordinary Pages editing. Keep paragraphs, headings, lists, quotes, media, buttons, Groups/Rows/Stacks/Grids, Columns, separators, search, embeds and the theme's content components.
+- Keep the underlying Table and Details registrations; make Data table and styled Accordion panel their default inserter choices. Component icons and Accordion controls are contextual children. Retain Cover for the existing image-banner pattern.
+- Hide native Accordion, Tabs and Icon duplicates, decorative/unused blocks, blog widgets, discussion blocks and template-only blocks from new page insertion. Existing saved blocks keep their registrations and rendering.
+- Offer Custom HTML, Shortcode, Code, Preformatted, Math and Classic Block to users with manage_options by default. The technical-blocks filter can use a dedicated capability; no role capabilities change.
+- Reduce ordinary authors' provider tiles to YouTube, Vimeo and WordPress plus the generic Embed block. This is inserter curation, not a provider-security policy; pasted URLs still use WordPress embedding rules.
+- Keep the Site Editor and non-page editing contexts unchanged. Preserve stricter existing allowed-block lists and unrelated plugin namespaces. The block-access-enabled filter provides a developer opt-out.
+
 # Clarity 2.12.0 release notes
 
 ## Maintenance and content layouts

@@ -24,6 +24,7 @@ require_once get_theme_file_path( 'inc/page-framework.php' );
 require_once get_theme_file_path( 'inc/page-layouts.php' );
 require_once get_theme_file_path( 'inc/editor-settings.php' );
 require_once get_theme_file_path( 'inc/content-sections.php' );
+require_once get_theme_file_path( 'inc/block-access.php' );
 require_once get_theme_file_path( 'inc/page-location.php' );
 require_once get_theme_file_path( 'inc/page-order.php' );
 require_once get_theme_file_path( 'inc/pattern-library.php' );
