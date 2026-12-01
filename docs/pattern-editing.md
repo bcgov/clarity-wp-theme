@@ -45,7 +45,7 @@ Starter wording and initial item counts affect new insertions. Existing inserted
 
 ## Related pages
 
-Selected Related pages follow the feedback area and precede site information. They remain available when feedback is off. Each destination supplies its current title, explicit short introduction/excerpt and Written for audience terms. Generic Everyone, All and All audiences labels are omitted. Applies to terms are not used as audience labels.
+Selected Related pages follow the feedback area and precede site information. They remain available when feedback is off. Each destination supplies its current title, explicit short introduction/excerpt and Written for audience terms. Everyone and other Written for terms are included. Applies to terms appear separately with an Applies to prefix.
 
 Audience tags follow the excerpt and align at the bottom. Cards share the height needed by the longest content; their text remains complete. Keep introductions concise. The existing picker, saved order and visibility exclusions are retained. A title provides one native link, with surrounding card space included in its target; descriptions and audience text remain selectable.
 
@@ -60,3 +60,14 @@ Step icons use light artwork on dark blue markers. Connected and horizontal layo
 ## Link guidance
 
 Selecting an image card, icon/link card, link row or supported link list shows a short Links panel in the editor. A missing single-card title link shows an Add link cue: select the title and use the native toolbar link button. Multi-link panels identify the list items as the individual destinations and allow an optional overview link on the heading. Descriptions remain ordinary text. Guidance is editor-only and does not rewrite saved content or block publishing.
+
+
+## Switching content layouts
+
+Select the whole Accordion group, Resource tabs, Audience tabs or Icon summaries group. In Content layout, choose Display as: Accordion, Tabs or Icon summaries. The enclosing pattern heading and any supporting text remain outside the converted sections. Content sections then offers the same Display as control for further switches. Select a section to change its title, heading level or icon. All section content stays visible while editing.
+
+The first conversion creates Content sections and Content section blocks; it retains the original nested content. Later switches change presentation only. Original tab and section anchors, nested anchors, icon choices, item order and accordion open state are retained when present. A source without an icon receives Information. Unrecognized item structures, interleaved content and locked source items are not offered for conversion. Synced content and other nested blocks remain nested; the conversion does not expand them. Use native Undo to reverse the initial conversion before saving. Existing content is not converted automatically.
+
+New Featured updates start with Icon. Choose the shared icon in Featured update settings, or choose Solid colour, Photo, Theme graphic or Text only. Older updates retain their saved presentation, including text-only blocks whose visual attribute was omitted.
+
+Comparison groups may use a wider Topic layout where there is sufficient space. Other direct body content keeps its usual reading width; comparison cards wrap in smaller spaces. Check pages with and without the section navigator at desktop and mobile widths.

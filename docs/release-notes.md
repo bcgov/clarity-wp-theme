@@ -1,3 +1,16 @@
+# Clarity 2.12.0 release notes
+
+## Maintenance and content layouts
+
+- Show site-menu visibility to authors who can edit the current page, in Page setup and guided creation. Retain the existing server-side page-edit permission.
+- Include Written for terms, including Everyone, and separately labelled Applies to terms below Related pages excerpts. Retain the current card sizing, selection order and publication exclusions.
+- Allow comparison groups a wider Topic content area while keeping other direct content and patterns at the reading measure. Three comparisons still require 58rem; smaller areas wrap to two or one columns.
+- Add Content sections with Accordion, Tabs and Icon summaries presentations. Supported theme Accordion groups, Resource tabs, Audience tabs and Icon summaries can be converted explicitly through Display as. Keep nested content blocks, order, links, anchors and chosen icons; changing presentation afterwards updates one parent attribute. No saved pages are migrated automatically.
+- Keep conversion unavailable for unrecognized or interleaved structures and locked items. Native Undo applies to the explicit replacement action. All section bodies remain visible while editing; preview the page to test tabs or disclosure behaviour.
+- Add a selectable shared icon to Featured update. New pattern and inserter previews use a document icon on blue. Existing text-only, graphic, solid-colour and photo choices retain their behaviour.
+- Show the required Data table title in the editing canvas, using the existing caption attribute and publishing checks.
+- Separate editor interface CSS from canvas CSS to remove the theme's compatibility iframe-loading warning. No change to the separate core/global-styles warning is claimed.
+
 # Clarity 2.11.0 release notes
 
 ## Cards and step markers

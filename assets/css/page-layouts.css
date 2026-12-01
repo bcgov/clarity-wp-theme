@@ -29,3 +29,11 @@
 .bc-layout-consistent .bc-navigation-reading-layout { grid-template-areas: "rail body"; grid-template-rows: auto; padding-block-end: var(--bc-pattern-gap, 4rem); }
 .bc-layout-consistent .bc-navigation-reading-layout > .bc-reading-body { max-width: none; }
 .bc-layout-consistent .bc-navigation-reading-layout:not(:has([data-bc-reading-navigation]:not([hidden]))) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "body"; justify-content: stretch; }
+
+/* A comparison can use the available content width while prose keeps its reading measure. */
+.bc-template-reading:has(.bc-reading-body .bc-comparison-cards) > .bc-page-shell { width: min(100%, 88rem); }
+.bc-template-reading .bc-reading-layout:has(.bc-reading-body .bc-comparison-cards):not(:has([data-bc-reading-navigation]:not([hidden]))) { grid-template-columns: minmax(0, 64rem); }
+.bc-template-reading .bc-reading-body:has(.bc-comparison-cards) { max-width: 64rem; }
+.bc-template-reading .bc-reading-body:has(.bc-comparison-cards) > .wp-block-post-content > :not(.bc-pattern:has(.bc-comparison-cards)):not(.bc-comparison-cards),
+.bc-template-reading .bc-reading-body:has(.bc-comparison-cards) > :not(.wp-block-post-content),
+.bc-template-reading .bc-reading-body:has(.bc-comparison-cards) .bc-pattern:has(.bc-comparison-cards) > :not(.bc-comparison-cards) { max-width: var(--bc-reading-width, 52rem); }

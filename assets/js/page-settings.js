@@ -163,7 +163,7 @@
                 contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
                 status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start,
                 mediaId: mediaId, media: mediaId ? core.getMedia(mediaId) : null,
-                canManage: core.canUser('update', 'settings')
+                canManage: core.canUser('update', 'pages', editor.getCurrentPostId())
             };
         }, []);
         var ordering = window.bcgovClarityUsePageOrder({

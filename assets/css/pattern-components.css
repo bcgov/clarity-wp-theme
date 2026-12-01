@@ -135,3 +135,6 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
     .bc-navigation-icons-grid:not(:has(> .bc-navigation-manual-card > .bc-navigation-manual-body > :nth-child(4))) > .bc-navigation-manual-card > :is(.bc-component-icon, .wp-block-bcgov-clarity-icon) { grid-column: 1; grid-row: 1; align-self: start; }
     .bc-navigation-icons-grid:not(:has(> .bc-navigation-manual-card > .bc-navigation-manual-body > :nth-child(4))) > .bc-navigation-manual-card > .bc-navigation-manual-body { grid-column: 2; grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; }
 }
+
+.bc-featured-visual-icon { display: grid; place-items: center; background: var(--wp--preset--color--primary); color: white; min-height: 10rem; }
+.bc-featured-visual-icon > svg { width: 6rem; height: 6rem; max-width: 60%; }
