@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.9.1
+Version 2.9.2
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -73,7 +73,7 @@ On an empty page, select the Navigation page template. Open Navigation page setu
 The template supplies automatic child-page cards. The starter adds optional manual related-link content below them. It is available only while the page body is empty and respects block locks and insertion permissions.
 
 Headings and spacing
-Main-content section H2s use 2rem text with a short yellow line above the heading. This includes headings introducing entire accordion, card, tab, table, step and text-column sections.
+Ordinary content uses H2 at 2rem, H3 at 1.75rem and H4 at 1.5rem, including headings and paragraphs in plain text columns. Main-content section H2s use a short yellow line above the heading. This includes headings introducing entire accordion, card, tab, table, step and text-column sections.
 
 Navigation labels, feedback prompts, individual cards, callouts and framed introductions use their component typography without a heading line. H3 and lower headings have no yellow heading accent. Choose heading levels to reflect the content structure.
 

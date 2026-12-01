@@ -1,3 +1,12 @@
+# Clarity 2.9.2 release notes
+
+## Ordinary content headings
+
+- Restore the normal 1.75rem H3 size within topic-page content by removing the broad page-body override.
+- Set ordinary H4s to 1.5rem in the shared theme styles so their size is consistent in the editor and on the site.
+- Let Text columns and Lists: columns use the ordinary heading scale, including their first heading. Retain the first heading's spacing without imposing a component-title size or line height.
+- Preserve the existing H2 section accent and fixed title styles for cards, notices and other designed components. Saved content, heading levels and identifiers are unchanged.
+
 # Clarity 2.9.1 release notes
 
 ## Pattern rendering corrections

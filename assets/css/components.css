@@ -140,7 +140,7 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-image-card.bc-single-link-card > .bc-image-card-body > :not(:is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *)) { position: relative; z-index: 1; }
 .bc-three-column-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem 2rem; }
 .wp-block-group.bc-three-column-grid > * { margin-block: 0; min-width: 0; }
-.bc-text-column > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin-top: 0; font-size: 1.25rem; line-height: 1.4; }
+.bc-text-column > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin-top: 0; }
 .bc-text-column > :last-child { margin-bottom: 0; }
 .bc-text-column li + li { margin-top: .5rem; }
 .bc-topic-banner { background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-bottom: 4px solid var(--bcds-theme-primary-gold); border-radius: 4px; padding: clamp(1.5rem, 4vw, 3rem); margin-block: 2.5rem; }

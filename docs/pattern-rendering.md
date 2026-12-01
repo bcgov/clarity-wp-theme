@@ -2,7 +2,9 @@
 
 ## Component headings
 
-The first direct H2–H6 in an editable component title area retains that component's typography. This covers icon text, notices, callouts, outlined cards, support panels, image cards, text columns, manual navigation cards, link rows, checklist items, preparation panels, comparisons, steps and introduction title areas.
+The first direct H2–H6 in an editable component title area retains that component's typography. This covers icon text, notices, callouts, outlined cards, support panels, image cards, manual navigation cards, link rows, checklist items, preparation panels, comparisons, steps and introduction title areas.
+
+Ordinary content, Heading and paragraph, Text columns and Lists: columns use the normal heading scale: H2 is 2rem, H3 is 1.75rem and H4 is 1.5rem. Plain text columns preserve that scale even for their first heading.
 
 The heading level still defines the document structure. Further headings in the same component and headings inside nested content groups retain their own hierarchy. Main-content section H2s retain their 2rem size and existing yellow accent. The existing component exclusions still determine where that accent is omitted.
 

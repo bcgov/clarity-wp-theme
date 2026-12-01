@@ -49,7 +49,6 @@
 .bc-page-contents h2 { font-size: 1.125rem; margin: 0 0 .75rem; }
 .bc-page-contents ul { padding-left: 1.25rem; margin: 0; }
 .bc-page-contents li { break-inside: avoid; margin-bottom: .6rem; padding-right: .5rem; }
-.bc-detail-body h3 { font-size: 1.25rem; }
 .bc-resource-panel { border-block: 3px solid var(--bcds-theme-primary-gold); padding: 1.25rem 1.5rem; background: var(--bcds-surface-color-background-light-gray); border-radius: 5px; }
 .bc-resource-panel h2 { margin-top: 0; font-size: 1.25rem; }
 .bc-detail-body .wp-block-table { max-width: 100%; overflow-x: auto; }

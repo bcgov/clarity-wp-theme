@@ -224,6 +224,11 @@
           "fontSize": "var:preset|font-size|heading-three"
         }
       },
+      "h4": {
+        "typography": {
+          "fontSize": "1.5rem"
+        }
+      },
       "link": {
         "color": {
           "text": "var:preset|color|link"
