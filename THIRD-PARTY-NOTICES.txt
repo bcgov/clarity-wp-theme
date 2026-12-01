@@ -1,4 +1,4 @@
-This custom practice theme includes unmodified third-party assets:
+Clarity includes the following third-party assets:
 
 @bcgov/design-tokens 5.0.0
 Source: https://github.com/bcgov/design-system
@@ -12,3 +12,11 @@ Authors: Google; Government of B.C. Contributor: Chris Harvey.
 Licences: Apache License 2.0 and SIL Open Font License 1.1.
 See licenses/bc-sans-Apache-2.0.txt and licenses/bc-sans-OFL-1.1.txt.
 Font files are included unchanged.
+
+Font Awesome Free 7.3.1 (Classic Solid subset)
+Source: https://github.com/FortAwesome/Font-Awesome
+Package: @fortawesome/free-solid-svg-icons 7.3.1
+Copyright 2026 Fonticons, Inc. (https://fontawesome.com)
+Icons: Creative Commons Attribution 4.0 International (CC BY 4.0).
+See licenses/font-awesome-free.txt and https://fontawesome.com/license/free.
+Unmodified path data and view boxes for 58 content icons and 5 navigation utilities are bundled in inc/font-awesome-icons.php. Clarity supplies the identifiers, labels, accessible wrappers and currentColor sizing. No Font Awesome webfont, CDN kit or runtime JavaScript library is bundled.

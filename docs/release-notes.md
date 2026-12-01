@@ -1,3 +1,130 @@
+# Clarity 2.8.1 release notes
+
+## Plain-text editor labels
+
+- Replace regular-expression tag removal with the native WordPress Rich Text parser when extracting page labels, pattern preview text and table captions.
+- Keep extracted labels in text controls and React text children. Convert table-caption edits back to escaped content before saving; extracted text is never an HTML sanitizer.
+- Declare the core Rich Text dependency explicitly for the affected editor scripts. No external library, front-end asset or saved-content conversion is added.
+
+# Clarity 2.8.0 release notes
+
+## Additional HR icons
+
+- Add Employment transitions, Joining, Workplace relationships, Family responsibilities, Classification and hierarchy, and Ergonomics. The author collection now has 58 choices.
+- Preserve every existing icon, including Leaving, Agreement and Add person, with the same artwork, labels, keywords and saved identifiers.
+- Add the HR search terms and the `people-arrows-left-right` alias. The canonical `people-arrows` SVG is bundled once.
+- Include the six additions in content-icon and page-icon pickers, with the existing local editor previews and inline published SVGs.
+- Document the HR use cases and distinctions between related symbols.
+
+# Clarity 2.7.0 release notes
+
+## Searchable icons and instant editor previews
+
+- Add the expanded search vocabulary and category terms for all existing icons. Match multi-word phrases across labels, keywords, saved names and Font Awesome names, with case, accents, hyphens and whitespace normalized.
+- Rename Bank / pension to Government while retaining the `bank` saved identifier and both previous terms for search. Status icons and notice patterns keep their existing artwork and identifiers.
+- Add Healthcare, Rules and rights, Document to sign, Add person, Leaving, Agreement, Remote work and Community, using the eight requested Free Solid icons. The author collection now has 52 choices.
+- Render icon-block previews locally from the shared bundled catalogue. Inserting patterns or changing icons makes no icon-preview server request. Save behaviour, published SVGs and the server previews for other generated blocks retain their existing operation.
+- Reuse one SVG renderer for editor previews and picker rows, preserving decorative accessibility, sizing, optical overflow and the existing saved block structure.
+
+# Clarity 2.6.0 release notes
+
+## Font Awesome icons
+
+- Replace all 44 shared content icons with equivalent Font Awesome Free Classic Solid artwork. Keep saved block attributes, page-icon metadata, labels and validation enums unchanged.
+- Use matching Font Awesome arrows and chevrons in cards, guide links, reading menus and the global menu.
+- Render local SVGs with the upstream view boxes, currentColor and decorative accessibility attributes. Preserve visible optical overshoot so artwork is not cropped.
+- Share one editor icon catalogue between block and page pickers. Search supports the existing names and Font Awesome names; previews support non-square view boxes and filled artwork.
+- Pin the official Free package and include its licence, attribution and complete icon mapping. No icon font, remote kit, runtime Font Awesome library or database migration is required.
+
+# Clarity 2.5.1 release notes
+
+## Workflow review and lighter runtime work
+
+- Change the published-address reminder to “Changing this address may require a redirect.”
+- Load front-end menu, reading-navigation and component scripts when rendered blocks need them, including saved templates, synced patterns and raw HTML. Preserve navigation dependencies and no-JavaScript fallbacks.
+- Skip section-page retrieval and tree construction when the section navigator is off.
+- Reuse fixed SVG paths during a request instead of rebuilding and sorting the icon catalogue for every icon. Translated labels remain dynamic.
+- Reduce the earlier-template admin notice to one matching page ID. Theme setup and explicit migration actions retain full records.
+
+The standard page families retain their headings, cards, reading menus, guide order and spacing before feedback. Existing content, template customizations, compatibility identifiers, fonts and design tokens remain supported.
+
+# Clarity 2.5.0 release notes
+
+## Page addresses and related pages
+
+- Build the full-address preview consistently from the selected parent hierarchy and editable Page path, before and after Save. Sibling placement and stale native sample-permalink prefixes cannot add a sibling to the address.
+- Add a related page opens the shared searchable page tree. Expand sections or search page names, containing sections and path segments. Duplicate names show their location and, when needed, their slug.
+- Show containing sections in the selected related-page list. Retain Move up and Move down, add a clear Remove control, preserve keyboard focus after removal and announce list changes.
+- Keep new choices to published pages without passwords. Preserve existing unpublished or unavailable selections until explicitly removed; their public cards remain hidden.
+- Reuse native authenticated page queries, existing related-page metadata and normal Save/Update. No hierarchy changes, publishing workflow, data migration or companion plugin is required.
+
+# Clarity 2.4.0 release notes
+
+## Parent page and page order
+
+- Rename the location field to Parent page and its button and picker title to Choose parent page.
+- Replace the numeric Order row with First in this section or After another page in Page setup. The After picker searches siblings in their saved order and excludes the edited page.
+- Refresh sibling choices when the parent changes. Existing placement is derived from the saved sequence; a new section defaults after its last available sibling.
+- Apply placement on normal Save, using native menu_order values shared by navigation cards and guide Previous/Next links. Recheck stale targets, serialize competing REST saves and enforce permissions for any sibling changes.
+- Preserve sibling writing and modification dates. Placement instructions are temporary request data and are cleared in the successful response.
+
+# Clarity 2.3.0 release notes
+
+## Page location
+
+- Add Page location to Page setup, with a searchable hierarchy, expandable sections and a Top-level page option. Search results include parent paths.
+- Replace the duplicate native Parent row while retaining normal WordPress saving. Location changes update the full-address preview before saving.
+- Load the native page catalogue in stable batches and render expanded branches in groups of 50. Loading failures offer retry; closing the picker cancels requests.
+- Prevent choosing the current page or its descendants and validate parent changes again on the server before saving.
+
+Guide navigation, sibling order, related-page selection and publishing permissions retain their existing behaviour. The workflow plugin remains optional.
+
+# Clarity 2.2.2 release notes
+
+## Page setup and guide navigation
+
+- Put Short introduction first. Move the renamed Page path field, address preview and administrator site-menu visibility control into Page setup.
+- Rename the section-menu switch to Show section navigator and make it available on guide overviews. Guide overviews can opt into a navigator of their connected chapters; chapter menus remain automatic.
+- Replace the guide overview's framed image introduction with a plain blue heading and yellow underline. Previously assigned images remain stored.
+- Add bottom padding to Navigation layouts so the final card stays separated from the feedback area, including on pages with no body content.
+
+# Clarity 2.2.1 release notes
+
+## Simpler page settings
+
+- Remove routine explanatory text from Page settings while retaining loading states, errors and consequential-change warnings.
+- Replace the address explanation with one Page name field and a full-address preview. New pages suggest a name from their title; existing names and explicit edits are preserved. Standard permalink previews follow parent changes.
+- Remove per-page title and navigation-card appearance selectors, including on earlier and custom layouts. Existing stored preferences and rendering remain unchanged.
+- Show a chapter's guide as a label and name in Page setup.
+
+Page content, template assignments, location, ordering and publishing permissions are unchanged. Navigation presets and hierarchy selection are separate work; the workflow plugin remains optional.
+
+# Clarity 2.2.0 release notes
+
+## Clear page setup and settings
+
+- Page setup offers Topic page and Navigation page, with a guide switch for connected chapters. Existing template identifiers and customized layouts remain supported.
+- Page address shows the containing path, editable final name and full address. Address and purpose changes use the native editor Save/Update action.
+- Reading navigation follows page role. Subsection hubs can opt into a section menu independently of Topic preferences; guide chapters receive guide context automatically.
+- Media controls appear where the template or parent listing uses them. Introduction, address and template controls are consolidated, and help text uses dark 14px type.
+- Public Discussion controls, comments, pingbacks and trackbacks are disabled. Editorial Notes remain supported on compatible WordPress versions; stored discussion data is preserved.
+
+No page content, location or template assignment is converted automatically. The page workflow plugin is optional. Searchable hierarchy selection, named sibling placement and guided creation are separate features.
+
+# Clarity 2.1.0 release notes
+
+## Consistent page layouts
+
+- Navigation hubs and subsections use a compact blue title area and standard automatic child-page cards.
+- Both Topic templates use a blue title on white with the yellow rule and a consistent reading width, independently of reading-menu preferences.
+- Marked guide overviews use a framed introduction, an optional featured image and compact icon chapter rows. Guide rows follow the same order and nested-guide boundaries as Previous/Next links.
+- Guide chapters retain Topic titles, automatic guide contents and Previous/Next links. Overviews use their chapter list instead of reading menus or separate Previous/Next links.
+- The standard editor explains template-controlled title and card presentation. Stored appearance preferences and legacy/custom template markup are preserved.
+
+The standard page templates work with the page workflow plugin inactive. This release does not alter page content, hierarchy, addresses, publishing permissions or the content-pattern catalogue. Saved Site Editor template overrides remain in control until deliberately updated.
+
+See [Page layouts](page-layouts.md) for the template mapping and compatibility behaviour.
+
 # Clarity 2.0.2 release notes
 
 ## Pattern and block names

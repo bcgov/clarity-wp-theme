@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.0.2
+Version 2.8.1
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -11,15 +11,29 @@ Requirements
 - PHP 7.4 or later
 
 Page layouts
-- Home: the site's static front page
-- Navigation page: a browsing hub with automatic child-page cards
-- Pages: standard content with independently controlled page and section navigation
-- Guide and reference: longer content with section navigation and guide controls
+- Home: the site's static front page, managed through the shared home layout
+- Topic page: explain a topic or help someone complete a task, with optional reading navigation
+- Navigation page: help readers find pages within a section, using automatic child-page cards
+- Guide overview: turn on This page starts a guide for a Navigation page to connect chapters in reading order
+
+The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-The page settings sidebar groups controls under Page title and introduction, Page navigation, Navigation cards, and Site menu and guides. Related pages has its own panel.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation, page images and page icons appear when relevant. Related pages and the existing audience terms are optional.
 
-Page-title appearance is separate from the page layout. Editors can choose title presentation, write an introduction, show or hide the reading menus, choose a navigation-card presentation, manage menu visibility and guide settings, and select related pages.
+Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
+
+Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
+
+Top-level Navigation pages have no reading-menu controls. Subsection Navigation pages and guide overviews can enable Show section navigator; their headings are not indexed. A guide overview's navigator lists its connected chapters and starts off. Topic pages can show an H2 contents list and a section navigator. Guide chapters receive guide contents and Previous/Next automatically.
+
+Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
+
+Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
+
+Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Move up, Move down and Remove manage the selected list; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
+
+The standard templates set title and card presentation consistently. Per-page appearance selectors are hidden; saved appearance preferences remain stored and custom or earlier layouts can still render them. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
 
 Content patterns
 Pages and posts have 38 content patterns. The categories are:
@@ -82,3 +96,9 @@ Bundled fonts, design tokens and other assets retain their upstream licences sup
 
 Identifier changes
 Clarity uses bcgov-clarity for its technical identifiers. Administrators can open Appearance > Clarity update to scan saved content, review affected records and convert earlier identifiers without terminal or database access. The tool saves private restore copies and skips conflicting edits. Compatibility handling supports old content during the transition. See docs/identifiers.md for the workflow, scope and rollback. Page-setting keys, audience taxonomies, template slugs and the page-feedback integration remain stable.
+
+Asset loading
+Interactive scripts load when rendered blocks need them, including components in shared templates and synced patterns. Plain pages do not load accordion, tab or reading-menu scripts. Shared styles and local BC Sans font definitions remain available in the editor and on the site. Hidden compatibility patterns and earlier template support remain registered for existing content.
+
+Icon library
+The shared icon collection uses Font Awesome Free 7.3.1 (Classic Solid). All 44 original saved icon identifiers remain valid. Bank / pension now displays as Government. The artwork appears in content and navigation automatically. SVGs are bundled locally, with one shared editor catalogue and no Font Awesome icon font, CDN kit or runtime JavaScript library. The collection includes 58 choices. Search accepts descriptive keywords, categories, theme names and Font Awesome names, including multi-word searches. Icon previews render locally in the editor when inserting patterns or changing choices. The mapping, keywords and update details are in docs/icon-library.md; licence attribution is in THIRD-PARTY-NOTICES.txt.

@@ -6,40 +6,45 @@ add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-reading-navigation', get_theme_file_uri( 'assets/css/reading-navigation.css' ), array( 'bcgov-clarity-framework' ), wp_get_theme()->get( 'Version' ) );
 } );
 
-add_action( 'wp_enqueue_scripts', function () {
-    if ( is_singular( 'page' ) ) {
-        wp_enqueue_script( 'bcgov-clarity-reading-navigation', get_theme_file_uri( 'assets/js/reading-navigation.js' ), array( 'bcgov-clarity-page-navigation' ), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-    }
-} );
-
-function bcgov_clarity_reading_data( $page ) {
+function bcgov_clarity_reading_data( $page, $layout = '' ) {
     static $cache = array();
-    if ( isset( $cache[ $page->ID ] ) ) {
-        return $cache[ $page->ID ];
+    $key = $page->ID . ':' . $layout;
+    if ( isset( $cache[ $key ] ) ) {
+        return $cache[ $key ];
     }
     $panels = bcgov_clarity_navigation_panels( $page->ID );
+    if ( 'navigation' === $layout ) {
+        $panels = array( 'page' => false, 'section' => $page->post_parent && (int) $page->post_parent !== (int) get_option( 'page_on_front' ) && bcgov_clarity_page_meta( $page->ID, '_bc_hub_section_menu' ) );
+    }
     $root = bcgov_clarity_guide_root( $page->ID );
+    $overview = 'guide' === bcgov_clarity_page_layout( $page, $layout );
+    if ( $overview ) {
+        $root = $page->ID;
+        $panels = array( 'page' => false, 'section' => (bool) bcgov_clarity_page_meta( $page->ID, '_bc_hub_section_menu' ) );
+    }
+    if ( 'topic' === $layout && $root && (int) $root !== (int) $page->ID ) {
+        $panels['section'] = true;
+    }
     if ( ! $root ) {
         $parent = $page->post_parent;
         $root = $parent && 'publish' === get_post_status( $parent ) && (int) $parent !== (int) get_option( 'page_on_front' ) ? $parent : $page->ID;
     }
-    $groups = array();
-    foreach ( get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) ) as $item ) {
-        $groups[ $item->post_parent ][] = $item;
-    }
-    $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
-    $items = bcgov_clarity_topic_items( $root, $groups, $page, $ancestors );
     $root_page = get_post( $root );
     $section = '';
-    if ( $panels['section'] && $items && $root_page && 'publish' === $root_page->post_status ) {
-        $section = '<h2 class="bc-section-overview"><a href="' . esc_url( get_permalink( $root ) ) . '"' . ( (int) $root === (int) $page->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( bcgov_clarity_card_title( $root_page ) ) . '</a></h2><ul>' . $items . '</ul>';
+    if ( $panels['section'] && $root_page && 'publish' === $root_page->post_status ) {
+        $groups = array();
+        $section_pages = $overview ? bcgov_clarity_layout_chapters( $root ) : get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) );
+        foreach ( $section_pages as $item ) $groups[ $item->post_parent ][] = $item;
+        $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
+        $items = bcgov_clarity_topic_items( $root, $groups, $page, $ancestors );
+        if ( $items ) $section = '<h2 class="bc-section-overview"><a href="' . esc_url( get_permalink( $root ) ) . '"' . ( (int) $root === (int) $page->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( bcgov_clarity_card_title( $root_page ) ) . '</a></h2><ul>' . $items . '</ul>';
     }
     $headings = ! $panels['page'] || post_password_required( $page ) ? array() : bcgov_clarity_prepared_content( $page->post_content )['headings'];
     if ( count( $headings ) < 2 ) {
         $headings = array();
     }
-    $cache[ $page->ID ] = array( 'id' => 'bc-reading-' . $page->ID, 'root' => (int) $root, 'title' => $root_page ? bcgov_clarity_card_title( $root_page ) : '', 'section' => $section, 'headings' => $headings );
-    return $cache[ $page->ID ];
+    $cache[ $key ] = array( 'id' => 'bc-reading-' . $page->ID, 'root' => (int) $root, 'title' => $root_page ? bcgov_clarity_card_title( $root_page ) : '', 'section' => $section, 'headings' => $headings );
+    return $cache[ $key ];
 }
 
 function bcgov_clarity_reading_is_editor() {
@@ -51,7 +56,7 @@ function bcgov_clarity_render_reading_navigation( $attributes, $content, $block 
     if ( ! $page ) {
         return bcgov_clarity_empty_preview( 'The page’s headings and published section pages appear here.' );
     }
-    $data = bcgov_clarity_reading_data( $page );
+    $data = bcgov_clarity_reading_data( $page, $attributes['layout'] ?? '' );
     if ( ! $data['headings'] && ! $data['section'] ) {
         return bcgov_clarity_empty_preview( 'Add at least two H2 headings or published pages in the section to show reading navigation.' );
     }
@@ -81,7 +86,7 @@ function bcgov_clarity_render_section_menu( $attributes, $content, $block ) {
     if ( ! $page ) {
         return bcgov_clarity_empty_preview( 'The section menu appears after the article on mobile.' );
     }
-    $data = bcgov_clarity_reading_data( $page );
+    $data = bcgov_clarity_reading_data( $page, $attributes['layout'] ?? '' );
     if ( ! $data['section'] ) {
         return '';
     }

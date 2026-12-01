@@ -6,8 +6,8 @@ function bcgov_clarity_saved_template( $slug, $type = 'wp_template' ) {
     return get_posts( array( 'post_type' => $type, 'post_status' => 'any', 'name' => $slug, 'posts_per_page' => 1, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'wp_theme', 'field' => 'name', 'terms' => array_unique( array( get_stylesheet(), get_template() ) ) ) ) ) );
 }
 
-function bcgov_clarity_old_template_pages() {
-    return get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_wp_page_template', 'value' => array_keys( bcgov_clarity_legacy_templates() ), 'compare' => 'IN' ) ) ) );
+function bcgov_clarity_old_template_pages( $exists_only = false ) {
+    return get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => $exists_only ? 1 : -1, 'fields' => $exists_only ? 'ids' : 'all', 'orderby' => 'title', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_wp_page_template', 'value' => array_keys( bcgov_clarity_legacy_templates() ), 'compare' => 'IN' ) ) ) );
 }
 
 /** Resolve old assignments until reviewed, while keeping them out of new choices. */
@@ -24,6 +24,7 @@ add_filter( 'get_block_template', function ( $template, $id, $type ) {
         return $template;
     }
     $alias = clone $base;
+    $alias->content = serialize_blocks( bcgov_clarity_legacy_layout_blocks( parse_blocks( $base->content ) ) );
     $alias->id = $id;
     $alias->slug = $parts[1];
     $alias->title = 'Standard content';
@@ -64,7 +65,7 @@ function bcgov_clarity_restore_template_page( $page ) {
 add_action( 'admin_menu', function () { add_theme_page( 'Theme setup', 'Theme setup', 'manage_options', 'bcgov-clarity-setup', 'bcgov_clarity_setup_screen' ); } );
 
 add_action( 'admin_notices', function () {
-    if ( ! current_user_can( 'manage_options' ) || ! bcgov_clarity_old_template_pages() ) {
+    if ( ! current_user_can( 'manage_options' ) || ! bcgov_clarity_old_template_pages( true ) ) {
         return;
     }
     echo '<div class="notice notice-info"><p>Some pages use earlier title or content templates. <a href="' . esc_url( admin_url( 'themes.php?page=bcgov-clarity-setup' ) ) . '">Review template updates</a> to consolidate compatible assignments. Saved Site Editor layouts are preserved.</p></div>';
@@ -74,7 +75,7 @@ function bcgov_clarity_setup_screen() {
     if ( ! current_user_can( 'manage_options' ) ) {
         return;
     }
-    echo '<div class="wrap"><h1>Theme setup</h1><p>Page layouts: Home (the static front page), Navigation page, Pages (standard content), and Guide and reference. Page-title appearance is a separate page setting.</p>';
+    echo '<div class="wrap"><h1>Theme setup</h1><p>Page purposes: Topic page and Navigation page. A Navigation page can start a guide with connected chapters. Home uses the static front-page layout. Existing custom and earlier template assignments remain supported.</p>';
     echo '<p><a href="' . esc_url( admin_url( 'options-reading.php' ) ) . '">Choose the static home page</a>. Administrators can maintain audience terms under <a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=bc_audience&post_type=page' ) ) . '">Pages → Written for</a> and <a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=bc_applicability&post_type=page' ) ) . '">Pages → Applies to</a>. Both lists start empty.</p>';
     if ( isset( $_GET['updated'] ) && is_scalar( $_GET['updated'] ) ) {
         echo '<div class="notice notice-success inline"><p>Updated ' . absint( $_GET['updated'] ) . ' compatible assignments. Saved layouts and page content were preserved.</p></div>';
@@ -82,20 +83,20 @@ function bcgov_clarity_setup_screen() {
     if ( function_exists( 'bc_pf_render' ) && ! function_exists( 'bc_pf_render_footer' ) ) {
         echo '<div class="notice notice-warning inline"><p>Update the B.C. page feedback plugin to version 1.1 or later to enable shared footer placement. The older plugin continues using its existing placement.</p></div>';
     }
-    echo '<h2>Earlier template assignments</h2><p>The update moves compatible assignments to Pages and preserves their title appearance. Page text and saved modification dates stay intact. Assignments with a saved customization of their old template require individual review.</p>';
+    echo '<h2>Earlier template assignments</h2><p>The update adopts the standard Topic page template. Earlier appearance preferences remain stored; the standard template supplies its own title treatment. Page text and saved modification dates stay intact. Assignments with a saved customization of their old template require individual review.</p>';
     $pages = bcgov_clarity_old_template_pages();
     if ( $pages ) {
         echo '<table class="widefat striped"><thead><tr><th>Page</th><th>Earlier template</th><th>Action</th></tr></thead><tbody>';
         foreach ( $pages as $page ) {
             $old = get_page_template_slug( $page );
-            echo '<tr><td><a href="' . esc_url( get_edit_post_link( $page->ID ) ) . '">' . esc_html( bcgov_clarity_card_title( $page ) ) . '</a></td><td>' . esc_html( $old ) . '</td><td>' . ( bcgov_clarity_saved_template( $old ) ? 'Saved customization — review individually' : 'Move to Pages; keep title appearance' ) . '</td></tr>';
+            echo '<tr><td><a href="' . esc_url( get_edit_post_link( $page->ID ) ) . '">' . esc_html( bcgov_clarity_card_title( $page ) ) . '</a></td><td>' . esc_html( $old ) . '</td><td>' . ( bcgov_clarity_saved_template( $old ) ? 'Saved customization — review individually' : 'Adopt Topic page; keep content' ) . '</td></tr>';
         }
         echo '</tbody></table>';
         bcgov_clarity_template_update_form( 'migrate', 'Update compatible assignments' );
     } else {
         echo '<p>No earlier template assignments need updating.</p>';
     }
-    echo '<p>Version 1.10 updates Pages, Guide and reference, and Navigation page. The new reading layouts align titles with article content and provide a sticky two-view sidebar. Navigation page supplies navigation cards automatically. Saved layout overrides remain in control until reviewed.</p>';
+    echo '<p>Topic pages align titles with article content and provide optional reading navigation. Navigation pages supply child-page cards automatically. Guide overviews list connected chapters in reading order. Saved Site Editor layouts remain in control until deliberately updated.</p>';
     echo '<h2>Saved Site Editor layouts</h2><p>These customizations take precedence over theme files. Review or export a customization before using the Site Editor’s reset controls to adopt the updated layout.</p><ul>';
     $saved = false;
     foreach ( array( 'wp_template', 'wp_template_part' ) as $type ) {

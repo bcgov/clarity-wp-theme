@@ -1,0 +1,83 @@
+# Page layouts
+
+The standard templates provide two page families, Navigation and Topic, with a guide-overview variation. They work with the normal WordPress page editor and do not require the B.C. page workflow plugin.
+
+| Page role | Existing template or setting | Presentation |
+| --- | --- | --- |
+| Navigation hub or subsection | Navigation page | Compact blue title area; standard child-page cards and grandchild links |
+| Topic | Topic page in Page setup; existing `page` or `bc-long-reference` assignment | Blue title on white with a yellow rule; the same reading width on both templates |
+| Guide overview | Enable **This page starts a guide** on one of those templates | Plain blue title with a yellow underline, introduction and compact icon rows in the guide's existing chapter order; optional section navigator |
+| Guide chapter | A page inside a marked guide | Topic title, guide contents and Previous/Next links |
+
+Use a guide for chapters that form one connected reading sequence. A normal Navigation page is suitable for browsing a collection of topics.
+
+## Titles and reading menus
+
+Reading-menu switches affect navigation and available space. They do not select a different title treatment. Guide overviews use chapter rows and can enable a section navigator listing the same connected chapters. They have no H2 contents list or Previous/Next links; the first chapter links back to the overview. The guide's section navigator starts off, uses the existing subsection-menu preference and can be enabled on a top-level or nested guide overview. Chapter-page guide navigation remains automatic.
+
+Both Topic templates use a 52rem maximum reading width. Titles and articles stay aligned at desktop sizes. Layouts stack on smaller screens. Unboxed section H2s retain their existing 2rem type and yellow accent; card and menu headings keep their component styles.
+
+## Content and media
+
+The existing page introduction supplies the text beneath the title and the descriptions in automatic cards. Guide titles use the plain heading treatment with no image frame. Previously assigned featured images remain stored; a Page image control appears only when an existing title or parent listing uses images.
+
+Child links use published pages. Password-protected pages do not expose their excerpts or featured images. Guide rows follow the same traversal as Previous/Next links, including existing nested chapters and separate guide boundaries. This presentation does not move pages, change their order or enforce a new hierarchy.
+
+## Existing customizations
+
+The updated file-based templates opt into these treatments through their template-block attributes. Existing saved Site Editor templates retain their own markup until deliberately updated or reset. Existing legacy title-template aliases keep their earlier rendering. Stored title and card preferences remain available to layouts that use them; rendering does not rewrite page records.
+
+The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Guide and reference remains supported for existing assignments and appears as an existing Topic template in advanced template listings. Per-page title and card-style selectors are hidden, including on custom and earlier layouts. Their stored values and existing rendering remain intact. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
+
+Headers, footers, existing page addresses, page content, related pages and publishing permissions are preserved. Page path is a normal visible setting in Page setup; an explicitly edited path is saved through WordPress. The existing publishing workflow remains in use. Navigation layouts retain bottom padding before feedback, including pages with only automatic cards and no body content.
+
+
+## Page settings
+
+- **Short introduction:** first theme panel; one excerpt field used beneath the title and in navigation cards.
+- **Page setup:** Topic or Navigation purpose, Navigation guide switch, current guide name, Parent page, Position in this section, Page path and full-address preview. Administrators also see Visibility in the site menu. Home retains its centrally managed layout and read-only address.
+- **Parent page:** Choose parent page opens a collapsed page hierarchy, with expandable sections and a Search pages field. Clicking a page name selects the parent and closes the picker. Top-level page selects native parent ID 0. The displayed breadcrumb ends at the selected parent; the full address below includes the current page. Search results show the containing page path. Duplicate names remain distinct. Selection changes the editor's parent field; the normal Save/Update action persists it. Cancelling the picker leaves the current selection intact. The duplicate native Parent row is hidden while this control is present.
+- **Position in this section:** First in this section or After another page, followed by an After picker listing only the other available siblings in their actual order. Duplicate titles are distinguished by their page-path segment. The current page is excluded. Existing placement is derived from the saved sequence. A new page or changed parent defaults after the last available sibling, or first in an empty section. Loading the new section's siblings and preparing that default temporarily locks saving. The controller remains mounted when the settings sidebar is closed. Changing back to the saved parent restores its existing placement unless another position is explicitly chosen.
+- **Page path:** the final editable address segment within Page setup. New pages suggest a path from their title until the writer edits it. Saved paths do not change with later title edits. On standard WordPress permalinks, the preview includes the selected parent's path; it waits for ancestor records before showing a changed path. The preview consistently uses that hierarchy before and after saving, independently of sibling placement and any stale native sample-permalink prefix. It waits for the complete parent path and does not invent a missing ancestor slug. Plain permalinks retain their native page-ID address. WordPress confirms uniqueness on save. A published-address change shows “Changing this address may require a redirect.”
+- **Reading navigation:** Topic contents/section preferences; Show section navigator for subsection hubs and guide overviews, initially off; automatic guide menus for chapters. Ordinary top-level hubs have no reading-menu panel.
+- **Page image / Page icon:** shown only when the resolved template or parent listing uses that media. Existing media values remain stored when the controls are hidden.
+- **Related pages:** Add a related page opens the shared searchable hierarchy. Clicking a page name adds it and closes the picker. Selected pages show their containing section, with Move up, Move down and Remove controls. Existing selections keep their saved order until explicitly changed; normal Save persists the list.
+- **Visibility in the site menu:** existing administrator control within Page setup. It never controls access.
+
+Native title/content and controlled audience terms remain available. Duplicate native excerpt, featured-image, template, slug, parent and numeric Order controls are replaced by the unified Page settings where the corresponding controls are present. Custom and existing template assignments remain supported; selecting a new purpose is an explicit edit. Related pages retain the same `_bc_related_pages` array and public-card rendering; no migration or content rewrite is required.
+
+The parent picker reads only ID, parent, title, status and slug through the authenticated native pages REST collection in batches of 100, with at most three requests in flight. Stable menu-order/title/ID sorting keeps pagination consistent. All accessible results are loaded before the tree is shown; the DOM renders only expanded branches and up to 50 siblings or search matches at a time, with Show more pages for the rest. Opening the picker refreshes its catalogue. Closing or retrying cancels pending requests.
+
+Position controls reuse the native collection reader with a parent filter and the additional slug/menu_order fields. Sibling choices refresh after a parent change or normal Save. The searchable After control preserves collection order. Its label and options represent the actual saved placement; there is no persistent instruction for multiple pages to remain after the same page.
+
+Native REST capabilities determine which page statuses can be listed. Trash and auto-drafts are excluded. The current page, descendants, cycles and branches with unavailable ancestors are excluded from destination choices. A server check also rejects invalid parents and cycles at save time, including changes made after the picker loaded. A failed save retains the editor's unsaved changes and displays the native error. No new public endpoint, stored hierarchy field or separate publishing workflow is introduced. Permission to publish and site-menu access controls are unchanged.
+
+The related-page picker reuses that collection reader and hierarchy, adding only the password field in the authenticated edit context. It offers published pages without a password, excluding the current page and IDs already selected. Search matches names, containing paths and slug segments. Duplicate name/path combinations show their slug. Draft or already selected ancestors remain as non-selectable branch labels when needed to reach available descendants. Unlike parent destinations, related links may point to a child of the current page. A published page with an unavailable ancestor remains searchable with an explicit unavailable-parent label. No private ancestor title is inferred.
+
+Selected related pages resolve their containing section through the authenticated native page records. Failed or missing records show Unavailable page; unpublished and password-protected records show that their public card is hidden. IDs are retained until explicitly removed. Reordering uses the existing array, without moving pages in the hierarchy or changing their menu_order. Keyboard removal returns focus to the next or previous item, or to Add a related page for an empty list; a hidden status announces list changes. Escape closes either picker without selecting a page. Opening refreshes the catalogue; closing cancels pending requests.
+
+Settings use concise labels and controls. Routine explanatory text is omitted; loading states, failures and warnings about consequential edits remain visible. The address preview is provisional until WordPress saves it; custom permalink plugins may apply additional routing rules.
+
+Subsection section-menu preference is stored separately from Topic reading-menu preferences. Changing purpose does not erase inactive appearance or navigation preferences. Choosing Topic explicitly turns off the guide-start flag; changing a guide relationship changes the guide links when saved.
+
+## Saving page order
+
+`bcgov_clarity_position` is an edit-context REST field carrying `{ parent, after }` for one normal page save. After 0 means first. The field always reads back as null and is not stored in post metadata. Autosave and revision routes do not apply placement actions. Without an action, ordinary content saves retain native ordering behaviour, including WordPress's title/ID tiebreak for existing equal order values.
+
+The save checks the target parent and predecessor again against the current sequence. It chooses an integer menu_order between the neighbours where possible. Ties or exhausted gaps are respaced with integer gaps; every changed sibling must pass its native edit_post capability check before the page is saved. Choosing First or placing at the end usually changes only the edited page. Sibling content, modification dates, template assignments and parent values are preserved. There is no site-wide migration of existing order values.
+
+Short-lived, non-autoloaded option locks serialize cooperating REST saves that change a section's parent, numeric order or placement. Both old and new sections are locked in a stable order. A busy section returns a retryable conflict. Locks are released after the request or at shutdown and expire after five minutes following an interrupted process. Direct database writes and non-REST integrations do not participate in these locks.
+
+After the native page save succeeds, one SQL statement applies the changed order values and the affected post caches are cleared. The normal REST response returns the edited page's resulting menu_order. A failed native save applies no placement. If the final order statement fails, the error explicitly says that the page saved but its position did not update; the author can retry. This is not a transaction covering all WordPress content, term and metadata writes.
+
+## Public discussion and editorial Notes
+
+Public comments, pingbacks and trackbacks are closed, public post types lose their Discussion support and saved public posts remain closed. Existing comments and Notes are not deleted. The comments REST endpoint rejects ordinary public comments while retaining authenticated editorial Notes where WordPress supports them. The page-feedback integration is unchanged.
+
+## Runtime work
+
+Front-end enhancement scripts are registered once and enqueued from rendered block output. This covers shared template parts, synced patterns, saved HTML and legacy layouts. The reading-navigation script retains its page-navigation dependency for shared sticky offsets. Audience-tab assets retain native block-based loading. Navigation-owned Details disclosures do not load accordion code; content Details retain fragment-opening behaviour.
+
+Section-page retrieval and tree construction run only when a section menu is enabled. The existing request-local reading-data cache and native page/query caches remain in use. Fixed SVG paths are reused during a request; translated icon labels and their ordering remain dynamic. The earlier-template admin notice requests at most one matching page ID; the Theme setup screen and explicit migration operations retain full page records.
+
+The standard page families retain their title treatment, menu choices, card descriptions, guide traversal and page-end spacing. Desktop/mobile checks cover top-level hubs, subsections with and without a navigator, guide overviews with and without a navigator, chapters and Topic pages with and without reading menus. Existing legacy layouts retain their own presentation. No page records, saved templates, content patterns, fonts or design tokens are removed by these optimizations.

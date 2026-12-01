@@ -3,6 +3,7 @@
     var el = wp.element.createElement;
     var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
     var IconPicker = window.bcgovClarityEditorTools.IconPicker;
+    var IconGraphic = window.bcgovClarityEditorTools.IconGraphic;
     Object.keys(window.bcgovClarityTemplateBlocks || {}).forEach(function (slug) {
         var settings = window.bcgovClarityTemplateBlocks[slug];
         wp.blocks.registerBlockType('bcgov-clarity/' + slug, {
@@ -70,7 +71,7 @@
                 }
                 var sources = {
                     'child-page-cards': 'Generated from published child pages. Edit each child page’s title and Page introduction (excerpt); use Parent and Order to change the cards. Grandchild links come from those pages’ children.',
-                    'page-title': 'Generated from the page title, Page introduction (excerpt), Featured image and Page presentation and navigation settings. Edit these on the page itself.',
+                    'page-title': props.attributes.layout ? 'The template supplies a consistent title treatment. Edit the page title, introduction and optional guide image on the page itself.' : 'Generated from the page title, Page introduction (excerpt), Featured image and Page presentation and navigation settings. Edit these on the page itself.',
                     'page-introduction': 'Edit Page introduction (excerpt) in the page’s Page presentation and navigation settings.',
                     'last-updated': 'Uses the page’s last saved modification date. Saving the page updates this field automatically.',
                     'page-information': 'Uses this page’s selected audience and applicability terms, with its saved modification date when enabled.',
@@ -83,13 +84,21 @@
                     'breadcrumbs': 'Generated from this page’s title and published parent pages.',
                     'footer-feedback': 'Uses the B.C. page feedback plugin settings and the page currently being viewed.'
                 };
-                return el(wp.element.Fragment, {}, controls,
-                    el('div', wp.blockEditor.useBlockProps(), el(ServerSideRender, {
+                var preview;
+                if (slug === 'icon') {
+                    var options = settings.iconOptions || [];
+                    var selected = options.find(function (icon) { return icon.value === props.attributes.icon; }) || options.find(function (icon) { return icon.value === 'info'; });
+                    preview = el('div', { className: 'bc-component-icon', 'aria-hidden': true }, el(IconGraphic, { icon: selected }));
+                } else {
+                    preview = el(ServerSideRender, {
                         block: 'bcgov-clarity/' + slug,
                         attributes: props.attributes,
                         urlQueryArgs: postId ? { post_id: postId } : {},
                         httpMethod: 'POST'
-                    }), props.isSelected && sources[slug] && el('p', { className: 'bc-editor-source' }, sources[slug]))
+                    });
+                }
+                return el(wp.element.Fragment, {}, controls,
+                    el('div', wp.blockEditor.useBlockProps(), preview, props.isSelected && sources[slug] && el('p', { className: 'bc-editor-source' }, sources[slug]))
                 );
             },
             save: function () { return null; }

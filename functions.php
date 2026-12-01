@@ -15,11 +15,16 @@ add_action( 'enqueue_block_assets', function () {
 } );
 
 require_once get_theme_file_path( 'inc/identifier-compatibility.php' );
+require_once get_theme_file_path( 'inc/frontend-assets.php' );
 require_once get_theme_file_path( 'inc/page-templates.php' );
 require_once get_theme_file_path( 'inc/components.php' );
 require_once get_theme_file_path( 'inc/mega-menu.php' );
 require_once get_theme_file_path( 'inc/page-settings.php' );
 require_once get_theme_file_path( 'inc/page-framework.php' );
+require_once get_theme_file_path( 'inc/page-layouts.php' );
+require_once get_theme_file_path( 'inc/editor-settings.php' );
+require_once get_theme_file_path( 'inc/page-location.php' );
+require_once get_theme_file_path( 'inc/page-order.php' );
 require_once get_theme_file_path( 'inc/pattern-library.php' );
 require_once get_theme_file_path( 'inc/template-updates.php' );
 require_once get_theme_file_path( 'inc/identifier-migration.php' );

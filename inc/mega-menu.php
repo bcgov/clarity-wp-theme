@@ -14,7 +14,7 @@ function bcgov_clarity_mega_attributes() {
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
-    wp_register_script( 'bcgov-clarity-mega-editor', get_theme_file_uri( 'assets/js/mega-menu-editor.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-api-fetch', 'wp-server-side-render', 'wp-html-entities' ), $version, true );
+    wp_register_script( 'bcgov-clarity-mega-editor', get_theme_file_uri( 'assets/js/mega-menu-editor.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-api-fetch', 'wp-server-side-render', 'wp-rich-text' ), $version, true );
     wp_add_inline_script( 'bcgov-clarity-mega-editor', 'window.bcgovClarityMegaAttributes = ' . wp_json_encode( bcgov_clarity_mega_attributes() ) . ';', 'before' );
     register_block_type( 'bcgov-clarity/mega-menu', array(
         'api_version' => 3,
@@ -31,11 +31,6 @@ add_action( 'init', function () {
 
 add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-mega-menu', get_theme_file_uri( 'assets/css/mega-menu.css' ), array( 'bcgov-clarity-blocks' ), wp_get_theme()->get( 'Version' ) );
-} );
-
-// A header also appears on archives, search results and error pages.
-add_action( 'wp_enqueue_scripts', function () {
-    wp_enqueue_script( 'bcgov-clarity-mega-menu', get_theme_file_uri( 'assets/js/mega-menu.js' ), array(), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 } );
 
 /**
@@ -178,8 +173,13 @@ function bcgov_clarity_render_mega_menu( $attributes ) {
     $fallback .= '</div></details>';
     $support_url = esc_url_raw( $attributes['supportUrl'] ?? '' );
     $support_label = sanitize_text_field( $attributes['supportLabel'] ?? '' );
+    $icons = array(); $graphics = bcgov_clarity_font_awesome_icons();
+    foreach ( array( 'down' => 'chevron-down', 'left' => 'chevron-left', 'right' => 'chevron-right', 'close' => 'xmark' ) as $direction => $name ) {
+        $icons[ $direction ] = array_merge( array( 'name' => $name ), $graphics[ $name ] );
+    }
     $data = array(
         'sections' => $sections, 'current' => $current,
+        'icons' => $icons,
         'support' => $support_url && $support_label ? array( 'url' => $support_url, 'label' => $support_label ) : null,
         'strings' => array(
             'menu' => __( 'Menu', 'bcgov-clarity' ), 'close' => __( 'Close menu', 'bcgov-clarity' ),

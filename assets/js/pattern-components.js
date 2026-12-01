@@ -4,7 +4,8 @@
     function has(a, name) { return (' ' + (a.className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
     function classes(a, remove, add) { return (a.className || '').split(/\s+/).filter(function (c) { return c && remove.indexOf(c) < 0; }).concat(add || []).join(' '); }
     function html(value) { return value == null ? '' : (typeof value.toHTMLString === 'function' ? value.toHTMLString() : String(value)); }
-    function text(value) { return wp.htmlEntities.decodeEntities(html(value).replace(/<[^>]*>/g, '')).replace(/[\u00a0\u200b]/g, ' ').trim(); }
+    function plainText(value) { return wp.richText.getTextContent(wp.richText.create({ html: html(value) })); }
+    function text(value) { return plainText(value).replace(/[\u00a0\u200b]/g, ' ').trim(); }
     function escaped(value) { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function para(content, className) { return wp.blocks.createBlock('core/paragraph', { content: content || '', className: className }); }
     function heading(content, level) { return wp.blocks.createBlock('core/heading', { level: level || 3, content: content || '' }); }
@@ -156,7 +157,7 @@
         }
         var errors = managed ? tableIssues(a) : [], panel = el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Table headings', initialOpen: true },
             managed ? el(wp.element.Fragment, {},
-                el(wp.components.TextControl, { label: 'Table title (required)', value: wp.htmlEntities.decodeEntities(html(a.caption).replace(/<[^>]*>/g, '')), onChange: function (value) { props.setAttributes({ caption: escaped(value) }); }, help: 'Describe the table. It will be displayed as its caption.' }),
+                el(wp.components.TextControl, { label: 'Table title (required)', value: plainText(a.caption), onChange: function (value) { props.setAttributes({ caption: escaped(value) }); }, help: 'Describe the table. It will be displayed as its caption.' }),
                 el(wp.components.ToggleControl, { label: 'First column contains row headings', checked: has(a, 'bc-data-table-row-headers'), onChange: function (value) { var next = Object.assign({}, a, { className: classes(a, ['bc-data-table-row-headers'], value ? ['bc-data-table-row-headers'] : []) }); props.setAttributes(Object.assign({ className: next.className }, normalizeTable(next))); } }),
                 (!a.head || !a.head.length) && el(wp.components.Button, { variant: 'secondary', onClick: function () { var width = a.body && a.body[0] ? a.body[0].cells.length : 2; change({ head: [{ cells: Array.from({ length: width }, function () { return { content: '', tag: 'th', scope: 'col' }; }) }] }); } }, 'Add heading row'),
                 el('p', {}, 'Column headings stay enabled. Use the table toolbar to add or remove rows and columns. Drafts can be saved while you work.'),

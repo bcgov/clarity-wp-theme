@@ -1,0 +1,31 @@
+/* Standard template roles share their title treatment at every screen size. */
+.bc-layout-title { margin-block: 0 2rem; color: var(--bcds-typography-color-primary); }
+.bc-layout-title h1 { margin: 0; font-size: 2.25rem; line-height: 1.25; color: var(--bcds-surface-color-primary-default); overflow-wrap: anywhere; }
+.bc-layout-title .bc-page-introduction { max-width: 65ch; color: var(--bcds-typography-color-primary); font-size: 1.125rem; line-height: 1.6; }
+.bc-layout-title .bc-page-introduction p { margin-block: .75rem 0; }
+.bc-layout-title-topic, .bc-layout-title-guide { padding-block: .5rem 1.75rem; border-block-end: 2px solid var(--bcds-theme-primary-gold); }
+.bc-layout-title-navigation { padding: clamp(1.5rem, 3vw, 2rem); background: var(--bcds-surface-color-primary-default); border-block-end: 4px solid var(--bcds-theme-primary-gold); border-radius: 4px; }
+.bc-layout-title-navigation h1, .bc-layout-title-navigation .bc-page-introduction, .bc-layout-title-navigation .bc-page-information { color: var(--bcds-typography-color-primary-invert); }
+.bc-layout-title-navigation a { color: inherit; }
+.bc-layout-title .bc-page-information { color: var(--bcds-typography-color-primary); }
+.bc-layout-title-navigation .bc-page-information { color: var(--bcds-typography-color-primary-invert); }
+/* Both Topic templates use the same reading measure, with or without menus. */
+.bc-layout-consistent.bc-template-reading { --bc-reading-width: 52rem; }
+.bc-layout-consistent:has(.bc-layout-title-guide) { background: white; }
+.bc-layout-consistent:has(.bc-layout-title-guide) .bc-reading-layout:not(:has([data-bc-reading-navigation]:not([hidden]))) { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.bc-layout-consistent:has(.bc-layout-title-guide) :is(.bc-reading-title, .bc-reading-body) { max-width: none; }
+.bc-layout-consistent .bc-navigation-cards-frame { margin-block-end: 2rem; }
+.bc-layout-consistent .bc-navigation-style-rows .bc-navigation-card { border: 1px solid var(--bcds-surface-color-border-default); border-radius: 4px; background: white; }
+.bc-layout-consistent .bc-navigation-style-rows .bc-topic-card-summary { background: white; }
+.bc-layout-consistent .bc-topic-card-excerpt { color: var(--bcds-typography-color-primary); }
+@media (max-width: 600px) {
+    .bc-layout-title h1 { font-size: 2rem; }
+}
+@media print {
+    .bc-layout-title-navigation { color: #2d2d2d; background: white; border: 1px solid #d8d8d8; }
+    .bc-layout-title-navigation :is(h1, .bc-page-introduction, .bc-page-information) { color: #2d2d2d; }
+}
+/* Subsection hubs may add section navigation without changing their title. */
+.bc-layout-consistent .bc-navigation-reading-layout { grid-template-areas: "rail body"; grid-template-rows: auto; padding-block-end: var(--bc-pattern-gap, 4rem); }
+.bc-layout-consistent .bc-navigation-reading-layout > .bc-reading-body { max-width: none; }
+.bc-layout-consistent .bc-navigation-reading-layout:not(:has([data-bc-reading-navigation]:not([hidden]))) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "body"; justify-content: stretch; }

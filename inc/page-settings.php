@@ -90,7 +90,9 @@ add_action( 'enqueue_block_editor_assets', function () {
     if ( ! $screen || ! in_array( $screen->post_type, apply_filters( 'bcgov_clarity_page_editor_types', array( 'page' ) ), true ) || 'post' !== $screen->base ) {
         return;
     }
-    wp_enqueue_script( 'bcgov-clarity-page-settings', get_theme_file_uri( 'assets/js/page-settings.js' ), array( 'bcgov-clarity-editor-tools', 'wp-blocks', 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-html-entities' ), wp_get_theme()->get( 'Version' ), true );
+    wp_register_script( 'bcgov-clarity-page-location', get_theme_file_uri( 'assets/js/page-location.js' ), array( 'wp-element', 'wp-components', 'wp-api-fetch', 'wp-url', 'wp-rich-text', 'wp-i18n' ), wp_get_theme()->get( 'Version' ), true );
+    wp_register_script( 'bcgov-clarity-page-order', get_theme_file_uri( 'assets/js/page-order.js' ), array( 'bcgov-clarity-page-location', 'wp-element', 'wp-components', 'wp-data', 'wp-i18n' ), wp_get_theme()->get( 'Version' ), true );
+    wp_enqueue_script( 'bcgov-clarity-page-settings', get_theme_file_uri( 'assets/js/page-settings.js' ), array( 'bcgov-clarity-editor-tools', 'bcgov-clarity-page-order', 'wp-blocks', 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-rich-text', 'wp-url', 'wp-dom-ready', 'wp-block-editor', 'wp-i18n' ), wp_get_theme()->get( 'Version' ), true );
     wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageEditorTypes = ' . wp_json_encode( apply_filters( 'bcgov_clarity_page_editor_types', array( 'page' ) ) ) . ';', 'before' );
     wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityLegacyTemplates = ' . wp_json_encode( bcgov_clarity_legacy_templates() ) . ';', 'before' );
 } );
