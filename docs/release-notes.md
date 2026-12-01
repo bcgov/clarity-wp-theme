@@ -1,3 +1,13 @@
+# Clarity 2.4.0 release notes
+
+## Parent page and page order
+
+- Rename the location field to Parent page and its button and picker title to Choose parent page.
+- Replace the numeric Order row with First in this section or After another page in Page setup. The After picker searches siblings in their saved order and excludes the edited page.
+- Refresh sibling choices when the parent changes. Existing placement is derived from the saved sequence; a new section defaults after its last available sibling.
+- Apply placement on normal Save, using native menu_order values shared by navigation cards and guide Previous/Next links. Recheck stale targets, serialize competing REST saves and enforce permissions for any sibling changes.
+- Preserve sibling writing and modification dates. Placement instructions are temporary request data and are cleared in the successful response.
+
 # Clarity 2.3.0 release notes
 
 ## Page location

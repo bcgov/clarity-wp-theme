@@ -142,6 +142,7 @@
                 meta: editor.getEditedPostAttribute('meta') || {}, excerpt: editor.getEditedPostAttribute('excerpt') || '',
                 slug: editor.getEditedPostAttribute('slug') || '', savedSlug: editor.getCurrentPostAttribute('slug') || '',
                 title: editor.getEditedPostAttribute('title') || '', link: editor.getCurrentPostAttribute('link') || '',
+                position: editor.getEditedPostAttribute('bcgov_clarity_position') || null, saving: editor.isSavingPost() && !editor.isAutosavingPost(),
                 parentPath: parentPath, parentNames: parentNames, pathReady: current === 0,
                 contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
                 status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start, permalink: editor.getPermalinkParts(),
@@ -149,6 +150,10 @@
                 canManage: core.canUser('update', 'settings')
             };
         }, []);
+        var ordering = window.bcgovClarityUsePageOrder({
+            enabled: data.type === 'page' && Number(data.id) !== Number((window.bcgovClarityPageSettings || {}).homeId),
+            id: Number(data.id), parent: data.parentId, savedParent: data.savedParent, status: data.status, position: data.position, saving: data.saving
+        });
         var clean = wp.url && wp.url.cleanForSlug ? wp.url.cleanForSlug : function (value) { return value.trim(); };
         // Keep a new page's suggestion in the native slug field so the first draft saves it.
         var suggestSlug = data.status === 'auto-draft' && slugEditedId !== data.id && (!data.savedSlug || data.savedSlug === 'auto-draft');
@@ -171,6 +176,7 @@
                     var duplicate = !!row.querySelector('.editor-post-url__panel-toggle');
                     var label = row.querySelector('.editor-post-panel__row-label');
                     if (document.querySelector('.bc-page-location') && (row.querySelector('.editor-post-parent__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Parent'))) duplicate = true;
+                    if (document.querySelector('.bc-page-order') && (row.querySelector('.editor-post-order__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Order'))) duplicate = true;
                     row.querySelectorAll('button[aria-label]').forEach(function (button) {
                         if (button.getAttribute('aria-label') === templateLabel) duplicate = true;
                     });
@@ -271,7 +277,12 @@
                 chapter && el('div', {}, el('strong', {}, 'Guide'), el('div', {}, pageTitle(data.guide, data.guide.id)))
                 ),
                 home ? el('div', { className: 'bc-page-address' }, config.siteUrl) : el(wp.element.Fragment, {},
-                data.type === 'page' && el(window.bcgovClarityPageLocation, { id: Number(data.id), parentId: data.parentId, path: data.contextFailed ? 'Location unavailable' : data.pathReady ? data.parentNames.join(' \u203a ') : '', onChange: function (id) { edit({ parent: id }); } }),
+                data.type === 'page' && el(window.bcgovClarityPageLocation, { id: Number(data.id), parentId: data.parentId, path: data.contextFailed ? 'Parent page unavailable' : data.pathReady ? data.parentNames.join(' \u203a ') : '', onChange: function (id) {
+                    if (id === data.parentId) return;
+                    wp.data.dispatch('core/editor').lockPostSaving('bcgov-clarity-page-position');
+                    edit({ parent: id, bcgov_clarity_position: null });
+                } }),
+                data.type === 'page' && el(window.bcgovClarityPageOrderControls, { model: ordering }),
                 el(wp.components.TextControl, { label: 'Page path', value: pageName, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, onChange: function (value) { setSlugEditedId(data.id); edit({ slug: value }); } }),
                 address && el('div', { className: 'bc-page-address', 'aria-label': 'Full address' }, address),
                 data.status === 'publish' && addressChanged && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Changing this address requires a redirect.')

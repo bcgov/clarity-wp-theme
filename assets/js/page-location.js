@@ -6,6 +6,29 @@
         var value = page.title && (page.title.raw || page.title.rendered) || __('Untitled page');
         return wp.htmlEntities.decodeEntities(value.replace(/<[^>]*>/g, ''));
     }
+    async function loadPages(query, signal) {
+        var config = window.bcgovClarityPageSettings || {};
+        async function load(number) {
+            var response = await wp.apiFetch({ path: wp.url.addQueryArgs('/wp/v2/pages', Object.assign({
+                context: 'edit', status: (config.locationStatuses || ['publish', 'draft', 'pending', 'future']).join(','),
+                per_page: 100, bcgov_clarity_page_picker: true, _fields: 'id,parent,title,status'
+            }, query, { page: number })), parse: false, signal: signal });
+            if (!response.ok) throw new Error('Page request failed.');
+            var pages = await response.json();
+            if (!Array.isArray(pages)) throw new Error('Invalid page response.');
+            return { pages: pages, total: Number(response.headers.get('X-WP-TotalPages') || 1) };
+        }
+        var first = await load(1), pages = first.pages;
+        for (var number = 2; number <= first.total; number += 3) {
+            if (signal.aborted) throw new Error('Page request cancelled.');
+            var requests = [];
+            for (var next = number; next <= Math.min(number + 2, first.total); next++) requests.push(load(next));
+            var batches = await Promise.all(requests);
+            batches.forEach(function (batch) { pages = pages.concat(batch.pages); });
+        }
+        var seen = {};
+        return pages.filter(function (page) { if (seen[page.id]) return false; seen[page.id] = true; return true; });
+    }
     function LocationList(props) {
         var limit = wp.element.useState(50), shown = limit[0], setShown = limit[1];
         var pages = props.groups[props.parent] || [];
@@ -52,31 +75,8 @@
             if (!open) return;
             var active = true, controller = new AbortController();
             setData({ state: 'loading', pages: [] });
-            async function load(number) {
-                var response = await wp.apiFetch({
-                    path: wp.url.addQueryArgs('/wp/v2/pages', {
-                        context: 'edit', status: (config.locationStatuses || ['publish', 'draft', 'pending', 'future']).join(','),
-                        per_page: 100, page: number, bcgov_clarity_page_picker: true,
-                        _fields: 'id,parent,title,status'
-                    }),
-                    parse: false, signal: controller.signal
-                });
-                if (!response.ok) throw new Error('Page request failed.');
-                var pages = await response.json();
-                if (!Array.isArray(pages)) throw new Error('Invalid page response.');
-                return { pages: pages, total: Number(response.headers.get('X-WP-TotalPages') || 1) };
-            }
             async function read() {
-                var first = await load(1), pages = first.pages;
-                for (var number = 2; number <= first.total; number += 3) {
-                    if (!active) return;
-                    var requests = [];
-                    for (var next = number; next <= Math.min(number + 2, first.total); next++) requests.push(load(next));
-                    var batches = await Promise.all(requests);
-                    batches.forEach(function (batch) { pages = pages.concat(batch.pages); });
-                }
-                var seen = {};
-                pages = pages.filter(function (page) { if (seen[page.id]) return false; seen[page.id] = true; return true; });
+                var pages = await loadPages({}, controller.signal);
                 if (active) setData({ state: 'ready', pages: pages });
             }
             read().catch(function () {
@@ -110,10 +110,10 @@
         var resultLimit = wp.element.useState(50), shown = resultLimit[0], setShown = resultLimit[1];
         function choose(id) { props.onChange(id); setOpen(false); }
         return el('div', { className: 'bc-page-location' },
-            el('strong', {}, __('Page location')),
+            el('strong', {}, __('Parent page')),
             el('div', { className: 'bc-location-current' }, props.parentId ? props.path || __('Loading location\u2026') : __('Top-level page')),
-            el(wp.components.Button, { variant: 'secondary', onClick: function () { setQuery(''); setShown(50); setOpen(true); } }, __('Choose location')),
-            open && el(wp.components.Modal, { title: __('Choose a page location'), className: 'bc-location-modal', onRequestClose: function () { setOpen(false); } },
+            el(wp.components.Button, { variant: 'secondary', onClick: function () { setQuery(''); setShown(50); setOpen(true); } }, __('Choose parent page')),
+            open && el(wp.components.Modal, { title: __('Choose parent page'), className: 'bc-location-modal', onRequestClose: function () { setOpen(false); } },
                 el('div', { ref: searchField }, el(wp.components.TextControl, {
                     label: __('Search pages'), value: query, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
                     onChange: function (value) { setQuery(value); setShown(50); }
@@ -148,4 +148,5 @@
         );
     }
     window.bcgovClarityPageLocation = PageLocation;
+    window.bcgovClarityLoadPages = loadPages;
 })(window.wp);
