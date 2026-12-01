@@ -31,7 +31,7 @@
 /* Keep the inserter compact: show preview names without description text. */
 .block-editor-block-patterns-list__item [id^="block-editor-block-patterns-list__item-description-"] { display: none !important; }
 .editor-styles-wrapper .bc-featured-update .block-editor-rich-text__editable { min-width: 0; }
-.editor-styles-wrapper .bc-link-row h3 a::after { pointer-events: none; }
+.editor-styles-wrapper .bc-link-row :is(h2, h3, h4, h5, h6) a::after { pointer-events: none; }
 .editor-styles-wrapper .bc-event-day > .bc-editor-item-actions { grid-column: 1 / -1; }
 .editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; margin: 0; }
 .editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #f1f8fe; border-radius: 50%; }

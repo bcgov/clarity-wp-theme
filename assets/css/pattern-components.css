@@ -6,7 +6,7 @@
 .bc-text-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bc-text-ruled > .bc-text-column { border-block-start: 1px solid var(--wp--preset--color--border); padding-block-start: 1rem; }
 .bc-steps-simple > .bc-step { padding-block-end: 1.75rem; }
-.bc-steps-simple > .bc-step > h3 { padding-block-start: .75rem; border-block-start: 1px solid var(--wp--preset--color--border); }
+.bc-steps-simple > .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { padding-block-start: .75rem; border-block-start: 1px solid var(--wp--preset--color--border); }
 .bc-steps-icons > .bc-step::before { display: none; }
 .bc-steps-icons > .bc-step > .bc-component-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; background: var(--wp--preset--color--pale-blue); border-radius: 50%; margin: 0; }
 .bc-steps-icons > .bc-step > .bc-component-icon svg { width: 1.6rem; height: 1.6rem; }
@@ -40,9 +40,9 @@
 .bc-link-row > .bc-component-icon { display: grid; place-items: center; background: var(--wp--preset--color--pale-blue); width: 3rem; height: 3rem; border-radius: 4px; }
 .bc-link-row > .bc-component-icon svg { width: 2rem; height: 2rem; }
 .bc-link-row-body { min-width: 0; }
-.bc-link-row-body h3 { font-size: 1.25rem; line-height: 1.4; margin-bottom: .5rem; }
+.bc-link-row-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.4; margin-bottom: .5rem; }
 .bc-link-row-body > :last-child { margin-bottom: 0; }
-.bc-link-row-body h3 a::after { content: ''; position: absolute; inset-inline-end: 1.5rem; top: calc(50% - .35rem); width: .6rem; height: .6rem; border-block-start: 2px solid currentColor; border-inline-end: 2px solid currentColor; transform: rotate(45deg); }
+.bc-link-row-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) a::after { content: ''; position: absolute; inset-inline-end: 1.5rem; top: calc(50% - .35rem); width: .6rem; height: .6rem; border-block-start: 2px solid currentColor; border-inline-end: 2px solid currentColor; transform: rotate(45deg); }
 .bc-feature-list { display: grid; gap: 1.5rem; }
 .bc-feature-item { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1.25rem; padding-block-end: 1.5rem; border-block-end: 1px solid var(--wp--preset--color--border); }
 .bc-feature-item > * { margin-top: 0; }
@@ -50,7 +50,7 @@
 .bc-feature-item > .bc-component-icon svg { width: 2rem; height: 2rem; }
 .bc-feature-body { min-width: 0; }
 .bc-feature-body > :first-child { margin-top: 0; }
-.bc-feature-body h3 { font-size: 1.25rem; line-height: 1.4; }
+.bc-feature-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.4; }
 ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.5rem; }
 .bc-checklist > li { position: relative; margin: 0; padding-inline-start: 1.6rem; }
 .bc-checklist > li::before { content: ''; position: absolute; inset-inline-start: .2rem; top: .35rem; width: .4rem; height: .7rem; border-inline-end: 2px solid var(--wp--preset--color--primary); border-block-end: 2px solid var(--wp--preset--color--primary); transform: rotate(45deg); }
@@ -96,7 +96,7 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 .wp-block-group.bc-comparison-card > * { margin-block: 0; }
 .bc-comparison-header { padding: 1.25rem; background: var(--wp--preset--color--pale-blue); border-start-start-radius: 3px; border-start-end-radius: 3px; }
 .wp-block-group.bc-comparison-header > * { margin-block: 0; }
-.bc-comparison-header > h3 { margin: 0; padding: 0; font-size: 1.375rem; line-height: 1.4; color: var(--wp--preset--color--primary); }
+.bc-comparison-header > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin: 0; padding: 0; font-size: 1.375rem; line-height: 1.4; color: var(--wp--preset--color--primary); }
 .bc-comparison-cards:not(.bc-comparison-icons) .bc-comparison-header > :is(.bc-component-icon, .wp-block-bcgov-clarity-icon) { display: none !important; }
 .bc-comparison-icons .bc-comparison-header:has(> .bc-component-icon, > .wp-block-bcgov-clarity-icon) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; align-items: center; }
 .bc-comparison-header > .bc-component-icon, .bc-comparison-header > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0; background: white; border-radius: 50%; }

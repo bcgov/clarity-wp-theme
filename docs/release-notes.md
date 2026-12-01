@@ -1,3 +1,12 @@
+# Clarity 2.9.1 release notes
+
+## Pattern rendering corrections
+
+- Expand existing icon-tile and image-card link areas only when the rendered card contains one usable link and no other interactive target. Multiple links, buttons, fields and other controls keep independent targets.
+- Keep description text selectable and show focus on individual icon-tile links. The render-only card marker is not written to saved block content; no additional front-end script is required.
+- Apply component-title typography to the first direct H2–H6, preserving the intended size when its semantic level changes. Further headings retain their hierarchy. Main-content H2s keep their 2rem size and existing yellow-line rules.
+- Style the actual panel paragraph link instead of making every paragraph after the first bold.
+
 # Clarity 2.9.0 release notes
 
 ## Guided page creation
