@@ -42,7 +42,8 @@
                                 { label: __('Boxed steps', 'bcgov-clarity'), value: 'cards' },
                                 { label: __('Horizontal steps', 'bcgov-clarity'), value: 'roadmap' }
                             ],
-                            onChange: function (value) { props.setAttributes({ presentation: value }); }
+                            onChange: function (value) { props.setAttributes({ presentation: value }); },
+                            help: presentation === 'roadmap' ? __('Six or more steps stack vertically.', 'bcgov-clarity') : undefined
                         }),
                         el(wp.components.SelectControl, {
                             label: __('Markers', 'bcgov-clarity'), value: markers,
@@ -103,7 +104,7 @@
             var inner = useInnerBlocksProps(useBlockProps({ className: 'bc-resource-tabs' }), {
                 allowedBlocks: ['bcgov-clarity/resource-panel'],
                 template: [['bcgov-clarity/resource-panel', { title: 'Getting started' }], ['bcgov-clarity/resource-panel', { title: 'Guidance and tools' }]],
-                renderAppender: function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/resource-panel', label: __('Add resource group', 'bcgov-clarity'), create: tools.resource }); }
+                renderAppender: function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/resource-panel', label: __('Add tab', 'bcgov-clarity'), create: tools.resource }); }
             });
             return el(wp.element.Fragment, {},
                 el(wp.blockEditor.InspectorControls, {},
@@ -128,12 +129,12 @@
         description: __("One named group of resources within resource tabs. Included with this site's theme.", 'bcgov-clarity'),
         apiVersion: 3, title: __('Resource group', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'screenoptions',
         parent: ['bcgov-clarity/resource-tabs'],
-        attributes: { title: { type: 'string', source: 'html', selector: '.bc-tab-panel-title', default: 'Resource group' } },
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', source: 'html', selector: '.bc-tab-panel-title', default: 'Resource group' } },
         supports: { html: false, anchor: true, reusable: false },
         edit: editable(function (props) {
-            return el('section', useBlockProps({ className: 'bc-tab-panel' }),
+            return el(wp.element.Fragment, {}, el(tools.HeadingControls, { value: props.attributes.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }), el('section', useBlockProps({ className: 'bc-tab-panel' }),
                 el(wp.blockEditor.RichText, {
-                    tagName: 'h3', className: 'bc-tab-panel-title', value: props.attributes.title,
+                    tagName: 'h' + tools.headingLevel(props.attributes.headingLevel), className: 'bc-tab-panel-title', value: props.attributes.title,
                     identifier: 'title', 'aria-label': __('Resource group name', 'bcgov-clarity'),
                     allowedFormats: [], placeholder: __('Resource group name', 'bcgov-clarity'),
                     onChange: function (title) { props.setAttributes({ title: title }); }
@@ -143,11 +144,11 @@
                     renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender
                 })),
                 el(tools.ItemActions, { clientId: props.clientId, name: 'bcgov-clarity/resource-panel', label: __('Resource group controls', 'bcgov-clarity') })
-            );
+            ));
         }),
         save: function (props) {
             return el('section', useBlockProps.save({ className: 'bc-tab-panel' }),
-                el(wp.blockEditor.RichText.Content, { tagName: 'h3', className: 'bc-tab-panel-title', value: props.attributes.title }),
+                el(wp.blockEditor.RichText.Content, { tagName: 'h' + tools.headingLevel(props.attributes.headingLevel), className: 'bc-tab-panel-title', value: props.attributes.title }),
                 el('div', { className: 'bc-tab-panel-content' }, el(wp.blockEditor.InnerBlocks.Content))
             );
         }
@@ -179,8 +180,7 @@
                             onChange: function (value) { props.setAttributes({ label: value }); },
                             help: __('Describe this set of tabs for people using assistive technology.', 'bcgov-clarity')
                         }),
-                        el('p', {}, __('All tabs stay open while editing. Edit each Tab label and add blocks or patterns beneath it. Preview the page to try switching tabs.', 'bcgov-clarity')),
-                        el('p', {}, __('Use H3 headings inside tabs. Put information for every audience above the tabs.', 'bcgov-clarity'))
+                        el('p', {}, __('All tabs stay open while editing. Edit each Tab label and add blocks or patterns beneath it. Preview the page to try switching tabs.', 'bcgov-clarity'))
                     )
                 ),
                 el('div', inner)
@@ -195,14 +195,14 @@
         description: __("One named audience tab with editable content. Included with this site's theme.", 'bcgov-clarity'),
         apiVersion: 3, title: __('Audience tab', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'excerpt-view',
         parent: ['bcgov-clarity/audience-tabs'],
-        attributes: { title: { type: 'string', source: 'html', selector: '.bc-audience-panel-title', default: '' } },
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', source: 'html', selector: '.bc-audience-panel-title', default: '' } },
         supports: { html: false, anchor: true, reusable: false },
         edit: editable(function (props) {
-            return el('section', useBlockProps({ className: 'bc-audience-panel' }),
+            return el(wp.element.Fragment, {}, el(tools.HeadingControls, { value: props.attributes.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }), el('section', useBlockProps({ className: 'bc-audience-panel' }),
                 el('div', { className: 'bc-audience-editor-header' },
                     el('span', { className: 'bc-audience-editor-label', 'aria-hidden': true }, __('Tab label', 'bcgov-clarity')),
                     el(wp.blockEditor.RichText, {
-                        tagName: 'h3', className: 'bc-audience-panel-title', value: props.attributes.title,
+                        tagName: 'h' + tools.headingLevel(props.attributes.headingLevel), className: 'bc-audience-panel-title', value: props.attributes.title,
                         identifier: 'title', 'aria-label': __('Tab label', 'bcgov-clarity'),
                         allowedFormats: [], placeholder: __('Name this tab', 'bcgov-clarity'),
                         onChange: function (title) { props.setAttributes({ title: title }); }
@@ -213,11 +213,11 @@
                     template: [['core/paragraph', { placeholder: __('Add content or insert a pattern for this audience.', 'bcgov-clarity') }]],
                     templateLock: false, renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender
                 }))
-            );
+            ));
         }),
         save: function (props) {
             return el('section', useBlockProps.save({ className: 'bc-audience-panel' }),
-                el(wp.blockEditor.RichText.Content, { tagName: 'h3', className: 'bc-audience-panel-title', value: props.attributes.title }),
+                el(wp.blockEditor.RichText.Content, { tagName: 'h' + tools.headingLevel(props.attributes.headingLevel), className: 'bc-audience-panel-title', value: props.attributes.title }),
                 el('div', { className: 'bc-audience-panel-content bc-pattern-flow' }, el(wp.blockEditor.InnerBlocks.Content))
             );
         }

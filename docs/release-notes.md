@@ -1,3 +1,58 @@
+# Clarity 2.11.0 release notes
+
+## Cards and step markers
+
+- Keep Related pages after feedback. Use compact, equal-height white cards on a neutral section background, a darker blue top border, current excerpts and bottom-aligned audience tags from Written for. Retain selection order and skip unavailable or protected destinations.
+- Preserve normal H3/H4 typography. Give step icons light artwork on dark blue circular or boxed markers in both editor and public layouts.
+- Use a 21:9 image crop for exactly two image-link cards in containers at least 36rem wide; retain 16:9 for other counts and narrow layouts.
+- Stretch icon/sub-link panels to equal row heights. Align their heading, introduction and link groups with subgrid when the simple structure permits it; additional content retains a natural layout.
+- Show concise link guidance for selected link patterns, including an Add link cue for missing card-title links. Use native WordPress link controls and keep hints out of saved content.
+- Avoid repeating feedback when a footer contains the feedback block as well as the saved-footer integration. No identifiers or saved block markup are rewritten.
+
+# Clarity 2.10.0 release notes
+
+## Pattern editing
+
+- Keep the ordinary H3/H4 hierarchy and plain text-column styling introduced in 2.9.2.
+- Use consistent Columns, Layout and Add item labels across related patterns; resource groups use Add tab.
+- Add Comparison cards through the existing appender and move, duplicate or remove them through Item actions. Three cards gain a third column only in a wide reading area; wrapped rows retain their spacing.
+- Add Heading level to Audience tabs, Resource groups, Event dates and Featured update. Preserve H3 defaults and saved identifiers; new event sessions follow the date heading without rewriting existing session headings.
+- Match each notice's direct status icon to its type in the editor and on the site. Keep the stored icon choice and the full collection for ordinary icons.
+- Use ordinary bullets for Checklist: before you start, two initial items for new Icon summaries, and clearer starter headings in Callout: with heading and Navigation: panels. Existing inserted content is retained.
+- Explain the existing six-step stacking behaviour in Horizontal steps settings. No new front-end script, dependency or database conversion is required.
+
+# Clarity 2.9.2 release notes
+
+## Ordinary content headings
+
+- Restore the normal 1.75rem H3 size within topic-page content by removing the broad page-body override.
+- Set ordinary H4s to 1.5rem in the shared theme styles so their size is consistent in the editor and on the site.
+- Let Text columns and Lists: columns use the ordinary heading scale, including their first heading. Retain the first heading's spacing without imposing a component-title size or line height.
+- Preserve the existing H2 section accent and fixed title styles for cards, notices and other designed components. Saved content, heading levels and identifiers are unchanged.
+
+# Clarity 2.9.1 release notes
+
+## Pattern rendering corrections
+
+- Expand existing icon-tile and image-card link areas only when the rendered card contains one usable link and no other interactive target. Multiple links, buttons, fields and other controls keep independent targets.
+- Keep description text selectable and show focus on individual icon-tile links. The render-only card marker is not written to saved block content; no additional front-end script is required.
+- Apply component-title typography to the first direct H2–H6, preserving the intended size when its semantic level changes. Further headings retain their hierarchy. Main-content H2s keep their 2rem size and existing yellow-line rules.
+- Style the actual panel paragraph link instead of making every paragraph after the first bold.
+
+# Clarity 2.9.0 release notes
+
+## Guided page creation
+
+- Open a three-step setup for a genuinely new, empty page: Page basics, Location and path, and Finish setup. Existing drafts, existing content and non-page editors open normally.
+- Wait for the native WordPress welcome guide to close before opening the setup, so first-time writers see one guided screen at a time.
+- Preview the title, introduction and supported audience labels using the selected standard layout. Navigation pages can start a connected guide.
+- Reuse the native authenticated parent tree, collection reader, named sibling-order controls, shared icon catalogue and existing taxonomy lists. Require a title, an explicit parent or Top-level choice, and a page path; keep other details optional.
+- Save the current auto-draft through the normal WordPress editor action. Stage choices until Create draft, retain choices on Back and failed saves, prevent duplicate submissions and release editor locks after success.
+- Preserve explicit page paths during the initial save. Keep page icons available in the regular sidebar, with Document as the existing default.
+- Rank exact page-title matches ahead of descendant path matches in the shared parent/related picker, keeping large sections easy to find.
+- Retain the three site-menu visibility choices and their existing UI permissions. Show reading menus and media controls according to the page and parent context.
+- Load creation assets only for Add page; disable the setup when the B.C. page workflow integration is active. No new endpoint, content type, publishing workflow or database migration is introduced.
+
 # Clarity 2.8.1 release notes
 
 ## Plain-text editor labels

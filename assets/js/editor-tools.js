@@ -2,6 +2,25 @@
     'use strict';
     var el = wp.element.createElement, __ = wp.i18n.__;
     var store = 'core/block-editor';
+    function headingLevel(value, maxLevel) { return [2, 3, 4, 5, 6].indexOf(Number(value)) !== -1 && Number(value) <= (maxLevel || 6) ? Number(value) : 3; }
+    function HeadingLevelControl(props) {
+        return el(wp.components.SelectControl, {
+            label: __('Heading level', 'bcgov-clarity'), value: headingLevel(props.value, props.maxLevel),
+            options: [2, 3, 4, 5, 6].filter(function (level) { return level <= (props.maxLevel || 6); }).map(function (level) { return { label: 'H' + level, value: level }; }),
+            __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
+            onChange: function (value) { props.onChange(headingLevel(value, props.maxLevel)); }
+        });
+    }
+    function HeadingControls(props) {
+        return el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Heading', 'bcgov-clarity') }, el(HeadingLevelControl, props)));
+    }
+    function noticeIcon(classes) {
+        var names = String(classes || '').split(/\s+/);
+        if (names.indexOf('bc-notice') === -1) return '';
+        var types = { 'bc-notice-error': 'error', 'bc-notice-success': 'check', 'bc-notice-warning': 'warning' };
+        for (var name in types) { if (names.indexOf(name) !== -1) return types[name]; }
+        return 'info';
+    }
     function iconSearchText(value) {
         var text = String(value || '').toLowerCase();
         if (text.normalize) text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -146,6 +165,12 @@
     }
     function itemFactory(kind, clientId) {
         if (kind === 'accordion') { return panel; }
+        if (kind === 'comparisons') { return function () {
+            return wp.blocks.createBlock('core/group', { className: 'bc-comparison-card', tagName: 'section', layout: { type: 'default' } }, [
+                group('bc-comparison-header', [icon(), heading()]),
+                group('bc-comparison-body', [paragraph(), wp.blocks.createBlock('core/heading', { level: 4, content: __('Requirements', 'bcgov-clarity') }), wp.blocks.createBlock('core/list', {}, [wp.blocks.createBlock('core/list-item', { content: '' })])])
+            ]);
+        }; }
         if (kind === 'tiles') { return function () { return group('bc-quick-tile', [icon(), paragraph()]); }; }
         if (kind === 'links') { return function () { return group('bc-quick-link-row', [icon(), paragraph()]); }; }
         if (kind === 'icons') { return function () { return group('bc-icon-text', [icon(), group('bc-icon-text-body', [heading(), paragraph()])]); }; }
@@ -164,10 +189,40 @@
         };
     }
     function collection(block, parent) {
-        var classes = { 'bc-accordion-group': ['accordion', 'Add accordion panel'], 'bc-quick-tiles': ['tiles', 'Add quick action'], 'bc-quick-links-list': ['links', 'Add quick link'], 'bc-icon-list': ['icons', 'Add icon and text'], 'bc-image-card-grid': ['images', 'Add image card'], 'bc-three-column-grid': ['columns', 'Add text column'], 'bc-link-rows': ['linkRows', 'Add link row'], 'bc-feature-list': ['features', 'Add feature'], 'bc-navigation-image-grid': ['navImages', 'Add image card'], 'bc-navigation-icons-grid': ['navIcons', 'Add icon card'], 'bc-navigation-panels-grid': ['navPanels', 'Add panel'] };
+        var classes = { 'bc-accordion-group': ['accordion', 'Add accordion panel'], 'bc-quick-tiles': ['tiles', 'Add card'], 'bc-quick-links-list': ['links', 'Add link'], 'bc-icon-list': ['icons', 'Add summary'], 'bc-image-card-grid': ['images', 'Add card'], 'bc-three-column-grid': ['columns', 'Add column'], 'bc-link-rows': ['linkRows', 'Add link'], 'bc-feature-list': ['features', 'Add checklist'], 'bc-navigation-image-grid': ['navImages', 'Add card'], 'bc-navigation-icons-grid': ['navIcons', 'Add card'], 'bc-navigation-panels-grid': ['navPanels', 'Add panel'], 'bc-comparison-cards': ['comparisons', 'Add card'] };
         if (block.name === 'core/group') { for (var name in classes) { if (hasClass(block, name)) { return classes[name]; } } }
         if (block.name === 'core/columns' && parent && hasClass(parent, 'bc-component-related')) { return ['related', 'Add card']; }
         return null;
+    }
+    function LinkGuidance(props) {
+        var hint = wp.data.useSelect(function (select) {
+            if (!props.isSelected) return '';
+            var editor = select(store), block = editor.getBlock(props.clientId);
+            var chain = [block].concat(editor.getBlockParents(props.clientId).slice().reverse().map(function (id) { return editor.getBlock(id); }));
+            function contains(block, name) { return hasClass(block, name) || block.innerBlocks.some(function (child) { return contains(child, name); }); }
+            for (var i = 0; i < chain.length; i++) {
+                var card = chain[i];
+                if (!card) continue;
+                if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(card, name); })) return 'multiple';
+                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(card, name); })) continue;
+                if (contains(card, 'bc-navigation-sublinks')) return 'multiple';
+                var title = null;
+                function find(block) { if (title) return; if (block.name === 'core/heading' || (hasClass(card, 'bc-quick-tile') && block.name === 'core/paragraph')) { title = block; return; } block.innerBlocks.forEach(find); }
+                find(card);
+                var content = title && title.attributes.content || '';
+                var rich = wp.richText.create({ html: typeof content.toHTMLString === 'function' ? content.toHTMLString() : String(content) });
+                var linked = rich.formats.some(function (formats) { return formats && formats.some(function (format) { return format.type === 'core/link' && format.attributes && format.attributes.url && format.attributes.url !== '#'; }); });
+                return linked ? 'single' : 'missing';
+            }
+            return '';
+        }, [props.clientId, props.isSelected]);
+        if (!hint) return null;
+        var messages = {
+            multiple: __('Link each list item. The heading can optionally link to an overview page.', 'bcgov-clarity'),
+            single: __('The card title links to its destination. Keep the description as plain text.', 'bcgov-clarity'),
+            missing: __('Add link: select the card title and use the toolbar’s link button.', 'bcgov-clarity')
+        };
+        return el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Links', 'bcgov-clarity') }, el('p', {}, messages[hint])));
     }
     function PatternControls(props) {
         var data = wp.data.useSelect(function (select) {
@@ -231,13 +286,13 @@
             if (preview) { return el(BlockEdit, props); }
             if (props.name === 'core/details') { return el(AccordionEdit, Object.assign({}, props, { original: BlockEdit })); }
             if (props.name === 'core/group' || props.name === 'core/columns' || props.name === 'core/column') {
-                return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props));
+                return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props), el(LinkGuidance, props));
             }
             if (props.name === 'bcgov-clarity/accordion-controls') {
                 return el(AccordionControlsEdit);
             }
-            return el(BlockEdit, props);
+            return el(wp.element.Fragment, {}, el(BlockEdit, props), el(LinkGuidance, props));
         };
     });
-    window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview };
+    window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);

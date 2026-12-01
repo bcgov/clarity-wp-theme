@@ -5,7 +5,7 @@
 .bc-editor-add { clear: both; display: block; width: 100%; padding: .75rem 0; margin: .5rem 0; grid-column: 1 / -1; box-sizing: border-box; }
 .bc-editor-add .components-button { min-height: 40px; height: auto; white-space: normal; text-align: start; }
 .bc-steps > .block-list-appender, .bc-resource-tabs > .block-list-appender, .bc-audience-tabs > .block-list-appender { position: static; width: 100%; grid-column: 1 / -1; }
-.bc-accordion-group > .block-list-appender, .bc-quick-tiles > .block-list-appender, .bc-quick-links-list > .block-list-appender, .bc-icon-list > .block-list-appender, .bc-image-card-grid > .block-list-appender, .bc-three-column-grid > .block-list-appender, .bc-component-related > .wp-block-columns > .block-list-appender { display: none; }
+.bc-accordion-group > .block-list-appender, .bc-quick-tiles > .block-list-appender, .bc-quick-links-list > .block-list-appender, .bc-icon-list > .block-list-appender, .bc-image-card-grid > .block-list-appender, .bc-three-column-grid > .block-list-appender, .bc-comparison-cards > .block-list-appender, .bc-component-related > .wp-block-columns > .block-list-appender { display: none; }
 .bc-editor-item-actions { display: flex; flex-wrap: wrap; gap: .25rem; border-top: 1px dashed #8a8a8a; padding: .5rem 0; margin-top: 1rem; clear: both; grid-column: 1 / -1; }
 .bc-editor-item-actions .components-button { height: auto; min-height: 36px; padding: .4rem .6rem; }
 .bc-editor-accordion-panel.wp-block-details { border: 1px solid #8a8a8a; border-radius: 4px; padding: 1rem; margin-block: 1rem; }
@@ -31,10 +31,10 @@
 /* Keep the inserter compact: show preview names without description text. */
 .block-editor-block-patterns-list__item [id^="block-editor-block-patterns-list__item-description-"] { display: none !important; }
 .editor-styles-wrapper .bc-featured-update .block-editor-rich-text__editable { min-width: 0; }
-.editor-styles-wrapper .bc-link-row h3 a::after { pointer-events: none; }
+.editor-styles-wrapper .bc-link-row :is(h2, h3, h4, h5, h6) a::after { pointer-events: none; }
 .editor-styles-wrapper .bc-event-day > .bc-editor-item-actions { grid-column: 1 / -1; }
 .editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; margin: 0; }
-.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #f1f8fe; border-radius: 50%; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; }
 .editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon svg { width: 1.6rem; height: 1.6rem; }
 .editor-styles-wrapper .bc-steps-numbers > .bc-step > .wp-block-bcgov-clarity-icon { display: none; }
 .editor-styles-wrapper :is(.bc-link-row, .bc-feature-item) > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 4px; background: #f1f8fe; }
@@ -141,3 +141,7 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-location-branch { flex: 1; min-width: 0; padding: .65rem .75rem; color: #172b3a; font-size: 14px; line-height: 1.5; }
 .bc-location-branch .bc-location-name { color: #172b3a; text-decoration: none; }
 .bc-related-path { margin-block: .25rem; color: #172b3a; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+
+.editor-styles-wrapper .bc-steps-cards.bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { width: 3rem; height: 3rem; border-radius: 3px 0 4px 0; }
+.bc-navigation-icons-grid > .block-list-appender { display: none; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { width: 100%; height: 100%; border-radius: inherit; }

@@ -2,6 +2,54 @@
 /** Pattern-family controls, featured updates and data-table safeguards. */
 defined( 'ABSPATH' ) || exit;
 
+/** Expand an existing card link only when no other interactive target competes. */
+function bcgov_clarity_card_link_area( $html, $block ) {
+    if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+        return $html;
+    }
+    $classes = ' ' . ( $block['attrs']['className'] ?? '' ) . ' ';
+    if ( false === strpos( $classes, ' bc-image-card ' ) && false === strpos( $classes, ' bc-quick-tile ' ) ) {
+        return $html;
+    }
+    $tags = new WP_HTML_Tag_Processor( $html );
+    if ( ! $tags->next_tag() || ( ! $tags->has_class( 'bc-image-card' ) && ! $tags->has_class( 'bc-quick-tile' ) ) ) {
+        return $html;
+    }
+    $tags->set_bookmark( 'card' );
+    $links = 0;
+    $eligible = true;
+    do {
+        $tag = $tags->get_tag();
+        if ( 'A' === $tag && null !== $tags->get_attribute( 'href' ) ) {
+            $links++;
+            $href = trim( (string) $tags->get_attribute( 'href' ) );
+            if ( '' === $href || '#' === $href || '' === esc_url( $href ) ) {
+                $eligible = false;
+            }
+        } elseif ( in_array( $tag, array( 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY', 'DETAILS', 'IFRAME', 'OBJECT', 'EMBED', 'VIDEO', 'AUDIO' ), true ) ) {
+            $eligible = false;
+        }
+        $editable = $tags->get_attribute( 'contenteditable' );
+        $roles = preg_split( '/\s+/', strtolower( (string) $tags->get_attribute( 'role' ) ) );
+        if ( null !== $tags->get_attribute( 'tabindex' ) || ( null !== $editable && 'false' !== strtolower( (string) $editable ) ) || array_intersect( $roles, array( 'button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'combobox', 'textbox', 'slider', 'spinbutton', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem' ) ) ) {
+            $eligible = false;
+        }
+        if ( ! $eligible || $links > 1 ) {
+            break;
+        }
+    } while ( $tags->next_tag() );
+    if ( ! $tags->seek( 'card' ) ) {
+        return $html;
+    }
+    if ( $eligible && 1 === $links ) {
+        $tags->add_class( 'bc-single-link-card' );
+    } else {
+        $tags->remove_class( 'bc-single-link-card' );
+    }
+    return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/group', 'bcgov_clarity_card_link_area', 20, 2 );
+
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
     wp_register_script( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/js/pattern-components.js' ), array( 'bcgov-clarity-component-blocks', 'wp-dom-ready', 'wp-rich-text' ), $version, true );
@@ -9,6 +57,7 @@ add_action( 'init', function () {
         'description' => __( 'One linked update with text only, a photo, solid colour or theme graphic. Included with this site\'s theme.', 'bcgov-clarity' ),
         'api_version' => 3, 'title' => 'Featured update', 'category' => 'bcgov-clarity-components', 'icon' => 'megaphone',
         'attributes' => array(
+            'headingLevel' => bcgov_clarity_heading_level_attribute(),
             'title' => array( 'type' => 'string', 'default' => '' ), 'description' => array( 'type' => 'string', 'default' => '' ),
             'url' => array( 'type' => 'string', 'default' => '' ), 'date' => array( 'type' => 'string', 'default' => '' ),
             'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'graphic' ), 'default' => 'none' ),
@@ -27,7 +76,7 @@ add_action( 'init', function () {
         $args = array( 'api_version' => 3, 'title' => $settings[0], 'category' => 'bcgov-clarity-components', 'icon' => 'calendar', 'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-pattern-components' );
         $args['description'] = $descriptions[ $name ] . ' ' . __( "Included with this site's theme.", 'bcgov-clarity' );
         if ( $settings[1] ) { $args['parent'] = $settings[1]; }
-        if ( 'event-day' === $name ) { $args['attributes'] = array( 'date' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-event-date', 'default' => '' ) ); }
+        if ( 'event-day' === $name ) { $args['attributes'] = array( 'headingLevel' => bcgov_clarity_heading_level_attribute( 5 ), 'date' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-event-date', 'default' => '' ) ); }
         register_block_type( 'bcgov-clarity/' . $name, $args );
     }
 } );
@@ -40,6 +89,7 @@ add_action( 'enqueue_block_assets', function () {
 } );
 
 function bcgov_clarity_render_featured_update( $a ) {
+    $heading_level = in_array( $a['headingLevel'] ?? 3, array( 2, 3, 4, 5, 6 ), true ) ? ( $a['headingLevel'] ?? 3 ) : 3;
     $visual = $a['visual'] ?? 'none'; $media = '';
     if ( 'photo' === $visual && ! empty( $a['imageId'] ) && wp_attachment_is_image( $a['imageId'] ) ) {
         $media = wp_get_attachment_image( $a['imageId'], 'large', false, array( 'alt' => $a['imageAlt'] ?? '', 'class' => 'bc-featured-photo' ) );
@@ -53,7 +103,7 @@ function bcgov_clarity_render_featured_update( $a ) {
     $date = ! empty( $a['showDate'] ) && ! empty( $a['date'] ) ? '<p class="bc-featured-date">' . esc_html( html_entity_decode( wp_strip_all_tags( $a['date'] ), ENT_QUOTES, 'UTF-8' ) ) . '</p>' : '';
     $wrapper = array( 'class' => 'bc-featured-update' );
     if ( ! empty( $a['anchor'] ) ) { $wrapper['id'] = $a['anchor']; }
-    return '<div ' . get_block_wrapper_attributes( $wrapper ) . '>' . ( 'none' !== $visual ? '<div class="bc-featured-visual bc-featured-visual-' . esc_attr( $visual ) . '"' . ( 'solid' === $visual ? ' aria-hidden="true"' : '' ) . '>' . $media . '</div>' : '' ) . '<div class="bc-featured-copy"><h3 class="bc-featured-title">' . $title . '</h3>' . $date . '<p>' . wp_kses_post( $a['description'] ?? '' ) . '</p></div></div>';
+    return '<div ' . get_block_wrapper_attributes( $wrapper ) . '>' . ( 'none' !== $visual ? '<div class="bc-featured-visual bc-featured-visual-' . esc_attr( $visual ) . '"' . ( 'solid' === $visual ? ' aria-hidden="true"' : '' ) . '>' . $media . '</div>' : '' ) . '<div class="bc-featured-copy"><h' . $heading_level . ' class="bc-featured-title">' . $title . '</h' . $heading_level . '>' . $date . '<p>' . wp_kses_post( $a['description'] ?? '' ) . '</p></div></div>';
 }
 
 /** Native table HTML is retained in saved content, so existing editor tools keep working. */

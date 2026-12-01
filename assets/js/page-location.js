@@ -132,6 +132,14 @@
             var text = (page.path + ' ' + page.name + ' ' + (page.slug || '')).toLocaleLowerCase();
             return terms.every(function (term) { return text.indexOf(term) !== -1; });
         });
+        if (terms.length) {
+            var phrase = terms.join(' ');
+            matches = matches.map(function (page, index) {
+                var name = page.name.toLocaleLowerCase();
+                var rank = name === phrase ? 0 : name.indexOf(phrase) === 0 ? 1 : terms.every(function (term) { return name.indexOf(term) !== -1; }) ? 2 : 3;
+                return { page: page, rank: rank, index: index };
+            }).sort(function (a, b) { return a.rank - b.rank || a.index - b.index; }).map(function (match) { return match.page; });
+        }
         var resultLimit = wp.element.useState(50), shown = resultLimit[0], setShown = resultLimit[1];
         function choose(id) { props.onSelect(id); }
         return el(wp.components.Modal, { title: related ? __('Add a related page') : __('Choose parent page'), className: 'bc-location-modal', onRequestClose: props.onClose },

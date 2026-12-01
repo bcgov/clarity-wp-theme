@@ -36,7 +36,7 @@ The tables below group each selectable pattern by its primary category. The last
 | --- | --- | --- |
 | Heading and paragraph | An editable section heading and paragraph for ordinary page content. | — |
 | Icon and text | A changeable decorative icon beside a heading and supporting text. | — |
-| Icon summaries | Short icon-and-text summaries. Choose a list or two columns in Pattern layout. | — |
+| Icon summaries | Two initial icon-and-text summaries, with Add summary for more. Choose a list or two columns in Pattern layout. | — |
 | Text columns | Editable heading-and-text summaries with two columns, three columns or fit available space. Choose columns and optional dividers in Pattern layout. | — |
 
 ### Images and introductions
@@ -84,7 +84,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Comparison cards | Two comparison cards with editable headings, paragraphs and lists. Show or hide icons in Pattern layout. | Cards and panels |
+| Comparison cards | Editable comparison cards, starting with two. Use Add card and Item actions to manage the set. Show or hide icons in Pattern layout. | Cards and panels |
 | Data table | A simple data table with a title, column headings and checks before publication. | — |
 
 ### Notices and callouts
@@ -102,7 +102,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Event agenda | Event sessions grouped under editable dates, with controls to add dates and sessions. | — |
+| Event agenda | Event sessions grouped under editable dates, with Heading level and controls to add dates and sessions. | — |
 | Featured update | One linked update with an optional date and a text-only, photo, solid-colour or theme-graphic appearance. | Cards and panels |
 
 ### Contact and support

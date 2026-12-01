@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.8.1
+Version 2.11.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,7 +19,7 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation, page images and page icons appear when relevant. Related pages and the existing audience terms are optional.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional.
 
 Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
@@ -29,11 +29,16 @@ Top-level Navigation pages have no reading-menu controls. Subsection Navigation 
 
 Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
 
-Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
+Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action.
 
 Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Move up, Move down and Remove manage the selected list; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
 
 The standard templates set title and card presentation consistently. Per-page appearance selectors are hidden; saved appearance preferences remain stored and custom or earlier layouts can still render them. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
+
+Guided page creation
+Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Written for, Applies to, the page icon and relevant reading or media choices are optional. Audience terms come from the existing controlled lists; the default icon is Document.
+
+Create draft saves the current new-page record through WordPress and opens the normal editor. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
 
 Content patterns
 Pages and posts have 38 content patterns. The categories are:
@@ -51,11 +56,13 @@ Pages and posts have 38 content patterns. The categories are:
 
 Patterns may appear in more than one relevant category. Search keywords describe features such as card, icon, numbered, image, column, feature, callout, box and tab.
 
-Text columns provides two columns, three columns or fit available space, with optional separators. Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
+Text columns provides two columns, three columns or fit available space, with optional separators. Comparison cards starts with two cards; Add card and the existing item actions manage the set. Exactly three cards use three columns when the reading area is wide enough, two at intermediate widths and one in narrow spaces. Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
 
 Outlined text card provides a neutral bordered container with padding and a transparent background. Add ordinary headings, paragraphs, lists and optional links. It does not require a destination link.
 
-The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md.
+New Icon summaries starts with two items; existing inserted summaries retain their content. Checklist: before you start uses ordinary bullets. Notice symbols follow the notice type: information, success, warning or error. Other icon blocks keep the complete shared collection.
+
+The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md. Editing controls and heading choices are described in docs/pattern-editing.md.
 
 Template patterns
 Template and template-part editing includes the shared content patterns and seven additional structural patterns. These are grouped under Header and site navigation, Page and section navigation, and Page information.
@@ -68,14 +75,20 @@ On an empty page, select the Navigation page template. Open Navigation page setu
 The template supplies automatic child-page cards. The starter adds optional manual related-link content below them. It is available only while the page body is empty and respects block locks and insertion permissions.
 
 Headings and spacing
-Main-content section H2s use 2rem text with a short yellow line above the heading. This includes headings introducing entire accordion, card, tab, table, step and text-column sections.
+Ordinary content uses H2 at 2rem, H3 at 1.75rem and H4 at 1.5rem, including headings and paragraphs in plain text columns. Main-content section H2s use a short yellow line above the heading. This includes headings introducing entire accordion, card, tab, table, step and text-column sections.
 
 Navigation labels, feedback prompts, individual cards, callouts and framed introductions use their component typography without a heading line. H3 and lower headings have no yellow heading accent. Choose heading levels to reflect the content structure.
+
+Editable component titles retain their visual size when their heading level changes. Audience tabs, Resource groups and Featured update provide an H2–H6 Heading level setting; Event dates offer H2–H5 so session headings can sit one level below. Existing component headings default to H3. New sessions follow their date heading, while existing session headings keep their authored levels. Further headings within each component keep their own hierarchy. Single-link icon and image cards expand the destination into the surrounding card space while keeping descriptions selectable. Cards containing several links or other controls retain individual targets.
 
 Section spacing is 4rem, reduced to 3rem at viewport widths up to 600px. The larger gap sits outside the pattern; its first section heading has no additional top margin. Component padding and ordinary pattern spacing retain their own rhythm.
 
 Related pages and feedback
-Select and order related pages in the page settings sidebar. The page-end cards use the selected pages' current titles and explicit excerpts.
+Select and order related pages in the page settings sidebar. The compact page-end cards follow feedback and use a light neutral section background, white surfaces and a dark blue top border. They use the selected pages’ current titles and explicit short introductions/excerpts, followed by bottom-aligned Written for audience tags. Everyone and other generic all-audience labels are omitted. Cards share the height required by the longest content; selected order and visibility rules remain in use.
+
+Image links use a shallower 21:9 crop when exactly two cards appear in a wide enough container; narrow layouts and other card counts retain 16:9. Icon and sub-link panels share row heights, with simple heading/intro/link groups aligned by subgrid where supported. Step icons use light artwork on the same dark blue marker backgrounds as numbered steps.
+
+Select a link pattern or one of its fields to see brief Links guidance in the editor sidebar. Unlinked single-card titles receive an Add link cue pointing to the native toolbar; multi-link lists retain independent destinations. These hints are not saved into page content.
 
 The optional B.C. page feedback plugin supplies the page-linked feedback form when available. Selected related pages can display independently of feedback collection.
 

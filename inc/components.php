@@ -16,6 +16,11 @@ function bcgov_clarity_font_awesome_svg( $name, $size = 32 ) {
     return '<svg viewBox="' . esc_attr( $icon['viewBox'] ) . '" width="' . $size . '" height="' . $size . '" fill="currentColor" stroke="none" overflow="visible" aria-hidden="true" focusable="false" data-fa-icon="' . esc_attr( $name ) . '"><path d="' . esc_attr( $icon['path'] ) . '"/></svg>';
 }
 
+/** Shared heading schema retains the original H3 markup for saved blocks. */
+function bcgov_clarity_heading_level_attribute( $maximum = 6 ) {
+    return array( 'type' => 'number', 'enum' => range( 2, $maximum ), 'default' => 3 );
+}
+
 function bcgov_clarity_component_icons() {
     $icons = array(
         'info' => array( 'label' => __( 'Information', 'bcgov-clarity' ), 'name' => 'circle-info', 'group' => __( 'Status', 'bcgov-clarity' ), 'keywords' => __( 'status, information notice, about, details, note', 'bcgov-clarity' ) ),
@@ -112,7 +117,7 @@ add_filter( 'block_categories_all', function ( $categories ) {
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
-    wp_register_script( 'bcgov-clarity-editor-tools', get_theme_file_uri( 'assets/js/editor-tools.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-data', 'wp-hooks', 'wp-notices' ), $version, true );
+    wp_register_script( 'bcgov-clarity-editor-tools', get_theme_file_uri( 'assets/js/editor-tools.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-data', 'wp-hooks', 'wp-notices', 'wp-rich-text' ), $version, true );
     wp_register_script( 'bcgov-clarity-component-blocks', get_theme_file_uri( 'assets/js/component-blocks.js' ), array( 'bcgov-clarity-editor-tools' ), $version, true );
     wp_set_script_translations( 'bcgov-clarity-editor-tools', 'bcgov-clarity', get_theme_file_path( 'languages' ) );
     wp_set_script_translations( 'bcgov-clarity-component-blocks', 'bcgov-clarity', get_theme_file_path( 'languages' ) );
@@ -131,7 +136,7 @@ add_action( 'init', function () {
     register_block_type( 'bcgov-clarity/resource-panel', array(
         'description' => __( 'One named group of resources within resource tabs. Included with this site\'s theme.', 'bcgov-clarity' ),
         'api_version' => 3, 'title' => __( 'Resource group', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'screenoptions',
-        'attributes' => array( 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-tab-panel-title', 'default' => 'Resource group' ) ),
+        'attributes' => array( 'headingLevel' => bcgov_clarity_heading_level_attribute(), 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-tab-panel-title', 'default' => 'Resource group' ) ),
         'parent' => array( 'bcgov-clarity/resource-tabs' ), 'supports' => array( 'html' => false, 'anchor' => true, 'reusable' => false ),
         'editor_script' => 'bcgov-clarity-component-blocks',
     ) );
@@ -148,7 +153,7 @@ add_action( 'init', function () {
     register_block_type( 'bcgov-clarity/audience-panel', array(
         'description' => __( 'One named audience tab with editable content. Included with this site\'s theme.', 'bcgov-clarity' ),
         'api_version' => 3, 'title' => __( 'Audience tab', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'excerpt-view',
-        'attributes' => array( 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-audience-panel-title', 'default' => '' ) ),
+        'attributes' => array( 'headingLevel' => bcgov_clarity_heading_level_attribute(), 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-audience-panel-title', 'default' => '' ) ),
         'parent' => array( 'bcgov-clarity/audience-tabs' ), 'supports' => array( 'html' => false, 'anchor' => true, 'reusable' => false ),
         'editor_script' => 'bcgov-clarity-component-blocks',
     ) );
@@ -183,6 +188,23 @@ function bcgov_clarity_component_svg( $name ) {
     if ( null === $names ) $names = wp_list_pluck( bcgov_clarity_component_icons(), 'name' );
     return bcgov_clarity_font_awesome_svg( $names[ $name ] ?? 'circle-info' );
 }
+
+/** Match only the status symbol directly owned by a notice Group. */
+function bcgov_clarity_notice_icon( $classes ) {
+    $names = preg_split( '/\s+/', trim( (string) $classes ) );
+    if ( ! in_array( 'bc-notice', $names, true ) ) { return ''; }
+    foreach ( array( 'bc-notice-error' => 'error', 'bc-notice-success' => 'check', 'bc-notice-warning' => 'warning' ) as $class => $icon ) {
+        if ( in_array( $class, $names, true ) ) { return $icon; }
+    }
+    return 'info';
+}
+add_filter( 'render_block_data', function ( $parsed, $source, $parent ) {
+    if ( 'bcgov-clarity/icon' === ( $parsed['blockName'] ?? '' ) && $parent instanceof WP_Block && 'core/group' === $parent->name ) {
+        $icon = bcgov_clarity_notice_icon( $parent->attributes['className'] ?? '' );
+        if ( $icon ) { $parsed['attrs']['icon'] = $icon; }
+    }
+    return $parsed;
+}, 10, 3 );
 
 function bcgov_clarity_render_icon( $attributes ) {
     return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-component-icon' ) ) . ' aria-hidden="true">' . bcgov_clarity_component_svg( $attributes['icon'] ?? 'info' ) . '</div>';
