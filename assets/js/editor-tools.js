@@ -2,6 +2,25 @@
     'use strict';
     var el = wp.element.createElement, __ = wp.i18n.__;
     var store = 'core/block-editor';
+    function headingLevel(value, maxLevel) { return [2, 3, 4, 5, 6].indexOf(Number(value)) !== -1 && Number(value) <= (maxLevel || 6) ? Number(value) : 3; }
+    function HeadingLevelControl(props) {
+        return el(wp.components.SelectControl, {
+            label: __('Heading level', 'bcgov-clarity'), value: headingLevel(props.value, props.maxLevel),
+            options: [2, 3, 4, 5, 6].filter(function (level) { return level <= (props.maxLevel || 6); }).map(function (level) { return { label: 'H' + level, value: level }; }),
+            __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
+            onChange: function (value) { props.onChange(headingLevel(value, props.maxLevel)); }
+        });
+    }
+    function HeadingControls(props) {
+        return el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Heading', 'bcgov-clarity') }, el(HeadingLevelControl, props)));
+    }
+    function noticeIcon(classes) {
+        var names = String(classes || '').split(/\s+/);
+        if (names.indexOf('bc-notice') === -1) return '';
+        var types = { 'bc-notice-error': 'error', 'bc-notice-success': 'check', 'bc-notice-warning': 'warning' };
+        for (var name in types) { if (names.indexOf(name) !== -1) return types[name]; }
+        return 'info';
+    }
     function iconSearchText(value) {
         var text = String(value || '').toLowerCase();
         if (text.normalize) text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -146,6 +165,12 @@
     }
     function itemFactory(kind, clientId) {
         if (kind === 'accordion') { return panel; }
+        if (kind === 'comparisons') { return function () {
+            return wp.blocks.createBlock('core/group', { className: 'bc-comparison-card', tagName: 'section', layout: { type: 'default' } }, [
+                group('bc-comparison-header', [icon(), heading()]),
+                group('bc-comparison-body', [paragraph(), wp.blocks.createBlock('core/heading', { level: 4, content: __('Requirements', 'bcgov-clarity') }), wp.blocks.createBlock('core/list', {}, [wp.blocks.createBlock('core/list-item', { content: '' })])])
+            ]);
+        }; }
         if (kind === 'tiles') { return function () { return group('bc-quick-tile', [icon(), paragraph()]); }; }
         if (kind === 'links') { return function () { return group('bc-quick-link-row', [icon(), paragraph()]); }; }
         if (kind === 'icons') { return function () { return group('bc-icon-text', [icon(), group('bc-icon-text-body', [heading(), paragraph()])]); }; }
@@ -164,7 +189,7 @@
         };
     }
     function collection(block, parent) {
-        var classes = { 'bc-accordion-group': ['accordion', 'Add accordion panel'], 'bc-quick-tiles': ['tiles', 'Add quick action'], 'bc-quick-links-list': ['links', 'Add quick link'], 'bc-icon-list': ['icons', 'Add icon and text'], 'bc-image-card-grid': ['images', 'Add image card'], 'bc-three-column-grid': ['columns', 'Add text column'], 'bc-link-rows': ['linkRows', 'Add link row'], 'bc-feature-list': ['features', 'Add feature'], 'bc-navigation-image-grid': ['navImages', 'Add image card'], 'bc-navigation-icons-grid': ['navIcons', 'Add icon card'], 'bc-navigation-panels-grid': ['navPanels', 'Add panel'] };
+        var classes = { 'bc-accordion-group': ['accordion', 'Add accordion panel'], 'bc-quick-tiles': ['tiles', 'Add card'], 'bc-quick-links-list': ['links', 'Add link'], 'bc-icon-list': ['icons', 'Add summary'], 'bc-image-card-grid': ['images', 'Add card'], 'bc-three-column-grid': ['columns', 'Add column'], 'bc-link-rows': ['linkRows', 'Add link'], 'bc-feature-list': ['features', 'Add checklist'], 'bc-navigation-image-grid': ['navImages', 'Add card'], 'bc-navigation-icons-grid': ['navIcons', 'Add card'], 'bc-navigation-panels-grid': ['navPanels', 'Add panel'], 'bc-comparison-cards': ['comparisons', 'Add card'] };
         if (block.name === 'core/group') { for (var name in classes) { if (hasClass(block, name)) { return classes[name]; } } }
         if (block.name === 'core/columns' && parent && hasClass(parent, 'bc-component-related')) { return ['related', 'Add card']; }
         return null;
@@ -239,5 +264,5 @@
             return el(BlockEdit, props);
         };
     });
-    window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview };
+    window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);

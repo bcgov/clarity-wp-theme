@@ -10,8 +10,8 @@
     function para(content, className) { return wp.blocks.createBlock('core/paragraph', { content: content || '', className: className }); }
     function heading(content, level) { return wp.blocks.createBlock('core/heading', { level: level || 3, content: content || '' }); }
     function group(className, inner) { return wp.blocks.createBlock('core/group', { className: className, layout: { type: 'default' } }, inner); }
-    function session() { return wp.blocks.createBlock('bcgov-clarity/event', {}, [heading('Session title', 4), para('Add the time and location.', 'bc-event-time'), para('Describe this session and add a link to its heading if needed.')]); }
-    function day() { return wp.blocks.createBlock('bcgov-clarity/event-day', { date: 'Add a date' }, [session()]); }
+    function session(level) { return wp.blocks.createBlock('bcgov-clarity/event', {}, [heading('Session title', level || 4), para('Add the time and location.', 'bc-event-time'), para('Describe this session and add a link to its heading if needed.')]); }
+    function day(level) { level = tools.headingLevel(level, 5); return wp.blocks.createBlock('bcgov-clarity/event-day', { date: 'Add a date', headingLevel: level }, [session(level + 1)]); }
 
     function Featured(props) {
         var a = props.attributes, preview = tools.usePreview(), media = wp.data.useSelect(function (select) { return a.imageId ? select('core').getMedia(a.imageId) : null; }, [a.imageId]);
@@ -19,6 +19,7 @@
         var image = visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : visual === 'graphic' ? el('img', { src: window.bcgovClarityPatternAssets.graphic, alt: '' }) : null;
         var blockProps = be.useBlockProps({ className: 'bc-featured-update' });
         return el(wp.element.Fragment, {}, !preview && el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Featured update' },
+            el(tools.HeadingLevelControl, { value: a.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }),
             el(wp.components.TextControl, { label: 'Link destination', type: 'url', value: a.url, onChange: function (value) { props.setAttributes({ url: value }); }, help: 'The title becomes the link. Add a complete web address or a site-relative address.' }),
             el(wp.components.SelectControl, { label: 'Visual', value: a.visual, options: [{ label: 'Text only', value: 'none' }, { label: 'Photo', value: 'photo' }, { label: 'Solid colour', value: 'solid' }, { label: 'Theme graphic', value: 'graphic' }], onChange: function (value) { props.setAttributes({ visual: value }); } }),
             a.visual === 'photo' && el(wp.element.Fragment, {},
@@ -31,7 +32,7 @@
         )), el('div', blockProps,
             visual !== 'none' && el('div', { className: 'bc-featured-visual bc-featured-visual-' + visual }, image),
             el('div', { className: 'bc-featured-copy' },
-                preview ? el('h3', { className: 'bc-featured-title' }, a.url ? el('a', { href: a.url }, text(a.title)) : text(a.title)) : el(be.RichText, { tagName: 'h3', className: 'bc-featured-title', value: a.title, allowedFormats: [], role: 'textbox', 'aria-label': 'Update title', placeholder: 'Update title', onChange: function (value) { props.setAttributes({ title: value }); } }),
+                preview ? el('h' + tools.headingLevel(a.headingLevel), { className: 'bc-featured-title' }, a.url ? el('a', { href: a.url }, text(a.title)) : text(a.title)) : el(be.RichText, { tagName: 'h' + tools.headingLevel(a.headingLevel), className: 'bc-featured-title', value: a.title, allowedFormats: [], role: 'textbox', 'aria-label': 'Update title', placeholder: 'Update title', onChange: function (value) { props.setAttributes({ title: value }); } }),
                 a.showDate && (preview ? el('p', { className: 'bc-featured-date' }, text(a.date)) : el(be.RichText, { tagName: 'p', className: 'bc-featured-date', value: a.date, allowedFormats: [], role: 'textbox', 'aria-label': 'Update date', placeholder: 'Add a date', onChange: function (value) { props.setAttributes({ date: value }); } })),
                 preview ? el(be.RichText.Content, { tagName: 'p', value: a.description }) : el(be.RichText, { tagName: 'p', value: a.description, role: 'textbox', 'aria-label': 'Update description', placeholder: 'Explain what people will find.', onChange: function (value) { props.setAttributes({ description: value }); } })
             )
@@ -39,29 +40,29 @@
     }
     wp.blocks.registerBlockType('bcgov-clarity/featured-update', {
         apiVersion: 3, title: 'Featured update', category: 'bcgov-clarity-components', icon: 'megaphone', description: "One linked update with text only, a photo, solid colour or theme graphic. Included with this site's theme.",
-        attributes: { title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic'], default: 'graphic' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic'], default: 'graphic' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
         supports: { html: false, anchor: true }, edit: Featured, save: function () { return null; }
     });
     wp.blocks.registerBlockType('bcgov-clarity/agenda', {
         description: "Event sessions grouped under editable dates. Included with this site's theme.",
         apiVersion: 3, title: 'Event agenda', category: 'bcgov-clarity-components', icon: 'calendar', supports: { html: false, anchor: true },
         edit: function (props) {
-            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: 'Add a date' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: day }); } });
+            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: 'Add a date' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: function () { var first = wp.data.select(store).getBlocks(props.clientId).find(function (block) { return block.name === 'bcgov-clarity/event-day'; }); return day(first && first.attributes.headingLevel); } }); } });
             return el('div', inner);
         },
         save: function () { return el('div', be.useBlockProps.save({ className: 'bc-agenda' }), el(be.InnerBlocks.Content)); }
     });
     wp.blocks.registerBlockType('bcgov-clarity/event-day', {
         description: "One date group containing event sessions. Included with this site's theme.",
-        apiVersion: 3, title: 'Event date', category: 'bcgov-clarity-components', icon: 'calendar', parent: ['bcgov-clarity/agenda'], supports: { html: false, anchor: true }, attributes: { date: { type: 'string', source: 'html', selector: '.bc-event-date', default: '' } },
+        apiVersion: 3, title: 'Event date', category: 'bcgov-clarity-components', icon: 'calendar', parent: ['bcgov-clarity/agenda'], supports: { html: false, anchor: true }, attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5], default: 3 }, date: { type: 'string', source: 'html', selector: '.bc-event-date', default: '' } },
         edit: function (props) {
-            var preview = tools.usePreview(), inner = be.useInnerBlocksProps({ className: 'bc-event-sessions' }, { allowedBlocks: ['bcgov-clarity/event'], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event', label: 'Add session', create: session }); } });
-            return el('section', be.useBlockProps({ className: 'bc-event-day' }),
-                preview ? el(be.RichText.Content, { tagName: 'h3', className: 'bc-event-date', value: props.attributes.date }) : el(be.RichText, { tagName: 'h3', className: 'bc-event-date', value: props.attributes.date, allowedFormats: [], role: 'textbox', 'aria-label': 'Event date', placeholder: 'Add a date', onChange: function (value) { props.setAttributes({ date: value }); } }),
+            var preview = tools.usePreview(), inner = be.useInnerBlocksProps({ className: 'bc-event-sessions' }, { allowedBlocks: ['bcgov-clarity/event'], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event', label: 'Add session', create: function () { return session(tools.headingLevel(props.attributes.headingLevel, 5) + 1); } }); } });
+            return el(wp.element.Fragment, {}, !preview && el(tools.HeadingControls, { value: props.attributes.headingLevel, maxLevel: 5, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }), el('section', be.useBlockProps({ className: 'bc-event-day' }),
+                preview ? el(be.RichText.Content, { tagName: 'h' + tools.headingLevel(props.attributes.headingLevel, 5), className: 'bc-event-date', value: props.attributes.date }) : el(be.RichText, { tagName: 'h' + tools.headingLevel(props.attributes.headingLevel, 5), className: 'bc-event-date', value: props.attributes.date, allowedFormats: [], role: 'textbox', 'aria-label': 'Event date', placeholder: 'Add a date', onChange: function (value) { props.setAttributes({ date: value }); } }),
                 el('div', inner), !preview && el(tools.ItemActions, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Date group controls', onlyWhenSelected: true, showLabel: true })
-            );
+            ));
         },
-        save: function (props) { return el('section', be.useBlockProps.save({ className: 'bc-event-day' }), el(be.RichText.Content, { tagName: 'h3', className: 'bc-event-date', value: props.attributes.date }), el('div', { className: 'bc-event-sessions' }, el(be.InnerBlocks.Content))); }
+        save: function (props) { return el('section', be.useBlockProps.save({ className: 'bc-event-day' }), el(be.RichText.Content, { tagName: 'h' + tools.headingLevel(props.attributes.headingLevel, 5), className: 'bc-event-date', value: props.attributes.date }), el('div', { className: 'bc-event-sessions' }, el(be.InnerBlocks.Content))); }
     });
     wp.blocks.registerBlockType('bcgov-clarity/event', {
         description: "One event session with its heading and supporting details. Included with this site's theme.",
@@ -97,13 +98,13 @@
             }, help: 'Choose an icon to change it. Turning icons off keeps them for later. Keep headings clear so the meaning is also available in text.' }));
         }
         if (has(a, 'bc-quick-links-list')) {
-            options.push(el(wp.components.SelectControl, { key: 'link-columns', label: 'Link columns', value: has(a, 'bc-quick-links-two-column') ? '2' : '1', options: [{ label: 'One column', value: '1' }, { label: 'Two columns', value: '2' }], onChange: function (value) { change({ className: classes(a, ['bc-quick-links-two-column'], value === '2' ? ['bc-quick-links-two-column'] : []) }); }, help: 'Links return to one column in narrow spaces. Read across each row, then down.' }));
+            options.push(el(wp.components.SelectControl, { key: 'link-columns', label: 'Columns', value: has(a, 'bc-quick-links-two-column') ? '2' : '1', options: [{ label: 'One column', value: '1' }, { label: 'Two columns', value: '2' }], onChange: function (value) { change({ className: classes(a, ['bc-quick-links-two-column'], value === '2' ? ['bc-quick-links-two-column'] : []) }); }, help: 'Links return to one column in narrow spaces. Read across each row, then down.' }));
         }
         if (has(a, 'bc-navigation-manual')) {
-            options.push(el(wp.components.SelectControl, {key:'navigation-columns',label:'Navigation columns',value:has(a,'bc-navigation-columns-3')?'3':has(a,'bc-navigation-columns-auto')?'auto':'2',options:[{label:'Two columns',value:'2'},{label:'Three columns',value:'3'},{label:'Fit available space',value:'auto'}],onChange:function(value){change({className:classes(a,['bc-navigation-columns-3','bc-navigation-columns-auto'],value==='2'?[]:['bc-navigation-columns-'+value])});},help:'Cards stack in narrow spaces.'}));
+            options.push(el(wp.components.SelectControl, {key:'navigation-columns',label:'Columns',value:has(a,'bc-navigation-columns-3')?'3':has(a,'bc-navigation-columns-auto')?'auto':'2',options:[{label:'Two columns',value:'2'},{label:'Three columns',value:'3'},{label:'Fit available space',value:'auto'}],onChange:function(value){change({className:classes(a,['bc-navigation-columns-3','bc-navigation-columns-auto'],value==='2'?[]:['bc-navigation-columns-'+value])});},help:'Cards stack in narrow spaces.'}));
         }
         if (has(a, 'bc-icon-list')) {
-            options.push(el(wp.components.SelectControl, { key: 'icons', label: 'Icon summary layout', value: has(a, 'bc-icon-columns') ? 'columns' : 'list', options: [{ label: 'List', value: 'list' }, { label: 'Two columns', value: 'columns' }], onChange: function (value) { change({ className: classes(a, ['bc-icon-columns'], value === 'columns' ? ['bc-icon-columns'] : []) }); } }));
+            options.push(el(wp.components.SelectControl, { key: 'icons', label: 'Layout', value: has(a, 'bc-icon-columns') ? 'columns' : 'list', options: [{ label: 'List', value: 'list' }, { label: 'Two columns', value: 'columns' }], onChange: function (value) { change({ className: classes(a, ['bc-icon-columns'], value === 'columns' ? ['bc-icon-columns'] : []) }); } }));
         }
         if (has(a, 'bc-three-column-grid')) {
             options.push(el(wp.components.SelectControl, { key: 'columns', label: 'Columns', value: has(a, 'bc-text-columns-2') ? '2' : has(a, 'bc-text-columns-3') ? '3' : 'auto', options: [{ label: 'Fit available space', value: 'auto' }, { label: 'Two columns', value: '2' }, { label: 'Three columns', value: '3' }], onChange: function (value) { change({ className: classes(a, ['bc-text-columns-2', 'bc-text-columns-3'], value === 'auto' ? [] : ['bc-text-columns-' + value]) }); }, help: 'Columns stack in narrow spaces.' }));

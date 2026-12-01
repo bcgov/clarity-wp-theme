@@ -109,8 +109,11 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 .bc-comparison-body li + li { margin-block-start: .5rem; }
 .editor-styles-wrapper .bc-comparison-cards > .block-list-appender { grid-column: 1 / -1; }
 @supports (grid-template-rows: subgrid) {
-    .bc-comparison-cards { row-gap: 0; }
-    .bc-comparison-card { grid-template-rows: subgrid; grid-row: span 2; }
+    .bc-comparison-card { grid-template-rows: subgrid; grid-row: span 2; row-gap: 0; }
+}
+/* Three comparisons gain a third track only when the reading area is wide enough. */
+@container (min-width: 58rem) {
+    .bc-comparison-cards:has(> :nth-child(3 of .bc-comparison-card)):not(:has(> :nth-child(4 of .bc-comparison-card))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container (max-width: 42rem) {
     .bc-comparison-cards { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }

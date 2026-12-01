@@ -34,12 +34,17 @@
                         )
                     );
                 }
+                var fixedNoticeIcon = '';
                 if (slug === 'icon') {
+                    fixedNoticeIcon = wp.data.useSelect(function (select) {
+                        var editor = select('core/block-editor'), parent = editor.getBlock(editor.getBlockRootClientId(props.clientId));
+                        return window.bcgovClarityEditorTools.noticeIcon(parent && parent.name === 'core/group' && parent.attributes.className);
+                    }, [props.clientId]);
                     var picker = function (close) { return el(IconPicker, {
                         value: props.attributes.icon, options: settings.iconOptions,
                         onChange: function (value) { props.setAttributes({ icon: value }); if (close) { close(); } }
                     }); };
-                    controls = el(wp.element.Fragment, {}, el(wp.blockEditor.InspectorControls, {},
+                    controls = !fixedNoticeIcon && el(wp.element.Fragment, {}, el(wp.blockEditor.InspectorControls, {},
                         el(wp.components.PanelBody, { title: 'Icon' },
                             picker()
                         )
@@ -87,7 +92,7 @@
                 var preview;
                 if (slug === 'icon') {
                     var options = settings.iconOptions || [];
-                    var selected = options.find(function (icon) { return icon.value === props.attributes.icon; }) || options.find(function (icon) { return icon.value === 'info'; });
+                    var selected = options.find(function (icon) { return icon.value === (fixedNoticeIcon || props.attributes.icon); }) || options.find(function (icon) { return icon.value === 'info'; });
                     preview = el('div', { className: 'bc-component-icon', 'aria-hidden': true }, el(IconGraphic, { icon: selected }));
                 } else {
                     preview = el(ServerSideRender, {

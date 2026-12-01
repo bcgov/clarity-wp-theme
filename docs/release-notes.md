@@ -1,3 +1,15 @@
+# Clarity 2.10.0 release notes
+
+## Pattern editing
+
+- Keep the ordinary H3/H4 hierarchy and plain text-column styling introduced in 2.9.2.
+- Use consistent Columns, Layout and Add item labels across related patterns; resource groups use Add tab.
+- Add Comparison cards through the existing appender and move, duplicate or remove them through Item actions. Three cards gain a third column only in a wide reading area; wrapped rows retain their spacing.
+- Add Heading level to Audience tabs, Resource groups, Event dates and Featured update. Preserve H3 defaults and saved identifiers; new event sessions follow the date heading without rewriting existing session headings.
+- Match each notice's direct status icon to its type in the editor and on the site. Keep the stored icon choice and the full collection for ordinary icons.
+- Use ordinary bullets for Checklist: before you start, two initial items for new Icon summaries, and clearer starter headings in Callout: with heading and Navigation: panels. Existing inserted content is retained.
+- Explain the existing six-step stacking behaviour in Horizontal steps settings. No new front-end script, dependency or database conversion is required.
+
 # Clarity 2.9.2 release notes
 
 ## Ordinary content headings

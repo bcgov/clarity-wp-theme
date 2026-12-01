@@ -67,9 +67,9 @@
 .bc-before-start > .bc-component-icon, .editor-styles-wrapper .bc-before-start > .wp-block-bcgov-clarity-icon { display: grid; place-items: center; padding: 1rem; background: var(--wp--preset--color--pale-blue); border-inline-end: 3px solid var(--wp--preset--color--gold); }
 .bc-before-start-body { min-width: 0; padding: 1.25rem; }
 .bc-before-start-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin-block: 0 .75rem; font-size: 1.25rem; }
-ul.bc-preparation-list { list-style-type: '\25a1  '; padding-inline-start: 1.4rem; margin-block: 0; }
+ul.bc-preparation-list { list-style-type: disc; padding-inline-start: 1.4rem; margin-block: 0; }
 .bc-preparation-list li + li { margin-block-start: .5rem; }
-.bc-preparation-list li::marker { color: var(--wp--preset--color--primary); font-size: 1.15em; }
+.bc-preparation-list li::marker { color: var(--wp--preset--color--primary); font-size: 1em; }
 /* Manual and automatic navigation share the same card treatments. */
 .bc-navigation-manual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
 .wp-block-group.bc-navigation-manual > .bc-navigation-manual-card { margin: 0; }

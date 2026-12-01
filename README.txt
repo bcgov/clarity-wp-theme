@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.9.2
+Version 2.10.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -56,11 +56,13 @@ Pages and posts have 38 content patterns. The categories are:
 
 Patterns may appear in more than one relevant category. Search keywords describe features such as card, icon, numbered, image, column, feature, callout, box and tab.
 
-Text columns provides two columns, three columns or fit available space, with optional separators. Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
+Text columns provides two columns, three columns or fit available space, with optional separators. Comparison cards starts with two cards; Add card and the existing item actions manage the set. Exactly three cards use three columns when the reading area is wide enough, two at intermediate widths and one in narrow spaces. Comparison cards includes a Show icons option. Select the relevant pattern or group and use Block > Pattern layout to change these options.
 
 Outlined text card provides a neutral bordered container with padding and a transparent background. Add ordinary headings, paragraphs, lists and optional links. It does not require a destination link.
 
-The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md.
+New Icon summaries starts with two items; existing inserted summaries retain their content. Checklist: before you start uses ordinary bullets. Notice symbols follow the notice type: information, success, warning or error. Other icon blocks keep the complete shared collection.
+
+The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md. Editing controls and heading choices are described in docs/pattern-editing.md.
 
 Template patterns
 Template and template-part editing includes the shared content patterns and seven additional structural patterns. These are grouped under Header and site navigation, Page and section navigation, and Page information.
@@ -77,7 +79,7 @@ Ordinary content uses H2 at 2rem, H3 at 1.75rem and H4 at 1.5rem, including head
 
 Navigation labels, feedback prompts, individual cards, callouts and framed introductions use their component typography without a heading line. H3 and lower headings have no yellow heading accent. Choose heading levels to reflect the content structure.
 
-Editable component titles retain their visual size when changed between H2 and H6. Further headings within the component keep their own hierarchy. Single-link icon and image cards expand the destination into the surrounding card space while keeping descriptions selectable. Cards containing several links or other controls retain individual targets.
+Editable component titles retain their visual size when their heading level changes. Audience tabs, Resource groups and Featured update provide an H2–H6 Heading level setting; Event dates offer H2–H5 so session headings can sit one level below. Existing component headings default to H3. New sessions follow their date heading, while existing session headings keep their authored levels. Further headings within each component keep their own hierarchy. Single-link icon and image cards expand the destination into the surrounding card space while keeping descriptions selectable. Cards containing several links or other controls retain individual targets.
 
 Section spacing is 4rem, reduced to 3rem at viewport widths up to 600px. The larger gap sits outside the pattern; its first section heading has no additional top margin. Component padding and ordinary pattern spacing retain their own rhythm.
 
