@@ -8,7 +8,7 @@
 .bc-steps-simple > .bc-step { padding-block-end: 1.75rem; }
 .bc-steps-simple > .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { padding-block-start: .75rem; border-block-start: 1px solid var(--wp--preset--color--border); }
 .bc-steps-icons > .bc-step::before { display: none; }
-.bc-steps-icons > .bc-step > .bc-component-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; background: var(--wp--preset--color--pale-blue); border-radius: 50%; margin: 0; }
+.bc-steps-icons > .bc-step > .bc-component-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; margin: 0; }
 .bc-steps-icons > .bc-step > .bc-component-icon svg { width: 1.6rem; height: 1.6rem; }
 .bc-steps-numbers > .bc-step > .bc-component-icon { display: none; }
 .bc-steps-cards.bc-steps-icons > .bc-step > .bc-component-icon { width: 3rem; height: 3rem; border-radius: 3px 0 4px 0; }
@@ -122,4 +122,16 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 @media print {
     .bc-comparison-card { break-inside: avoid; }
     .bc-comparison-header { background: white; border-block-end: 1px solid var(--wp--preset--color--border); }
+}
+
+/* Exactly two image links retain their width and use a shallower crop. */
+@container (min-width: 36rem) {
+    .bc-image-card-grid:has(> :nth-child(2 of .bc-image-card)):not(:has(> :nth-child(3 of .bc-image-card))) > .bc-image-card > .wp-block-image img { aspect-ratio: 21 / 9; }
+}
+/* Icon panels stretch together. Subgrid aligns simple heading/intro/link groups. */
+.bc-navigation-icons-grid { align-items: stretch; }
+@supports (grid-template-rows: subgrid) {
+    .bc-navigation-icons-grid:not(:has(> .bc-navigation-manual-card > .bc-navigation-manual-body > :nth-child(4))) > .bc-navigation-manual-card { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+    .bc-navigation-icons-grid:not(:has(> .bc-navigation-manual-card > .bc-navigation-manual-body > :nth-child(4))) > .bc-navigation-manual-card > :is(.bc-component-icon, .wp-block-bcgov-clarity-icon) { grid-column: 1; grid-row: 1; align-self: start; }
+    .bc-navigation-icons-grid:not(:has(> .bc-navigation-manual-card > .bc-navigation-manual-body > :nth-child(4))) > .bc-navigation-manual-card > .bc-navigation-manual-body { grid-column: 2; grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; }
 }

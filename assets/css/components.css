@@ -121,7 +121,7 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-pattern-section { margin-block: 2.5rem; }
 .bc-pattern-section > h2 { margin-top: 0; }
 .bc-pattern-section > p { max-width: 72ch; }
-.bc-image-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; align-items: stretch; }
+.bc-image-card-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; align-items: stretch; }
 /* Keep resource card tracks the same width across tabs, with at most three columns. */
 .bc-resource-tabs .bc-image-card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc((100% - 3rem) / 3))), 1fr)); }
 .wp-block-group.bc-image-card-grid > * { margin-block: 0; min-width: 0; }
@@ -172,7 +172,7 @@ ol.bc-steps-roadmap { display: grid; grid-template-columns: repeat(auto-fit, min
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step { grid-column: auto; text-align: center; padding: 3.25rem 0 0; }
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step::before { inset-inline-start: calc(50% - 1.125rem); z-index: 1; }
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step:not(:last-child)::after { inset-inline-start: calc(50% + 1.125rem); top: 1.125rem; bottom: auto; width: calc(100% + 1.5rem - 2.25rem); border-inline-start: 0; border-top: 2px solid var(--bcds-surface-color-border-default); }
-    .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step > .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto 1rem; background: var(--bcds-surface-color-background-light-blue); border-radius: 50%; }
+    .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step > .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto 1rem; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; }
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.125rem; }
 }
 

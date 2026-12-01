@@ -1,3 +1,14 @@
+# Clarity 2.11.0 release notes
+
+## Cards and step markers
+
+- Keep Related pages after feedback. Use compact, equal-height white cards on a neutral section background, a darker blue top border, current excerpts and bottom-aligned audience tags from Written for. Retain selection order and skip unavailable or protected destinations.
+- Preserve normal H3/H4 typography. Give step icons light artwork on dark blue circular or boxed markers in both editor and public layouts.
+- Use a 21:9 image crop for exactly two image-link cards in containers at least 36rem wide; retain 16:9 for other counts and narrow layouts.
+- Stretch icon/sub-link panels to equal row heights. Align their heading, introduction and link groups with subgrid when the simple structure permits it; additional content retains a natural layout.
+- Show concise link guidance for selected link patterns, including an Add link cue for missing card-title links. Use native WordPress link controls and keep hints out of saved content.
+- Avoid repeating feedback when a footer contains the feedback block as well as the saved-footer integration. No identifiers or saved block markup are rewritten.
+
 # Clarity 2.10.0 release notes
 
 ## Pattern editing

@@ -194,6 +194,36 @@
         if (block.name === 'core/columns' && parent && hasClass(parent, 'bc-component-related')) { return ['related', 'Add card']; }
         return null;
     }
+    function LinkGuidance(props) {
+        var hint = wp.data.useSelect(function (select) {
+            if (!props.isSelected) return '';
+            var editor = select(store), block = editor.getBlock(props.clientId);
+            var chain = [block].concat(editor.getBlockParents(props.clientId).slice().reverse().map(function (id) { return editor.getBlock(id); }));
+            function contains(block, name) { return hasClass(block, name) || block.innerBlocks.some(function (child) { return contains(child, name); }); }
+            for (var i = 0; i < chain.length; i++) {
+                var card = chain[i];
+                if (!card) continue;
+                if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(card, name); })) return 'multiple';
+                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(card, name); })) continue;
+                if (contains(card, 'bc-navigation-sublinks')) return 'multiple';
+                var title = null;
+                function find(block) { if (title) return; if (block.name === 'core/heading' || (hasClass(card, 'bc-quick-tile') && block.name === 'core/paragraph')) { title = block; return; } block.innerBlocks.forEach(find); }
+                find(card);
+                var content = title && title.attributes.content || '';
+                var rich = wp.richText.create({ html: typeof content.toHTMLString === 'function' ? content.toHTMLString() : String(content) });
+                var linked = rich.formats.some(function (formats) { return formats && formats.some(function (format) { return format.type === 'core/link' && format.attributes && format.attributes.url && format.attributes.url !== '#'; }); });
+                return linked ? 'single' : 'missing';
+            }
+            return '';
+        }, [props.clientId, props.isSelected]);
+        if (!hint) return null;
+        var messages = {
+            multiple: __('Link each list item. The heading can optionally link to an overview page.', 'bcgov-clarity'),
+            single: __('The card title links to its destination. Keep the description as plain text.', 'bcgov-clarity'),
+            missing: __('Add link: select the card title and use the toolbar’s link button.', 'bcgov-clarity')
+        };
+        return el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Links', 'bcgov-clarity') }, el('p', {}, messages[hint])));
+    }
     function PatternControls(props) {
         var data = wp.data.useSelect(function (select) {
             var editor = select(store), block = editor.getBlock(props.clientId), root = editor.getBlockRootClientId(props.clientId), parent = editor.getBlock(root);
@@ -256,12 +286,12 @@
             if (preview) { return el(BlockEdit, props); }
             if (props.name === 'core/details') { return el(AccordionEdit, Object.assign({}, props, { original: BlockEdit })); }
             if (props.name === 'core/group' || props.name === 'core/columns' || props.name === 'core/column') {
-                return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props));
+                return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props), el(LinkGuidance, props));
             }
             if (props.name === 'bcgov-clarity/accordion-controls') {
                 return el(AccordionControlsEdit);
             }
-            return el(BlockEdit, props);
+            return el(wp.element.Fragment, {}, el(BlockEdit, props), el(LinkGuidance, props));
         };
     });
     window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };

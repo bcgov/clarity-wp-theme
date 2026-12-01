@@ -34,7 +34,7 @@
 .editor-styles-wrapper .bc-link-row :is(h2, h3, h4, h5, h6) a::after { pointer-events: none; }
 .editor-styles-wrapper .bc-event-day > .bc-editor-item-actions { grid-column: 1 / -1; }
 .editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; margin: 0; }
-.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: #f1f8fe; border-radius: 50%; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; }
 .editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon svg { width: 1.6rem; height: 1.6rem; }
 .editor-styles-wrapper .bc-steps-numbers > .bc-step > .wp-block-bcgov-clarity-icon { display: none; }
 .editor-styles-wrapper :is(.bc-link-row, .bc-feature-item) > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 4px; background: #f1f8fe; }
@@ -141,3 +141,7 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-location-branch { flex: 1; min-width: 0; padding: .65rem .75rem; color: #172b3a; font-size: 14px; line-height: 1.5; }
 .bc-location-branch .bc-location-name { color: #172b3a; text-decoration: none; }
 .bc-related-path { margin-block: .25rem; color: #172b3a; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+
+.editor-styles-wrapper .bc-steps-cards.bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { width: 3rem; height: 3rem; border-radius: 3px 0 4px 0; }
+.bc-navigation-icons-grid > .block-list-appender { display: none; }
+.editor-styles-wrapper .bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon .bc-component-icon { width: 100%; height: 100%; border-radius: inherit; }

@@ -117,7 +117,7 @@ add_filter( 'block_categories_all', function ( $categories ) {
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
-    wp_register_script( 'bcgov-clarity-editor-tools', get_theme_file_uri( 'assets/js/editor-tools.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-data', 'wp-hooks', 'wp-notices' ), $version, true );
+    wp_register_script( 'bcgov-clarity-editor-tools', get_theme_file_uri( 'assets/js/editor-tools.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-data', 'wp-hooks', 'wp-notices', 'wp-rich-text' ), $version, true );
     wp_register_script( 'bcgov-clarity-component-blocks', get_theme_file_uri( 'assets/js/component-blocks.js' ), array( 'bcgov-clarity-editor-tools' ), $version, true );
     wp_set_script_translations( 'bcgov-clarity-editor-tools', 'bcgov-clarity', get_theme_file_path( 'languages' ) );
     wp_set_script_translations( 'bcgov-clarity-component-blocks', 'bcgov-clarity', get_theme_file_path( 'languages' ) );

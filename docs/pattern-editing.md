@@ -42,3 +42,21 @@ A notice's direct icon follows its type: Information, Check mark, Warning or Err
 New Icon summaries contains two items. Callout: with heading starts with Good to know. Navigation: panels starts with Choose where to go and editable link placeholders. Checklist: before you start uses ordinary bullets.
 
 Starter wording and initial item counts affect new insertions. Existing inserted patterns keep their saved content. No database conversion is required.
+
+## Related pages
+
+Selected Related pages follow the feedback area and precede site information. They remain available when feedback is off. Each destination supplies its current title, explicit short introduction/excerpt and Written for audience terms. Generic Everyone, All and All audiences labels are omitted. Applies to terms are not used as audience labels.
+
+Audience tags follow the excerpt and align at the bottom. Cards share the height needed by the longest content; their text remains complete. Keep introductions concise. The existing picker, saved order and visibility exclusions are retained. A title provides one native link, with surrounding card space included in its target; descriptions and audience text remain selectable.
+
+## Image links and icon panels
+
+Exactly two Cards: image links use a shallower 21:9 crop when their grid is at least 36rem wide. Other counts and narrower grids retain 16:9. Adding or removing cards updates the crop automatically; saved images, alternative text and links stay intact.
+
+Cards: icons and sublinks stretch to equal heights within each row. Browsers with subgrid align the heading, introduction and link groups for the standard three-part body. Additional body blocks retain a natural layout, with equal outer card heights. No content is hidden to achieve alignment.
+
+Step icons use light artwork on dark blue markers. Connected and horizontal layouts retain circular markers; boxed steps retain square corner markers. The chosen icons and numbered alternatives remain stored.
+
+## Link guidance
+
+Selecting an image card, icon/link card, link row or supported link list shows a short Links panel in the editor. A missing single-card title link shows an Add link cue: select the title and use the native toolbar link button. Multi-link panels identify the list items as the individual destinations and allow an optional overview link on the heading. Descriptions remain ordinary text. Guidance is editor-only and does not rewrite saved content or block publishing.

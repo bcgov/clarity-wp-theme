@@ -209,6 +209,18 @@ function bcgov_clarity_render_related_pages() {
         if ( '' !== trim( $related->post_excerpt ) ) {
             $cards .= '<div class="bc-related-page-excerpt">' . wpautop( esc_html( $related->post_excerpt ) ) . '</div>';
         }
+        $audiences = wp_get_post_terms( $related->ID, 'bc_audience' );
+        $tags = '';
+        if ( ! is_wp_error( $audiences ) ) {
+            $labels = array( 'employees' => __( 'For employees', 'bcgov-clarity' ), 'supervisors' => __( 'For supervisors', 'bcgov-clarity' ) );
+            foreach ( $audiences as $audience ) {
+                if ( in_array( $audience->slug, array( 'everyone', 'all', 'all-audiences' ), true ) || in_array( strtolower( trim( $audience->name ) ), array( 'everyone', 'all', 'all audiences' ), true ) ) { continue; }
+                /* Preserve proper names and acronyms in site-managed audience terms. */
+                $label = $labels[ $audience->slug ] ?? sprintf( __( 'For %s', 'bcgov-clarity' ), $audience->name );
+                $tags .= '<span class="bc-related-page-audience">' . esc_html( $label ) . '</span>';
+            }
+        }
+        if ( $tags ) { $cards .= '<div class="bc-related-page-audiences" aria-label="' . esc_attr__( 'Written for', 'bcgov-clarity' ) . '">' . $tags . '</div>'; }
         $cards .= '</li>';
     }
     if ( ! $cards ) {
@@ -216,11 +228,16 @@ function bcgov_clarity_render_related_pages() {
     }
     $GLOBALS['bcgov_clarity_related_rendered'][ $page->ID ] = true;
     $heading = wp_unique_id( 'bc-related-pages-' );
-    return '<section class="bc-related-pages" aria-labelledby="' . esc_attr( $heading ) . '"><div class="bc-page-shell"><h2 id="' . esc_attr( $heading ) . '">Related pages</h2><ul class="bc-related-page-grid">' . $cards . '</ul></div></section>';
+    return '<section class="bc-related-pages" aria-labelledby="' . esc_attr( $heading ) . '"><div class="bc-page-shell"><h2 id="' . esc_attr( $heading ) . '">' . esc_html__( 'Related pages', 'bcgov-clarity' ) . '</h2><ul class="bc-related-page-grid">' . $cards . '</ul></div></section>';
 }
 
 function bcgov_clarity_render_footer_feedback( $attributes = array(), $content = '', $block = null ) {
-    $form = apply_filters( 'bcgov_clarity_footer_feedback', function_exists( 'bc_pf_render_footer' ) ? bc_pf_render_footer() : '' );
+    $key = absint( get_queried_object_id() );
+    $form = '';
+    if ( empty( $GLOBALS['bcgov_clarity_feedback_rendered'][ $key ] ) ) {
+        $form = apply_filters( 'bcgov_clarity_footer_feedback', function_exists( 'bc_pf_render_footer' ) ? bc_pf_render_footer() : '' );
+        if ( $form ) { $GLOBALS['bcgov_clarity_feedback_rendered'][ $key ] = true; }
+    }
     $strip = $form ? '<div class="bc-footer-feedback"><div class="bc-page-shell">' . $form . '</div></div>' : '';
     return $strip . bcgov_clarity_render_related_pages();
 }

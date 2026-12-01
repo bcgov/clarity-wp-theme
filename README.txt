@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.10.0
+Version 2.11.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -84,7 +84,11 @@ Editable component titles retain their visual size when their heading level chan
 Section spacing is 4rem, reduced to 3rem at viewport widths up to 600px. The larger gap sits outside the pattern; its first section heading has no additional top margin. Component padding and ordinary pattern spacing retain their own rhythm.
 
 Related pages and feedback
-Select and order related pages in the page settings sidebar. The page-end cards use the selected pages' current titles and explicit excerpts.
+Select and order related pages in the page settings sidebar. The compact page-end cards follow feedback and use a light neutral section background, white surfaces and a dark blue top border. They use the selected pages’ current titles and explicit short introductions/excerpts, followed by bottom-aligned Written for audience tags. Everyone and other generic all-audience labels are omitted. Cards share the height required by the longest content; selected order and visibility rules remain in use.
+
+Image links use a shallower 21:9 crop when exactly two cards appear in a wide enough container; narrow layouts and other card counts retain 16:9. Icon and sub-link panels share row heights, with simple heading/intro/link groups aligned by subgrid where supported. Step icons use light artwork on the same dark blue marker backgrounds as numbered steps.
+
+Select a link pattern or one of its fields to see brief Links guidance in the editor sidebar. Unlinked single-card titles receive an Add link cue pointing to the native toolbar; multi-link lists retain independent destinations. These hints are not saved into page content.
 
 The optional B.C. page feedback plugin supplies the page-linked feedback form when available. Selected related pages can display independently of feedback collection.
 
