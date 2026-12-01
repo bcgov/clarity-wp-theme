@@ -1,0 +1,42 @@
+.bc-page-creation.components-modal__frame{width:min(1080px,calc(100vw - 32px));max-height:calc(100vh - 32px);color:#17324d;font-family:'BC Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px}
+.bc-page-creation .components-modal__header-heading{color:#003366;font-size:26px}
+.bc-page-creation .components-modal__content{padding:24px}
+.bc-page-creation .components-base-control__label,.bc-page-creation .components-input-control__label,.bc-page-creation .components-form-token-field__label,.bc-page-creation legend{color:#17324d!important;font-size:16px!important;text-transform:none!important;font-weight:600}
+.bc-page-creation .components-base-control__help,.bc-page-creation .components-form-token-field__help{color:#304b63;font-size:14px}
+.bc-page-creation input:not([type=checkbox]):not([type=radio]),.bc-page-creation textarea,.bc-page-creation select{font-size:16px!important;color:#17324d}
+.bc-page-creation .components-checkbox-control__label{font-size:16px;color:#17324d}
+.bc-page-creation-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 24px;border-bottom:1px solid #bdc6ce}
+.bc-page-creation-steps .components-button{min-height:56px;height:auto;padding:12px;justify-content:flex-start;white-space:normal;color:#17324d;border-bottom:4px solid transparent}
+.bc-page-creation-steps [aria-current=step]{background:#edf5fc;border-bottom-color:#fcbf16;font-weight:600}
+.bc-page-creation h2{font-size:22px;margin:0 0 22px;color:#003366}
+.bc-page-creation h3{font-size:16px;margin:0 0 12px;color:#17324d}
+.bc-page-creation-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:28px;align-items:start}
+.bc-page-creation-fields{display:grid;gap:22px;min-width:0}
+.bc-page-creation-field{display:grid;gap:10px;min-width:0}
+.bc-page-creation-field>.components-base-control{margin:0}
+.bc-page-creation-preview{border:1px solid #bdc6ce;background:#fff;border-radius:4px;padding:20px;overflow-wrap:anywhere}
+.bc-page-creation-preview-title{font-size:26px;line-height:1.25;color:#003366;font-weight:700;margin:0 0 16px;padding:0 0 13px;border-bottom:3px solid #fcbf16}
+.bc-page-creation-preview-navigation{background:#003366;color:#fff;border-bottom:4px solid #fcbf16}
+.bc-page-creation-preview-navigation .bc-page-creation-preview-title{color:#fff;border:0;padding:0}
+.bc-page-creation-preview p{font-size:16px;line-height:1.6;margin:0;white-space:pre-line}
+.bc-page-creation-preview-labels{display:grid;gap:8px;margin:16px 0 0}
+.bc-page-creation-preview-labels dt{font-weight:700}
+.bc-page-creation-preview-labels dd{margin:0}
+.bc-page-creation-preview-labels div{display:grid;gap:3px}
+.bc-page-creation-summary{background:#f1f6fa;padding:18px;border:1px solid #c7d3de;border-radius:4px;overflow-wrap:anywhere}
+.bc-page-creation-summary dl{display:grid;gap:16px;margin:0}
+.bc-page-creation-summary dt{font-weight:700;margin-bottom:4px}
+.bc-page-creation-summary dd{margin:0}
+.bc-page-creation-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid #bdc6ce;margin-top:26px;padding-top:20px}
+.bc-page-creation-actions .components-button{height:auto;min-height:44px;white-space:normal;justify-content:center}
+.bc-page-creation-actions .bc-page-creation-next{margin-left:auto}
+.bc-page-creation-address{overflow-wrap:anywhere;display:grid;gap:6px}
+.bc-page-creation-address p{margin:0}
+.bc-page-creation-address strong{font-weight:600}
+.bc-page-creation-icon{display:flex;align-items:center;gap:14px;color:#003366}
+.bc-page-creation-icon svg{flex:0 0 32px}
+.bc-page-creation-status{margin:16px 0 0}
+.bc-page-creation-error{color:#9c1c1c}
+.bc-page-creation .bc-page-address{font-size:16px;color:#17324d}
+.bc-page-creation .bc-page-order{display:grid;gap:14px}
+@media(max-width:740px){.bc-page-creation-grid{grid-template-columns:1fr}.bc-page-creation.components-modal__frame{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}.bc-page-creation .components-modal__content{padding:20px 16px}.bc-page-creation-steps .components-button{padding:10px 6px;font-size:14px}.bc-page-creation-actions .bc-page-creation-next{flex:1 1 100%;margin-left:0}.bc-page-creation-preview-title{font-size:24px}}

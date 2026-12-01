@@ -1,3 +1,17 @@
+# Clarity 2.9.0 release notes
+
+## Guided page creation
+
+- Open a three-step setup for a genuinely new, empty page: Page basics, Location and path, and Finish setup. Existing drafts, existing content and non-page editors open normally.
+- Wait for the native WordPress welcome guide to close before opening the setup, so first-time writers see one guided screen at a time.
+- Preview the title, introduction and supported audience labels using the selected standard layout. Navigation pages can start a connected guide.
+- Reuse the native authenticated parent tree, collection reader, named sibling-order controls, shared icon catalogue and existing taxonomy lists. Require a title, an explicit parent or Top-level choice, and a page path; keep other details optional.
+- Save the current auto-draft through the normal WordPress editor action. Stage choices until Create draft, retain choices on Back and failed saves, prevent duplicate submissions and release editor locks after success.
+- Preserve explicit page paths during the initial save. Keep page icons available in the regular sidebar, with Document as the existing default.
+- Rank exact page-title matches ahead of descendant path matches in the shared parent/related picker, keeping large sections easy to find.
+- Retain the three site-menu visibility choices and their existing UI permissions. Show reading menus and media controls according to the page and parent context.
+- Load creation assets only for Add page; disable the setup when the B.C. page workflow integration is active. No new endpoint, content type, publishing workflow or database migration is introduced.
+
 # Clarity 2.8.1 release notes
 
 ## Plain-text editor labels
