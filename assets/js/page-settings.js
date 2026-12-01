@@ -124,13 +124,14 @@
         var slugEdit = wp.element.useState(null), slugEditedId = slugEdit[0], setSlugEditedId = slugEdit[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select('core/editor'), core = select('core');
-            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, parentPath = [], contextLoading = false, contextFailed = false;
+            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, parentPath = [], parentNames = [], contextLoading = false, contextFailed = false;
             for (var depth = 0; current && depth < 20 && !seen[current]; depth++) {
                 seen[current] = true;
                 var record = core.getEntityRecord('postType', 'page', current);
                 if (!record) { contextFailed = !!core.hasResolutionFailed('getEntityRecord', ['postType', 'page', current]); contextLoading = !contextFailed; break; }
                 if (!parent) parent = record;
                 parentPath.unshift(record.slug);
+                parentNames.unshift(pageTitle(record, record.id));
                 if (!guide && record.meta && record.meta._bc_guide_start) guide = record;
                 current = Number(record.parent || 0);
             }
@@ -141,7 +142,7 @@
                 meta: editor.getEditedPostAttribute('meta') || {}, excerpt: editor.getEditedPostAttribute('excerpt') || '',
                 slug: editor.getEditedPostAttribute('slug') || '', savedSlug: editor.getCurrentPostAttribute('slug') || '',
                 title: editor.getEditedPostAttribute('title') || '', link: editor.getCurrentPostAttribute('link') || '',
-                parentPath: parentPath, pathReady: current === 0,
+                parentPath: parentPath, parentNames: parentNames, pathReady: current === 0,
                 contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
                 status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start, permalink: editor.getPermalinkParts(),
                 mediaId: mediaId, media: mediaId ? core.getMedia(mediaId) : null,
@@ -168,10 +169,13 @@
                 var templateLabel = wp.i18n.__('Template options');
                 document.querySelectorAll('.editor-post-panel__row').forEach(function (row) {
                     var duplicate = !!row.querySelector('.editor-post-url__panel-toggle');
+                    var label = row.querySelector('.editor-post-panel__row-label');
+                    if (document.querySelector('.bc-page-location') && (row.querySelector('.editor-post-parent__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Parent'))) duplicate = true;
                     row.querySelectorAll('button[aria-label]').forEach(function (button) {
                         if (button.getAttribute('aria-label') === templateLabel) duplicate = true;
                     });
                     if (duplicate) row.setAttribute('data-bc-duplicate-setting', 'true');
+                    else row.removeAttribute('data-bc-duplicate-setting');
                 });
             }
             markDuplicateRows();
@@ -267,6 +271,7 @@
                 chapter && el('div', {}, el('strong', {}, 'Guide'), el('div', {}, pageTitle(data.guide, data.guide.id)))
                 ),
                 home ? el('div', { className: 'bc-page-address' }, config.siteUrl) : el(wp.element.Fragment, {},
+                data.type === 'page' && el(window.bcgovClarityPageLocation, { id: Number(data.id), parentId: data.parentId, path: data.contextFailed ? 'Location unavailable' : data.pathReady ? data.parentNames.join(' \u203a ') : '', onChange: function (id) { edit({ parent: id }); } }),
                 el(wp.components.TextControl, { label: 'Page path', value: pageName, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, onChange: function (value) { setSlugEditedId(data.id); edit({ slug: value }); } }),
                 address && el('div', { className: 'bc-page-address', 'aria-label': 'Full address' }, address),
                 data.status === 'publish' && addressChanged && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Changing this address requires a redirect.')

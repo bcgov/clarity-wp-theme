@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.2.2
+Version 2.3.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,7 +19,9 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation, page images and page icons appear when relevant. Related pages and the existing audience terms are optional.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Page location, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation, page images and page icons appear when relevant. Related pages and the existing audience terms are optional.
+
+Choose location opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected location; the move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
 Top-level Navigation pages have no reading-menu controls. Subsection Navigation pages and guide overviews can enable Show section navigator; their headings are not indexed. A guide overview's navigator lists its connected chapters and starts off. Topic pages can show an H2 contents list and a section navigator. Guide chapters receive guide contents and Previous/Next automatically.
 

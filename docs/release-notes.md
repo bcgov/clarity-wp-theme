@@ -1,3 +1,14 @@
+# Clarity 2.3.0 release notes
+
+## Page location
+
+- Add Page location to Page setup, with a searchable hierarchy, expandable sections and a Top-level page option. Search results include parent paths.
+- Replace the duplicate native Parent row while retaining normal WordPress saving. Location changes update the full-address preview before saving.
+- Load the native page catalogue in stable batches and render expanded branches in groups of 50. Loading failures offer retry; closing the picker cancels requests.
+- Prevent choosing the current page or its descendants and validate parent changes again on the server before saving.
+
+Guide navigation, sibling order, related-page selection and publishing permissions retain their existing behaviour. The workflow plugin remains optional.
+
 # Clarity 2.2.2 release notes
 
 ## Page setup and guide navigation
