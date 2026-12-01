@@ -61,7 +61,15 @@
       "accessibility": "universal-access",
       "tools": "screwdriver-wrench",
       "star": "star",
-      "refresh": "arrows-rotate"
+      "refresh": "arrows-rotate",
+      "healthcare": "stethoscope",
+      "rules": "scale-balanced",
+      "signature": "file-signature",
+      "onboarding": "user-plus",
+      "leaving": "door-open",
+      "agreement": "handshake",
+      "remote-work": "house-laptop",
+      "community": "people-group"
     },
     "navigationUtilities": [
       "arrow-left",

@@ -3,6 +3,7 @@
     var el = wp.element.createElement;
     var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
     var IconPicker = window.bcgovClarityEditorTools.IconPicker;
+    var IconGraphic = window.bcgovClarityEditorTools.IconGraphic;
     Object.keys(window.bcgovClarityTemplateBlocks || {}).forEach(function (slug) {
         var settings = window.bcgovClarityTemplateBlocks[slug];
         wp.blocks.registerBlockType('bcgov-clarity/' + slug, {
@@ -83,13 +84,21 @@
                     'breadcrumbs': 'Generated from this page’s title and published parent pages.',
                     'footer-feedback': 'Uses the B.C. page feedback plugin settings and the page currently being viewed.'
                 };
-                return el(wp.element.Fragment, {}, controls,
-                    el('div', wp.blockEditor.useBlockProps(), el(ServerSideRender, {
+                var preview;
+                if (slug === 'icon') {
+                    var options = settings.iconOptions || [];
+                    var selected = options.find(function (icon) { return icon.value === props.attributes.icon; }) || options.find(function (icon) { return icon.value === 'info'; });
+                    preview = el('div', { className: 'bc-component-icon', 'aria-hidden': true }, el(IconGraphic, { icon: selected }));
+                } else {
+                    preview = el(ServerSideRender, {
                         block: 'bcgov-clarity/' + slug,
                         attributes: props.attributes,
                         urlQueryArgs: postId ? { post_id: postId } : {},
                         httpMethod: 'POST'
-                    }), props.isSelected && sources[slug] && el('p', { className: 'bc-editor-source' }, sources[slug]))
+                    });
+                }
+                return el(wp.element.Fragment, {}, controls,
+                    el('div', wp.blockEditor.useBlockProps(), preview, props.isSelected && sources[slug] && el('p', { className: 'bc-editor-source' }, sources[slug]))
                 );
             },
             save: function () { return null; }

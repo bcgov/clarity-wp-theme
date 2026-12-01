@@ -1,55 +1,63 @@
 # Icon library
 
-Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic Solid style. All 44 existing content-icon choices retain their saved identifiers and plain-language labels. Their artwork updates automatically on render, including previously saved patterns, notices, guide cards and page-icon settings. No database conversion or re-selection is required.
+Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic Solid style. The collection has 52 content-icon choices. All 44 original saved identifiers remain valid. Bank / pension now displays as Government, retaining the saved identifier `bank` and the previous name as search keywords. Their artwork updates automatically on render, including previously saved patterns, notices, guide cards and page-icon settings. No database conversion or re-selection is required.
 
 ## Content icon mapping
 
-| Picker label | Saved theme identifier | Font Awesome Free icon |
-| --- | --- | --- |
-| Accessibility | `accessibility` | [`universal-access`](https://fontawesome.com/icons/universal-access?s=solid) |
-| Arrow right / go to | `arrow-right` | [`arrow-right`](https://fontawesome.com/icons/arrow-right?s=solid) |
-| Award / recognition | `award` | [`award`](https://fontawesome.com/icons/award?s=solid) |
-| Bank / pension | `bank` | [`building-columns`](https://fontawesome.com/icons/building-columns?s=solid) |
-| Book / learning | `book` | [`book-open`](https://fontawesome.com/icons/book-open?s=solid) |
-| Briefcase / jobs | `briefcase` | [`briefcase`](https://fontawesome.com/icons/briefcase?s=solid) |
-| Building / workplace | `building` | [`building`](https://fontawesome.com/icons/building?s=solid) |
-| Calendar | `calendar` | [`calendar-days`](https://fontawesome.com/icons/calendar-days?s=solid) |
-| Chart / performance | `chart` | [`chart-line`](https://fontawesome.com/icons/chart-line?s=solid) |
-| Chat / feedback | `chat` | [`comment-dots`](https://fontawesome.com/icons/comment-dots?s=solid) |
-| Check mark | `check` | [`circle-check`](https://fontawesome.com/icons/circle-check?s=solid) |
-| Clipboard / checklist | `clipboard` | [`clipboard-list`](https://fontawesome.com/icons/clipboard-list?s=solid) |
-| Clock | `clock` | [`clock`](https://fontawesome.com/icons/clock?s=solid) |
-| Contact | `contact` | [`envelope`](https://fontawesome.com/icons/envelope?s=solid) |
-| Document | `document` | [`file-lines`](https://fontawesome.com/icons/file-lines?s=solid) |
-| Download | `download` | [`download`](https://fontawesome.com/icons/download?s=solid) |
-| Error | `error` | [`circle-xmark`](https://fontawesome.com/icons/circle-xmark?s=solid) |
-| External link | `external-link` | [`arrow-up-right-from-square`](https://fontawesome.com/icons/arrow-up-right-from-square?s=solid) |
-| Folder / resources | `folder` | [`folder`](https://fontawesome.com/icons/folder?s=solid) |
-| Globe / website | `globe` | [`globe`](https://fontawesome.com/icons/globe?s=solid) |
-| Graduation / training | `graduation` | [`graduation-cap`](https://fontawesome.com/icons/graduation-cap?s=solid) |
-| Heart / well-being | `heart` | [`heart`](https://fontawesome.com/icons/heart?s=solid) |
-| Help / question | `help` | [`circle-question`](https://fontawesome.com/icons/circle-question?s=solid) |
-| Home | `home` | [`house`](https://fontawesome.com/icons/house?s=solid) |
-| Information | `info` | [`circle-info`](https://fontawesome.com/icons/circle-info?s=solid) |
-| Key / access | `key` | [`key`](https://fontawesome.com/icons/key?s=solid) |
-| Laptop / telework | `laptop` | [`laptop`](https://fontawesome.com/icons/laptop?s=solid) |
-| Leaf / environment | `leaf` | [`leaf`](https://fontawesome.com/icons/leaf?s=solid) |
-| Light bulb / ideas | `lightbulb` | [`lightbulb`](https://fontawesome.com/icons/lightbulb?s=solid) |
-| Link | `link` | [`link`](https://fontawesome.com/icons/link?s=solid) |
-| Location | `location` | [`location-dot`](https://fontawesome.com/icons/location-dot?s=solid) |
-| Lock / privacy | `lock` | [`lock`](https://fontawesome.com/icons/lock?s=solid) |
-| People / team | `people` | [`users`](https://fontawesome.com/icons/users?s=solid) |
-| Person / profile | `person` | [`user`](https://fontawesome.com/icons/user?s=solid) |
-| Phone | `phone` | [`phone`](https://fontawesome.com/icons/phone?s=solid) |
-| Refresh / update | `refresh` | [`arrows-rotate`](https://fontawesome.com/icons/arrows-rotate?s=solid) |
-| Search | `search` | [`magnifying-glass`](https://fontawesome.com/icons/magnifying-glass?s=solid) |
-| Settings | `settings` | [`sliders`](https://fontawesome.com/icons/sliders?s=solid) |
-| Shield / safety | `shield` | [`shield-halved`](https://fontawesome.com/icons/shield-halved?s=solid) |
-| Star / favourite | `star` | [`star`](https://fontawesome.com/icons/star?s=solid) |
-| Tools | `tools` | [`screwdriver-wrench`](https://fontawesome.com/icons/screwdriver-wrench?s=solid) |
-| Upload | `upload` | [`upload`](https://fontawesome.com/icons/upload?s=solid) |
-| Wallet / pay | `wallet` | [`wallet`](https://fontawesome.com/icons/wallet?s=solid) |
-| Warning | `warning` | [`triangle-exclamation`](https://fontawesome.com/icons/triangle-exclamation?s=solid) |
+| Picker label | Saved theme identifier | Font Awesome Free icon | Search keywords |
+| --- | --- | --- | --- |
+| Chat / feedback | `chat` | `comment-dots` | feedback, questions, comments, survey, engagement, consultation, discussion |
+| Contact | `contact` | `envelope` | email, mail, mailing address, letter, inbox, newsletter, subscribe |
+| Help / question | `help` | `circle-question` | support, questions, FAQ, assistance, service desk |
+| Location | `location` | `location-dot` | office, address, map, in person, directions, region, service centre |
+| Phone | `phone` | `phone` | call, contact centre, hotline, telephone, mobile |
+| Calendar | `calendar` | `calendar-days` | dates, deadlines, events, schedule, appointment, booking, holidays |
+| Clock | `clock` | `clock` | time, hours, wait times, processing time, office hours, duration |
+| Refresh / update | `refresh` | `arrows-rotate` | updates, renewals, changes, renew, reapply, recent changes |
+| Healthcare | `healthcare` | `stethoscope` | health, healthcare, dental benefits, health benefits, illness, disability, medical documentation, medical, return to work, stethoscope |
+| Heart / well-being | `heart` | `heart` | health, well-being, benefits, care, mental health, wellness, volunteering |
+| Home | `home` | `house` | home page, housing, rent, residence, family home |
+| Leaf / environment | `leaf` | `leaf` | environment, sustainability, nature, climate, parks, agriculture |
+| Settings | `settings` | `sliders` | options, preferences, account settings, configure |
+| Star / favourite | `star` | `star` | featured, popular, favourite, highlights, top tasks |
+| Tools | `tools` | `screwdriver-wrench` | tools, maintenance, repairs, resources, toolkit, trades |
+| Book / learning | `book` | `book-open` | learning, training, course, lesson, manual, guide, handbook, policy, reading |
+| Clipboard / checklist | `clipboard` | `clipboard-list` | checklist, requirements, eligibility, tasks, survey, assessment, inspection |
+| Document | `document` | `file-lines` | form, application, letter, PDF, report, file, paperwork, policy |
+| Document to sign | `signature` | `file-signature` | forms, agreements, applications, approvals, employment records, complete, sign, signature, submit documents, file signature |
+| Folder / resources | `folder` | `folder` | resources, files, collection, records, archive, library |
+| Light bulb / ideas | `lightbulb` | `lightbulb` | ideas, tips, innovation, suggestions, how it works |
+| Rules and rights | `rules` | `scale-balanced` | policies, agreements, labour relations, grievances, ethics, employment standards, rules, rights, law, laws, formal resolution, dispute |
+| Search | `search` | `magnifying-glass` | find, look up, browse, explore, investigate |
+| Arrow right / go to | `arrow-right` | `arrow-right` | next, go to, start, continue, get started |
+| Download | `download` | `download` | files to save, forms, templates, PDF, download |
+| External link | `external-link` | `arrow-up-right-from-square` | other websites, external site, partner site |
+| Globe / website | `globe` | `globe` | website, international, world, travel, languages, immigration |
+| Link | `link` | `link` | related links, resources, connect |
+| Upload | `upload` | `upload` | submit documents, send files, attach |
+| Government | `bank` | `building-columns` | pension, government, building, legislature, laws, finance, institution, bank, Bank / pension |
+| Wallet / pay | `wallet` | `wallet` | pay, payments, fees, money, costs, benefits, payroll, financial help |
+| Accessibility | `accessibility` | `universal-access` | accessible formats, accommodations, disability, inclusion, barriers |
+| Key / access | `key` | `key` | access, sign in, login, permissions, BCeID, credentials |
+| Lock / privacy | `lock` | `lock` | privacy, secure, confidential, personal information, password |
+| Shield / safety | `shield` | `shield-halved` | safety, security, protection, emergency, insurance, coverage |
+| Check mark | `check` | `circle-check` | status, success notice, complete, done, approved, eligible, confirmed |
+| Error | `error` | `circle-xmark` | status, error notice, problem, denied, cancelled, outage |
+| Information | `info` | `circle-info` | status, information notice, about, details, note |
+| Warning | `warning` | `triangle-exclamation` | status, warning notice, caution, risk, hazard, alert |
+| Add person | `onboarding` | `user-plus` | hiring, onboarding, adding employees, recruitment, enrolment, enrollment, joining, add person, new employee |
+| Agreement | `agreement` | `handshake` | workplace accommodations, conflict resolution, employee relations, coaching, support, agreements, collaboration, negotiated processes, negotiation, mediation, handshake |
+| Award / recognition | `award` | `award` | recognition, achievement, awards, certification, excellence |
+| Briefcase / jobs | `briefcase` | `briefcase` | jobs, careers, employment, work, hiring, business |
+| Building / workplace | `building` | `building` | workplace, office, ministry, government, facility, business, organization |
+| Chart / performance | `chart` | `chart-line` | performance, reports, data, statistics, results, budget, trends |
+| Community | `community` | `people-group` | community, inclusion, culture, teams, employee networks, belonging, diversity, groups |
+| Graduation / training | `graduation` | `graduation-cap` | training, education, courses, school, students, post-secondary, apprenticeship |
+| Laptop / telework | `laptop` | `laptop` | online, telework, remote work, IT, tech, digital, computer, online service |
+| Leaving | `leaving` | `door-open` | retirement, leaving, resignation, departures, transitions, offboarding, exit, employment end |
+| People / team | `people` | `users` | team, groups, community, staff, families, public, partners |
+| Person / profile | `person` | `user` | profile, account, individual, employee, citizen, my information |
+| Remote work | `remote-work` | `house-laptop` | telework, remote work, flexible work, hybrid, hybrid arrangements, home office, work from home, working from home |
 
 ## Navigation icons
 
@@ -59,10 +67,16 @@ Theme-drawn card arrows, guide Previous/Next arrows, reading-menu chevrons and g
 
 The selected path data and view boxes live in `inc/font-awesome-icons.php` and are loaded once per PHP request. SVGs use `currentColor`, no stroke, `aria-hidden="true"` and `focusable="false"`. Labels and button/link names carry their meaning. The original view boxes and path geometry are retained, including the visible overflow used for optical overshoot in some Font Awesome shapes. Existing theme sizing, colours and spacing continue to apply.
 
-The theme loads no Font Awesome font files, CDN kit or runtime JavaScript library. Public pages contain only their rendered SVGs and the global menu's four small utility definitions. The editor serializes one shared icon catalogue for the block and page-icon pickers; both retain their existing public option-array properties. Search accepts the theme label, saved identifier and Font Awesome name. New options carry viewBox/fill/stroke metadata; the picker still accepts older stroke-based option objects.
+The theme loads no Font Awesome font files, CDN kit or runtime JavaScript library. Public pages contain only their rendered SVGs and the global menu's four small utility definitions. Icon blocks render their editor preview directly from the bundled catalogue. Insertions and icon changes do not call the WordPress block-renderer endpoint for icons. Other generated blocks retain server previews where they need page or site data. Published icons continue using PHP-rendered inline SVGs, with the same path data and saved attributes.
+
+The editor serializes one shared icon catalogue for the block and page-icon pickers; both retain their existing public option-array properties. Search accepts the theme label, saved identifier, Font Awesome name, category and supplied keywords. Multiple words may match across these fields; case, accents, hyphens, slashes and extra whitespace are normalized. IT, in and to use whole-word matching so IT and sign-in searches avoid unrelated word fragments. New options carry viewBox/fill/stroke metadata; the picker still accepts older stroke-based option objects.
 
 ## Source and updates
 
 `theme-sources.json` pins the official `@fortawesome/free-solid-svg-icons` package version, tarball, integrity hash, content mapping and navigation utilities. The bundled paths and view boxes are copied without modification from the integrity-verified package. Icons are licensed under CC BY 4.0; attribution and the upstream licence are included in `THIRD-PARTY-NOTICES.txt` and `licenses/font-awesome-free.txt`.
 
 When updating the subset, verify the official package integrity, keep saved theme identifiers stable, check every mapped icon is present in Free Solid, and update provenance and attribution together. Verify non-square previews, optical overshoot, colour inheritance, keyboard selection, old saved blocks, page-icon metadata and navigation controls in the supported WordPress versions.
+
+## Status icons
+
+Information, Check mark, Warning and Error retain their existing status artwork, saved identifiers and notice-pattern use. They remain discoverable by their status keywords.

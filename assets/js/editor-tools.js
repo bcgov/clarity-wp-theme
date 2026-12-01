@@ -2,6 +2,16 @@
     'use strict';
     var el = wp.element.createElement, __ = wp.i18n.__;
     var store = 'core/block-editor';
+    function iconSearchText(value) {
+        var text = String(value || '').toLowerCase();
+        if (text.normalize) text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return text.replace(/[-_/,]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function IconGraphic(props) {
+        var icon = props.icon;
+        if (!icon || !icon.paths) return null;
+        return el('svg', { viewBox: icon.viewBox || '0 0 24 24', width: props.size || 32, height: props.size || 32, fill: icon.fill || 'none', stroke: icon.stroke || 'currentColor', overflow: 'visible', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false', 'data-fa-icon': icon.name, dangerouslySetInnerHTML: { __html: icon.paths } });
+    }
     function IconPicker(props) {
         var state = wp.element.useState(''), search = state[0], setSearch = state[1];
         var host = wp.element.useRef(null);
@@ -23,11 +33,18 @@
             observer.observe(host.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-owns', 'aria-expanded'] });
             syncControls(); return function () { observer.disconnect(); };
         }, []);
-        var query = search.trim().toLowerCase();
-        var options = (props.options || []).filter(function (option) { return (option.label + ' ' + option.value + ' ' + (option.name || '') + ' ' + (option.name || '').replace(/-/g, ' ')).toLowerCase().indexOf(query) !== -1; }).map(function (option) {
+        var terms = iconSearchText(search).split(' ').filter(Boolean);
+        var options = (props.options || []).filter(function (option) {
+            var words = iconSearchText([option.label, option.value, option.name, option.group, option.keywords].join(' ')).split(' ');
+            return terms.every(function (term) {
+                // Keep IT, sign in, in person and go to from matching word fragments.
+                var whole = term === 'it' || term === 'in' || term === 'to';
+                return words.some(function (word) { return whole ? word === term : word.indexOf(term) === 0; });
+            });
+        }).map(function (option) {
             // Core filters labels again. Supply the matched term internally while
             // the custom row keeps the familiar label visible.
-            return query && option.label.toLowerCase().indexOf(query) === -1 ? Object.assign({}, option, { label: option.label + ' (' + search.trim() + ')', displayLabel: option.label }) : option;
+            return search && option.label.toLowerCase().indexOf(search.toLowerCase()) === -1 ? Object.assign({}, option, { label: option.label + ' (' + search + ')', displayLabel: option.label }) : option;
         });
         var selected = (props.options || []).find(function (option) { return option.value === props.value; });
         if (selected && !options.some(function (option) { return option.value === selected.value; })) options.push(selected);
@@ -46,7 +63,7 @@
             onChange: function (value) { if (value) { props.onChange(value); setSearch(''); } },
             __experimentalRenderItem: function (args) {
                 return el('span', { className: 'bc-editor-icon-option' },
-                    args.item.paths && el('svg', { viewBox: args.item.viewBox || '0 0 24 24', width: 20, height: 20, fill: args.item.fill || 'none', stroke: args.item.stroke || 'currentColor', overflow: 'visible', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false', dangerouslySetInnerHTML: { __html: args.item.paths } }),
+                    el(IconGraphic, { icon: args.item, size: 20 }),
                     el('span', {}, args.item.displayLabel || args.item.label));
             },
             help: props.help || __('Type to search the shared icon library.', 'bcgov-clarity')
@@ -222,5 +239,5 @@
             return el(BlockEdit, props);
         };
     });
-    window.bcgovClarityEditorTools = { IconPicker: IconPicker, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview };
+    window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview };
 })(window.wp);

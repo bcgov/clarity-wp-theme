@@ -1,3 +1,13 @@
+# Clarity 2.7.0 release notes
+
+## Searchable icons and instant editor previews
+
+- Add the expanded search vocabulary and category terms for all existing icons. Match multi-word phrases across labels, keywords, saved names and Font Awesome names, with case, accents, hyphens and whitespace normalized.
+- Rename Bank / pension to Government while retaining the `bank` saved identifier and both previous terms for search. Status icons and notice patterns keep their existing artwork and identifiers.
+- Add Healthcare, Rules and rights, Document to sign, Add person, Leaving, Agreement, Remote work and Community, using the eight requested Free Solid icons. The author collection now has 52 choices.
+- Render icon-block previews locally from the shared bundled catalogue. Inserting patterns or changing icons makes no icon-preview server request. Save behaviour, published SVGs and the server previews for other generated blocks retain their existing operation.
+- Reuse one SVG renderer for editor previews and picker rows, preserving decorative accessibility, sizing, optical overflow and the existing saved block structure.
+
 # Clarity 2.6.0 release notes
 
 ## Font Awesome icons
