@@ -173,8 +173,13 @@ function bcgov_clarity_render_mega_menu( $attributes ) {
     $fallback .= '</div></details>';
     $support_url = esc_url_raw( $attributes['supportUrl'] ?? '' );
     $support_label = sanitize_text_field( $attributes['supportLabel'] ?? '' );
+    $icons = array(); $graphics = bcgov_clarity_font_awesome_icons();
+    foreach ( array( 'down' => 'chevron-down', 'left' => 'chevron-left', 'right' => 'chevron-right', 'close' => 'xmark' ) as $direction => $name ) {
+        $icons[ $direction ] = array_merge( array( 'name' => $name ), $graphics[ $name ] );
+    }
     $data = array(
         'sections' => $sections, 'current' => $current,
+        'icons' => $icons,
         'support' => $support_url && $support_label ? array( 'url' => $support_url, 'label' => $support_label ) : null,
         'strings' => array(
             'menu' => __( 'Menu', 'bcgov-clarity' ), 'close' => __( 'Close menu', 'bcgov-clarity' ),

@@ -166,7 +166,7 @@ function bcgov_clarity_render_guide_navigation( $attributes, $content, $block ) 
         }
         $target = $ordered[ $position + $offset ];
         $direction = $offset < 0 ? 'previous' : 'next';
-        $arrow = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="' . ( $offset < 0 ? 'M20 12H4m6-6-6 6 6 6' : 'M4 12h16m-6-6 6 6-6 6' ) . '" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+        $arrow = bcgov_clarity_font_awesome_svg( $offset < 0 ? 'arrow-left' : 'arrow-right', 20 );
         $links .= '<a class="bc-guide-' . $direction . '" rel="' . ( $offset < 0 ? 'prev' : 'next' ) . '" href="' . esc_url( get_permalink( $target ) ) . '"><span>' . $arrow . esc_html( $label ) . '</span><strong>' . esc_html( bcgov_clarity_card_title( $target ) ) . '</strong></a>';
     }
     return '<nav ' . get_block_wrapper_attributes( array( 'class' => 'bc-guide-navigation' ) ) . ' aria-label="Guide chapters">' . $links . '</nav>';

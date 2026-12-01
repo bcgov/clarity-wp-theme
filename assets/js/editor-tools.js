@@ -23,7 +23,15 @@
             observer.observe(host.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-owns', 'aria-expanded'] });
             syncControls(); return function () { observer.disconnect(); };
         }, []);
-        var options = (props.options || []).filter(function (option) { return (option.label + ' ' + option.value).toLowerCase().indexOf(search.trim().toLowerCase()) !== -1; });
+        var query = search.trim().toLowerCase();
+        var options = (props.options || []).filter(function (option) { return (option.label + ' ' + option.value + ' ' + (option.name || '') + ' ' + (option.name || '').replace(/-/g, ' ')).toLowerCase().indexOf(query) !== -1; }).map(function (option) {
+            // Core filters labels again. Supply the matched term internally while
+            // the custom row keeps the familiar label visible.
+            return query && option.label.toLowerCase().indexOf(query) === -1 ? Object.assign({}, option, { label: option.label + ' (' + search.trim() + ')', displayLabel: option.label }) : option;
+        });
+        var selected = (props.options || []).find(function (option) { return option.value === props.value; });
+        if (selected && !options.some(function (option) { return option.value === selected.value; })) options.push(selected);
+        function clearSearchOnBlur(event) { if (!event.currentTarget.contains(event.relatedTarget)) setSearch(''); }
         // Core comboboxes in older WordPress releases do not honour disabled.
         if (props.disabled) {
             return el('div', { className: 'bc-editor-icon-control', ref: host }, el(wp.components.SelectControl, {
@@ -31,15 +39,15 @@
                 __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, help: props.help
             }));
         }
-        return el('div', { className: 'bc-editor-icon-control', ref: host }, el(wp.components.ComboboxControl, {
+        return el('div', { className: 'bc-editor-icon-control', ref: host, onBlur: clearSearchOnBlur, onKeyDownCapture: function (event) { if (event.key === 'Escape') setSearch(''); } }, el(wp.components.ComboboxControl, {
             label: props.label || __('Icon', 'bcgov-clarity'), value: props.value, options: options, allowReset: false,
             __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, disabled: props.disabled,
             onFilterValueChange: setSearch,
             onChange: function (value) { if (value) { props.onChange(value); setSearch(''); } },
             __experimentalRenderItem: function (args) {
                 return el('span', { className: 'bc-editor-icon-option' },
-                    args.item.paths && el('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false', dangerouslySetInnerHTML: { __html: args.item.paths } }),
-                    el('span', {}, args.item.label));
+                    args.item.paths && el('svg', { viewBox: args.item.viewBox || '0 0 24 24', width: 20, height: 20, fill: args.item.fill || 'none', stroke: args.item.stroke || 'currentColor', overflow: 'visible', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false', dangerouslySetInnerHTML: { __html: args.item.paths } }),
+                    el('span', {}, args.item.displayLabel || args.item.label));
             },
             help: props.help || __('Type to search the shared icon library.', 'bcgov-clarity')
         }));

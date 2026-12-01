@@ -9,18 +9,21 @@
         if (text) node.textContent = text;
         return node;
     }
-    function arrow(direction) {
+    function arrow(direction, icons) {
+        var graphic = icons && icons[direction];
+        if (!graphic || !graphic.viewBox || typeof graphic.path !== 'string') return document.createTextNode('');
         var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('viewBox', graphic.viewBox);
         icon.setAttribute('width', '20');
         icon.setAttribute('height', '20');
+        icon.setAttribute('overflow', 'visible');
         icon.setAttribute('aria-hidden', 'true');
         icon.setAttribute('focusable', 'false');
+        icon.setAttribute('data-fa-icon', graphic.name);
         var path = document.createElementNS(icon.namespaceURI, 'path');
-        path.setAttribute('d', direction === 'down' ? 'm6 9 6 6 6-6' : direction === 'left' ? 'm15 5-7 7 7 7' : direction === 'close' ? 'm6 6 12 12M6 18 18 6' : 'm9 5 7 7-7 7');
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', 'currentColor');
-        path.setAttribute('stroke-width', '2');
+        path.setAttribute('d', graphic.path);
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('stroke', 'none');
         icon.appendChild(path);
         return icon;
     }
@@ -56,7 +59,7 @@
         var active = -1, path = [], mobileOpen = false;
         var toggles = [], scrollPositions = {};
         var mobileToggle = button(strings.menu, 'bc-mega-mobile-toggle');
-        mobileToggle.appendChild(arrow('down'));
+        mobileToggle.appendChild(arrow('down', data.icons));
         mobileToggle.setAttribute('aria-expanded', 'false');
         mobileToggle.setAttribute('aria-controls', prefix + 'surface');
         var surface = element('div', 'bc-mega-surface');
@@ -78,7 +81,7 @@
             footer.appendChild(support);
         }
         var closeButton = button(strings.close, 'bc-mega-close');
-        closeButton.appendChild(arrow('close'));
+        closeButton.appendChild(arrow('close', data.icons));
         footer.appendChild(closeButton);
         panel.append(toolbar, columns, footer);
         surface.append(bar, panel);
@@ -152,7 +155,7 @@
             back.hidden = !mobile.matches && start === 0;
             toolbar.hidden = back.hidden;
             var backLabel = end ? list[end - 1].owner.title : strings.main;
-            back.replaceChildren(arrow('left'), element('span', '', strings.backTo.replace('%s', backLabel)));
+            back.replaceChildren(arrow('left', data.icons), element('span', '', strings.backTo.replace('%s', backLabel)));
             var count = mobile.matches ? 1 : 3;
             for (var slot = 0; slot < count; slot++) {
                 let level = start + slot;
@@ -182,7 +185,7 @@
                     var control;
                     if (node.children.length) {
                         control = button('', 'bc-mega-branch');
-                        control.append(element('span', '', node.title), arrow('right'));
+                        control.append(element('span', '', node.title), arrow('right', data.icons));
                         control.dataset.nodeId = node.id;
                         control.setAttribute('aria-expanded', String(path[level] === node.id));
                         control.addEventListener('click', function () {
@@ -234,7 +237,7 @@
             var control;
             if (section.children.length) {
                 control = button('', 'bc-mega-top');
-                control.append(element('span', '', section.label), arrow('down'));
+                control.append(element('span', '', section.label), arrow('down', data.icons));
                 control.setAttribute('aria-expanded', 'false');
                 control.setAttribute('aria-controls', panel.id);
                 control.addEventListener('click', function () { if (active === index) close(false); else open(index); });

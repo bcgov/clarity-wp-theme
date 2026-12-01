@@ -24,8 +24,10 @@ function bcgov_clarity_template_blocks() {
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
     wp_register_script( 'bcgov-clarity-template-blocks', get_theme_file_uri( 'assets/js/template-blocks.js' ), array( 'bcgov-clarity-editor-tools', 'wp-server-side-render' ), $version, true );
-    wp_add_inline_script( 'bcgov-clarity-template-blocks', 'window.bcgovClarityTemplateBlocks = ' . wp_json_encode( bcgov_clarity_template_blocks() ) . ';', 'before' );
-    foreach ( bcgov_clarity_template_blocks() as $slug => $settings ) {
+    $blocks = bcgov_clarity_template_blocks(); $client_blocks = $blocks;
+    unset( $client_blocks['icon']['iconOptions'] );
+    wp_add_inline_script( 'bcgov-clarity-template-blocks', 'window.bcgovClarityTemplateBlocks = ' . wp_json_encode( $client_blocks ) . '; window.bcgovClarityTemplateBlocks.icon.iconOptions = window.bcgovClarityIconOptions;', 'before' );
+    foreach ( $blocks as $slug => $settings ) {
         register_block_type( 'bcgov-clarity/' . $slug, array(
             'api_version' => 3,
             'title' => $settings['title'],
@@ -112,7 +114,7 @@ function bcgov_clarity_topic_items( $parent, $groups, $page, $ancestors, $depth 
 }
 
 function bcgov_clarity_navigation_chevron() {
-    return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    return bcgov_clarity_font_awesome_svg( 'chevron-down', 20 );
 }
 
 function bcgov_clarity_render_topic_navigation( $attributes, $content, $block ) {
@@ -204,7 +206,7 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
     $cards = '';
     foreach ( $children as $child ) {
         $heading_id = wp_unique_id( 'bc-child-page-' . $child->ID . '-' );
-        $arrow = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+        $arrow = bcgov_clarity_font_awesome_svg( 'arrow-right', 20 );
         $visual = '';
         if ( 'image' === $presentation && empty( $child->post_password ) ) { $visual = get_the_post_thumbnail( $child, 'large', array( 'alt' => '', 'class' => 'bc-navigation-card-image' ) ); }
         if ( in_array( $presentation, array( 'icons', 'panels', 'rows' ), true ) ) { $visual = '<div class="bc-navigation-card-icon">' . bcgov_clarity_component_svg( bcgov_clarity_page_meta( $child->ID, '_bc_page_icon' ) ?: 'document' ) . '</div>'; }

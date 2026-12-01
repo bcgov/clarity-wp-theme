@@ -1,3 +1,13 @@
+# Clarity 2.6.0 release notes
+
+## Font Awesome icons
+
+- Replace all 44 shared content icons with equivalent Font Awesome Free Classic Solid artwork. Keep saved block attributes, page-icon metadata, labels and validation enums unchanged.
+- Use matching Font Awesome arrows and chevrons in cards, guide links, reading menus and the global menu.
+- Render local SVGs with the upstream view boxes, currentColor and decorative accessibility attributes. Preserve visible optical overshoot so artwork is not cropped.
+- Share one editor icon catalogue between block and page pickers. Search supports the existing names and Font Awesome names; previews support non-square view boxes and filled artwork.
+- Pin the official Free package and include its licence, attribution and complete icon mapping. No icon font, remote kit, runtime Font Awesome library or database migration is required.
+
 # Clarity 2.5.1 release notes
 
 ## Workflow review and lighter runtime work
