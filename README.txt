@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.2.1
+Version 2.2.2
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,9 +19,11 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Page setup supplies purpose and guide settings. Page address has a Page name field and one full-address preview. Short introduction supplies text beneath the title and in navigation cards. Reading navigation, guide images and page icons appear when relevant. Related pages and the existing audience terms are optional. Administrators retain a separate Site menu control.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation, page images and page icons appear when relevant. Related pages and the existing audience terms are optional.
 
-Top-level Navigation pages and guide overviews have no reading-menu controls. Subsection Navigation pages can opt into section navigation; their headings are not indexed. Topic pages can show an H2 contents list and a section menu. Guide chapters receive guide contents and Previous/Next automatically.
+Top-level Navigation pages have no reading-menu controls. Subsection Navigation pages and guide overviews can enable Show section navigator; their headings are not indexed. A guide overview's navigator lists its connected chapters and starts off. Topic pages can show an H2 contents list and a section navigator. Guide chapters receive guide contents and Previous/Next automatically.
+
+Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
 
 Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes require an appropriate redirect process. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
 

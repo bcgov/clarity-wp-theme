@@ -1,3 +1,12 @@
+# Clarity 2.2.2 release notes
+
+## Page setup and guide navigation
+
+- Put Short introduction first. Move the renamed Page path field, address preview and administrator site-menu visibility control into Page setup.
+- Rename the section-menu switch to Show section navigator and make it available on guide overviews. Guide overviews can opt into a navigator of their connected chapters; chapter menus remain automatic.
+- Replace the guide overview's framed image introduction with a plain blue heading and yellow underline. Previously assigned images remain stored.
+- Add bottom padding to Navigation layouts so the final card stays separated from the feedback area, including on pages with no body content.
+
 # Clarity 2.2.1 release notes
 
 ## Simpler page settings

@@ -23,8 +23,10 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         $panels = array( 'page' => false, 'section' => $page->post_parent && (int) $page->post_parent !== (int) get_option( 'page_on_front' ) && bcgov_clarity_page_meta( $page->ID, '_bc_hub_section_menu' ) );
     }
     $root = bcgov_clarity_guide_root( $page->ID );
-    if ( 'guide' === bcgov_clarity_page_layout( $page, $layout ) ) {
-        return array( 'id' => 'bc-reading-' . $page->ID, 'root' => (int) $root, 'title' => '', 'section' => '', 'headings' => array() );
+    $overview = 'guide' === bcgov_clarity_page_layout( $page, $layout );
+    if ( $overview ) {
+        $root = $page->ID;
+        $panels = array( 'page' => false, 'section' => (bool) bcgov_clarity_page_meta( $page->ID, '_bc_hub_section_menu' ) );
     }
     if ( 'topic' === $layout && $root && (int) $root !== (int) $page->ID ) {
         $panels['section'] = true;
@@ -34,7 +36,8 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         $root = $parent && 'publish' === get_post_status( $parent ) && (int) $parent !== (int) get_option( 'page_on_front' ) ? $parent : $page->ID;
     }
     $groups = array();
-    foreach ( get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) ) as $item ) {
+    $section_pages = $overview ? bcgov_clarity_layout_chapters( $root ) : get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) );
+    foreach ( $section_pages as $item ) {
         $groups[ $item->post_parent ][] = $item;
     }
     $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
@@ -60,9 +63,6 @@ function bcgov_clarity_render_reading_navigation( $attributes, $content, $block 
     $page = bcgov_clarity_context_page( $block );
     if ( ! $page ) {
         return bcgov_clarity_empty_preview( 'The page’s headings and published section pages appear here.' );
-    }
-    if ( 'guide' === bcgov_clarity_page_layout( $page, $attributes['layout'] ?? '' ) ) {
-        return '';
     }
     $data = bcgov_clarity_reading_data( $page, $attributes['layout'] ?? '' );
     if ( ! $data['headings'] && ! $data['section'] ) {

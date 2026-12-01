@@ -24,19 +24,7 @@ function bcgov_clarity_layout_chapters( $root ) {
 
 function bcgov_clarity_render_layout_title( $page, $layout, $copy, $information ) {
     $classes = 'bc-page-title bc-layout-title bc-layout-title-' . $layout;
-    if ( 'guide' !== $layout ) {
-        return '<div ' . get_block_wrapper_attributes( array( 'class' => $classes ) ) . '>' . $copy . $information . '</div>';
-    }
-    $image = '';
-    if ( ! post_password_required( $page ) ) {
-        $attributes = array( 'alt' => '', 'class' => 'bc-layout-guide-image', 'loading' => 'eager' );
-        $image = apply_filters( 'bcgov_clarity_page_image', get_the_post_thumbnail( $page, 'large', $attributes ), $page, $attributes );
-    }
-    $frame = '<div class="bc-layout-guide-introduction' . ( $image ? ' has-guide-image' : '' ) . '"><div class="bc-layout-guide-copy">' . $copy . '</div>';
-    if ( $image ) {
-        $frame .= '<figure class="bc-layout-guide-media">' . $image . '</figure>';
-    }
-    return '<div ' . get_block_wrapper_attributes( array( 'class' => $classes ) ) . '>' . $frame . '</div>' . $information . '</div>';
+    return '<div ' . get_block_wrapper_attributes( array( 'class' => $classes ) ) . '>' . $copy . $information . '</div>';
 }
 
 /** Find the opted-in title block, including inside core Group blocks. */
