@@ -1,3 +1,15 @@
+# Clarity 2.5.1 release notes
+
+## Workflow review and lighter runtime work
+
+- Change the published-address reminder to “Changing this address may require a redirect.”
+- Load front-end menu, reading-navigation and component scripts when rendered blocks need them, including saved templates, synced patterns and raw HTML. Preserve navigation dependencies and no-JavaScript fallbacks.
+- Skip section-page retrieval and tree construction when the section navigator is off.
+- Reuse fixed SVG paths during a request instead of rebuilding and sorting the icon catalogue for every icon. Translated labels remain dynamic.
+- Reduce the earlier-template admin notice to one matching page ID. Theme setup and explicit migration actions retain full records.
+
+The standard page families retain their headings, cards, reading menus, guide order and spacing before feedback. Existing content, template customizations, compatibility identifiers, fonts and design tokens remain supported.
+
 # Clarity 2.5.0 release notes
 
 ## Page addresses and related pages

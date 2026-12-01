@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.5.0
+Version 2.5.1
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -29,7 +29,7 @@ Top-level Navigation pages have no reading-menu controls. Subsection Navigation 
 
 Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
 
-Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes require an appropriate redirect process. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
+Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
 
 Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Move up, Move down and Remove manage the selected list; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
 
@@ -96,3 +96,6 @@ Bundled fonts, design tokens and other assets retain their upstream licences sup
 
 Identifier changes
 Clarity uses bcgov-clarity for its technical identifiers. Administrators can open Appearance > Clarity update to scan saved content, review affected records and convert earlier identifiers without terminal or database access. The tool saves private restore copies and skips conflicting edits. Compatibility handling supports old content during the transition. See docs/identifiers.md for the workflow, scope and rollback. Page-setting keys, audience taxonomies, template slugs and the page-feedback integration remain stable.
+
+Asset loading
+Interactive scripts load when rendered blocks need them, including components in shared templates and synced patterns. Plain pages do not load accordion, tab or reading-menu scripts. Shared styles and local BC Sans font definitions remain available in the editor and on the site. Hidden compatibility patterns and earlier template support remain registered for existing content.

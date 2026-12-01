@@ -6,8 +6,8 @@ function bcgov_clarity_saved_template( $slug, $type = 'wp_template' ) {
     return get_posts( array( 'post_type' => $type, 'post_status' => 'any', 'name' => $slug, 'posts_per_page' => 1, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'wp_theme', 'field' => 'name', 'terms' => array_unique( array( get_stylesheet(), get_template() ) ) ) ) ) );
 }
 
-function bcgov_clarity_old_template_pages() {
-    return get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_wp_page_template', 'value' => array_keys( bcgov_clarity_legacy_templates() ), 'compare' => 'IN' ) ) ) );
+function bcgov_clarity_old_template_pages( $exists_only = false ) {
+    return get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => $exists_only ? 1 : -1, 'fields' => $exists_only ? 'ids' : 'all', 'orderby' => 'title', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_wp_page_template', 'value' => array_keys( bcgov_clarity_legacy_templates() ), 'compare' => 'IN' ) ) ) );
 }
 
 /** Resolve old assignments until reviewed, while keeping them out of new choices. */
@@ -65,7 +65,7 @@ function bcgov_clarity_restore_template_page( $page ) {
 add_action( 'admin_menu', function () { add_theme_page( 'Theme setup', 'Theme setup', 'manage_options', 'bcgov-clarity-setup', 'bcgov_clarity_setup_screen' ); } );
 
 add_action( 'admin_notices', function () {
-    if ( ! current_user_can( 'manage_options' ) || ! bcgov_clarity_old_template_pages() ) {
+    if ( ! current_user_can( 'manage_options' ) || ! bcgov_clarity_old_template_pages( true ) ) {
         return;
     }
     echo '<div class="notice notice-info"><p>Some pages use earlier title or content templates. <a href="' . esc_url( admin_url( 'themes.php?page=bcgov-clarity-setup' ) ) . '">Review template updates</a> to consolidate compatible assignments. Saved Site Editor layouts are preserved.</p></div>';

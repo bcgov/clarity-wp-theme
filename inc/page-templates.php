@@ -41,12 +41,6 @@ add_action( 'init', function () {
     }
 } );
 
-add_action( 'wp_enqueue_scripts', function () {
-    if ( is_singular( 'page' ) ) {
-        wp_enqueue_script( 'bcgov-clarity-page-navigation', get_theme_file_uri( 'assets/js/page-navigation.js' ), array(), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-    }
-} );
-
 add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-page-templates', get_theme_file_uri( 'assets/css/page-templates.css' ), array( 'bcgov-clarity-blocks' ), wp_get_theme()->get( 'Version' ) );
 } );

@@ -33,11 +33,6 @@ add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-mega-menu', get_theme_file_uri( 'assets/css/mega-menu.css' ), array( 'bcgov-clarity-blocks' ), wp_get_theme()->get( 'Version' ) );
 } );
 
-// A header also appears on archives, search results and error pages.
-add_action( 'wp_enqueue_scripts', function () {
-    wp_enqueue_script( 'bcgov-clarity-mega-menu', get_theme_file_uri( 'assets/js/mega-menu.js' ), array(), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-} );
-
 /**
  * Reuse the native hierarchy query used by section and guide navigation.
  * WordPress can share its cached query IDs and complete post objects instead

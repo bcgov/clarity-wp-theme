@@ -136,16 +136,12 @@ add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-framework', get_theme_file_uri( 'assets/css/page-framework.css' ), array( 'bcgov-clarity-banners' ), wp_get_theme()->get( 'Version' ) );
 } );
 
-add_action( 'wp_enqueue_scripts', function () {
-    if ( is_singular() ) {
-        wp_enqueue_script( 'bcgov-clarity-components', get_theme_file_uri( 'assets/js/components.js' ), array(), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-    }
-} );
-
 function bcgov_clarity_component_svg( $name ) {
-    $icons = bcgov_clarity_component_icons();
-    $icon = $icons[ $name ] ?? $icons['info'];
-    return '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $icon['paths'] . '</svg>';
+    // SVG paths are fixed; translated labels and their sorting remain uncached.
+    static $paths = null;
+    if ( null === $paths ) $paths = wp_list_pluck( bcgov_clarity_component_icons(), 'paths' );
+    $path = $paths[ $name ] ?? $paths['info'];
+    return '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
 }
 
 function bcgov_clarity_render_icon( $attributes ) {

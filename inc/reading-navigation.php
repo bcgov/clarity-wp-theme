@@ -6,12 +6,6 @@ add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-reading-navigation', get_theme_file_uri( 'assets/css/reading-navigation.css' ), array( 'bcgov-clarity-framework' ), wp_get_theme()->get( 'Version' ) );
 } );
 
-add_action( 'wp_enqueue_scripts', function () {
-    if ( is_singular( 'page' ) ) {
-        wp_enqueue_script( 'bcgov-clarity-reading-navigation', get_theme_file_uri( 'assets/js/reading-navigation.js' ), array( 'bcgov-clarity-page-navigation' ), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-    }
-} );
-
 function bcgov_clarity_reading_data( $page, $layout = '' ) {
     static $cache = array();
     $key = $page->ID . ':' . $layout;
@@ -35,17 +29,15 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         $parent = $page->post_parent;
         $root = $parent && 'publish' === get_post_status( $parent ) && (int) $parent !== (int) get_option( 'page_on_front' ) ? $parent : $page->ID;
     }
-    $groups = array();
-    $section_pages = $overview ? bcgov_clarity_layout_chapters( $root ) : get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) );
-    foreach ( $section_pages as $item ) {
-        $groups[ $item->post_parent ][] = $item;
-    }
-    $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
-    $items = bcgov_clarity_topic_items( $root, $groups, $page, $ancestors );
     $root_page = get_post( $root );
     $section = '';
-    if ( $panels['section'] && $items && $root_page && 'publish' === $root_page->post_status ) {
-        $section = '<h2 class="bc-section-overview"><a href="' . esc_url( get_permalink( $root ) ) . '"' . ( (int) $root === (int) $page->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( bcgov_clarity_card_title( $root_page ) ) . '</a></h2><ul>' . $items . '</ul>';
+    if ( $panels['section'] && $root_page && 'publish' === $root_page->post_status ) {
+        $groups = array();
+        $section_pages = $overview ? bcgov_clarity_layout_chapters( $root ) : get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) );
+        foreach ( $section_pages as $item ) $groups[ $item->post_parent ][] = $item;
+        $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
+        $items = bcgov_clarity_topic_items( $root, $groups, $page, $ancestors );
+        if ( $items ) $section = '<h2 class="bc-section-overview"><a href="' . esc_url( get_permalink( $root ) ) . '"' . ( (int) $root === (int) $page->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( bcgov_clarity_card_title( $root_page ) ) . '</a></h2><ul>' . $items . '</ul>';
     }
     $headings = ! $panels['page'] || post_password_required( $page ) ? array() : bcgov_clarity_prepared_content( $page->post_content )['headings'];
     if ( count( $headings ) < 2 ) {
