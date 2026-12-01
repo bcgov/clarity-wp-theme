@@ -120,7 +120,7 @@ function bcgov_clarity_navigation_chevron() {
 function bcgov_clarity_render_topic_navigation( $attributes, $content, $block ) {
     $page = bcgov_clarity_context_page( $block );
     if ( $page && ! bcgov_clarity_navigation_panels( $page->ID )['section'] ) { return ''; }
-    if ( $page && ! empty( $GLOBALS['bcgov_clarity_reading_layout'][ $page->ID ] ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+    if ( $page && ( ! empty( $GLOBALS['bcgov_clarity_reading_layout'][ $page->ID ] ) || ! empty( $GLOBALS['bcgov_clarity_section_menu'][ $page->ID ] ) ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
         return '';
     }
     if ( ! $page ) {

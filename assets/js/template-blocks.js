@@ -83,8 +83,8 @@
                     'page-contents': 'Generated from this page’s H2 headings. Edit the headings in the page content to change this list.',
                     'topic-navigation': 'Generated from published pages and their Parent and Order settings.',
                     'guide-contents': 'Generated from published pages under the closest page marked This page starts a guide. Use Parent and Order on those pages to change this list.',
-                    'reading-navigation': 'Generated from the current page’s H2 headings and published section pages. Edit the page content and the section’s Parent and Order settings.',
-                    'section-menu': 'Generated from published section pages. Use their Parent and Order settings to change the links.',
+                    'reading-navigation': 'On this page is generated from the current page’s H2 headings. Section pages and Guide contents appear separately in the title area.',
+                    'section-menu': 'Fallback for templates without the standard page title. Standard templates show Section pages or Guide contents in the title area.',
                     'guide-navigation': 'Generated from the published page order inside a section marked This page starts a guide.',
                     'breadcrumbs': 'Generated from this page’s title and published parent pages.',
                     'footer-feedback': 'Uses the B.C. page feedback plugin settings and the page currently being viewed.'

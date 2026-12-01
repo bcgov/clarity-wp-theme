@@ -71,3 +71,9 @@ The first conversion creates Content sections and Content section blocks; it ret
 New Featured updates start with Icon. Choose the shared icon in Featured update settings, or choose Solid colour, Photo or Text only. Earlier Theme graphic values now use the document icon, including unavailable-photo fallbacks. Text-only blocks whose visual attribute was omitted remain text-only.
 
 Comparison groups may use a wider Topic layout where there is sufficient space. Other direct body content keeps its usual reading width; comparison cards wrap in smaller spaces. Check pages with and without the section navigator at desktop and mobile widths.
+
+## Selecting component settings
+
+Select text or an image inside a theme component, then choose **Component settings** in the block toolbar. This selects the nearest component that owns the layout controls and opens the Block sidebar. For example, text inside a Step selects Steps; text inside Content sections selects the shared accordion, tabs and icon-summary controls. Incidental Groups around paragraphs are skipped. A pattern heading can resolve its single component too.
+
+Choose **Select entire pattern** in the sidebar to select the enclosing pattern with its section heading, for moving or duplicating the whole pattern. Nested components select their own nearest controls. Selection changes no content or saved attributes. Disabled, content-only and synced-reference boundaries are respected; ordinary content outside recognized components keeps its normal toolbar.

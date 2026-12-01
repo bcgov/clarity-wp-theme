@@ -1,3 +1,17 @@
+# Clarity 2.14.0 release notes
+
+## Page navigation and template bands
+
+- Move Section pages and Guide contents into the standard page-title area, beside page information and above the divider. Their lists expand below the divider in document flow. Keep On this page in its own rail, available while the list is open.
+- Use a fixed control label, wrap controls below metadata on narrow screens, preserve native disclosure fallback without JavaScript and close with Escape while restoring focus. Keep optional Topic/subsection menu preferences and the existing Section menu block as a fallback for customized templates.
+- Show chapter position on guide chapters and share the overview/Previous/Next traversal with Guide contents. Exclude separate guides and unpublished chapters from that sequence. Guide overviews list their chapters once and omit the duplicate dropdown.
+- Restore full-width Navigation title and feedback background bands while retaining shared inner content margins, article reading widths and feedback above Related pages. Dynamic titles apply the change to saved standard templates without resetting them.
+
+## Component selection
+
+- Add Component settings to the selected block toolbar within recognized theme components. Select the nearest controls owner, including the Steps and shared Content sections layout controls, and open the Block sidebar.
+- Add Select entire pattern in the sidebar for selecting the enclosing pattern and its heading. Respect nested components, content-only/disabled editing and synced-reference boundaries. Selection changes no saved content or attributes.
+
 # Clarity 2.13.2 release notes
 
 ## Content sections accordions
