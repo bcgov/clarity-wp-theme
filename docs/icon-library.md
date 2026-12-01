@@ -1,6 +1,6 @@
 # Icon library
 
-Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic Solid style. The collection has 52 content-icon choices. All 44 original saved identifiers remain valid. Bank / pension now displays as Government, retaining the saved identifier `bank` and the previous name as search keywords. Their artwork updates automatically on render, including previously saved patterns, notices, guide cards and page-icon settings. No database conversion or re-selection is required.
+Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic Solid style. The collection has 58 content-icon choices. All 44 original saved identifiers remain valid. Bank / pension now displays as Government, retaining the saved identifier `bank` and the previous name as search keywords. Their artwork updates automatically on render, including previously saved patterns, notices, guide cards and page-icon settings. No database conversion or re-selection is required.
 
 ## Content icon mapping
 
@@ -58,6 +58,12 @@ Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic S
 | People / team | `people` | `users` | team, groups, community, staff, families, public, partners |
 | Person / profile | `person` | `user` | profile, account, individual, employee, citizen, my information |
 | Remote work | `remote-work` | `house-laptop` | telework, remote work, flexible work, hybrid, hybrid arrangements, home office, work from home, working from home |
+| Classification and hierarchy | `hierarchy` | `sitemap` | job classification, classification, organizational levels, reporting structures, employment categories, hierarchy, organization chart, reporting relationships |
+| Employment transitions | `transitions` | `person-walking-arrow-right` | employment transitions, leaving a role, offboarding, resignation, departures, retirement, career transitions |
+| Ergonomics | `ergonomics` | `chair` | ergonomics, ergonomic assessments, seating, workstation setup, physical workspace adjustments, chair, desk |
+| Family responsibilities | `family` | `people-roof` | family responsibilities, parental leave, adoption, family responsibility leave, dependent support, dependents, family benefits, household, caregiving, child care |
+| Joining | `joining` | `person-circle-plus` | joining, onboarding, hiring, recruitment, enrolment, enrollment, new employee, new member, person circle plus |
+| Workplace relationships | `relationships` | `people-arrows` | workplace relationships, conflict resolution, mediation, labour relations, consultation, interpersonal issues, disagreement, resolution, people-arrows-left-right |
 
 ## Navigation icons
 
@@ -80,3 +86,18 @@ When updating the subset, verify the official package integrity, keep saved them
 ## Status icons
 
 Information, Check mark, Warning and Error retain their existing status artwork, saved identifiers and notice-pattern use. They remain discoverable by their status keywords.
+
+## HR icon use
+
+The six HR additions are separate choices. Leaving (`door-open`), Agreement (`handshake`) and Add person (`user-plus`) keep their existing labels, artwork, keywords and saved identifiers.
+
+| Choice | Use for | Other choices for related needs |
+| --- | --- | --- |
+| Employment transitions | Leaving a role, offboarding, resignation and broader employment transitions | Refresh / update for routine job changes; External link for links to other websites. Leaving remains available. |
+| Joining | A distinct symbol for joining or onboarding | Clipboard / checklist for onboarding steps. Add person remains available for adding an employee or group member. |
+| Workplace relationships | Conflict resolution, mediation, labour relations, consultation and interpersonal issues | People / team for general teams; Document or Document to sign for formal documents; Agreement for collaborative agreements. |
+| Family responsibilities | Parental leave, adoption, family responsibility leave, dependent support and family benefits | People / team for employee groups; Community for employee networks and belonging. |
+| Classification and hierarchy | Job classification, organizational levels, reporting structures and employment categories | Clipboard / checklist for simple lists; Refresh / update for organizational change. |
+| Ergonomics | Ergonomic assessments, seating, workstation setup and physical workspace adjustments | Laptop / telework for technology; Key / access for system access; Remote work for telework. Pair the icon with a clear label. |
+
+`people-arrows-left-right` is an upstream alias of `people-arrows`. The collection bundles the canonical artwork once; either name finds Workplace relationships in search.

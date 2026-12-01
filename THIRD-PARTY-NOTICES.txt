@@ -19,4 +19,4 @@ Package: @fortawesome/free-solid-svg-icons 7.3.1
 Copyright 2026 Fonticons, Inc. (https://fontawesome.com)
 Icons: Creative Commons Attribution 4.0 International (CC BY 4.0).
 See licenses/font-awesome-free.txt and https://fontawesome.com/license/free.
-Unmodified path data and view boxes for 52 content icons and 5 navigation utilities are bundled in inc/font-awesome-icons.php. Clarity supplies the identifiers, labels, accessible wrappers and currentColor sizing. No Font Awesome webfont, CDN kit or runtime JavaScript library is bundled.
+Unmodified path data and view boxes for 58 content icons and 5 navigation utilities are bundled in inc/font-awesome-icons.php. Clarity supplies the identifiers, labels, accessible wrappers and currentColor sizing. No Font Awesome webfont, CDN kit or runtime JavaScript library is bundled.

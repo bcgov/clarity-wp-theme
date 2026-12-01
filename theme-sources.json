@@ -69,7 +69,13 @@
       "leaving": "door-open",
       "agreement": "handshake",
       "remote-work": "house-laptop",
-      "community": "people-group"
+      "community": "people-group",
+      "transitions": "person-walking-arrow-right",
+      "joining": "person-circle-plus",
+      "relationships": "people-arrows",
+      "family": "people-roof",
+      "hierarchy": "sitemap",
+      "ergonomics": "chair"
     },
     "navigationUtilities": [
       "arrow-left",

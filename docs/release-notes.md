@@ -1,3 +1,13 @@
+# Clarity 2.8.0 release notes
+
+## Additional HR icons
+
+- Add Employment transitions, Joining, Workplace relationships, Family responsibilities, Classification and hierarchy, and Ergonomics. The author collection now has 58 choices.
+- Preserve every existing icon, including Leaving, Agreement and Add person, with the same artwork, labels, keywords and saved identifiers.
+- Add the HR search terms and the `people-arrows-left-right` alias. The canonical `people-arrows` SVG is bundled once.
+- Include the six additions in content-icon and page-icon pickers, with the existing local editor previews and inline published SVGs.
+- Document the HR use cases and distinctions between related symbols.
+
 # Clarity 2.7.0 release notes
 
 ## Searchable icons and instant editor previews
