@@ -3,7 +3,7 @@
     var el = wp.element.createElement;
     var Panel = wp.editor.PluginDocumentSettingPanel || wp.editPost.PluginDocumentSettingPanel;
     function pageTitle(page, id) {
-        return page ? wp.htmlEntities.decodeEntities((page.title.rendered || page.title.raw || 'Untitled page').replace(/<[^>]*>/g, '')) : 'Page ' + id + ' (unavailable)';
+        return page ? wp.richText.getTextContent(wp.richText.create({ html: String(page.title.rendered || page.title.raw || 'Untitled page') })) : 'Page ' + id + ' (unavailable)';
     }
     function RelatedPages(props) {
         var ids = props.meta._bc_related_pages || [];

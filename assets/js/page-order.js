@@ -3,7 +3,7 @@
     var el = wp.element.createElement, field = 'bcgov_clarity_position', lock = 'bcgov-clarity-page-position';
     var empty = [];
     function __(text) { return wp.i18n.__(text, 'bcgov-clarity'); }
-    function name(page) { return wp.htmlEntities.decodeEntities((page.title.raw || page.title.rendered || __('Untitled page')).replace(/<[^>]*>/g, '')); }
+    function name(page) { return wp.richText.getTextContent(wp.richText.create({ html: String(page.title.raw || page.title.rendered || __('Untitled page')) })); }
     function usePageOrder(props) {
         var state = wp.element.useState({ status: 'loading', parent: -1, pages: [] }), data = state[0], setData = state[1];
         var attempts = wp.element.useState(0), attempt = attempts[0], setAttempt = attempts[1];

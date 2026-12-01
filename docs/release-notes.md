@@ -1,3 +1,11 @@
+# Clarity 2.8.1 release notes
+
+## Plain-text editor labels
+
+- Replace regular-expression tag removal with the native WordPress Rich Text parser when extracting page labels, pattern preview text and table captions.
+- Keep extracted labels in text controls and React text children. Convert table-caption edits back to escaped content before saving; extracted text is never an HTML sanitizer.
+- Declare the core Rich Text dependency explicitly for the affected editor scripts. No external library, front-end asset or saved-content conversion is added.
+
 # Clarity 2.8.0 release notes
 
 ## Additional HR icons

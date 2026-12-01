@@ -4,7 +4,8 @@
     function __(text) { return wp.i18n.__(text, 'bcgov-clarity'); }
     function title(page) {
         var value = page.title && (page.title.raw || page.title.rendered) || __('Untitled page');
-        return wp.htmlEntities.decodeEntities(value.replace(/<[^>]*>/g, ''));
+        // Extract display text with the core parser; callers render it as text.
+        return wp.richText.getTextContent(wp.richText.create({ html: String(value) }));
     }
     async function loadPages(query, signal) {
         var config = window.bcgovClarityPageSettings || {};

@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
-    wp_register_script( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/js/pattern-components.js' ), array( 'bcgov-clarity-component-blocks', 'wp-dom-ready', 'wp-html-entities' ), $version, true );
+    wp_register_script( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/js/pattern-components.js' ), array( 'bcgov-clarity-component-blocks', 'wp-dom-ready', 'wp-rich-text' ), $version, true );
     register_block_type( 'bcgov-clarity/featured-update', array(
         'description' => __( 'One linked update with text only, a photo, solid colour or theme graphic. Included with this site\'s theme.', 'bcgov-clarity' ),
         'api_version' => 3, 'title' => 'Featured update', 'category' => 'bcgov-clarity-components', 'icon' => 'megaphone',

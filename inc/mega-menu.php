@@ -14,7 +14,7 @@ function bcgov_clarity_mega_attributes() {
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
-    wp_register_script( 'bcgov-clarity-mega-editor', get_theme_file_uri( 'assets/js/mega-menu-editor.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-api-fetch', 'wp-server-side-render', 'wp-html-entities' ), $version, true );
+    wp_register_script( 'bcgov-clarity-mega-editor', get_theme_file_uri( 'assets/js/mega-menu-editor.js' ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-api-fetch', 'wp-server-side-render', 'wp-rich-text' ), $version, true );
     wp_add_inline_script( 'bcgov-clarity-mega-editor', 'window.bcgovClarityMegaAttributes = ' . wp_json_encode( bcgov_clarity_mega_attributes() ) . ';', 'before' );
     register_block_type( 'bcgov-clarity/mega-menu', array(
         'api_version' => 3,

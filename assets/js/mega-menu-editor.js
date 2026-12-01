@@ -5,7 +5,7 @@
     var c = wp.components;
     var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
     function title(page) {
-        return wp.htmlEntities.decodeEntities((page.title && page.title.rendered || '').replace(/<[^>]*>/g, '')) || 'Untitled page';
+        return wp.richText.getTextContent(wp.richText.create({ html: String(page.title && page.title.rendered || '') })) || 'Untitled page';
     }
     function PagePicker(props) {
         var searchState = useState(''), search = searchState[0], setSearch = searchState[1];
