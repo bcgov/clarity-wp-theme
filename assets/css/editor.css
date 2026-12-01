@@ -138,3 +138,6 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-location-choice[aria-pressed="true"] { box-shadow: inset 3px 0 #013366; }
 .bc-location-top { margin-block-start: .75rem; border: 1px solid #c3c4c7; border-radius: 3px; }
 .bc-location-list > li > .components-button:not(.bc-location-choice) { margin: .5rem; }
+.bc-location-branch { flex: 1; min-width: 0; padding: .65rem .75rem; color: #172b3a; font-size: 14px; line-height: 1.5; }
+.bc-location-branch .bc-location-name { color: #172b3a; text-decoration: none; }
+.bc-related-path { margin-block: .25rem; color: #172b3a; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }

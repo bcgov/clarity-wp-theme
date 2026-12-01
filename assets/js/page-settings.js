@@ -3,55 +3,69 @@
     var el = wp.element.createElement;
     var Panel = wp.editor.PluginDocumentSettingPanel || wp.editPost.PluginDocumentSettingPanel;
     function pageTitle(page, id) {
-        return page ? wp.htmlEntities.decodeEntities(page.title.rendered || page.title.raw || 'Untitled page') : 'Page ' + id + ' (unavailable)';
+        return page ? wp.htmlEntities.decodeEntities((page.title.rendered || page.title.raw || 'Untitled page').replace(/<[^>]*>/g, '')) : 'Page ' + id + ' (unavailable)';
     }
     function RelatedPages(props) {
         var ids = props.meta._bc_related_pages || [];
-        var filter = wp.element.useState(''), input = filter[0], setInput = filter[1];
-        var debounced = wp.element.useState(''), search = debounced[0], setSearch = debounced[1];
-        wp.element.useEffect(function () {
-            var timer = setTimeout(function () { setSearch(input); }, 300);
-            return function () { clearTimeout(timer); };
-        }, [input]);
+        var modal = wp.element.useState(false), open = modal[0], setOpen = modal[1];
+        var announcement = wp.element.useState(''), message = announcement[0], setMessage = announcement[1];
+        var list = wp.element.useRef(null), addButton = wp.element.useRef(null), focusAfterRemoval = wp.element.useRef(null);
         var data = wp.data.useSelect(function (select) {
             var core = select('core');
-            var query = { context: 'edit', status: 'publish', per_page: 20, search: search, orderby: 'title', order: 'asc', _fields: 'id,title,password' };
-            return {
-                matches: core.getEntityRecords('postType', 'page', query),
-                failed: core.hasResolutionFailed('getEntityRecords', ['postType', 'page', query]),
-                selected: ids.map(function (id) { return core.getEntityRecord('postType', 'page', id, { context: 'edit', _fields: 'id,title,status' }); })
-            };
-        }, [search, props.id, ids.join(',')]);
-        var matches = (data.matches || []).filter(function (page) { return page.id !== props.id && ids.indexOf(page.id) === -1 && !page.password; });
-        var options = matches.map(function (page) {
-            var label = pageTitle(page, page.id);
-            if (matches.filter(function (other) { return pageTitle(other, other.id) === label; }).length > 1) { label += ' (page ' + page.id + ')'; }
-            return { value: String(page.id), label: label };
-        });
+            function record(id) { return core.getEntityRecord('postType', 'page', id, { context: 'edit', _fields: 'id,parent,title,status,slug,password' }); }
+            function failed(id) { return core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id, { context: 'edit', _fields: 'id,parent,title,status,slug,password' }]); }
+            return ids.map(function (id) {
+                var page = record(id), current = page ? Number(page.parent || 0) : 0, seen = {}, path = [];
+                if (!page) return { page: null, failed: failed(id), path: '' };
+                while (current) {
+                    if (seen[current]) return { page: page, path: 'Parent page unavailable' };
+                    seen[current] = true;
+                    var parent = record(current);
+                    if (!parent) return { page: page, path: failed(current) ? 'Parent page unavailable' : 'Loading location\u2026' };
+                    path.unshift(pageTitle(parent, parent.id)); current = Number(parent.parent || 0);
+                }
+                return { page: page, path: path.join(' \u203a ') || 'Top-level page' };
+            });
+        }, [ids.join(',')]);
+        wp.element.useEffect(function () {
+            if (focusAfterRemoval.current === null) return;
+            var row = list.current && list.current.querySelector('[data-related-id="' + focusAfterRemoval.current + '"]');
+            var button = row ? row.querySelector('.bc-related-remove') : addButton.current;
+            if (button) button.focus();
+            focusAfterRemoval.current = null;
+        }, [ids.join(',')]);
         function move(index, offset) {
             var next = ids.slice(), other = index + offset;
-            if (other < 0 || other >= next.length) { return; }
+            if (other < 0 || other >= next.length) return;
             next[index] = ids[other]; next[other] = ids[index]; props.update('_bc_related_pages', next);
+            setMessage('Page moved to position ' + (other + 1) + '.');
+        }
+        function remove(id, index) {
+            focusAfterRemoval.current = ids[index + 1] || ids[index - 1] || 0;
+            props.update('_bc_related_pages', ids.filter(function (value) { return value !== id; }));
+            setMessage('Related page removed.');
         }
         return el(Panel, { name: 'bcgov-clarity-related-pages', title: 'Related pages', className: 'bc-page-sidebar-panel bc-page-related-panel' },
-            el(wp.components.ComboboxControl, {
-                label: 'Add a related page', value: null, options: options, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
-                onFilterValueChange: setInput,
-                onChange: function (value) {
-                    var id = Number(value);
-                    if (id && ids.indexOf(id) === -1) { props.update('_bc_related_pages', ids.concat(id)); setInput(''); setSearch(''); }
-                },
-                help: data.failed ? 'The page list could not be loaded. Reload the editor and try again.' : !data.matches ? 'Loading pages…' : undefined
+            el(wp.components.Button, { ref: addButton, variant: 'secondary', onClick: function () { setOpen(true); } }, 'Add a related page'),
+            open && el(window.bcgovClarityPagePicker, { mode: 'related', id: Number(props.id), selectedIds: ids,
+                onClose: function () { setOpen(false); }, onSelect: function (id) {
+                    if (id !== Number(props.id) && ids.indexOf(id) === -1) props.update('_bc_related_pages', ids.concat(id));
+                    setOpen(false);
+                }
             }),
-            ids.length ? el('ol', { className: 'bc-editor-related-list' }, ids.map(function (id, index) {
-                var page = data.selected[index], title = pageTitle(page, id);
-                return el('li', { key: id },
+            el('div', { role: 'status', className: 'screen-reader-text' }, message),
+            ids.length ? el('ol', { ref: list, className: 'bc-editor-related-list' }, ids.map(function (id, index) {
+                var entry = data[index], page = entry.page, title = page ? pageTitle(page, id) : entry.failed ? 'Unavailable page' : 'Loading page\u2026';
+                var ambiguous = page && data.some(function (other, otherIndex) { return otherIndex !== index && other.page && other.path === entry.path && pageTitle(other.page, other.page.id) === title; });
+                return el('li', { key: id, 'data-related-id': id },
                     el('strong', {}, (index + 1) + '. ' + title),
-                    page && page.status !== 'publish' && el('p', {}, 'This page is unpublished. Its card is hidden from visitors.'),
+                    entry.path && el('div', { className: 'bc-related-path' }, entry.path),
+                    ambiguous && page.slug && el('div', { className: 'bc-related-path' }, '/' + page.slug + '/'),
+                    page && (page.status !== 'publish' || page.password) && el('p', {}, page.password ? 'This page is password protected. Its card is hidden from visitors.' : 'This page is unpublished. Its card is hidden from visitors.'),
                     el('div', { className: 'bc-editor-related-actions' },
                         el(wp.components.Button, { variant: 'tertiary', disabled: index === 0, label: 'Move ' + title + ' up', onClick: function () { move(index, -1); } }, 'Move up'),
                         el(wp.components.Button, { variant: 'tertiary', disabled: index === ids.length - 1, label: 'Move ' + title + ' down', onClick: function () { move(index, 1); } }, 'Move down'),
-                        el(wp.components.Button, { variant: 'tertiary', label: 'Unselect ' + title, onClick: function () { props.update('_bc_related_pages', ids.filter(function (value) { return value !== id; })); } }, 'Unselect')
+                        el(wp.components.Button, { className: 'bc-related-remove', variant: 'tertiary', label: 'Remove ' + title, onClick: function () { remove(id, index); } }, 'Remove')
                     )
                 );
             })) : null
@@ -145,7 +159,7 @@
                 position: editor.getEditedPostAttribute('bcgov_clarity_position') || null, saving: editor.isSavingPost() && !editor.isAutosavingPost(),
                 parentPath: parentPath, parentNames: parentNames, pathReady: current === 0,
                 contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
-                status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start, permalink: editor.getPermalinkParts(),
+                status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start,
                 mediaId: mediaId, media: mediaId ? core.getMedia(mediaId) : null,
                 canManage: core.canUser('update', 'settings')
             };
@@ -242,10 +256,8 @@
         var parentChanged = data.parentId !== data.savedParent;
         var address = '';
         if (config.pagePath && proposedSlug) {
-            if ((parentChanged || data.status === 'auto-draft') && data.pathReady) {
+            if (data.pathReady && data.parentPath.every(Boolean)) {
                 address = config.pagePath.replace('%pagename%', data.parentPath.concat(proposedSlug).join('/'));
-            } else if (!parentChanged && data.permalink) {
-                address = data.permalink.prefix + proposedSlug + data.permalink.suffix;
             }
         } else if (!config.pagePath) {
             address = data.link;

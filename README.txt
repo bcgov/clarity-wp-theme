@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.4.0
+Version 2.5.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -21,7 +21,7 @@ The Page setup panel offers Topic page and Navigation page. Existing Guide and r
 Page settings
 Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Administrators also see Visibility in the site menu in Page setup. Reading navigation, page images and page icons appear when relevant. Related pages and the existing audience terms are optional.
 
-Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent; the move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
+Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 
@@ -30,6 +30,8 @@ Top-level Navigation pages have no reading-menu controls. Subsection Navigation 
 Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
 
 Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes require an appropriate redirect process. Page settings use the normal WordPress Save/Update action; no separate review or staged-editing system is added.
+
+Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Move up, Move down and Remove manage the selected list; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
 
 The standard templates set title and card presentation consistently. Per-page appearance selectors are hidden; saved appearance preferences remain stored and custom or earlier layouts can still render them. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
 

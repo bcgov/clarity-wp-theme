@@ -1,3 +1,13 @@
+# Clarity 2.5.0 release notes
+
+## Page addresses and related pages
+
+- Build the full-address preview consistently from the selected parent hierarchy and editable Page path, before and after Save. Sibling placement and stale native sample-permalink prefixes cannot add a sibling to the address.
+- Add a related page opens the shared searchable page tree. Expand sections or search page names, containing sections and path segments. Duplicate names show their location and, when needed, their slug.
+- Show containing sections in the selected related-page list. Retain Move up and Move down, add a clear Remove control, preserve keyboard focus after removal and announce list changes.
+- Keep new choices to published pages without passwords. Preserve existing unpublished or unavailable selections until explicitly removed; their public cards remain hidden.
+- Reuse native authenticated page queries, existing related-page metadata and normal Save/Update. No hierarchy changes, publishing workflow, data migration or companion plugin is required.
+
 # Clarity 2.4.0 release notes
 
 ## Parent page and page order
