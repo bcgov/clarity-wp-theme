@@ -87,6 +87,11 @@
         }, [props.clientId,props.isSelected,props.attributes.className]);
         var a = target ? target.attributes : props.attributes, options = [];
         function change(patch) { if (target) wp.data.dispatch(store).updateBlockAttributes(target.id,patch); else props.setAttributes(patch); }
+        if (has(a, 'bc-comparison-card')) {
+            var tones = ['blue', 'green', 'red', 'yellow', 'grey'];
+            var selectedTone = tones.find(function (tone) { return has(a, 'bc-comparison-tone-' + tone); }) || 'blue';
+            options.push(el(wp.components.SelectControl, { key: 'comparison-tone', label: 'Header colour', value: selectedTone, options: [{ label: 'Blue — information', value: 'blue' }, { label: 'Green — positive', value: 'green' }, { label: 'Red — negative or avoid', value: 'red' }, { label: 'Yellow — caution', value: 'yellow' }, { label: 'Grey — neutral', value: 'grey' }], onChange: function (value) { if (tones.indexOf(value) === -1) return; change({ className: classes(a, tones.map(function (tone) { return 'bc-comparison-tone-' + tone; }), value === 'blue' ? [] : ['bc-comparison-tone-' + value]) }); } }));
+        }
         if (has(a, 'bc-comparison-cards')) {
             options.push(el(wp.components.ToggleControl, { key: 'comparison-icons', label: 'Show icons', checked: has(a, 'bc-comparison-icons'), onChange: async function (value) {
                 change({ className: classes(a, ['bc-comparison-icons'], value ? ['bc-comparison-icons'] : []) });

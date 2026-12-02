@@ -95,15 +95,19 @@
             return block.isValid === false || block.name === 'core/pattern' || block.name === 'core/missing' || (Array.isArray(allowed) && allowed.indexOf(block.name) === -1) || invalidNavigationStarter(block.innerBlocks || [], allowed);
         });
     }
+    function editorIsEmpty(editor) {
+        var ids = editor.getBlockOrder();
+        return !ids.length || ids.length === 1 && editor.getBlockName(ids[0]) === 'core/paragraph' && !editor.getBlockOrder(ids[0]).length && navigationPageIsEmpty([{ name: 'core/paragraph', attributes: editor.getBlockAttributes(ids[0]) }]);
+    }
     function NavigationStarter() {
         var message = wp.element.useState(''), error = message[0], setError = message[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select('core/editor'), blocks = select('core/block-editor');
-            var settings = blocks.getSettings() || {}, current = blocks.getBlocks();
+            var settings = blocks.getSettings() || {}, order = blocks.getBlockOrder();
             return {
                 type: editor.getCurrentPostType(), template: editor.getEditedPostAttribute('template'),
-                starter: settings.bcgovClarityNavigationStarter, empty: navigationPageIsEmpty(current),
-                canInsert: blocks.canInsertBlockType('core/group') && (!current.length || blocks.canRemoveBlock(current[0].clientId))
+                starter: settings.bcgovClarityNavigationStarter, empty: editorIsEmpty(blocks),
+                canInsert: blocks.canInsertBlockType('core/group') && (!order.length || blocks.canRemoveBlock(order[0]))
             };
         }, []);
         if ((window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) === -1 || !data.starter || !data.starter.content || data.template !== data.starter.template || !data.empty) return null;
@@ -135,21 +139,33 @@
         );
     }
 
+    // Native entity records are immutable; reuse derived paths while their sources match.
+    function memoParentPaths() {
+        var previous = null, paths = null;
+        return function (records) {
+            if (!previous || records.length !== previous.length || records.some(function (record, i) { return record !== previous[i]; })) {
+                previous = records.slice();
+                paths = { slugs: records.map(function (record) { return record.slug; }), names: records.map(function (record) { return pageTitle(record, record.id); }) };
+            }
+            return paths;
+        };
+    }
     function PageSettings() {
+        var parentPaths = wp.element.useMemo(memoParentPaths, []);
         var slugEdit = wp.element.useState(null), slugEditedId = slugEdit[0], setSlugEditedId = slugEdit[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select('core/editor'), core = select('core');
-            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, parentPath = [], parentNames = [], contextLoading = false, contextFailed = false;
+            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, parentRecords = [], contextLoading = false, contextFailed = false;
             for (var depth = 0; current && depth < 20 && !seen[current]; depth++) {
                 seen[current] = true;
                 var record = core.getEntityRecord('postType', 'page', current);
                 if (!record) { contextFailed = !!core.hasResolutionFailed('getEntityRecord', ['postType', 'page', current]); contextLoading = !contextFailed; break; }
                 if (!parent) parent = record;
-                parentPath.unshift(record.slug);
-                parentNames.unshift(pageTitle(record, record.id));
+                parentRecords.unshift(record);
                 if (!guide && record.meta && record.meta._bc_guide_start) guide = record;
                 current = Number(record.parent || 0);
             }
+            var paths = parentPaths(parentRecords);
             var mediaId = Number(editor.getEditedPostAttribute('featured_media') || 0);
             return {
                 id: window.bcPageWorkflow && window.bcPageWorkflow.page ? window.bcPageWorkflow.page.source_id : editor.getCurrentPostId(),
@@ -158,14 +174,14 @@
                 slug: editor.getEditedPostAttribute('slug') || '', savedSlug: editor.getCurrentPostAttribute('slug') || '',
                 title: editor.getEditedPostAttribute('title') || '', link: editor.getCurrentPostAttribute('link') || '',
                 position: editor.getEditedPostAttribute('bcgov_clarity_position') || null, saving: editor.isSavingPost() && !editor.isAutosavingPost(),
-                empty: navigationPageIsEmpty(select('core/block-editor').getBlocks()), saveLocked: editor.isPostSavingLocked(),
-                parentPath: parentPath, parentNames: parentNames, pathReady: current === 0,
+                empty: editor.getCurrentPostAttribute('status') === 'auto-draft' && editorIsEmpty(select('core/block-editor')), saveLocked: editor.isPostSavingLocked(),
+                parentPath: paths.slugs, parentNames: paths.names, pathReady: current === 0,
                 contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
                 status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start,
                 mediaId: mediaId, media: mediaId ? core.getMedia(mediaId) : null,
                 canManage: core.canUser('update', 'pages', editor.getCurrentPostId())
             };
-        }, []);
+        }, [parentPaths]);
         var ordering = window.bcgovClarityUsePageOrder({
             enabled: data.type === 'page' && Number(data.id) !== Number((window.bcgovClarityPageSettings || {}).homeId),
             id: Number(data.id), parent: data.parentId, savedParent: data.savedParent, status: data.status, position: data.position, saving: data.saving
@@ -186,25 +202,35 @@
             if (actions.removeEditorPanel) {
                 ['post-excerpt', 'featured-image', 'discussion-panel'].forEach(function (name) { actions.removeEditorPanel(name); });
             }
+            var frame = null;
+            var watched = '.editor-post-panel__row, .bc-page-location, .bc-page-order';
             function markDuplicateRows() {
+                frame = null;
                 var templateLabel = wp.i18n.__('Template options');
+                var hasLocation = !!document.querySelector('.bc-page-location'), hasOrder = !!document.querySelector('.bc-page-order');
                 document.querySelectorAll('.editor-post-panel__row').forEach(function (row) {
                     var duplicate = !!row.querySelector('.editor-post-url__panel-toggle');
                     var label = row.querySelector('.editor-post-panel__row-label');
-                    if (document.querySelector('.bc-page-location') && (row.querySelector('.editor-post-parent__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Parent'))) duplicate = true;
-                    if (document.querySelector('.bc-page-order') && (row.querySelector('.editor-post-order__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Order'))) duplicate = true;
-                    row.querySelectorAll('button[aria-label]').forEach(function (button) {
-                        if (button.getAttribute('aria-label') === templateLabel) duplicate = true;
-                    });
+                    if (hasLocation && (row.querySelector('.editor-post-parent__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Parent'))) duplicate = true;
+                    if (hasOrder && (row.querySelector('.editor-post-order__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Order'))) duplicate = true;
+                    row.querySelectorAll('button[aria-label]').forEach(function (button) { if (button.getAttribute('aria-label') === templateLabel) duplicate = true; });
                     if (duplicate) row.setAttribute('data-bc-duplicate-setting', 'true');
                     else row.removeAttribute('data-bc-duplicate-setting');
                 });
             }
             markDuplicateRows();
-            var observer = new MutationObserver(markDuplicateRows);
+            var observer = new MutationObserver(function (records) {
+                if (frame !== null) return;
+                var relevant = records.some(function (record) {
+                    if (record.target.nodeType === 1 && record.target.closest('.editor-post-panel__row')) return true;
+                    return Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(function (node) { return node.nodeType === 1 && (node.matches(watched) || node.querySelector(watched)); });
+                });
+                if (relevant) frame = window.requestAnimationFrame(markDuplicateRows);
+            });
             observer.observe(document.body, { childList: true, subtree: true });
             return function () {
                 observer.disconnect();
+                if (frame !== null) window.cancelAnimationFrame(frame);
                 document.body.classList.remove('bc-clarity-page-editor');
                 document.querySelectorAll('[data-bc-duplicate-setting]').forEach(function (row) { row.removeAttribute('data-bc-duplicate-setting'); });
             };

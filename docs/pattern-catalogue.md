@@ -1,20 +1,24 @@
 # Clarity pattern catalogue
 
-Clarity: BC Public Service Web Theme, version 2.0.2. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
+Clarity: BC Public Service Web Theme, version 2.15.1. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
 
 ## Availability
 
 | Editing context | Unique selectable patterns |
 | --- | ---: |
-| Pages | 38 |
-| Posts | 38 |
-| Templates | 45, including the 38 shared patterns |
-| Template parts | 45, including the 38 shared patterns |
+| Pages | 39 |
+| Posts | 39 |
+| Templates | 46, including the 39 shared patterns |
+| Template parts | 46, including the 39 shared patterns |
 | Navigation page setup | One separate starter action on an empty Navigation page |
 
-There are 66 registered pattern identifiers: 45 general inserter choices and 21 hidden entries. The hidden entries include the setup-only Navigation page starter and 20 compatibility entries. Category appearances are not additional patterns.
+There are 67 registered pattern identifiers: 46 general inserter choices and 21 hidden entries. The hidden entries include the setup-only Navigation page starter and 20 compatibility entries. Category appearances are not additional patterns.
 
-The tables below group each selectable pattern by its primary category. The last column records its secondary categories. All 38 page patterns are also available when developing templates.
+The tables below group each selectable pattern by its primary category. The last column records its secondary categories. All 39 page patterns are also available when developing templates.
+
+## Common patterns
+
+Common patterns is pinned below All in the pattern inserter. Its ten entries also remain in their existing categories: Outlined text card; Icon summaries; Callout: with heading; Notice: information; Notice: warning; Checklist: before you start; Steps: cards; Links: compact list; Accordion: group; Data table. These are additional category appearances, not duplicated patterns.
 
 ## Patterns available on pages and posts
 
@@ -22,7 +26,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Outlined text card | An outlined text card with a neutral border, padding and the surrounding page background. Add a heading, paragraphs, lists and optional links. | — |
+| Outlined text card | An outlined text card with a neutral border, padding and the surrounding page background. Add a heading, paragraphs, lists and optional links. | Common patterns |
 | Cards: icon links | A compact grid of icon link cards for common tasks and resources. | Links |
 | Cards: icons and sublinks | Icon link cards with headings, descriptions and supporting links. Choose the card columns in Pattern layout. | Links |
 | Cards: image links | Image link cards with editable headings and descriptions. Add an image and destination for each card. | Links, Images and introductions |
@@ -36,7 +40,7 @@ The tables below group each selectable pattern by its primary category. The last
 | --- | --- | --- |
 | Heading and paragraph | An editable section heading and paragraph for ordinary page content. | — |
 | Icon and text | A changeable decorative icon beside a heading and supporting text. | — |
-| Icon summaries | Two initial icon-and-text summaries, with Add summary for more. Choose a list or two columns in Pattern layout. | — |
+| Icon summaries | Two initial icon-and-text summaries, with Add summary for more. Choose a list or two columns in Pattern layout. | Common patterns |
 | Text columns | Editable heading-and-text summaries with two columns, three columns or fit available space. Choose columns and optional dividers in Pattern layout. | — |
 
 ### Images and introductions
@@ -50,7 +54,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Checklist: before you start | A preparation checklist with an editable heading and a changeable decorative icon. | — |
+| Checklist: before you start | A preparation checklist with an editable heading and a changeable decorative icon. | Common patterns |
 | Checklist: with icon | An icon, heading and introduction with a static checklist. Edit the list items using ordinary blocks. | — |
 | Lists: columns | Named lists arranged in columns. Change the column count without replacing the list content. | — |
 
@@ -58,7 +62,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Links: compact list | A compact boxed list of resource links. Choose one or two link columns in Pattern layout. | — |
+| Links: compact list | A compact boxed list of resource links. Choose one or two link columns in Pattern layout. | Common patterns |
 | Links: icon rows | Rows containing a decorative icon, linked heading and description. | — |
 | Links: task list with introduction | Introductory text beside a list of common task links. | — |
 
@@ -66,7 +70,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Accordion: group | A group of collapsible panels with Expand all and Collapse all controls. | — |
+| Accordion: group | A group of collapsible panels with Expand all and Collapse all controls. | Common patterns |
 | Accordion: single panel | One collapsible panel, usable on its own or inside an accordion group. | — |
 | Audience tabs | Tabbed guidance for different audiences, with editable labels and ordinary content blocks. Choose underlined or framed tabs in block settings. | — |
 | Tabs: resource cards | Resource cards arranged in named tabs. Edit each resource group heading to name its tab. | Cards and panels, Links |
@@ -75,7 +79,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
-| Steps: cards | Boxed process steps with editable content. Choose numbers or icons in block settings. | Cards and panels |
+| Steps: cards | Boxed process steps with editable content. Choose numbers or icons in block settings. | Cards and panels, Common patterns |
 | Steps: connected | Connected process steps with editable headings, paragraphs and lists. Choose numbers or icons in block settings. | — |
 | Steps: horizontal | An ordered horizontal process that stacks in narrow spaces. Choose numbers or icons in block settings. | — |
 | Steps: simple | Short ordered instructions with separators. Choose numbers or icons in block settings. | — |
@@ -85,31 +89,32 @@ The tables below group each selectable pattern by its primary category. The last
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
 | Comparison cards | Editable comparison cards, starting with two. Use Add card and Item actions to manage the set. Show or hide icons in Pattern layout. | Cards and panels |
-| Data table | A simple data table with a title, column headings and checks before publication. | — |
+| Data table | A simple data table with a title, column headings and checks before publication. | Common patterns |
 
 ### Notices and callouts
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
 | Callout: text only | A short inset note containing text without a heading. | — |
-| Callout: with heading | An inset heading and paragraph for information that needs emphasis. | — |
+| Callout: with heading | An inset heading and paragraph for information that needs emphasis. | Common patterns |
 | Notice: error | A static message explaining a problem and what to do next, with a decorative icon. | — |
-| Notice: information | A static information message with a heading and decorative icon. | — |
+| Notice: information | A static information message with a heading and decorative icon. | Common patterns |
 | Notice: success | A static confirmation message with a heading, decorative icon and space for next steps. | — |
-| Notice: warning | A static warning explaining a risk and any action needed. | — |
+| Notice: warning | A static warning explaining a risk and any action needed. | Common patterns |
 
 ### News and events
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
 | Event agenda | Event sessions grouped under editable dates, with Heading level and controls to add dates and sessions. | — |
-| Featured update | One linked update with an optional date and a text-only, photo, solid-colour or theme-graphic appearance. | Cards and panels |
+| Featured update | One linked update with an optional date and a text-only, photo, solid-colour or icon appearance. | Cards and panels |
 
 ### Contact and support
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
 | Contact and support | Contact information and supporting text with a changeable decorative icon. | — |
+| Contact: structured details | Separately editable email, phone, address and hours with small Font Awesome icons and visible labels. | — |
 
 ## Additional patterns for template development
 
@@ -199,45 +204,45 @@ Display labels describe the component; stored identifiers retain the `bcgov-clar
 
 | Pattern | Identifier | Source file |
 | --- | --- | --- |
-| Accordion: group | `bcgov-clarity/accordion-group` | `patterns/accordion-group.php` |
+| Accordion: group | `bcgov-clarity/accordion-group` | `patterns/accordion-group.php`, Common patterns |
 | Accordion: single panel | `bcgov-clarity/accordion-item` | `patterns/accordion-item.php` |
 | Audience information | `bcgov-clarity/page-information` | `patterns/page-information.php` |
 | Callout: text only | `bcgov-clarity/callout-paragraph` | `patterns/callout-paragraph.php` |
-| Callout: with heading | `bcgov-clarity/callout-box` | `patterns/callout-box.php` |
-| Outlined text card | `bcgov-clarity/outlined-text-card` | `patterns/outlined-text-card.php` |
+| Callout: with heading | `bcgov-clarity/callout-box` | `patterns/callout-box.php`, Common patterns |
+| Outlined text card | `bcgov-clarity/outlined-text-card` | `patterns/outlined-text-card.php`, Common patterns |
 | Cards: icon links | `bcgov-clarity/quick-action-tiles` | `patterns/quick-action-tiles.php` |
 | Cards: icons and sublinks | `bcgov-clarity/navigation-icons` | `patterns/navigation-icons.php` |
 | Cards: image links | `bcgov-clarity/image-card-grid` | `patterns/image-card-grid.php` |
 | Cards: images and sublinks | `bcgov-clarity/navigation-image` | `patterns/navigation-image.php` |
 | Cards: text links | `bcgov-clarity/related-topics` | `patterns/related-topics.php` |
-| Checklist: before you start | `bcgov-clarity/before-you-start` | `patterns/before-you-start.php` |
+| Checklist: before you start | `bcgov-clarity/before-you-start` | `patterns/before-you-start.php`, Common patterns |
 | Checklist: with icon | `bcgov-clarity/icon-and-checklist` | `patterns/icon-and-checklist.php` |
 | Comparison cards | `bcgov-clarity/comparison-cards` | `patterns/comparison-cards.php` |
 | Contact and support | `bcgov-clarity/contact-and-support` | `patterns/contact-and-support.php` |
-| Data table | `bcgov-clarity/reference-table` | `patterns/reference-table.php` |
+| Data table | `bcgov-clarity/reference-table` | `patterns/reference-table.php`, Common patterns |
 | Event agenda | `bcgov-clarity/event-agenda` | `patterns/event-agenda.php` |
 | Featured update | `bcgov-clarity/featured-update` | `patterns/featured-update.php` |
 | Header with mega menu | `bcgov-clarity/header-mega-menu` | `patterns/header-mega-menu.php` |
 | Heading and paragraph | `bcgov-clarity/heading-and-paragraph` | `patterns/heading-and-paragraph.php` |
 | Icon and text | `bcgov-clarity/icon-and-text` | `patterns/icon-and-text.php` |
-| Icon summaries | `bcgov-clarity/icon-information-list` | `patterns/icon-information-list.php` |
+| Icon summaries | `bcgov-clarity/icon-information-list` | `patterns/icon-information-list.php`, Common patterns |
 | Introduction: image and text | `bcgov-clarity/image-and-text-introduction` | `patterns/image-and-text-introduction.php` |
 | Introduction: split text | `bcgov-clarity/split-introduction` | `patterns/split-introduction.php` |
 | Last updated | `bcgov-clarity/last-updated` | `patterns/last-updated.php` |
-| Links: compact list | `bcgov-clarity/quick-access-links` | `patterns/quick-access-links.php` |
+| Links: compact list | `bcgov-clarity/quick-access-links` | `patterns/quick-access-links.php`, Common patterns |
 | Links: icon rows | `bcgov-clarity/icon-link-rows` | `patterns/icon-link-rows.php` |
 | Links: task list with introduction | `bcgov-clarity/task-links-panel` | `patterns/task-links-panel.php` |
 | Lists: columns | `bcgov-clarity/three-column-lists` | `patterns/three-column-lists.php` |
 | Mega menu | `bcgov-clarity/mega-menu` | `patterns/mega-menu.php` |
 | Notice: error | `bcgov-clarity/error-notice` | `patterns/error-notice.php` |
-| Notice: information | `bcgov-clarity/information-notice` | `patterns/information-notice.php` |
+| Notice: information | `bcgov-clarity/information-notice` | `patterns/information-notice.php`, Common patterns |
 | Notice: success | `bcgov-clarity/success-notice` | `patterns/success-notice.php` |
-| Notice: warning | `bcgov-clarity/warning-notice` | `patterns/warning-notice.php` |
+| Notice: warning | `bcgov-clarity/warning-notice` | `patterns/warning-notice.php`, Common patterns |
 | Page contents: inline | `bcgov-clarity/on-this-page-inline` | `patterns/on-this-page-inline.php` |
 | Page contents: sidebar | `bcgov-clarity/on-this-page-sticky` | `patterns/on-this-page-sticky.php` |
 | Panels: icon links | `bcgov-clarity/navigation-panels` | `patterns/navigation-panels.php` |
 | Section contents: automatic | `bcgov-clarity/guide-contents` | `patterns/guide-contents.php` |
-| Steps: cards | `bcgov-clarity/numbered-step-cards` | `patterns/numbered-step-cards.php` |
+| Steps: cards | `bcgov-clarity/numbered-step-cards` | `patterns/numbered-step-cards.php`, Common patterns |
 | Steps: connected | `bcgov-clarity/numbered-steps` | `patterns/numbered-steps.php` |
 | Steps: horizontal | `bcgov-clarity/icon-roadmap` | `patterns/icon-roadmap.php` |
 | Steps: simple | `bcgov-clarity/simple-steps` | `patterns/simple-steps.php` |

@@ -2,7 +2,7 @@
 /**
  * Title: Notice: warning
  * Slug: bcgov-clarity/warning-notice
- * Categories: bcgov-clarity-notices
+ * Categories: bcgov-clarity-notices, bcgov-clarity-common
  * Keywords: Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, notice, warning, caution, message, alert, callout, icon, icons, important, warning notice, Notice: warning
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A static warning explaining a risk and any action needed. Included with this site's theme.

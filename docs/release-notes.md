@@ -1,3 +1,36 @@
+# Test toolchain check (patch 33a)
+
+- Declare the locked Playground packages’ full minimums: Node.js 24.18.0 within the 24.x series and npm 11.16.0. Reject unsupported installation versions and give a concise preflight message before tests start WordPress.
+- Clarify Windows upgrade instructions and cover supported/unsupported toolchain combinations. Theme behaviour and dependency versions are unchanged.
+
+# Repository testing (patch 33)
+
+- Add a portable npm test runner with locked development dependencies and disposable WordPress/PHP profiles for 6.6.12/7.4 and 7.1.3/8.3. Keep the deployed theme version at 2.15.1.
+- Commit static checks, WordPress REST/permission/order/table checks, native pattern save/reload and content-conversion checks, editor-control regressions and deterministic performance budgets. Record local timings without timing-based failures.
+- Run the same profile commands on pull requests, main/workflow-theme pushes and manual GitHub Actions runs. Preserve reports, use read-only permissions and pin actions to commit SHAs.
+- Document setup, coverage, failure diagnosis, dependency/profile maintenance and remaining browser/site-integration checks. Ignore local dependencies and generated results.
+
+# Clarity 2.15.1 release notes
+
+## Page setup clarity and editor maintenance
+
+- Give the chosen parent page a separate Selected badge, visible spacing and a selected-row accent in tree and search results, including the Top-level page choice. Load location-dialog and page-sidebar rules in the outer editor UI where those controls render.
+- Show existing Written for and Applies to options when the guided-creation field receives focus. Add a search placeholder and explanation. Keep the existing restriction to registered terms, unresolved saved selections and administrator term-management permissions.
+- Parse managed Data table content once per content source during validation, then walk the parsed blocks directly. Reuse parsed synced-block and pattern sources within the validation call. Preserve issue order, reference-cycle limits and draft/publication checks.
+- Index page-picker display titles and search strings once per catalogue model; memoize search results without changing eligibility, ranking, pagination, refresh or request cancellation.
+- Subscribe to component child trees only when generating pattern previews. Avoid sibling-tree reads for unselected item controls and full ancestor-tree reads for pattern appenders. Reuse indexed icon keywords while retaining search results and selected options.
+- Reuse derived ancestor labels while native entity records are unchanged. Check starter eligibility through root block IDs and attributes. Batch relevant native-sidebar mutations into one frame and ignore unrelated editor mutations.
+- Retain page, pattern, metadata, permission and save workflows and their existing options. No persistent cache or validation bypass is introduced.
+
+# Clarity 2.15.0 release notes
+
+## Finding and configuring patterns
+
+- Add Common patterns below All in the pattern inserter, cross-listing the ten selected existing patterns while preserving their purpose categories and registrations. Pin the native category entry in desktop, explorer and mobile inserter lists; keep keyboard focus order consistent with the displayed list.
+- Add Contact: structured details with ordinary editable blocks for email, phone, address and hours. Reuse locally bundled Font Awesome icons at a small size with visible method labels. The existing Contact and support pattern remains available.
+- Add per-card Header colour settings to comparison cards: Blue/information, Green/positive, Red/negative or avoid, Yellow/caution and Grey/neutral. Pair the bundled B.C. Design System support surfaces and accents with readable header text; the five text/background pairs exceed 4.5:1 contrast. Preserve the existing blue default, card contents and equal-height layout.
+- Let Component settings select an individual comparison card for its colour control and recognize contact panels. Document the existing shared Site notice slot and its publishing/removal workflow; no notice is published automatically.
+
 # Clarity 2.14.1 release notes
 
 ## Saved titles and home-page editing

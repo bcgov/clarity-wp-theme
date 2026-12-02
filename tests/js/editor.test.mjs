@@ -1,0 +1,383 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
+import { root, results } from '../paths.mjs';
+import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+
+const profile = process.env.CLARITY_TEST_PROFILE;
+assert.ok(profile && /^[a-z]+$/.test(profile), 'Run this suite through npm test');
+const directory = path.join(results, profile);
+const reports = [];
+const timings = {};
+let failed = false;
+async function check(name, callback) {
+    try {
+        await callback();
+        reports.push({ name, passed: true });
+        console.log('PASS JS: ' + name);
+    } catch (error) {
+        failed = true;
+        reports.push({ name, passed: false, error: error.stack || error.message });
+        console.error('FAIL JS: ' + name + '\n' + (error.stack || error.message));
+    }
+}
+
+const native = await runtime(directory);
+const { window: w, wp } = native;
+const rich = wp.richText;
+try {
+    wp.blockLibrary.registerCoreBlocks();
+    const patterns = JSON.parse(fs.readFileSync(path.join(directory, 'patterns.json'), 'utf8'));
+    const serverBlocks = JSON.parse(fs.readFileSync(path.join(directory, 'blocks.json'), 'utf8'));
+    const valid = blocks => blocks.every(block => block.isValid !== false && valid(block.innerBlocks || []));
+    const descendants = blocks => blocks.flatMap(block => [block, ...descendants(block.innerBlocks || [])]);
+
+    await check('Every theme server block has an editor registration', () => {
+        const themeBlocks = serverBlocks.filter(name => name.startsWith('bcgov-clarity/'));
+        assert.ok(themeBlocks.length > 0);
+        for (const name of themeBlocks) assert.ok(wp.blocks.getBlockType(name), name);
+    });
+    assert.ok(patterns.length > 0, 'No theme patterns exported');
+    for (const pattern of patterns) {
+        await check('Pattern parses, saves and reloads: ' + pattern.name, () => {
+            const parsed = wp.blocks.parse(pattern.content);
+            assert.ok(parsed.length, 'Empty pattern');
+            for (const block of descendants(parsed)) {
+                assert.notEqual(block.name, 'core/missing', 'Unregistered block in pattern');
+                assert.ok(wp.blocks.getBlockType(block.name), block.name);
+            }
+            assert.ok(valid(parsed), 'Initial markup fails native block validation');
+            const saved = wp.blocks.serialize(parsed);
+            const reloaded = wp.blocks.parse(saved);
+            assert.ok(valid(reloaded), 'Saved markup fails native block validation');
+            assert.equal(wp.blocks.serialize(reloaded), saved, 'Second save changes the markup');
+        });
+    }
+
+    await check('Component settings resolve the card and enclosing pattern', () => {
+        const pattern = patterns.find(item => item.name === 'bcgov-clarity/comparison-cards');
+        const blocks = wp.blocks.parse(pattern.content);
+        wp.data.dispatch('core/block-editor').resetBlocks(blocks);
+        const card = descendants(blocks).find(block => block.attributes.className === 'bc-comparison-card');
+        assert.ok(card);
+        const paragraph = descendants(card.innerBlocks).find(block => block.name === 'core/paragraph');
+        const targets = w.bcgovClarityEditorTools.componentTargets(wp.data.select('core/block-editor'), paragraph.clientId);
+        assert.equal(targets.component, card.clientId);
+        assert.equal(targets.pattern, blocks[0].clientId);
+    });
+
+    await check('Featured update insertions and previews default to an editable icon', () => {
+        const type = wp.blocks.getBlockType('bcgov-clarity/featured-update');
+        assert.equal(type.example.attributes.visual, 'icon');
+        const variation = wp.blocks.getBlockVariations(type.name, 'inserter').find(item => item.isDefault);
+        assert.ok(variation, 'Default Featured update variation missing');
+        assert.equal(variation.attributes.visual, 'icon');
+        const pattern = patterns.find(item => item.name === type.name);
+        const update = descendants(wp.blocks.parse(pattern.content)).find(block => block.name === type.name);
+        assert.equal(update.attributes.visual, 'icon');
+        update.attributes.icon = 'contact';
+        const reloaded = wp.blocks.parse(wp.blocks.serialize([update]))[0];
+        assert.equal(reloaded.attributes.icon, 'contact');
+    });
+
+    for (const slug of ['accordion-group', 'icon-information-list', 'tabbed-resource-cards', 'audience-tabs']) {
+        await check('Content conversion preserves titles and bodies: ' + slug, () => {
+            const pattern = patterns.find(item => item.name === 'bcgov-clarity/' + slug);
+            assert.ok(pattern, 'Pattern fixture missing');
+            const blocks = wp.blocks.parse(pattern.content);
+            const original = descendants(blocks).find(block => w.bcgovClaritySectionLayouts.source(block));
+            assert.ok(original, 'No convertible collection');
+            const model = w.bcgovClaritySectionLayouts.source(original);
+            const expected = model.items.map(item => ({ title: item.attrs.title, body: wp.blocks.serialize(item.body) }));
+            for (const mode of ['accordion', 'tabs', 'icons']) {
+                const converted = w.bcgovClaritySectionLayouts.convert(original, mode);
+                const sections = descendants([converted]).find(block => block.name === 'bcgov-clarity/content-sections');
+                assert.equal(sections.attributes.presentation, mode);
+                assert.deepEqual(plain(sections.innerBlocks.map(block => ({ title: block.attributes.title, body: wp.blocks.serialize(block.innerBlocks) }))), plain(expected));
+                assert.ok(valid(wp.blocks.parse(wp.blocks.serialize([converted]))));
+                const bodies = sections.innerBlocks.map(block => wp.blocks.serialize(block.innerBlocks));
+                for (const next of ['accordion', 'tabs', 'icons']) {
+                    sections.attributes.presentation = next;
+                    const roundtrip = wp.blocks.parse(wp.blocks.serialize([sections]))[0];
+                    assert.deepEqual(plain(roundtrip.innerBlocks.map(block => wp.blocks.serialize(block.innerBlocks))), plain(bodies));
+                }
+            }
+        });
+    }
+
+    let parses = 0;
+    const pickerWP = { ...wp, richText: { ...rich, create: value => { parses++; return rich.create(value); } } };
+    const pickerWindow = { wp: pickerWP };
+    const picker = evaluate('page-location', pickerWindow, ['pickerModel', 'searchPages']);
+    const pages = [
+        { id: 1, parent: 0, title: { raw: 'Benefits' }, slug: 'benefits', status: 'publish' },
+        { id: 2, parent: 1, title: { raw: 'Leave &amp; pay' }, slug: 'leave-pay', status: 'publish' },
+        { id: 3, parent: 2, title: { raw: 'My child' }, slug: 'child', status: 'publish' },
+        { id: 4, parent: 1, title: { raw: 'Leave' }, slug: 'leave', status: 'draft' },
+        { id: 5, parent: 99, title: { raw: 'Orphan' }, slug: 'orphan', status: 'publish' },
+        { id: 6, parent: 7, title: { raw: 'Cycle A' }, status: 'publish' },
+        { id: 7, parent: 6, title: { raw: 'Cycle B' }, status: 'publish' },
+        { id: 8, parent: 1, title: { raw: 'Private password' }, status: 'publish', password: 'locked' },
+        { id: 9, parent: 1, title: { raw: 'Selected related page' }, status: 'publish' },
+    ];
+    await check('Parent picker excludes self, descendants, cycles and unavailable ancestry', () => {
+        const model = picker.pickerModel(pages, 2, false, []);
+        assert.deepEqual(plain(model.eligible.map(page => page.id)), [1, 4, 8, 9]);
+        assert.equal(model.eligible.find(page => page.id === 4).path, 'Benefits');
+    });
+    await check('Related picker excludes drafts, passwords, self and existing selections', () => {
+        const model = picker.pickerModel(pages, 2, true, [9]);
+        assert.deepEqual(plain(model.eligible.map(page => page.id)), [1, 3, 5]);
+        assert.equal(model.eligible.find(page => page.id === 5).orphan, true);
+    });
+    await check('Search ranks exact titles before prefixes, title words and ancestor matches', () => {
+        const model = picker.pickerModel([
+            { id: 1, parent: 0, title: { raw: 'Leave guide' } },
+            { id: 2, parent: 1, title: { raw: 'Forms' } },
+            { id: 3, parent: 0, title: { raw: 'Taking leave' } },
+            { id: 4, parent: 0, title: { raw: 'Leave' } },
+        ], 99, false, []);
+        assert.deepEqual(plain(picker.searchPages(model.eligible, ' LEAVE ').map(page => page.id)), [4, 1, 3, 2]);
+        assert.deepEqual(plain(picker.searchPages(model.eligible, 'no-match')), []);
+    });
+    await check('Picker parses each title once for a large catalogue', () => {
+        const catalogue = Array.from({ length: 903 }, (_, index) => ({ id: index + 1, parent: index ? Math.floor(index / 4) : 0, title: { raw: '<strong>Page &amp; records ' + index + '</strong>' }, status: 'publish' }));
+        parses = 0;
+        const start = performance.now();
+        const model = picker.pickerModel(catalogue, 9999, false, []);
+        assert.equal(model.eligible.length, catalogue.length);
+        assert.equal(model.eligible[902].name, 'Page & records 902');
+        timings.pickerModelMs = performance.now() - start;
+        assert.ok(parses <= catalogue.length, 'Title parser budget exceeded: ' + parses);
+        timings.pickerTitleParses = parses;
+    });
+
+    let chosenIDs = [];
+    const fake = { wp: { i18n: { __: value => value }, richText: rich, element: { createElement: element }, components: { FormTokenField: 'Tokens' } } };
+    const { Terms } = evaluate('page-creation', fake, ['Terms']);
+    await check('Audience fields accept registered terms and preserve unresolved saved IDs', () => {
+        const tree = Terms({ label: 'Written for', terms: [{ id: 1, name: 'Everyone' }, { id: 2, name: 'Supervisors' }], value: [1, 999], onChange: ids => { chosenIDs = plain(ids); } });
+        const field = walk(tree).find(node => node.type === 'Tokens');
+        assert.equal(field.props.__experimentalValidateInput('invented label'), false);
+        assert.equal(field.props.__experimentalValidateInput('Everyone'), true);
+        field.props.onChange(['Supervisors', 'invented label']);
+        assert.deepEqual(chosenIDs, [2, 999]);
+        assert.equal(field.props.__experimentalExpandOnFocus, true);
+    });
+
+    await check('Selected parent badge and audience suggestions render with native controls', async () => {
+        w.eval(instrument('page-location', ['LocationRow']));
+        const LocationRow = w.__clarityTest.LocationRow;
+        w.eval(instrument('page-creation', ['Terms']));
+        const NativeTerms = w.__clarityTest.Terms;
+        const mount = w.document.createElement('div');
+        w.document.body.append(mount);
+        w.document.body.classList.add('wp-admin');
+        const style = w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(root, 'assets/css/editor-ui.css'), 'utf8');
+        w.document.head.append(style);
+        const mounted = wp.element.createRoot(mount);
+        const h = wp.element.createElement;
+        try {
+            mounted.render(h('div', { className: 'bc-location-modal' },
+                h('ul', {}, h(LocationRow, { page: { id: 2, name: 'Pay and benefits', status: 'publish', selectable: true }, groups: {}, selected: 2, depth: 0, statusLabels: {}, choose() {} })),
+                h(NativeTerms, { label: 'Written for', terms: [{ id: 1, name: 'Everyone' }, { id: 2, name: 'Supervisors' }], value: [], onChange() {} }),
+            ));
+            await waitFor(() => mount.querySelector('.components-form-token-field__input'), 'Native controls did not mount');
+            const button = mount.querySelector('.bc-location-choice');
+            const badge = button.querySelector('.bc-location-selected');
+            assert.equal(button.getAttribute('aria-pressed'), 'true');
+            assert.equal(button.querySelector('.bc-location-name').textContent, 'Pay and benefits');
+            assert.equal(badge.textContent, 'Selected');
+            assert.ok(parseFloat(w.getComputedStyle(button).gap) > 0, 'Selected badge has no spacing');
+            assert.notEqual(w.getComputedStyle(badge).backgroundColor, w.getComputedStyle(badge).color);
+            const input = mount.querySelector('.components-form-token-field__input');
+            input.focus();
+            await waitFor(() => input.getAttribute('aria-expanded') === 'true' && mount.textContent.includes('Everyone') && mount.textContent.includes('Supervisors'), 'Audience choices did not open on focus');
+        } finally { mounted.unmount(); mount.remove(); style.remove(); }
+    });
+
+    await check('Metadata subscriptions reuse unchanged paths and refresh changed parents', () => {
+        let projection, component, blockReads = 0;
+        const records = {
+            1: { id: 1, parent: 0, slug: 'pay', title: { raw: 'Pay' }, meta: {} },
+            2: { id: 2, parent: 1, slug: 'benefits', title: { raw: 'Benefits' }, meta: {} },
+        };
+        const attributes = { parent: 2, featured_media: 0, template: '', meta: {}, excerpt: 'Introduction', slug: 'page', title: 'Page', status: 'publish', link: '/page/' };
+        const editor = { getEditedPostAttribute: key => attributes[key], getCurrentPostAttribute: key => attributes[key], getCurrentPostId: () => 10, getCurrentPostType: () => 'page', isSavingPost: () => false, isAutosavingPost: () => false, isPostSavingLocked: () => false };
+        const core = { getEntityRecord: (type, name, id) => records[id], hasResolutionFailed: () => false, canUser: () => true };
+        const selectors = name => name === 'core/editor' ? editor : name === 'core' ? core : { getBlocks: () => { blockReads++; return []; } };
+        const settingsWindow = {
+            wp: { element: { createElement: element, Fragment: 'Fragment', useState: value => [value, () => {}], useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }) }, editor: { PluginDocumentSettingPanel: 'Panel' }, editPost: {},
+                data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, components: {}, richText: rich },
+            bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker' }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
+        };
+        evaluate('page-settings', settingsWindow);
+        component();
+        const first = projection(selectors);
+        for (let index = 0; index < 50; index++) {
+            const next = projection(selectors);
+            for (const key of Object.keys(first)) assert.equal(next[key], first[key], 'Unrelated update changed ' + key);
+        }
+        assert.equal(blockReads, 0, 'Metadata read complete page block trees');
+        records[2] = { ...records[2], slug: 'new-benefits', title: { raw: 'Updated benefits' } };
+        const changed = projection(selectors);
+        assert.deepEqual(plain(changed.parentPath), ['pay', 'new-benefits']);
+        assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
+    });
+
+    await check('Starter eligibility protects existing text, attributes and nested content', () => {
+        const stub = { wp: { element: { createElement: element }, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} } } };
+        const { editorIsEmpty } = evaluate('page-settings', stub, ['editorIsEmpty']);
+        const fixtures = [
+            { blocks: [], empty: true },
+            { blocks: [{ name: 'core/paragraph', attributes: { content: '' }, innerBlocks: [] }], empty: true },
+            { blocks: [{ name: 'core/paragraph', attributes: { content: 'Keep this' }, innerBlocks: [] }], empty: false },
+            { blocks: [{ name: 'core/paragraph', attributes: { content: '', anchor: 'keep' }, innerBlocks: [] }], empty: false },
+            { blocks: [{ name: 'core/group', attributes: {}, innerBlocks: [] }], empty: false },
+            { blocks: [{ name: 'core/paragraph', attributes: {}, innerBlocks: [{ name: 'core/image' }] }], empty: false },
+        ];
+        for (const { blocks, empty } of fixtures) {
+            const selectors = { getBlockOrder: id => id ? blocks[0].innerBlocks : blocks.map((block, index) => String(index + 1)), getBlockName: () => blocks[0].name, getBlockAttributes: () => blocks[0].attributes };
+            assert.equal(editorIsEmpty(selectors), empty);
+        }
+    });
+
+    await itemAndPreviewChecks();
+    await appenderChecks();
+    await observerChecks();
+    await check('Native runtime has no unhandled DOM errors', () => assert.deepEqual(native.errors, []));
+} finally {
+    fs.writeFileSync(path.join(directory, 'editor.json'), JSON.stringify({ tests: reports, performance: timings }, null, 2));
+    w.close();
+}
+if (failed) process.exitCode = 1;
+
+async function itemAndPreviewChecks() {
+    function fixture(selection, onlyWhenSelected, search = '') {
+        let reads = 0;
+        const moves = [], selected = [];
+        const names = { a: 'core/group', x: 'core/paragraph', b: 'core/group', c: 'core/group' };
+        const editor = {
+            isBlockSelected: () => selection === 'self', hasSelectedInnerBlock: () => selection === 'child', getBlockRootClientId: () => 'root',
+            getBlockOrder: () => ['a', 'x', 'b', 'c'], getBlockName: id => names[id], getBlocks: () => { reads++; throw new Error('Unexpected full sibling-tree read'); },
+            canMoveBlocks: () => true, canRemoveBlocks: () => true, canInsertBlockType: () => true,
+        };
+        const mock = { wp: {
+            element: { createElement: element, Fragment: 'Fragment', useState: value => [typeof value === 'string' ? search : value, () => {}], useMemo: fn => fn(), useRef: () => ({ current: null }), useEffect() {} },
+            i18n: { __: value => value }, hooks: { addFilter() {} }, components: { Button: 'Button', ComboboxControl: 'ComboboxControl' },
+            data: { useSelect: fn => fn(() => editor), dispatch: () => ({ moveBlocksToPosition: (...args) => moves.push(args), selectBlock: id => selected.push(id) }) },
+        } };
+        evaluate('editor-tools', mock);
+        return { tree: mock.bcgovClarityEditorTools.ItemActions({ clientId: 'b', name: 'core/group', onlyWhenSelected, label: 'Item' }), moves, selected, reads, tools: mock.bcgovClarityEditorTools };
+    }
+    for (const selection of ['none', 'self', 'child']) for (const only of [false, true]) {
+        await check(`Item action eligibility: ${selection}, selected-only=${only}`, () => {
+            const current = fixture(selection, only);
+            const visible = selection === 'self' || selection === 'child' && !only;
+            assert.equal(Boolean(current.tree), visible);
+            assert.equal(current.reads, 0);
+            if (selection === 'self') {
+                const moveUp = walk(current.tree).find(node => node.type === 'Button');
+                moveUp.props.onClick();
+                assert.deepEqual(plain(current.moves), [[['b'], 'root', 'root', 0]]);
+                assert.deepEqual(current.selected, ['b']);
+            }
+        });
+    }
+    const options = [
+        { value: 'it', label: 'IT support', keywords: 'computer' }, { value: 'email', label: 'Email', keywords: 'send message' },
+        { value: 'signin', label: 'Sign in', keywords: 'user account' }, { value: 'cafe', label: 'Café', keywords: 'food' },
+    ];
+    for (const [query, expected] of [['it', ['it', 'email']], ['in', ['signin', 'email']], ['cafe', ['cafe', 'email']], ['send', ['email']]]) {
+        await check('Icon keyword search and selected option: ' + query, () => {
+            const tree = fixture('none', false, query).tools.IconPicker({ options, value: 'email' });
+            const picker = walk(tree).find(node => node.type === 'ComboboxControl');
+            assert.deepEqual(plain(picker.props.options.map(option => option.value)), expected);
+        });
+    }
+    await check('Only preview mode subscribes to complete component children', () => {
+        let preview = false, reads = 0;
+        const blocks = {};
+        const mock = { wp: { element: { createElement: element }, i18n: { __: value => value }, blockEditor: {},
+            blocks: { registerBlockType: (name, settings) => { blocks[name] = settings; }, getSaveElement: (...args) => args },
+            data: { useSelect: fn => fn(() => ({ getBlocks: () => { reads++; return ['child']; } })) },
+        }, bcgovClarityEditorTools: { usePreview: () => preview } };
+        evaluate('component-blocks', mock);
+        const props = { name: 'bcgov-clarity/steps', clientId: 'steps', attributes: {} };
+        blocks[props.name].edit(props);
+        assert.equal(reads, 0);
+        preview = true;
+        assert.deepEqual(plain(blocks[props.name].edit(props)), [props.name, {}, ['child']]);
+        assert.equal(reads, 1);
+    });
+}
+
+async function observerChecks() {
+    await check('Sidebar observer ignores unrelated edits, batches scans and restores native controls', async () => {
+        const effects = [];
+        let component;
+        const observerWP = { ...wp,
+            element: { ...wp.element, createElement: element, useState: value => [value, () => {}], useRef: () => ({ current: null }), useMemo: fn => fn(), useEffect: fn => effects.push(fn) },
+            plugins: { registerPlugin: (name, settings) => { component = settings.render; } },
+            data: { useSelect: fn => fn(name => name === 'core/editor' ? {
+                getEditedPostAttribute: key => ({ template: '', meta: {}, parent: 0 }[key]), getCurrentPostAttribute: key => ({ status: 'publish', meta: {} }[key]),
+                getCurrentPostId: () => 4, getCurrentPostType: () => 'page', isSavingPost: () => false, isPostSavingLocked: () => false,
+            } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
+        };
+        const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker' }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
+            bcgovClarityPageSettings: { homeId: 9 }, bcgovClarityUsePageOrder: () => ({}), bcgovClarityPageLayouts: {},
+            requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w) };
+        evaluate('page-settings', mock, [], { document: w.document, MutationObserver: w.MutationObserver });
+        component();
+        w.document.body.innerHTML = '<div class="bc-page-location"></div><div class="bc-page-order"></div><div class="editor-post-panel__row" id="parent-row"><span class="editor-post-panel__row-label">Parent</span></div><div class="editor-post-panel__row"><button class="editor-post-url__panel-toggle">URL</button></div><div id="unrelated"></div>';
+        let scans = 0;
+        const queryAll = w.document.querySelectorAll.bind(w.document);
+        w.document.querySelectorAll = (selector, ...args) => { if (selector === '.editor-post-panel__row') scans++; return queryAll(selector, ...args); };
+        let cleanup;
+        try {
+            const effect = effects.find(fn => fn.toString().includes('markDuplicateRows'));
+            assert.ok(effect, 'Sidebar observer effect not found');
+            cleanup = effect();
+            assert.ok(w.document.getElementById('parent-row').hasAttribute('data-bc-duplicate-setting'));
+            scans = 0;
+            w.document.getElementById('unrelated').append(w.document.createElement('span'));
+            await frames(w);
+            assert.equal(scans, 0);
+            for (let index = 0; index < 12; index++) w.document.getElementById('parent-row').append(w.document.createElement('span'));
+            await frames(w);
+            assert.equal(scans, 1);
+            w.document.querySelector('.bc-page-location').remove();
+            await waitFor(() => !w.document.getElementById('parent-row').hasAttribute('data-bc-duplicate-setting'), 'Native parent control was not restored');
+        } finally {
+            cleanup?.();
+            w.document.querySelectorAll = queryAll;
+        }
+        assert.equal(w.document.querySelector('[data-bc-duplicate-setting]'), null);
+    });
+}
+
+async function appenderChecks() {
+    for (const [className, label] of [
+        ['bc-accordion-group', 'Add accordion panel'], ['bc-icon-list', 'Add summary'], ['bc-image-card-grid', 'Add card'],
+        ['bc-comparison-cards', 'Add card'], ['bc-feature-list', 'Add checklist'], ['bc-navigation-icons-grid', 'Add card'], ['bc-quick-links-list', 'Add link'],
+    ]) {
+        await check('Collection appender and item menu: ' + className, () => {
+            const records = { root: { name: 'core/group', attributes: { className } }, child: { name: 'core/group', attributes: {}, parent: 'root' } };
+            const selectors = {
+                getBlock: () => { throw new Error('Appender read a full ancestor tree'); },
+                getBlockName: id => records[id]?.name, getBlockAttributes: id => records[id]?.attributes,
+                getBlockRootClientId: id => records[id]?.parent || '',
+            };
+            const mock = { wp: { element: { createElement: element, Fragment: 'Fragment' }, i18n: { __: value => value },
+                components: { ToolbarGroup: 'ToolbarGroup', Dropdown: 'Dropdown' }, blockEditor: { BlockControls: 'BlockControls' },
+                data: { useSelect: fn => fn(() => selectors) }, hooks: { addFilter() {} } } };
+            const { PatternControls } = evaluate('editor-tools', mock, ['PatternControls']);
+            const collection = PatternControls({ ...records.root, clientId: 'root' });
+            assert.ok(walk(collection).some(node => node.props.label === label && node.props.clientId === 'root'));
+            const child = PatternControls({ ...records.child, clientId: 'child' });
+            assert.ok(walk(child).some(node => node.type === 'Dropdown'), 'Collection item menu missing');
+        });
+    }
+}

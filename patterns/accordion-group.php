@@ -2,7 +2,7 @@
 /**
  * Title: Accordion: group
  * Slug: bcgov-clarity/accordion-group
- * Categories: bcgov-clarity-tabs-accordions
+ * Categories: bcgov-clarity-tabs-accordions, bcgov-clarity-common
  * Keywords: Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, accordion, accordions, group, panel, panels, expand, collapse, details, disclosure, Accordion group, Accordion: group
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A group of collapsible panels with Expand all and Collapse all controls. Included with this site's theme.

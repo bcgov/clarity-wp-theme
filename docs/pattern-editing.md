@@ -77,3 +77,17 @@ Comparison groups may use a wider Topic layout where there is sufficient space. 
 Select text or an image inside a theme component, then choose **Component settings** in the block toolbar. This selects the nearest component that owns the layout controls and opens the Block sidebar. For example, text inside a Step selects Steps; text inside Content sections selects the shared accordion, tabs and icon-summary controls. Incidental Groups around paragraphs are skipped. A pattern heading can resolve its single component too.
 
 Choose **Select entire pattern** after the content/layout controls in the sidebar to select the enclosing pattern with its section heading, for moving or duplicating the whole pattern. Nested components select their own nearest controls. Selection changes no content or saved attributes. Disabled, content-only and synced-reference boundaries are respected; ordinary content outside recognized components keeps its normal toolbar.
+
+## Common patterns
+
+Common patterns is a starting collection below All in the pattern inserter. It cross-lists Outlined text card, Icon summaries, Callout: with heading, Notice: information, Notice: warning, Checklist: before you start, Steps: cards, Links: compact list, Accordion: group and Data table. Each keeps its original categories and saved identifier. All retains every available pattern.
+
+## Structured contact information
+
+Choose Contact: structured details under Contact and support. Change the team heading and introduction, then edit the labelled Email, Phone, Address and Hours rows. Update both the displayed email/phone text and its mailto:/tel: destination. Remove rows that do not apply, or duplicate a row and change its label and icon. The visible labels carry the meaning; the small Font Awesome icons are decorative. The original contact paragraph pattern remains suitable for short contact instructions.
+
+## Comparison header colours
+
+Select an individual comparison card, or use Component settings from its text, then choose Pattern layout → Header colour. Each card can use Blue, Green, Red, Yellow or Grey independently. Choose clear headings such as Do and Do not; readers should be able to understand the comparison without colour. Header background, heading text, icon and top border change together. Other card content and normal headings retain their existing styles.
+
+The fills and accents use the bundled B.C. Design System tokens. Red and amber text derive from those tokens mixed with the primary text colour; browsers without colour-mix use primary text. All five default text/background pairs exceed 4.5:1.

@@ -31,19 +31,21 @@
         return pages.filter(function (page) { if (seen[page.id]) return false; seen[page.id] = true; return true; });
     }
     function pickerModel(pages, id, related, selectedIds) {
-        var byId = {}, items = {}, groups = {}, eligible = [], required = {}, duplicates = Object.create(null);
-        pages.forEach(function (page) { byId[page.id] = page; });
+        var byId = {}, names = {}, items = {}, groups = {}, eligible = [], required = {}, duplicates = Object.create(null);
+        pages.forEach(function (page) { byId[page.id] = page; names[page.id] = title(page); });
         pages.forEach(function (page) {
             var current = page.id, seen = {}, path = [], incomplete = false;
             while (current) {
                 if (seen[current] || !related && current === id) return;
                 if (!byId[current]) { if (!related) return; incomplete = true; break; }
-                seen[current] = true; path.unshift(title(byId[current])); current = byId[current].parent;
+                seen[current] = true; path.unshift(names[current]); current = byId[current].parent;
             }
             var parentPath = path.slice(0, -1).join(' \u203a ');
             if (incomplete) parentPath = __('Parent page unavailable') + (parentPath ? ' \u203a ' + parentPath : '');
-            var item = { id: page.id, parent: page.parent, name: title(page), status: page.status, slug: page.slug,
+            var item = { id: page.id, parent: page.parent, name: names[page.id], status: page.status, slug: page.slug,
                 path: parentPath, orphan: incomplete, selectable: !related || page.status === 'publish' && !page.password && page.id !== id && selectedIds.indexOf(page.id) === -1 };
+            item.searchName = item.name.toLocaleLowerCase();
+            item.searchText = (item.path + ' ' + item.name + ' ' + (item.slug || '')).toLocaleLowerCase();
             items[page.id] = item;
             if (item.selectable) eligible.push(item);
             var key = item.name + '\n' + item.path;
@@ -64,8 +66,19 @@
         });
         return { groups: groups, eligible: eligible };
     }
+    function searchPages(eligible, query) {
+        var terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+        if (!terms.length) return [];
+        var matches = eligible.filter(function (page) { return terms.every(function (term) { return page.searchText.indexOf(term) !== -1; }); });
+        var phrase = terms.join(' ');
+        return matches.map(function (page, index) {
+            var name = page.searchName;
+            var rank = name === phrase ? 0 : name.indexOf(phrase) === 0 ? 1 : terms.every(function (term) { return name.indexOf(term) !== -1; }) ? 2 : 3;
+            return { page: page, rank: rank, index: index };
+        }).sort(function (a, b) { return a.rank - b.rank || a.index - b.index; }).map(function (match) { return match.page; });
+    }
     function pageLabels(page, statusLabels, showPath) {
-        return el('span', {},
+        return el('span', { className: 'bc-location-labels' },
             el('span', { className: 'bc-location-name' }, page.name),
             (showPath || page.orphan) && el('span', { className: 'bc-location-path' }, page.path || __('Top-level page')),
             page.detail && el('span', { className: 'bc-location-path' }, page.detail),
@@ -98,7 +111,7 @@
                 page.selectable ? el(wp.components.Button, {
                     className: 'bc-location-choice', 'aria-pressed': selected,
                     onClick: function () { props.choose(page.id); }
-                }, pageLabels(page, props.statusLabels, false), selected && el('span', { className: 'bc-location-status' }, __('Selected'))) :
+                }, pageLabels(page, props.statusLabels, false), selected && el('span', { className: 'bc-location-selected' }, __('Selected'))) :
                     el('span', { className: 'bc-location-branch' }, pageLabels(page, props.statusLabels, false))
             ),
             open && el(LocationList, Object.assign({}, props, { parent: page.id, depth: props.depth + 1 }))
@@ -128,18 +141,7 @@
         }, [data.pages, props.id, related, selectedIds.join(',')]);
         var groups = model.groups, eligible = model.eligible;
         var terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-        var matches = eligible.filter(function (page) {
-            var text = (page.path + ' ' + page.name + ' ' + (page.slug || '')).toLocaleLowerCase();
-            return terms.every(function (term) { return text.indexOf(term) !== -1; });
-        });
-        if (terms.length) {
-            var phrase = terms.join(' ');
-            matches = matches.map(function (page, index) {
-                var name = page.name.toLocaleLowerCase();
-                var rank = name === phrase ? 0 : name.indexOf(phrase) === 0 ? 1 : terms.every(function (term) { return name.indexOf(term) !== -1; }) ? 2 : 3;
-                return { page: page, rank: rank, index: index };
-            }).sort(function (a, b) { return a.rank - b.rank || a.index - b.index; }).map(function (match) { return match.page; });
-        }
+        var matches = wp.element.useMemo(function () { return searchPages(eligible, query); }, [eligible, query]);
         var resultLimit = wp.element.useState(50), shown = resultLimit[0], setShown = resultLimit[1];
         function choose(id) { props.onSelect(id); }
         return el(wp.components.Modal, { title: related ? __('Add a related page') : __('Choose parent page'), className: 'bc-location-modal', onRequestClose: props.onClose },
@@ -147,7 +149,7 @@
                     label: __('Search pages'), value: query, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
                     onChange: function (value) { setQuery(value); setShown(50); }
                 })),
-                !related && el(wp.components.Button, { className: 'bc-location-choice bc-location-top', 'aria-pressed': props.parentId === 0, onClick: function () { choose(0); } }, __('Top-level page')),
+                !related && el(wp.components.Button, { className: 'bc-location-choice bc-location-top', 'aria-pressed': props.parentId === 0, onClick: function () { choose(0); } }, el('span', { className: 'bc-location-labels' }, __('Top-level page')), props.parentId === 0 && el('span', { className: 'bc-location-selected' }, __('Selected'))),
                 data.state === 'loading' && el('p', { role: 'status' }, __('Loading pages\u2026')),
                 data.state === 'error' && el(wp.components.Notice, { status: 'error', isDismissible: false },
                     __('The page list could not be loaded.'),
@@ -164,7 +166,7 @@
                             return el('li', { key: page.id }, el(wp.components.Button, {
                                 className: 'bc-location-choice', 'aria-pressed': page.id === props.parentId,
                                 onClick: function () { choose(page.id); }
-                            }, pageLabels(page, config.locationStatusLabels || {}, true)));
+                            }, pageLabels(page, config.locationStatusLabels || {}, true), page.id === props.parentId && el('span', { className: 'bc-location-selected' }, __('Selected'))));
                         })) : el('p', {}, __('No pages match your search.')),
                         shown < matches.length && el(wp.components.Button, { variant: 'secondary', onClick: function () { setShown(shown + 50); } }, __('Show more pages'))
                     ) : eligible.length ? el(LocationList, { parent: 0, depth: 0, groups: groups, selected: props.parentId, choose: choose, statusLabels: config.locationStatusLabels || {} }) : el('p', {}, __('No other pages are available.'))

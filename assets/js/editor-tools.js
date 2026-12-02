@@ -52,15 +52,19 @@
             observer.observe(host.current, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-owns', 'aria-expanded'] });
             syncControls(); return function () { observer.disconnect(); };
         }, []);
+        var indexed = wp.element.useMemo(function () {
+            return (props.options || []).map(function (option) { return { option: option, words: iconSearchText([option.label, option.value, option.name, option.group, option.keywords].join(' ')).split(' ') }; });
+        }, [props.options]);
         var terms = iconSearchText(search).split(' ').filter(Boolean);
-        var options = (props.options || []).filter(function (option) {
-            var words = iconSearchText([option.label, option.value, option.name, option.group, option.keywords].join(' ')).split(' ');
+        var options = indexed.filter(function (entry) {
+            var words = entry.words;
             return terms.every(function (term) {
                 // Keep IT, sign in, in person and go to from matching word fragments.
                 var whole = term === 'it' || term === 'in' || term === 'to';
                 return words.some(function (word) { return whole ? word === term : word.indexOf(term) === 0; });
             });
-        }).map(function (option) {
+        }).map(function (entry) {
+            var option = entry.option;
             // Core filters labels again. Supply the matched term internally while
             // the custom row keeps the familiar label visible.
             return search && option.label.toLowerCase().indexOf(search.toLowerCase()) === -1 ? Object.assign({}, option, { label: option.label + ' (' + search + ')', displayLabel: option.label }) : option;
@@ -133,10 +137,12 @@
     function ItemActions(props) {
         var confirmation = wp.element.useState(false), confirming = confirmation[0], setConfirming = confirmation[1];
         var data = wp.data.useSelect(function (select) {
-            var editor = select(store), root = editor.getBlockRootClientId(props.clientId);
-            return { root: root, order: editor.getBlockOrder(root), siblings: editor.getBlocks(root).filter(function (block) { return block.name === props.name; }).map(function (block) { return block.clientId; }), selected: editor.isBlockSelected(props.clientId) || (!props.onlyWhenSelected && editor.hasSelectedInnerBlock(props.clientId, true)), move: editor.canMoveBlocks([props.clientId], root), remove: editor.canRemoveBlocks([props.clientId]), insert: editor.canInsertBlockType(props.name, root) };
-        }, [props.clientId, props.name]);
-        if (!data.selected) { return null; }
+            var editor = select(store);
+            if (!editor.isBlockSelected(props.clientId) && (props.onlyWhenSelected || !editor.hasSelectedInnerBlock(props.clientId, true))) return null;
+            var root = editor.getBlockRootClientId(props.clientId), order = editor.getBlockOrder(root);
+            return { root: root, order: order, siblings: order.filter(function (id) { return editor.getBlockName(id) === props.name; }), selected: true, move: editor.canMoveBlocks([props.clientId], root), remove: editor.canRemoveBlocks([props.clientId]), insert: editor.canInsertBlockType(props.name, root) };
+        }, [props.clientId, props.name, props.onlyWhenSelected]);
+        if (!data) { return null; }
         var index = data.order.indexOf(props.clientId), siblingIndex = data.siblings.indexOf(props.clientId), dispatch = wp.data.dispatch(store);
         function move(offset) { var target = data.siblings[siblingIndex + offset]; if (!target) { return; } dispatch.moveBlocksToPosition([props.clientId], data.root, data.root, data.order.indexOf(target)); dispatch.selectBlock(props.clientId); }
         return el('div', { className: 'bc-editor-item-actions', role: 'group', 'aria-label': props.label, onClick: function (event) { event.stopPropagation(); } },
@@ -226,11 +232,13 @@
     }
     function PatternControls(props) {
         var data = wp.data.useSelect(function (select) {
-            var editor = select(store), block = editor.getBlock(props.clientId), root = editor.getBlockRootClientId(props.clientId), parent = editor.getBlock(root);
-            return { block: block, parent: parent, grandparent: parent && editor.getBlock(editor.getBlockRootClientId(parent.clientId)) };
+            var editor = select(store), root = editor.getBlockRootClientId(props.clientId), grandparent = root && editor.getBlockRootClientId(root);
+            return { name: editor.getBlockName(props.clientId), parentName: root && editor.getBlockName(root), parentAttributes: root && editor.getBlockAttributes(root), grandparentName: grandparent && editor.getBlockName(grandparent), grandparentAttributes: grandparent && editor.getBlockAttributes(grandparent) };
         }, [props.clientId]);
-        if (!data.block) { return null; }
-        var config = collection(data.block, data.parent), parentConfig = data.parent && collection(data.parent, data.grandparent);
+        if (!data.name) return null;
+        var parent = data.parentName ? { name: data.parentName, attributes: data.parentAttributes } : null;
+        var grandparent = data.grandparentName ? { name: data.grandparentName, attributes: data.grandparentAttributes } : null;
+        var config = collection(props, parent), parentConfig = parent && collection(parent, grandparent);
         return el(wp.element.Fragment, {},
             config && el(Appender, { clientId: props.clientId, name: config[0] === 'accordion' ? 'core/details' : config[0] === 'related' ? 'core/column' : 'core/group', label: __(config[1], 'bcgov-clarity'), create: itemFactory(config[0], props.clientId) }),
             parentConfig && el(wp.blockEditor.BlockControls, {}, el(wp.components.ToolbarGroup, {},
@@ -299,7 +307,7 @@
         var result = { component: null, pattern: null };
         var chain = [clientId].concat(editor.getBlockParents(clientId).slice().reverse());
         var owners = ['bcgov-clarity/steps', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/content-sections', 'bcgov-clarity/featured-update', 'bcgov-clarity/agenda'];
-        var groupOwners = ['bc-accordion-group', 'bc-quick-links-list', 'bc-icon-list', 'bc-three-column-grid', 'bc-navigation-manual', 'bc-comparison-cards', 'bc-media-feature', 'bc-image-card-grid', 'bc-quick-tiles', 'bc-link-rows', 'bc-feature-list', 'bc-component-related', 'bc-notice', 'bc-component-callout', 'bc-task-panel', 'bc-quick-actions', 'bc-banner-frame'];
+        var groupOwners = ['bc-accordion-group', 'bc-quick-links-list', 'bc-icon-list', 'bc-three-column-grid', 'bc-navigation-manual', 'bc-comparison-cards', 'bc-comparison-card', 'bc-component-support', 'bc-media-feature', 'bc-image-card-grid', 'bc-quick-tiles', 'bc-link-rows', 'bc-feature-list', 'bc-component-related', 'bc-notice', 'bc-component-callout', 'bc-task-panel', 'bc-quick-actions', 'bc-banner-frame'];
         function owner(block) {
             return owners.indexOf(block.name) !== -1 || (block.name === 'core/group' && groupOwners.some(function (name) { return hasClass(block, name); })) || (block.name === 'core/table' && (hasClass(block, 'bc-data-table') || (block.attributes.metadata || {}).bcDataTable));
         }

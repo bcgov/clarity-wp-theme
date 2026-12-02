@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.14.1
+Version 2.15.1
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,9 +19,9 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Authors who can edit the page also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Authors who can edit the page also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
 
-Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
+Choose parent page opens a searchable page tree. The selected page has a separate Selected badge. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 
@@ -121,3 +121,12 @@ Interactive scripts load when rendered blocks need them, including components in
 
 Icon library
 The shared icon collection uses Font Awesome Free 7.3.1 (Classic Solid). All 44 original saved icon identifiers remain valid. Bank / pension now displays as Government. The artwork appears in content and navigation automatically. SVGs are bundled locally, with one shared editor catalogue and no Font Awesome icon font, CDN kit or runtime JavaScript library. The collection includes 58 choices. Search accepts descriptive keywords, categories, theme names and Font Awesome names, including multi-word searches. Icon previews render locally in the editor when inserting patterns or changing choices. The mapping, keywords and update details are in docs/icon-library.md; licence attribution is in THIRD-PARTY-NOTICES.txt.
+
+Common patterns
+Common patterns appears below All in the pattern inserter and contains ten frequently used patterns. Each remains in its existing purpose category too. Contact: structured details adds individually editable email, phone, address and hours with small local Font Awesome icons. Comparison cards have a per-card Header colour choice: Blue, Green, Red, Yellow or Grey. Use clear headings such as Do and Do not to carry the meaning.
+
+Site-wide notices
+Open Appearance → Editor → Patterns → Template parts → Site notice. Add a Notice: information or Notice: warning pattern inside the existing Group, edit the message and save the template part. The shared header places it below Browse topics on every page using that header. Remove the notice's inner content when it is no longer needed; an empty slot is hidden. Customized headers need to include the Site notice template part.
+
+Development tests
+Install Node.js 24.18 or later in the 24.x series, with npm 11.16 or later, run npm ci once in the repository folder, then npm test. The suite runs in disposable WordPress/PHP installations and needs no local database or development-site login. See docs/testing.md for coverage, profiles, reports and contribution instructions. GitHub Actions runs the same checks for pull requests. Keep node_modules and test-results out of theme deployment ZIPs; WordPress needs no Node dependencies to serve the theme.

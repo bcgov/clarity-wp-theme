@@ -44,3 +44,57 @@
 .bc-editor-icon-option { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 28px; font-size: 13px; line-height: 1.5; }
 .bc-editor-icon-option > svg { display: block; flex: 0 0 20px; width: 20px; height: 20px; }
 .bc-editor-icon-option > span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+/* Page settings keep help and field values readable on native admin surfaces. */
+.bc-page-sidebar-panel { color: #172b3a; font-size: 14px; }
+.bc-page-sidebar-panel > .components-panel__body-title .components-button { font-size: 14px; }
+.bc-page-sidebar-panel p,
+.bc-page-sidebar-panel .components-base-control__help,
+.bc-page-sidebar-help,
+.bc-page-related-panel > p { color: #172b3a; font-size: 14px; line-height: 1.5; }
+.wp-admin .bc-page-sidebar-panel label.components-base-control__label,
+.wp-admin .bc-page-sidebar-panel .components-base-control__field label.components-input-control__label,
+.wp-admin .bc-page-sidebar-panel .components-toggle-control label { color: #172b3a; font-size: 14px; }
+.bc-page-sidebar-panel :is(.components-text-control__input, .components-textarea-control__input, .components-select-control__input, .components-combobox-control__input) { color: #172b3a; font-size: 16px; }
+.bc-page-sidebar-panel .components-notice__content { color: #172b3a; font-size: 14px; }
+.bc-page-address { overflow-wrap: anywhere; margin-block-start: .35rem; }
+.bc-page-image-preview { display: block; width: 100%; height: auto; border-radius: 3px; }
+/* Unified page controls replace the duplicate excerpt and image controls. */
+body.bc-clarity-page-editor .editor-post-excerpt,
+body.bc-clarity-page-editor .editor-post-featured-image,
+body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; }
+
+/* Location selection keeps only expanded branches in the rendered page tree. */
+.bc-page-location { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.bc-location-current, .bc-location-path { overflow-wrap: anywhere; }
+.bc-page-location > .components-button { align-self: flex-start; }
+.bc-location-modal { width: min(44rem, calc(100vw - 2rem)); color: #172b3a; }
+.bc-location-modal .components-modal__content { color: #172b3a; }
+.bc-location-modal .components-base-control__label { color: #172b3a; font-size: 14px; text-transform: none; }
+.bc-location-modal .components-text-control__input { color: #172b3a; font-size: 16px; }
+.bc-location-modal p { color: #172b3a; font-size: 14px; }
+.bc-location-results { max-height: 55vh; margin-block-start: 1rem; overflow: auto; border: 1px solid #c3c4c7; border-radius: 3px; }
+.bc-location-list, .bc-location-list ul { list-style: none; margin: 0; padding: 0; }
+.bc-location-list li { margin: 0; }
+.bc-location-row { display: flex; align-items: flex-start; padding-inline-start: min(calc(var(--bc-location-depth, 0) * .875rem), 3rem); }
+.bc-location-expand.components-button, .bc-location-spacer { display: inline-flex; flex: 0 0 44px; width: 44px; min-height: 44px; align-items: center; justify-content: center; color: #013366; font-size: 20px; }
+.bc-location-choice.components-button { display: flex; width: 100%; min-width: 0; min-height: 44px; height: auto; padding: .65rem .75rem; color: #172b3a; text-align: start; white-space: normal; line-height: 1.5; font-size: 14px; }
+.bc-location-row > .bc-location-choice { flex: 1; }
+.bc-location-name { display: block; color: #013366; text-decoration: underline; overflow-wrap: anywhere; }
+.bc-location-path { display: block; margin-block-start: .15rem; color: #172b3a; }
+.bc-location-status { display: inline-block; margin-inline-end: .5rem; color: #172b3a; font-size: 13px; }
+.wp-admin .bc-location-modal .bc-location-choice.components-button[aria-pressed="true"],
+.wp-admin .bc-location-modal .bc-location-choice.components-button:hover,
+.wp-admin .bc-location-modal .bc-location-expand.components-button:hover { color: #172b3a; background: #f1f8fe; }
+.bc-location-choice[aria-pressed="true"] { box-shadow: inset 3px 0 #013366; }
+.bc-location-top { margin-block-start: .75rem; border: 1px solid #c3c4c7; border-radius: 3px; }
+.bc-location-list > li > .components-button:not(.bc-location-choice) { margin: .5rem; }
+.bc-location-branch { flex: 1; min-width: 0; padding: .65rem .75rem; color: #172b3a; font-size: 14px; line-height: 1.5; }
+.bc-location-branch .bc-location-name { color: #172b3a; text-decoration: none; }
+.bc-related-path { margin-block: .25rem; color: #172b3a; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+
+
+/* The selected marker is separate from the page title in both tree and search results. */
+.bc-location-choice.components-button { align-items: center; justify-content: space-between; gap: .75rem; }
+.bc-location-choice > .bc-location-labels { flex: 1; min-width: 0; }
+.bc-location-selected { display: inline-block; flex: none; margin-inline-start: auto; padding: .15rem .5rem; border-radius: 1rem; background: #013366; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; }
