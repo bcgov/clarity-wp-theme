@@ -23,7 +23,8 @@ function bcgov_clarity_template_blocks() {
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
-    wp_register_script( 'bcgov-clarity-template-blocks', get_theme_file_uri( 'assets/js/template-blocks.js' ), array( 'bcgov-clarity-editor-tools', 'wp-server-side-render' ), $version, true );
+    wp_register_script( 'bcgov-clarity-template-blocks', get_theme_file_uri( 'assets/js/template-blocks.js' ), array( 'bcgov-clarity-editor-tools', 'wp-server-side-render', 'wp-core-data' ), $version, true );
+    wp_add_inline_script( 'bcgov-clarity-template-blocks', 'window.bcgovClarityTitleSettings = ' . wp_json_encode( array( 'styles' => bcgov_clarity_title_styles(), 'legacy' => bcgov_clarity_legacy_templates(), 'homeId' => (int) get_option( 'page_on_front' ) ) ) . ';', 'before' );
     $blocks = bcgov_clarity_template_blocks(); $client_blocks = $blocks;
     unset( $client_blocks['icon']['iconOptions'] );
     wp_add_inline_script( 'bcgov-clarity-template-blocks', 'window.bcgovClarityTemplateBlocks = ' . wp_json_encode( $client_blocks ) . '; window.bcgovClarityTemplateBlocks.icon.iconOptions = window.bcgovClarityIconOptions;', 'before' );
@@ -120,7 +121,7 @@ function bcgov_clarity_navigation_chevron() {
 function bcgov_clarity_render_topic_navigation( $attributes, $content, $block ) {
     $page = bcgov_clarity_context_page( $block );
     if ( $page && ! bcgov_clarity_navigation_panels( $page->ID )['section'] ) { return ''; }
-    if ( $page && ! empty( $GLOBALS['bcgov_clarity_reading_layout'][ $page->ID ] ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+    if ( $page && ( ! empty( $GLOBALS['bcgov_clarity_reading_layout'][ $page->ID ] ) || ! empty( $GLOBALS['bcgov_clarity_section_menu'][ $page->ID ] ) ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
         return '';
     }
     if ( ! $page ) {

@@ -4,6 +4,37 @@
     var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
     var IconPicker = window.bcgovClarityEditorTools.IconPicker;
     var IconGraphic = window.bcgovClarityEditorTools.IconGraphic;
+    function TitleBlock(props) {
+        var a = props.attributes, config = window.bcgovClarityTitleSettings;
+        var data = wp.data.useSelect(function (select) {
+            var editor = select('core/editor');
+            var template = editor && editor.getCurrentPostType && editor.getCurrentPostType() === 'wp_template' ? editor.getEditedPostAttribute('slug') || editor.getCurrentPostId() : '';
+            var context = props.context || {};
+            var id = (!context.postType || context.postType === 'page') && Number(context.postId) > 0 ? Number(context.postId) : 0;
+            if (!id && String(template).split('//').pop() === 'front-page') { id = config.homeId; }
+            var page = id ? select('core').getEntityRecord('postType', 'page', id) : null;
+            var image = a.imageId ? select('core').getMedia(a.imageId) : null;
+            return { id: id, image: image, style: a.presentation || page && page.meta && page.meta._bc_title_style || page && (config.legacy || {})[page.template] || 'plain' };
+        }, [props.context && props.context.postId, a.presentation, a.imageId]);
+        var options = [{ label: 'Use page setting', value: '' }].concat(Object.keys(config.styles).filter(Boolean).map(function (value) { return { label: config.styles[value], value: value }; }));
+        return el(wp.element.Fragment, {},
+            !a.layout && el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Page title' },
+                el(wp.components.SelectControl, { label: 'Presentation', value: a.presentation || '', options: options, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, onChange: function (value) { props.setAttributes({ presentation: value }); } }),
+                data.style.indexOf('image-') === 0 && el(wp.element.Fragment, {},
+                    data.image && el('img', { className: 'bc-page-image-preview', src: data.image.source_url, alt: '' }),
+                    el(wp.blockEditor.MediaUploadCheck, {}, el(wp.blockEditor.MediaUpload, { allowedTypes: ['image'], value: a.imageId || 0, onSelect: function (image) { props.setAttributes({ imageId: image.id }); }, render: function (control) { return el(wp.components.Button, { variant: 'secondary', onClick: control.open }, a.imageId ? 'Change title image' : 'Choose title image'); } })),
+                    !!a.imageId && el(wp.components.Button, { variant: 'tertiary', onClick: function () { props.setAttributes({ imageId: 0 }); } }, 'Use page image')
+                )
+            )),
+            el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Page information' },
+                el(wp.components.ToggleControl, { label: 'Show Last updated', checked: !!a.showUpdated, __nextHasNoMarginBottom: true, onChange: function (value) { props.setAttributes({ showUpdated: value }); } }),
+                el(wp.components.ToggleControl, { label: 'Show audience and applicability', checked: a.showAudience !== false, __nextHasNoMarginBottom: true, onChange: function (value) { props.setAttributes({ showAudience: value }); } })
+            )),
+            el('div', wp.blockEditor.useBlockProps(), el(ServerSideRender, { block: 'bcgov-clarity/page-title', attributes: a, urlQueryArgs: data.id ? { post_id: data.id } : {}, httpMethod: 'POST' }),
+                props.isSelected && el('p', { className: 'bc-editor-source' }, a.layout ? 'The template supplies the title treatment. Edit the title and introduction on the page.' : 'Uses the page title and introduction. Presentation can inherit the page setting; a selected title image overrides its featured image.')
+            )
+        );
+    }
     Object.keys(window.bcgovClarityTemplateBlocks || {}).forEach(function (slug) {
         var settings = window.bcgovClarityTemplateBlocks[slug];
         wp.blocks.registerBlockType('bcgov-clarity/' + slug, {
@@ -16,9 +47,10 @@
             attributes: settings.attributes || {},
             supports: { html: false },
             edit: function (props) {
+                if (slug === 'page-title') { return el(TitleBlock, props); }
                 var postId = props.context && props.context.postId;
                 var controls = null;
-                if (slug === 'page-title' || slug === 'page-information') {
+                if (slug === 'page-information') {
                     controls = el(wp.blockEditor.InspectorControls, {},
                         el(wp.components.PanelBody, { title: 'Page information' },
                             el(wp.components.ToggleControl, {
@@ -83,8 +115,8 @@
                     'page-contents': 'Generated from this page’s H2 headings. Edit the headings in the page content to change this list.',
                     'topic-navigation': 'Generated from published pages and their Parent and Order settings.',
                     'guide-contents': 'Generated from published pages under the closest page marked This page starts a guide. Use Parent and Order on those pages to change this list.',
-                    'reading-navigation': 'Generated from the current page’s H2 headings and published section pages. Edit the page content and the section’s Parent and Order settings.',
-                    'section-menu': 'Generated from published section pages. Use their Parent and Order settings to change the links.',
+                    'reading-navigation': 'On this page is generated from the current page’s H2 headings. Section pages and Guide contents appear separately in the title area.',
+                    'section-menu': 'Fallback for templates without the standard page title. Standard templates show Section pages or Guide contents in the title area.',
                     'guide-navigation': 'Generated from the published page order inside a section marked This page starts a guide.',
                     'breadcrumbs': 'Generated from this page’s title and published parent pages.',
                     'footer-feedback': 'Uses the B.C. page feedback plugin settings and the page currently being viewed.'

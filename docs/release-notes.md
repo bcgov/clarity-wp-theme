@@ -1,3 +1,27 @@
+# Clarity 2.14.1 release notes
+
+## Saved titles and home-page editing
+
+- Add the title-area Section pages and Guide contents controls to earlier saved Page title blocks without a layout attribute, while keeping their selected title presentation. Respect the existing navigation switch and avoid duplicate page-end menus.
+- Extend the homepage title/image area to the screen edges and keep the editable home content within the shared content margins.
+- Restore Page title presentation and Page image controls when editing the static homepage. Add optional presentation and image choices directly to the Page title and introduction block for templates without a fixed standard title treatment. Use page setting inherits the page's existing choices; template choices override them. Existing defaults and saved page values are retained.
+- Preview the configured static homepage when editing its front-page template without a page context. Other templates retain their own context.
+- Place Select entire pattern after the existing content and layout controls in the Block sidebar.
+
+# Clarity 2.14.0 release notes
+
+## Page navigation and template bands
+
+- Move Section pages and Guide contents into the standard page-title area, beside page information and above the divider. Their lists expand below the divider in document flow. Keep On this page in its own rail, available while the list is open.
+- Use a fixed control label, wrap controls below metadata on narrow screens, preserve native disclosure fallback without JavaScript and close with Escape while restoring focus. Keep optional Topic/subsection menu preferences and the existing Section menu block as a fallback for customized templates.
+- Show chapter position on guide chapters and share the overview/Previous/Next traversal with Guide contents. Exclude separate guides and unpublished chapters from that sequence. Guide overviews list their chapters once and omit the duplicate dropdown.
+- Restore full-width Navigation title and feedback background bands while retaining shared inner content margins, article reading widths and feedback above Related pages. Dynamic titles apply the change to saved standard templates without resetting them.
+
+## Component selection
+
+- Add Component settings to the selected block toolbar within recognized theme components. Select the nearest controls owner, including the Steps and shared Content sections layout controls, and open the Block sidebar.
+- Add Select entire pattern in the sidebar for selecting the enclosing pattern and its heading. Respect nested components, content-only/disabled editing and synced-reference boundaries. Selection changes no saved content or attributes.
+
 # Clarity 2.13.2 release notes
 
 ## Content sections accordions

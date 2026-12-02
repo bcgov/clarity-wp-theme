@@ -24,7 +24,9 @@ function bcgov_clarity_layout_chapters( $root ) {
 
 function bcgov_clarity_render_layout_title( $page, $layout, $copy, $information ) {
     $classes = 'bc-page-title bc-layout-title bc-layout-title-' . $layout;
-    return '<div ' . get_block_wrapper_attributes( array( 'class' => $classes ) ) . '>' . $copy . $information . '</div>';
+    $navigation = bcgov_clarity_title_navigation( $page, $layout );
+    $row = $information || $navigation['trigger'] ? '<div class="bc-title-information-row">' . $information . $navigation['trigger'] . '</div>' : '';
+    return '<div ' . get_block_wrapper_attributes( array( 'class' => $classes ) ) . '><div class="bc-layout-title-header">' . $copy . $row . '</div>' . $navigation['panel'] . '</div>';
 }
 
 /** Find the opted-in title block, including inside core Group blocks. */

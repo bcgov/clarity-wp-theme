@@ -17,7 +17,7 @@ add_action( 'init', function () {
 add_filter( 'render_block', function ( $html ) {
     if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || '' === $html ) return $html;
     if ( false !== strpos( $html, 'data-bc-mega' ) ) wp_enqueue_script( 'bcgov-clarity-mega-menu' );
-    if ( false !== strpos( $html, 'data-bc-reading-navigation' ) ) wp_enqueue_script( 'bcgov-clarity-reading-navigation' );
+    if ( false !== strpos( $html, 'data-bc-reading-navigation' ) || false !== strpos( $html, 'data-reading-section-disclosure' ) ) wp_enqueue_script( 'bcgov-clarity-reading-navigation' );
     if ( false !== strpos( $html, 'data-bc-topic-navigation' ) || false !== strpos( $html, 'data-bc-page-contents' ) ) wp_enqueue_script( 'bcgov-clarity-page-navigation' );
     if ( ! wp_script_is( 'bcgov-clarity-components', 'enqueued' ) ) {
         $components = false !== strpos( $html, 'bc-resource-tabs' ) || false !== strpos( $html, 'data-bc-accordion-controls' );

@@ -31,7 +31,7 @@
 .bc-title-image-tall .bc-banner-copy { position: relative; width: fit-content; max-width: min(100%, 46rem); background: rgb(255 255 255 / 94%); border-inline-start: 6px solid var(--bcds-theme-primary-gold); border-radius: 4px; }
 .bc-guide-contents { border-block: 1px solid var(--bcds-surface-color-border-default); padding-block: 1.25rem; }
 .bc-guide-contents h2 { margin-block: 0 .75rem; font-size: 1.5rem; }
-.bc-guide-contents ul { padding-inline-start: 1.25rem; }
+.bc-guide-contents :is(ul, ol) { padding-inline-start: 1.25rem; }
 .bc-guide-contents li { margin-block: .5rem; }
 .bc-guide-contents .current_page_item > a { font-weight: 700; }
 .bc-guide-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border-top: 1px solid var(--bcds-surface-color-border-default); padding-block-start: 1.5rem; margin-block-start: 2rem; }
@@ -39,8 +39,8 @@
 .bc-guide-navigation a:hover { background: var(--bcds-surface-color-background-light-blue); text-decoration: underline; }
 .bc-guide-navigation span { color: var(--bcds-typography-color-secondary); font-size: .9375rem; }
 .bc-guide-next { grid-column: 2; text-align: end; }
-.bc-footer-feedback { margin: 0; padding-block: 1.5rem; background: var(--bcds-surface-color-background-white); border-top: 1px solid var(--bcds-surface-color-border-default); color: var(--bcds-typography-color-primary); }
-.bc-footer-feedback > .bc-page-shell { width: min(calc(100% - 2rem), 76rem); padding: 1.25rem 1.5rem; border-radius: 4px; background: var(--bcds-surface-color-background-light-gray); }
+.bc-footer-feedback { margin: 0; padding-block: 1.5rem; background: var(--bcds-surface-color-background-light-gray); border-top: 1px solid var(--bcds-surface-color-border-default); color: var(--bcds-typography-color-primary); }
+.bc-footer-feedback > .bc-page-shell { background: transparent; }
 .bc-footer-feedback .bc-page-feedback { margin: 0; padding: 0; border: 0; }
 .bc-footer-feedback .bc-pf-question-row { justify-content: flex-start; }
 .bc-site-notice { width: min(100%, 80rem); margin-inline: auto; padding: 1rem clamp(1rem, 3vw, 2rem); box-sizing: border-box; }

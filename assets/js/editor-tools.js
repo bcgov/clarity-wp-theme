@@ -294,5 +294,68 @@
             return el(wp.element.Fragment, {}, el(BlockEdit, props), el(LinkGuidance, props));
         };
     });
-    window.bcgovClarityEditorTools = { IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
+    // Resolve controls owners, not incidental Groups around individual text blocks.
+    function componentTargets(editor, clientId) {
+        var result = { component: null, pattern: null };
+        var chain = [clientId].concat(editor.getBlockParents(clientId).slice().reverse());
+        var owners = ['bcgov-clarity/steps', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/content-sections', 'bcgov-clarity/featured-update', 'bcgov-clarity/agenda'];
+        var groupOwners = ['bc-accordion-group', 'bc-quick-links-list', 'bc-icon-list', 'bc-three-column-grid', 'bc-navigation-manual', 'bc-comparison-cards', 'bc-media-feature', 'bc-image-card-grid', 'bc-quick-tiles', 'bc-link-rows', 'bc-feature-list', 'bc-component-related', 'bc-notice', 'bc-component-callout', 'bc-task-panel', 'bc-quick-actions', 'bc-banner-frame'];
+        function owner(block) {
+            return owners.indexOf(block.name) !== -1 || (block.name === 'core/group' && groupOwners.some(function (name) { return hasClass(block, name); })) || (block.name === 'core/table' && (hasClass(block, 'bc-data-table') || (block.attributes.metadata || {}).bcDataTable));
+        }
+        function boundary(block) { return ['core/block', 'core/template-part', 'core/post-content', 'core/query', 'core/navigation'].indexOf(block.name) !== -1; }
+        function editable(block) { return !editor.getBlockEditingMode || editor.getBlockEditingMode(block.clientId) === 'default'; }
+        if ((editor.getSettings() || {}).readOnly) { return result; }
+        for (var i = 0; i < chain.length; i++) {
+            var block = editor.getBlock(chain[i]);
+            if (!block || boundary(block) || !editable(block)) { break; }
+            if (!result.component && owner(block)) { result.component = block.clientId; }
+            if (hasClass(block, 'bc-pattern')) { result.pattern = block.clientId; break; }
+        }
+        // A pattern heading is a sibling of its component. Resolve only one owner.
+        if (!result.component && result.pattern) {
+            var candidates = [];
+            function walk(blocks) {
+                blocks.forEach(function (block) {
+                    if (boundary(block) || !editable(block)) { return; }
+                    if (owner(block)) { candidates.push(block.clientId); }
+                    else { walk(block.innerBlocks || []); }
+                });
+            }
+            walk(editor.getBlocks(result.pattern));
+            result.component = candidates.length === 1 ? candidates[0] : result.pattern;
+        }
+        return result;
+    }
+    function selectComponent(clientId) {
+        var editor = wp.data.select(store), block = editor.getBlock(clientId);
+        if (!block || (editor.getBlockEditingMode && editor.getBlockEditingMode(clientId) !== 'default')) { return; }
+        wp.data.dispatch(store).selectBlock(clientId);
+        // WordPress 6.6+ shares the Block sidebar across the post and site editors.
+        var sidebar = wp.data.dispatch('core/interface');
+        if (sidebar && sidebar.enableComplementaryArea) { sidebar.enableComplementaryArea('core', 'edit-post/block'); }
+    }
+    function ComponentShortcut(props) {
+        var preview = usePreview();
+        var targets = wp.data.useSelect(function (select) {
+            return props.isSelected ? componentTargets(select(store), props.clientId) : { component: null, pattern: null };
+        }, [props.isSelected, props.clientId]);
+        if (preview || !targets.component) { return null; }
+        return el(wp.element.Fragment, {},
+            el(wp.blockEditor.BlockControls, { group: 'other' }, el(wp.components.ToolbarGroup, {},
+                el(wp.components.ToolbarButton, { label: __('Component settings', 'bcgov-clarity'), onClick: function () { selectComponent(targets.component); } }, __('Component settings', 'bcgov-clarity'))
+            )),
+            targets.pattern && targets.pattern !== props.clientId && el(wp.blockEditor.InspectorControls, {},
+                el(wp.components.PanelBody, { title: __('Pattern', 'bcgov-clarity'), initialOpen: true },
+                    el(wp.components.Button, { variant: 'secondary', onClick: function () { selectComponent(targets.pattern); } }, __('Select entire pattern', 'bcgov-clarity'))
+                )
+            )
+        );
+    }
+    wp.hooks.addFilter('editor.BlockEdit', 'bcgov-clarity/component-shortcut', function (BlockEdit) {
+        return function (props) {
+            return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props));
+        };
+    }, 99);
+    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);
