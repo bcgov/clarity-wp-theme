@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.0
+Version 2.15.1
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,9 +19,9 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Authors who can edit the page also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional.
+Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Authors who can edit the page also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
 
-Choose parent page opens a searchable page tree. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
+Choose parent page opens a searchable page tree. The selected page has a separate Selected badge. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 

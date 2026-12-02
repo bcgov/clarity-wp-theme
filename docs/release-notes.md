@@ -1,3 +1,15 @@
+# Clarity 2.15.1 release notes
+
+## Page setup clarity and editor maintenance
+
+- Give the chosen parent page a separate Selected badge, visible spacing and a selected-row accent in tree and search results, including the Top-level page choice. Load location-dialog and page-sidebar rules in the outer editor UI where those controls render.
+- Show existing Written for and Applies to options when the guided-creation field receives focus. Add a search placeholder and explanation. Keep the existing restriction to registered terms, unresolved saved selections and administrator term-management permissions.
+- Parse managed Data table content once per content source during validation, then walk the parsed blocks directly. Reuse parsed synced-block and pattern sources within the validation call. Preserve issue order, reference-cycle limits and draft/publication checks.
+- Index page-picker display titles and search strings once per catalogue model; memoize search results without changing eligibility, ranking, pagination, refresh or request cancellation.
+- Subscribe to component child trees only when generating pattern previews. Avoid sibling-tree reads for unselected item controls and full ancestor-tree reads for pattern appenders. Reuse indexed icon keywords while retaining search results and selected options.
+- Reuse derived ancestor labels while native entity records are unchanged. Check starter eligibility through root block IDs and attributes. Batch relevant native-sidebar mutations into one frame and ignore unrelated editor mutations.
+- Retain page, pattern, metadata, permission and save workflows and their existing options. No persistent cache or validation bypass is introduced.
+
 # Clarity 2.15.0 release notes
 
 ## Finding and configuring patterns

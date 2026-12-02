@@ -8,7 +8,7 @@
     function editable(edit) {
         return function (props) {
             var preview = tools.usePreview();
-            var blocks = wp.data.useSelect(function (select) { return select('core/block-editor').getBlocks(props.clientId); }, [props.clientId]);
+            var blocks = wp.data.useSelect(function (select) { return preview ? select('core/block-editor').getBlocks(props.clientId) : null; }, [props.clientId, preview]);
             return preview ? wp.blocks.getSaveElement(props.name, props.attributes, blocks) : el(edit, props);
         };
     }

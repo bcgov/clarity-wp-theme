@@ -74,16 +74,17 @@
             labels[term.id] = names.join(' \u203a ');
         });
         var values = props.value.map(function (id) { return labels[id]; }).filter(Boolean);
-        return el(wp.components.FormTokenField, {
+        return el('div', { className: 'bc-page-creation-terms' }, el(wp.components.FormTokenField, {
             label: props.label + ' ' + __('(optional)'), value: values, suggestions: Object.keys(labels).map(function (id) { return labels[id]; }),
-            tokenizeOnSpace: false, __experimentalShowHowTo: false,
+            tokenizeOnSpace: false, __experimentalShowHowTo: false, __experimentalExpandOnFocus: true,
+            placeholder: __('Search existing options'),
             __experimentalValidateInput: function (value) { return Object.keys(labels).some(function (id) { return labels[id] === value; }); },
             onChange: function (tokens) {
                 var ids = tokens.map(function (token) { var value = typeof token === 'string' ? token : token.value; return Number(Object.keys(labels).find(function (id) { return labels[id] === value; }) || 0); }).filter(Boolean);
                 // Keep unresolved saved selections; typing cannot create new taxonomy terms.
                 props.onChange(ids.concat(props.value.filter(function (id) { return !labels[id]; })));
             }
-        });
+        }), el('p', { className: 'bc-page-sidebar-help' }, __('Choose from existing options. Typing searches the list.')));
     }
     function Creation(props) {
         var initial = wp.element.useRef(null), decided = wp.element.useRef(false), started = wp.element.useRef(false), leaving = wp.element.useRef(false);

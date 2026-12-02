@@ -155,20 +155,33 @@ function bcgov_clarity_data_table_issues( $block ) {
     }
     return array_values( array_unique( $issues ) );
 }
+/** Parse each content source once, then walk its existing block tree. */
 function bcgov_clarity_validate_data_tables( $content, $seen = array() ) {
-    $content = bcgov_clarity_normalize_identifiers( $content );
+    $sources = array();
+    return array_values( array_unique( bcgov_clarity_data_table_tree_issues( parse_blocks( bcgov_clarity_normalize_identifiers( $content ) ), $seen, $sources ) ) );
+}
+
+function bcgov_clarity_data_table_tree_issues( $blocks, $seen, &$sources ) {
     $issues = array();
-    foreach ( parse_blocks( $content ) as $block ) {
+    foreach ( $blocks as $block ) {
         if ( 'core/table' === $block['blockName'] && bcgov_clarity_is_data_table( $block ) ) { $issues = array_merge( $issues, bcgov_clarity_data_table_issues( $block ) ); }
-        if ( ! empty( $block['innerBlocks'] ) ) { $issues = array_merge( $issues, bcgov_clarity_validate_data_tables( serialize_blocks( $block['innerBlocks'] ), $seen ) ); }
-        if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] ) ) {
-            $ref = (int) $block['attrs']['ref']; $key = 'ref:' . $ref;
-            if ( ! in_array( $key, $seen, true ) && count( $seen ) < 20 ) { $shared = get_post( $ref ); if ( $shared ) { $issues = array_merge( $issues, bcgov_clarity_validate_data_tables( $shared->post_content, array_merge( $seen, array( $key ) ) ) ); } }
+        if ( ! empty( $block['innerBlocks'] ) ) { $issues = array_merge( $issues, bcgov_clarity_data_table_tree_issues( $block['innerBlocks'], $seen, $sources ) ); }
+        $key = '';
+        if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] ) ) { $key = 'ref:' . (int) $block['attrs']['ref']; }
+        if ( 'core/pattern' === $block['blockName'] && ! empty( $block['attrs']['slug'] ) ) { $key = 'pattern:' . $block['attrs']['slug']; }
+        if ( ! $key || in_array( $key, $seen, true ) || count( $seen ) >= 20 ) { continue; }
+        if ( ! array_key_exists( $key, $sources ) ) {
+            $source = '';
+            if ( 'core/block' === $block['blockName'] ) {
+                $shared = get_post( (int) $block['attrs']['ref'] );
+                if ( $shared ) { $source = $shared->post_content; }
+            } else {
+                $registry = WP_Block_Patterns_Registry::get_instance();
+                if ( $registry->is_registered( $block['attrs']['slug'] ) ) { $pattern = $registry->get_registered( $block['attrs']['slug'] ); $source = $pattern['content']; }
+            }
+            $sources[ $key ] = parse_blocks( bcgov_clarity_normalize_identifiers( $source ) );
         }
-        if ( 'core/pattern' === $block['blockName'] && ! empty( $block['attrs']['slug'] ) ) {
-            $slug = $block['attrs']['slug']; $key = 'pattern:' . $slug; $registry = WP_Block_Patterns_Registry::get_instance();
-            if ( ! in_array( $key, $seen, true ) && count( $seen ) < 20 && $registry->is_registered( $slug ) ) { $pattern = $registry->get_registered( $slug ); $issues = array_merge( $issues, bcgov_clarity_validate_data_tables( $pattern['content'], array_merge( $seen, array( $key ) ) ) ); }
-        }
+        $issues = array_merge( $issues, bcgov_clarity_data_table_tree_issues( $sources[ $key ], array_merge( $seen, array( $key ) ), $sources ) );
     }
     return array_values( array_unique( $issues ) );
 }
