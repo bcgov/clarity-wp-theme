@@ -127,3 +127,6 @@ Common patterns appears below All in the pattern inserter and contains ten frequ
 
 Site-wide notices
 Open Appearance → Editor → Patterns → Template parts → Site notice. Add a Notice: information or Notice: warning pattern inside the existing Group, edit the message and save the template part. The shared header places it below Browse topics on every page using that header. Remove the notice's inner content when it is no longer needed; an empty slot is hidden. Customized headers need to include the Site notice template part.
+
+Development tests
+Install Node.js 24.18 or later in the 24.x series, with npm 11.16 or later, run npm ci once in the repository folder, then npm test. The suite runs in disposable WordPress/PHP installations and needs no local database or development-site login. See docs/testing.md for coverage, profiles, reports and contribution instructions. GitHub Actions runs the same checks for pull requests. Keep node_modules and test-results out of theme deployment ZIPs; WordPress needs no Node dependencies to serve the theme.

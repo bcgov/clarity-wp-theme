@@ -1,3 +1,15 @@
+# Test toolchain check (patch 33a)
+
+- Declare the locked Playground packages’ full minimums: Node.js 24.18.0 within the 24.x series and npm 11.16.0. Reject unsupported installation versions and give a concise preflight message before tests start WordPress.
+- Clarify Windows upgrade instructions and cover supported/unsupported toolchain combinations. Theme behaviour and dependency versions are unchanged.
+
+# Repository testing (patch 33)
+
+- Add a portable npm test runner with locked development dependencies and disposable WordPress/PHP profiles for 6.6.12/7.4 and 7.1.3/8.3. Keep the deployed theme version at 2.15.1.
+- Commit static checks, WordPress REST/permission/order/table checks, native pattern save/reload and content-conversion checks, editor-control regressions and deterministic performance budgets. Record local timings without timing-based failures.
+- Run the same profile commands on pull requests, main/workflow-theme pushes and manual GitHub Actions runs. Preserve reports, use read-only permissions and pin actions to commit SHAs.
+- Document setup, coverage, failure diagnosis, dependency/profile maintenance and remaining browser/site-integration checks. Ignore local dependencies and generated results.
+
 # Clarity 2.15.1 release notes
 
 ## Page setup clarity and editor maintenance

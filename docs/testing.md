@@ -1,0 +1,100 @@
+# Testing the theme
+
+Patch 33 adds development tooling and automated checks to the repository. The theme remains version 2.15.1. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+
+## Run the checks
+
+Install a current [Node.js 24.x release](https://nodejs.org/en/download) (at least 24.18.0) with npm 11.16.0 or later, and open a terminal in the theme's repository folder. Install the locked development dependencies once, and again after the lockfile changes:
+
+```sh
+npm ci
+```
+
+Run the complete suite with:
+
+```sh
+npm test
+```
+
+This runs syntax/configuration checks, then both WordPress/PHP profiles in `tests/profiles.json`:
+
+| Profile | WordPress | PHP |
+| --- | --- | --- |
+| minimum | 6.6.12 | 7.4 |
+| development | 7.1.3 | 8.3 |
+
+The minimum profile exercises the supported 6.6 version family. The development profile matches the current development-site version. Both WordPress versions are pinned. Update the development profile deliberately when upgrading the site; the workflow reads the same profile names, and the runner verifies the actual runtime versions.
+
+Playground creates a fresh temporary WordPress installation and SQLite database for each profile. Tests use generated example content and accounts. They do not connect to an existing WordPress site. No separate PHP installation, database server, Docker or site credentials are required. The first run needs internet access to download WordPress and the PHP runtime; allow several minutes. Dependency installation also needs the npm registry.
+
+On Windows, install a current 24.x release using the official Windows installer, then close and reopen PowerShell. Check `node -v` and `npm -v` before rerunning `npm ci` and `npm test`. The download page may default to a newer major release; choose the 24.x series for this test suite. Installing a Node release also supplies npm. If the terminal still reports an old version, use `Get-Command node -All` and `Get-Command npm -All` to identify which installation it is finding.
+
+The runner uses Node argument arrays and separate host/virtual mount arguments to support paths containing spaces or Windows drive letters. The suite has been exercised on Linux. Windows execution still needs a contributor check; if PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd test`.
+
+For a shorter run:
+
+```sh
+npm run test:static
+npm test -- --profile=minimum
+npm test -- --profile=development
+```
+
+The package engines and `.npmrc` stop installation on unsupported Node/npm versions. `npm test` also checks versions before starting WordPress and gives an upgrade message.
+
+A failed assertion, missing dependency/export, PHP startup error or unexpected runtime version exits with a nonzero status. The default command attempts the other profile after a profile fails. An invalid profile name fails immediately. Each profile starts with a fresh report directory, so an earlier success cannot mask a failed run. Avoid running two copies of the same profile concurrently in one checkout.
+
+## Coverage
+
+| Layer | Checks |
+| --- | --- |
+| Static | Theme JavaScript and test-module syntax, stylesheet syntax, theme/configuration JSON, workflow YAML and matrix consistency. |
+| WordPress integration | PHP syntax in the selected runtime, theme/editor registrations and dependencies, managed tables and shared-reference cycles, actual REST draft/publication and metadata saves, parent validation, sibling ordering and lock conflicts, administrator/editor/anonymous permissions, taxonomy assignments and Common patterns categories. |
+| Native editor | Every registered theme pattern parses, saves and reloads through the matching WordPress block library; all theme server blocks have editor registrations. Content conversions preserve section titles and bodies. Featured update insertions and previews retain their icon defaults and editable icon value. |
+| Editor controls | Parent and related-page eligibility, search ranking, controlled audience values, visible Selected badge and audience choices on focus, parent-path updates, starter eligibility, item-control eligibility and movement, icon search, previews and sidebar observer behaviour. |
+| Performance | Parser-call budgets for nested and shared content, one title parse per catalogue entry, stable derived metadata and avoided full-tree reads, preview-only child subscriptions and filtered/batched sidebar scans. |
+
+Performance checks enforce repeatable work budgets. Millisecond measurements are saved as informational data and do not decide whether CI passes.
+
+The integration tests execute actual WordPress code. JavaScript tests load that runtime's exported WordPress/editor scripts into JSDOM, use native components for selected interactions and controlled selector doubles for isolated logic/performance checks. Test-only copies expose a few lexical functions at their module boundary; no public testing API or product-code change is needed.
+
+## Reports and failures
+
+Reports are written under `test-results/minimum/` and `test-results/development/`:
+
+- `wordpress.log`: Playground boot and PHP execution output.
+- `php.json`: named PHP checks and failures, plus actual WordPress/PHP versions.
+- `editor.json`: named JavaScript checks and failures, plus informational timings.
+- `performance.json`: PHP parser counts and informational timings.
+- `runner-error.txt`: profile setup, export or process failure, when present.
+- `scripts.json`, `patterns.json`, `blocks.json`: disposable exports used by the native-editor tests.
+
+Read the first failed check and its expected/actual values. A download or boot failure is an infrastructure failure; check the log and connectivity before changing assertions. Reproduce a regression with the same profile locally. Keep expected results tied to intended behaviour rather than copying a broken implementation's output.
+
+`node_modules/` and `test-results/` are ignored by Git and are not required on the WordPress server. Keep them out of deployment ZIPs. No build step or Node dependency is needed to serve the theme.
+
+## Pull requests
+
+`.github/workflows/theme-tests.yml` runs both profiles independently for pull requests, pushes to `main` and `workflow-theme`, and manual workflow runs. It installs the locked dependencies with `npm ci`, runs the same local command for each profile, and retains reports for seven days, including failed runs. The two profile jobs can complete independently.
+
+The workflow uses read-only repository permissions, a normal `pull_request` trigger and actions pinned to commit SHAs. It requires no repository secrets or development-site login. Repository or organization settings may require approval for a fork's first run or restrict permitted actions.
+
+After the workflow has run on GitHub, a repository administrator can make both profile checks required in branch rules. Adding the workflow file alone does not configure merge protection. The hosted workflow has not been executed from this workspace; the same commands have been run locally.
+
+## Maintaining tests and dependencies
+
+- Add a failing example for a bug, then verify the fix makes it pass. Keep PHP cases in `tests/php/integration.php` and editor cases in `tests/js/editor.test.mjs`; shared helpers live beside them.
+- Assert preserved content and user-visible behaviour as well as registration or markup validity. Extend the suite when a new component, permission or integration is added.
+- Use a representative fixture for a performance regression. Prefer parser/read/scan counts to time limits. Keep timing output informational.
+- Update dependencies and `package-lock.json` together, then run `npm ci`, `npm test` and `npm audit`. Never copy a machine-specific `node_modules` folder into the repository.
+- The pinned Playground dependency currently needs patched transitive versions of `ws`, `qs` and `isomorphic-git`. The exact overrides are recorded in `package.json`; reassess them when updating Playground. The final lockfile was checked with `npm audit` when this patch was prepared.
+- Add new profile names to the workflow matrix as well as `tests/profiles.json`; the static suite verifies they agree.
+
+## Patch verification
+
+Patch 33 initially passed all four static checks and 134 named checks per WordPress profile (32 PHP and 102 editor checks), including all 67 theme patterns. It was run after a clean `npm ci` install. Disposable copies with a deliberate JavaScript syntax error, doubled page-title parsing and disabled table validation each failed as expected. Restoring the editor fault returned that suite to a passing state. The dependency audit reported zero known vulnerabilities for the prepared lockfile.
+
+## Separate checks
+
+This is an initial regression suite, not complete test coverage. JSDOM does not establish rendered geometry, responsive layout, screen-reader behaviour, colour contrast or full keyboard accessibility. The suite does not profile the production host, MySQL/MariaDB, caching or installed companion-plugin implementations. Keep browser/device and installed-workflow acceptance checks alongside these automated checks. Future browser automation can be added as a separate layer.
+
+References: [WordPress Playground CLI](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/playground/cli) and [GitHub Actions for Node.js](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs).

@@ -1,0 +1,80 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import postcss from 'postcss';
+import { parseDocument } from 'yaml';
+import { root } from './paths.mjs';
+import { toolchainError } from './toolchain.mjs';
+
+function files(directory, extension) {
+    return fs.readdirSync(path.join(root, directory), { recursive: true })
+        .filter(name => name.endsWith(extension)).map(name => path.join(root, directory, name));
+}
+
+test('Every theme and test script parses', () => {
+    const scripts = [...files('assets/js', '.js'), ...files('tests', '.mjs')];
+    for (const file of scripts) {
+        if (file.endsWith('.mjs')) {
+            const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            assert.equal(result.status, 0, result.stderr || String(result.error || file));
+        } else {
+            new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
+        }
+    }
+    assert.ok(scripts.length > 0);
+});
+
+test('Every theme stylesheet parses', () => {
+    for (const file of [path.join(root, 'style.css'), ...files('assets/css', '.css')]) {
+        postcss.parse(fs.readFileSync(file, 'utf8'), { from: file });
+    }
+});
+
+test('Theme JSON, test profiles and dependency lock parse', () => {
+    for (const name of ['theme.json', 'theme-sources.json', 'package.json', 'package-lock.json', 'tests/profiles.json']) {
+        JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
+    }
+    const profiles = JSON.parse(fs.readFileSync(path.join(root, 'tests/profiles.json')));
+    assert.ok(profiles.minimum && profiles.development);
+    for (const profile of Object.values(profiles)) {
+        assert.match(profile.wordpress, /^\d+\.\d+\.\d+$/);
+        assert.match(profile.php, /^\d+\.\d+$/);
+    }
+});
+
+test('CI runs the same profiles and keeps pull-request permissions read-only', () => {
+    const doc = parseDocument(fs.readFileSync(path.join(root, '.github/workflows/theme-tests.yml'), 'utf8'));
+    assert.equal(doc.errors.length, 0);
+    const ci = doc.toJS();
+    assert.ok(Object.hasOwn(ci.on, 'pull_request'));
+    assert.ok(!Object.hasOwn(ci.on, 'pull_request_target'));
+    assert.equal(ci.permissions.contents, 'read');
+    const configured = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'tests/profiles.json'))));
+    assert.deepEqual([...ci.jobs.regression.strategy.matrix.profile].sort(), configured.sort());
+    assert.ok(ci.jobs.regression.steps.some(step => step.run === 'npm test -- --profile=${{ matrix.profile }}'));
+    for (const step of ci.jobs.regression.steps.filter(step => step.uses)) {
+        assert.match(step.uses, /^[\w/-]+@[a-f0-9]{40}$/);
+    }
+});
+
+
+test('Toolchain check accepts supported releases and explains incompatible versions', () => {
+    for (const [node, npm] of [
+        ['v20.9.0', 'npm/10.1.0'], ['v24.0.0', 'npm/11.16.0'],
+        ['v24.17.9', 'npm/11.16.0'], ['v24.18.0', 'npm/11.15.9'],
+        ['v26.14.0', 'npm/12.2.3'],
+    ]) {
+        assert.match(toolchainError(node, npm), /require Node.js >=24.18.0 <25 and npm >=11.16.0/);
+    }
+    assert.equal(toolchainError('v24.18.0', 'npm/11.16.0 node/v24.18.0'), '');
+    assert.equal(toolchainError('v24.22.3', 'npm/11.19.1'), '');
+    assert.equal(toolchainError('v24.23.0'), '');
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json')));
+    const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json')));
+    assert.deepEqual(pkg.engines, { node: '>=24.18.0 <25', npm: '>=11.16.0' });
+    assert.deepEqual(lock.packages[''].engines, pkg.engines);
+    assert.match(fs.readFileSync(path.join(root, '.npmrc'), 'utf8'), /^engine-strict=true$/m);
+});

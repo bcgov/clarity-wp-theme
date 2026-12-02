@@ -1,0 +1,5 @@
+# Portable test fixtures and commands; let existing theme files retain their policy.
+/tests/** text eol=lf
+/.github/** text eol=lf
+/package.json text eol=lf
+/package-lock.json text eol=lf
