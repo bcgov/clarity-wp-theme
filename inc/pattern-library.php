@@ -31,6 +31,7 @@ add_filter( 'block_editor_settings_all', function ( $settings, $context ) {
 
 add_action( 'init', function () {
     foreach ( array(
+        'bcgov-clarity-common' => 'Common patterns',
         'bcgov-clarity-cards' => 'Cards and panels',
         'bcgov-clarity-text' => 'Text and columns',
         'bcgov-clarity-introductions' => 'Images and introductions',
@@ -92,3 +93,9 @@ add_filter( 'pre_get_block_template', function ( $value, $id, $type ) {
     try { return bcgov_clarity_navigation_template_label( get_block_template( $id, $type ) ); }
     finally { $resolving = false; }
 }, 99, 3 );
+
+/** Core alphabetizes categories; pin the native Common patterns entry in the inserter. */
+add_action( 'enqueue_block_editor_assets', function () {
+    wp_enqueue_script( 'bcgov-clarity-common-patterns', get_theme_file_uri( 'assets/js/common-patterns.js' ), array( 'wp-dom-ready', 'wp-i18n' ), wp_get_theme()->get( 'Version' ), true );
+    wp_add_inline_script( 'bcgov-clarity-common-patterns', 'window.bcgovClarityCommonPatterns = ' . wp_json_encode( array( 'label' => __( 'Common patterns', 'bcgov-clarity' ) ) ) . ';', 'before' );
+} );

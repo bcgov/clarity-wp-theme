@@ -299,7 +299,7 @@
         var result = { component: null, pattern: null };
         var chain = [clientId].concat(editor.getBlockParents(clientId).slice().reverse());
         var owners = ['bcgov-clarity/steps', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/content-sections', 'bcgov-clarity/featured-update', 'bcgov-clarity/agenda'];
-        var groupOwners = ['bc-accordion-group', 'bc-quick-links-list', 'bc-icon-list', 'bc-three-column-grid', 'bc-navigation-manual', 'bc-comparison-cards', 'bc-media-feature', 'bc-image-card-grid', 'bc-quick-tiles', 'bc-link-rows', 'bc-feature-list', 'bc-component-related', 'bc-notice', 'bc-component-callout', 'bc-task-panel', 'bc-quick-actions', 'bc-banner-frame'];
+        var groupOwners = ['bc-accordion-group', 'bc-quick-links-list', 'bc-icon-list', 'bc-three-column-grid', 'bc-navigation-manual', 'bc-comparison-cards', 'bc-comparison-card', 'bc-component-support', 'bc-media-feature', 'bc-image-card-grid', 'bc-quick-tiles', 'bc-link-rows', 'bc-feature-list', 'bc-component-related', 'bc-notice', 'bc-component-callout', 'bc-task-panel', 'bc-quick-actions', 'bc-banner-frame'];
         function owner(block) {
             return owners.indexOf(block.name) !== -1 || (block.name === 'core/group' && groupOwners.some(function (name) { return hasClass(block, name); })) || (block.name === 'core/table' && (hasClass(block, 'bc-data-table') || (block.attributes.metadata || {}).bcDataTable));
         }

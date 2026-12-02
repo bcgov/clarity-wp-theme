@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.14.1
+Version 2.15.0
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -121,3 +121,9 @@ Interactive scripts load when rendered blocks need them, including components in
 
 Icon library
 The shared icon collection uses Font Awesome Free 7.3.1 (Classic Solid). All 44 original saved icon identifiers remain valid. Bank / pension now displays as Government. The artwork appears in content and navigation automatically. SVGs are bundled locally, with one shared editor catalogue and no Font Awesome icon font, CDN kit or runtime JavaScript library. The collection includes 58 choices. Search accepts descriptive keywords, categories, theme names and Font Awesome names, including multi-word searches. Icon previews render locally in the editor when inserting patterns or changing choices. The mapping, keywords and update details are in docs/icon-library.md; licence attribution is in THIRD-PARTY-NOTICES.txt.
+
+Common patterns
+Common patterns appears below All in the pattern inserter and contains ten frequently used patterns. Each remains in its existing purpose category too. Contact: structured details adds individually editable email, phone, address and hours with small local Font Awesome icons. Comparison cards have a per-card Header colour choice: Blue, Green, Red, Yellow or Grey. Use clear headings such as Do and Do not to carry the meaning.
+
+Site-wide notices
+Open Appearance → Editor → Patterns → Template parts → Site notice. Add a Notice: information or Notice: warning pattern inside the existing Group, edit the message and save the template part. The shared header places it below Browse topics on every page using that header. Remove the notice's inner content when it is no longer needed; an empty slot is hidden. Customized headers need to include the Site notice template part.

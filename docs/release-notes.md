@@ -1,3 +1,12 @@
+# Clarity 2.15.0 release notes
+
+## Finding and configuring patterns
+
+- Add Common patterns below All in the pattern inserter, cross-listing the ten selected existing patterns while preserving their purpose categories and registrations. Pin the native category entry in desktop, explorer and mobile inserter lists; keep keyboard focus order consistent with the displayed list.
+- Add Contact: structured details with ordinary editable blocks for email, phone, address and hours. Reuse locally bundled Font Awesome icons at a small size with visible method labels. The existing Contact and support pattern remains available.
+- Add per-card Header colour settings to comparison cards: Blue/information, Green/positive, Red/negative or avoid, Yellow/caution and Grey/neutral. Pair the bundled B.C. Design System support surfaces and accents with readable header text; the five text/background pairs exceed 4.5:1 contrast. Preserve the existing blue default, card contents and equal-height layout.
+- Let Component settings select an individual comparison card for its colour control and recognize contact panels. Document the existing shared Site notice slot and its publishing/removal workflow; no notice is published automatically.
+
 # Clarity 2.14.1 release notes
 
 ## Saved titles and home-page editing

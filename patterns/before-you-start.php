@@ -2,7 +2,7 @@
 /**
  * Title: Checklist: before you start
  * Slug: bcgov-clarity/before-you-start
- * Categories: bcgov-clarity-lists
+ * Categories: bcgov-clarity-lists, bcgov-clarity-common
  * Keywords: Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, checklist, checklists, list, preparation, requirements, before you start, icon, icons, prepare, before, start, Checklist: before you start
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A preparation checklist with an editable heading and a changeable decorative icon. Included with this site's theme.

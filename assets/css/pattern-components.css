@@ -92,15 +92,15 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 /* Paired comparisons use ordinary headings, paragraphs and lists. */
 .bc-comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: stretch; }
 .wp-block-group.bc-comparison-cards > * { margin-block: 0; }
-.bc-comparison-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--wp--preset--color--border); border-block-start: 4px solid var(--wp--preset--color--primary); border-radius: 4px; background: white; overflow-wrap: anywhere; }
+.bc-comparison-card { --bc-comparison-header-fill: var(--bcds-surface-color-background-light-blue); --bc-comparison-header-ink: var(--bcds-theme-primary-blue); --bc-comparison-accent: var(--bcds-theme-primary-blue); display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--wp--preset--color--border); border-block-start: 4px solid var(--bc-comparison-accent); border-radius: 4px; background: white; overflow-wrap: anywhere; }
 .wp-block-group.bc-comparison-card > * { margin-block: 0; }
-.bc-comparison-header { padding: 1.25rem; background: var(--wp--preset--color--pale-blue); border-start-start-radius: 3px; border-start-end-radius: 3px; }
+.bc-comparison-header { padding: 1.25rem; background: var(--bc-comparison-header-fill); color: var(--bc-comparison-header-ink); border-start-start-radius: 3px; border-start-end-radius: 3px; }
 .wp-block-group.bc-comparison-header > * { margin-block: 0; }
-.bc-comparison-header > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin: 0; padding: 0; font-size: 1.375rem; line-height: 1.4; color: var(--wp--preset--color--primary); }
+.bc-comparison-header > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin: 0; padding: 0; font-size: 1.375rem; line-height: 1.4; color: var(--bc-comparison-header-ink); }
 .bc-comparison-cards:not(.bc-comparison-icons) .bc-comparison-header > :is(.bc-component-icon, .wp-block-bcgov-clarity-icon) { display: none !important; }
 .bc-comparison-icons .bc-comparison-header:has(> .bc-component-icon, > .wp-block-bcgov-clarity-icon) { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; align-items: center; }
 .bc-comparison-header > .bc-component-icon, .bc-comparison-header > .wp-block-bcgov-clarity-icon .bc-component-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0; background: white; border-radius: 50%; }
-.bc-comparison-header .bc-component-icon svg { width: 1.75rem; height: 1.75rem; }
+.bc-comparison-header .bc-component-icon svg { width: 1.75rem; height: 1.75rem; color: var(--bc-comparison-header-ink); }
 .bc-comparison-body { min-width: 0; padding: 1.25rem; font-size: 1.125rem; line-height: 1.6; }
 .wp-block-group.bc-comparison-body > * { margin-block: 0; }
 .wp-block-group.bc-comparison-body > * + * { margin-block-start: 1rem; }
@@ -138,3 +138,24 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 
 .bc-featured-visual-icon { display: grid; place-items: center; background: var(--wp--preset--color--primary); color: white; min-height: 10rem; }
 .bc-featured-visual-icon > svg { width: 6rem; height: 6rem; max-width: 60%; }
+
+/* Header tones use the bundled B.C. Design System support surfaces and accents. */
+.bc-comparison-tone-green { --bc-comparison-header-fill: var(--bcds-support-surface-color-success); --bc-comparison-header-ink: var(--bcds-icons-color-success); --bc-comparison-accent: var(--bcds-support-border-color-success); }
+.bc-comparison-tone-red { --bc-comparison-header-fill: var(--bcds-support-surface-color-danger); --bc-comparison-header-ink: var(--bcds-typography-color-primary); --bc-comparison-accent: var(--bcds-support-border-color-danger); }
+.bc-comparison-tone-yellow { --bc-comparison-header-fill: var(--bcds-support-surface-color-warning); --bc-comparison-header-ink: var(--bcds-typography-color-primary); --bc-comparison-accent: var(--bcds-support-border-color-warning); }
+.bc-comparison-tone-grey { --bc-comparison-header-fill: var(--bcds-surface-color-background-light-gray); --bc-comparison-header-ink: var(--bcds-typography-color-secondary); --bc-comparison-accent: var(--bcds-theme-gray-80); }
+@supports (color: color-mix(in srgb, red, black)) {
+    .bc-comparison-tone-red { --bc-comparison-header-ink: color-mix(in srgb, var(--bcds-typography-color-danger) 80%, var(--bcds-typography-color-primary)); }
+    .bc-comparison-tone-yellow { --bc-comparison-header-ink: color-mix(in srgb, var(--bcds-support-border-color-warning) 40%, var(--bcds-typography-color-primary)); }
+}
+/* Contact methods keep visible labels; their shared Font Awesome icons are decorative. */
+.bc-contact-details { display: grid; gap: 1.25rem; margin-block-start: 1.25rem; }
+.wp-block-group.bc-contact-details > * { margin: 0; }
+.bc-contact-method { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: .75rem; align-items: start; min-width: 0; }
+.wp-block-group.bc-contact-method > * { margin: 0; min-width: 0; }
+.bc-contact-method > .bc-component-icon, .bc-contact-method > .wp-block-bcgov-clarity-icon { padding-block-start: .3rem; }
+.bc-contact-method .bc-component-icon svg, .bc-contact-method > .bc-component-icon svg { width: 1.125rem; height: 1.125rem; }
+.bc-contact-method p { margin: 0; overflow-wrap: anywhere; }
+@media print {
+    .bc-comparison-card { --bc-comparison-header-fill: white; --bc-comparison-header-ink: var(--bcds-typography-color-primary); --bc-comparison-accent: var(--bcds-typography-color-primary); }
+}

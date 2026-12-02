@@ -2,7 +2,7 @@
 /**
  * Title: Notice: information
  * Slug: bcgov-clarity/information-notice
- * Categories: bcgov-clarity-notices
+ * Categories: bcgov-clarity-notices, bcgov-clarity-common
  * Keywords: Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, notice, information, message, announcement, alert, callout, icon, icons, information notice, Notice: information
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A static information message with a heading and decorative icon. Included with this site's theme.

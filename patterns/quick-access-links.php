@@ -2,7 +2,7 @@
 /**
  * Title: Links: compact list
  * Slug: bcgov-clarity/quick-access-links
- * Categories: bcgov-clarity-links
+ * Categories: bcgov-clarity-links, bcgov-clarity-common
  * Keywords: Clarity, Clarity: BC Public Service Web Theme, BC Public Service Web, BC Public Service, link, links, list, compact, box, boxed, resource, resources, column, columns, quick access, quick access links, Link list: compact, Links: compact list
  * Post Types: page, post, wp_template, wp_template_part
  * Description: A compact boxed list of resource links. Choose one or two link columns in Pattern layout. Included with this site's theme.
