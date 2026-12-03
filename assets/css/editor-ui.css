@@ -45,6 +45,13 @@
 .bc-editor-icon-option > svg { display: block; flex: 0 0 20px; width: 20px; height: 20px; }
 .bc-editor-icon-option > span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 
+/* Keep both selection shortcuts visible without a second long toolbar label. */
+.bc-editor-component-settings-label { white-space: nowrap; }
+@media (max-width: 960px) {
+    .bc-editor-component-settings-label { display: none; }
+    .bc-editor-component-settings.components-button.has-icon { min-width: 48px; padding-inline: 12px; gap: 0; }
+}
+
 /* Page settings keep help and field values readable on native admin surfaces. */
 .bc-page-sidebar-panel { color: #172b3a; font-size: 14px; }
 .bc-page-sidebar-panel > .components-panel__body-title .components-button { font-size: 14px; }

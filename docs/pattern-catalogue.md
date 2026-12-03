@@ -1,6 +1,6 @@
 # Clarity pattern catalogue
 
-Clarity: BC Public Service Web Theme, version 2.15.1. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
+Clarity: BC Public Service Web Theme, version 2.15.2. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
 
 ## Availability
 

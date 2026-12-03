@@ -1,3 +1,12 @@
+# Clarity 2.15.2 release notes (patch 34)
+
+## Pattern toolbar shortcuts
+
+- Move Select entire pattern from the Pattern sidebar panel to an icon-only toolbar button immediately beside Component settings. Use Font Awesome Free’s regular object-group icon, a tooltip and an accessible button name. Hide the action once its target pattern is already selected.
+- Give Component settings a sliders icon and keep its text on wider screens. At viewport widths of 960px or less, hide the visible text so both actions remain compact; retain both accessible names and tooltips.
+- Keep Component settings opening the nearest controls owner in the Block sidebar. Whole-pattern selection selects the enclosing pattern and its heading without opening the sidebar. Retain nested-component, locked/content-only and synced-reference boundaries; selection does not change saved content.
+- Bundle both icons as inline SVGs with the existing Font Awesome attribution. Add no font, package or external request. Update editor guidance and exercise the native toolbar buttons and selection boundaries in both WordPress test profiles.
+
 # Test toolchain check (patch 33a)
 
 - Declare the locked Playground packages’ full minimums: Node.js 24.18.0 within the 24.x series and npm 11.16.0. Reject unsupported installation versions and give a concise preflight message before tests start WordPress.

@@ -67,6 +67,73 @@ try {
         assert.equal(targets.pattern, blocks[0].clientId);
     });
 
+    await check('Toolbar shortcuts select component or whole pattern without changing content', async () => {
+        const blocks = wp.blocks.parse(patterns.find(item => item.name === 'bcgov-clarity/comparison-cards').content);
+        const editor = wp.data.select('core/block-editor');
+        wp.data.dispatch('core/block-editor').resetBlocks(blocks);
+        const card = descendants(blocks).find(block => block.attributes.className === 'bc-comparison-card');
+        const paragraph = descendants(card.innerBlocks).find(block => block.name === 'core/paragraph');
+        const before = wp.blocks.serialize(editor.getBlocks());
+        const sidebarCalls = [];
+        // BlockControls normally supplies a toolbar slot inside the page/site editor.
+        // Render its children here so the actual native buttons can be exercised.
+        const shortcutWindow = { wp: { ...wp,
+            blockEditor: { ...wp.blockEditor, BlockControls: props => props.children },
+            hooks: { addFilter() {} },
+            data: { ...wp.data, dispatch: name => name === 'core/interface' ? { enableComplementaryArea: (...args) => sidebarCalls.push(args) } : wp.data.dispatch(name) },
+        } };
+        const { ComponentShortcut } = evaluate('editor-tools', shortcutWindow, ['ComponentShortcut']);
+        const mount = w.document.createElement('div');
+        w.document.body.append(mount);
+        const mounted = wp.element.createRoot(mount);
+        const h = wp.element.createElement;
+        const render = clientId => mounted.render(h(wp.components.Toolbar, { label: 'Pattern shortcuts' }, h(ComponentShortcut, { clientId, isSelected: true })));
+        try {
+            render(paragraph.clientId);
+            await waitFor(() => mount.querySelector('[aria-label="Select entire pattern"]'), 'Pattern toolbar action did not mount');
+            const settings = mount.querySelector('[aria-label="Component settings"]');
+            const selectPattern = mount.querySelector('[aria-label="Select entire pattern"]');
+            assert.ok(settings.textContent.includes('Component settings'));
+            assert.equal(selectPattern.textContent.trim(), '', 'Selection action should be icon-only');
+            assert.equal(settings.parentElement, selectPattern.parentElement, 'Shortcuts are not adjacent');
+            assert.equal(selectPattern.querySelector('svg').getAttribute('aria-hidden'), 'true');
+            settings.click();
+            await waitFor(() => editor.getSelectedBlockClientId() === card.clientId, 'Component settings selected the wrong owner');
+            assert.deepEqual(sidebarCalls, [['core', 'edit-post/block']]);
+            sidebarCalls.length = 0;
+            selectPattern.focus();
+            assert.equal(w.document.activeElement, selectPattern, 'Selection action is not keyboard focusable');
+            selectPattern.click();
+            await waitFor(() => editor.getSelectedBlockClientId() === blocks[0].clientId, 'Whole pattern was not selected');
+            assert.deepEqual(sidebarCalls, [], 'Whole-pattern selection opened the sidebar');
+            assert.equal(wp.blocks.serialize(editor.getBlocks()), before, 'Selection changed saved content');
+            render(blocks[0].clientId);
+            await waitFor(() => !mount.querySelector('[aria-label="Select entire pattern"]'), 'Selection action remains on the selected pattern');
+            assert.ok(mount.querySelector('[aria-label="Component settings"]'), 'Component settings disappeared');
+        } finally { mounted.unmount(); mount.remove(); }
+    });
+
+    await check('Pattern shortcuts keep nested, locked, synced and read-only boundaries', () => {
+        const targets = (classes, modes = {}, readOnly = false) => {
+            const blocks = classes.map((entry, index) => ({ clientId: String(index), name: entry === 'synced' ? 'core/block' : 'core/group', attributes: { className: entry } }));
+            const byID = Object.fromEntries(blocks.map(block => [block.clientId, block]));
+            return plain(w.bcgovClarityEditorTools.componentTargets({
+                getSettings: () => ({ readOnly }), getBlock: id => byID[id],
+                getBlockParents: () => blocks.slice(0, -1).map(block => block.clientId),
+                getBlockEditingMode: id => modes[id] || 'default',
+                getBlocks: () => [],
+            }, blocks.at(-1).clientId));
+        };
+        const nested = ['bc-pattern', 'bc-comparison-cards', 'bc-pattern', 'bc-icon-list', ''];
+        assert.deepEqual(targets(nested), { component: '3', pattern: '2' });
+        for (const mode of ['disabled', 'contentOnly']) {
+            assert.deepEqual(targets(nested, { 3: mode }), { component: null, pattern: null });
+        }
+        assert.deepEqual(targets(['bc-pattern', 'synced', 'bc-icon-list', '']), { component: '2', pattern: null });
+        assert.deepEqual(targets(nested, {}, true), { component: null, pattern: null });
+        assert.deepEqual(targets(['ordinary-content', '']), { component: null, pattern: null });
+    });
+
     await check('Featured update insertions and previews default to an editable icon', () => {
         const type = wp.blocks.getBlockType('bcgov-clarity/featured-update');
         assert.equal(type.example.attributes.visual, 'icon');

@@ -1,6 +1,6 @@
 # Testing the theme
 
-Patch 33 adds development tooling and automated checks to the repository. The theme remains version 2.15.1. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.2. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
 
 ## Run the checks
 
@@ -50,7 +50,7 @@ A failed assertion, missing dependency/export, PHP startup error or unexpected r
 | Static | Theme JavaScript and test-module syntax, stylesheet syntax, theme/configuration JSON, workflow YAML and matrix consistency. |
 | WordPress integration | PHP syntax in the selected runtime, theme/editor registrations and dependencies, managed tables and shared-reference cycles, actual REST draft/publication and metadata saves, parent validation, sibling ordering and lock conflicts, administrator/editor/anonymous permissions, taxonomy assignments and Common patterns categories. |
 | Native editor | Every registered theme pattern parses, saves and reloads through the matching WordPress block library; all theme server blocks have editor registrations. Content conversions preserve section titles and bodies. Featured update insertions and previews retain their icon defaults and editable icon value. |
-| Editor controls | Parent and related-page eligibility, search ranking, controlled audience values, visible Selected badge and audience choices on focus, parent-path updates, starter eligibility, item-control eligibility and movement, icon search, previews and sidebar observer behaviour. |
+| Editor controls | Native component and whole-pattern toolbar selection, preserved content and nesting/lock/reference boundaries, parent and related-page eligibility, search ranking, controlled audience values, visible Selected badge and audience choices on focus, parent-path updates, starter eligibility, item-control eligibility and movement, icon search, previews and sidebar observer behaviour. |
 | Performance | Parser-call budgets for nested and shared content, one title parse per catalogue entry, stable derived metadata and avoided full-tree reads, preview-only child subscriptions and filtered/batched sidebar scans. |
 
 Performance checks enforce repeatable work budgets. Millisecond measurements are saved as informational data and do not decide whether CI passes.

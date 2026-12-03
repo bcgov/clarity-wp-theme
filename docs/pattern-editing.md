@@ -76,7 +76,9 @@ Comparison groups may use a wider Topic layout where there is sufficient space. 
 
 Select text or an image inside a theme component, then choose **Component settings** in the block toolbar. This selects the nearest component that owns the layout controls and opens the Block sidebar. For example, text inside a Step selects Steps; text inside Content sections selects the shared accordion, tabs and icon-summary controls. Incidental Groups around paragraphs are skipped. A pattern heading can resolve its single component too.
 
-Choose **Select entire pattern** after the content/layout controls in the sidebar to select the enclosing pattern with its section heading, for moving or duplicating the whole pattern. Nested components select their own nearest controls. Selection changes no content or saved attributes. Disabled, content-only and synced-reference boundaries are respected; ordinary content outside recognized components keeps its normal toolbar.
+Choose the **Select entire pattern** object-group icon beside **Component settings** in the toolbar to select the enclosing pattern with its section heading, for moving, copying or duplicating the whole pattern. Hover over or focus the icon to see its label. The action disappears once the whole pattern is selected. The former Pattern sidebar panel is removed.
+
+**Component settings** uses a sliders icon and opens the Block sidebar. At viewport widths of 960px or less, its visible text is hidden to keep both actions compact; both retain their tooltips and accessible names. **Select entire pattern** changes selection without opening the sidebar. Nested components select their own nearest controls. Selection changes no content or saved attributes. Disabled, content-only and synced-reference boundaries are respected; ordinary content outside recognized components keeps its normal toolbar. The two icons are inline SVGs from Font Awesome Free; no font or external request is added.
 
 ## Common patterns
 
