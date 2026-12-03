@@ -73,6 +73,41 @@ test('Numbered step markers stay hidden under every layout rule, including conta
     } finally { dom.window.close(); }
 });
 
+test('Plain text and Heading and paragraph share heading spacing and inherit paragraph flow', () => {
+    const rules = [];
+    postcss.parse(fs.readFileSync(path.join(root, 'assets/css/page-framework.css'), 'utf8')).walkRules(rule => {
+        for (const declaration of rule.nodes) {
+            if (declaration.prop === 'margin-block-start') rules.push({ selector: rule.selector, value: declaration.value });
+        }
+    });
+    const dom = new JSDOM('');
+    try {
+        const document = dom.window.document;
+        const contexts = [
+            ['wp-block-post-content is-layout-flow', false],
+            ['bc-detail-body is-layout-flow', false],
+            ['is-root-container', false],
+            ['wp-block-group is-layout-flow', false],
+            ['wp-block-group is-layout-constrained', false],
+            ['wp-block-group bc-heading-paragraph is-layout-flow', true],
+        ];
+        for (const level of [2, 3, 4, 5, 6]) {
+            for (const [classes, pattern] of contexts) {
+                const content = `<div class="${classes}"><h${level}>Heading</h${level}><p>First paragraph</p><p>Second paragraph</p></div>`;
+                document.body.innerHTML = pattern ? '<div class="bc-pattern">' + content + '</div>' : content;
+                const [first, second] = document.querySelectorAll('p');
+                assert.ok(rules.some(rule => rule.value === '.75rem' && first.matches(rule.selector)), classes + '/h' + level + ' lacks the shared heading gap');
+                assert.deepEqual(rules.filter(rule => second.matches(rule.selector)), [], classes + '/h' + level + ' overrides ordinary paragraph flow');
+            }
+        }
+        for (const classes of ['wp-block-group is-layout-flex', 'wp-block-group is-layout-grid', 'wp-block-group bc-notice is-layout-flow', 'wp-block-group bc-component-card is-layout-flow']) {
+            document.body.innerHTML = `<div class="${classes}"><h2>Heading</h2><p>Text</p></div>`;
+            const paragraph = document.querySelector('p');
+            assert.deepEqual(rules.filter(rule => paragraph.matches(rule.selector)), [], classes + ' receives article text spacing');
+        }
+    } finally { dom.window.close(); }
+});
+
 test('Theme JSON, test profiles and dependency lock parse', () => {
     for (const name of ['theme.json', 'theme-sources.json', 'package.json', 'package-lock.json', 'tests/profiles.json']) {
         JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));

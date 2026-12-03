@@ -14,6 +14,10 @@ Pattern layout uses Columns for text columns, link columns and manual navigation
 
 Horizontal steps retains its existing responsive layout: six or more steps stack vertically. Its Layout setting describes this behaviour.
 
+## Ordinary text spacing
+
+Standalone headings and paragraphs and Heading and paragraph use the same spacing: 0.75rem immediately below a heading, followed by the normal WordPress block-flow gap between paragraphs (1.5rem by default). The text uses the same inherited typography. This applies to existing content as well as new insertions; an author's explicit block margins still take precedence.
+
 ## Heading levels
 
 Use the Heading level setting for these component titles:

@@ -8,7 +8,21 @@
 :is(.wp-block-post-content, .bc-page-starter, .bc-pattern-flow) > .bc-pattern { margin-block: var(--bc-pattern-gap) 0; }
 :is(.wp-block-post-content, .bc-page-starter, .bc-pattern-flow) > .bc-pattern:first-child { margin-block-start: 0; }
 :is(.wp-block-post-content, .bc-page-starter, .bc-pattern-flow) > .bc-pattern + * { margin-block-start: var(--bc-pattern-gap); }
-.bc-pattern h2 + p, .bc-pattern h3 + p, .bc-heading-paragraph > p { margin-block-start: .75rem; }
+/* Headings sit close to their first paragraph in either authoring route.
+   Later paragraphs inherit the normal WordPress flow gap. */
+.bc-pattern h2 + p, .bc-pattern h3 + p,
+:is(
+    .wp-block-post-content,
+    .bc-detail-body,
+    .bc-page-starter,
+    .bc-pattern-flow,
+    .bc-home-content,
+    .is-root-container,
+    .bc-pattern-section,
+    .bc-content-section,
+    .bc-heading-paragraph,
+    .wp-block-group:where(.is-layout-flow, .is-layout-constrained):not([class*="bc-"])
+) > :is(h2, h3, h4, h5, h6) + p { margin-block-start: .75rem; }
 /* Old, already-inserted components also receive the same outer rhythm. */
 .bc-pattern-section, .bc-topic-banner, .bc-task-panel, .bc-split-introduction { margin-block: 0; }
 .wp-block-post-content > :is(.bc-pattern-section, .bc-topic-banner, .bc-task-panel, .bc-split-introduction, .bc-component-callout, .bc-accordion-group, .bc-accordion-item, .bc-component-related, .bc-component-card, .bc-icon-text, .bc-icon-list, .bc-steps, .bc-quick-actions, .bc-quick-links-panel, .bc-banner-frame, .bc-reference-table):not(:first-child) { margin-block: var(--bc-pattern-gap) 0; }

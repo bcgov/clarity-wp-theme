@@ -1,3 +1,12 @@
+# Clarity 2.15.4 release notes (patch 36)
+
+## Consistent ordinary text spacing
+
+- Share the 0.75rem heading-to-paragraph gap between ordinary page/editor text flows and Heading and paragraph, across H2–H6.
+- Replace the pattern's blanket paragraph override with the shared heading rule. Later paragraphs inherit the normal WordPress flow gap (1.5rem by default) in both authoring routes.
+- Apply the stylesheet correction to existing blocks and patterns without rebuilding content. Keep flex/grid Groups and component containers out of the new ordinary-flow selector.
+- Restore the original Bottleneck dependency ranges after they were inadvertently included in the preceding version-number replacement. Resolved dependency versions are unchanged.
+
 # Clarity 2.15.3 release notes (patch 35)
 
 ## Step markers after switching layouts

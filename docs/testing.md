@@ -1,6 +1,6 @@
 # Testing the theme
 
-Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.3. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.4. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
 
 ## Run the checks
 
@@ -96,6 +96,8 @@ Patch 33 initially passed all four static checks and 134 named checks per WordPr
 Patch 35 passed six static checks and 137 named checks per profile (32 PHP and 105 editor checks), including native step layout/marker save-and-reload checks. The final development-profile boot used the pinned WordPress 7.1.3 release ZIP directly after the release metadata API became unavailable; the exported runtime was verified as WordPress 7.1.3/PHP 8.3 before running the editor suite.
 
 Separate Chromium 131 fixtures reproduced the original double-marker problem before the CSS change, then passed 216 combinations of step layout, marker mode (including an omitted/default value), item count, editor/published markup and viewport width. They also checked that icons inside step content remain visible. Native toolbar markup was checked at 375, 782, 960, 961 and 1440px: the Component settings label fits on wider screens and both shortcuts remain compact at narrow widths. These fixtures use the theme styles and representative markup, not a complete installed-site editor session.
+
+Patch 36 passed seven static checks and 137 named checks per WordPress profile (281 total), using the configured, verified releases via their pinned ZIP URLs. A separate Chromium 131 fixture reproduced the original 12px/24px spacing mismatch, then passed 60 combinations of heading level (H2–H6), viewport width, published/native-editor markup and authored spacing overrides. The editor fixture used the native BlockList markup and WordPress-generated root layout styles. Both authoring routes produced 12px immediately below headings, the normal 24px paragraph gap and identical inherited text line heights at the default root size.
 
 ## Separate checks
 
