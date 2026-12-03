@@ -315,6 +315,65 @@ try {
         assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
     });
 
+    await check('Navigation cards move, retain removal protection after saving and respect inherited movement locks', () => {
+        const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
+        actions.updateSettings({ allowedBlockTypes: true, templateLock: false });
+        const card = wp.blocks.createBlock('bcgov-clarity/child-page-cards');
+        const opening = wp.blocks.createBlock('core/paragraph', { content: 'Opening' });
+        const closing = wp.blocks.createBlock('core/paragraph', { content: 'Closing' });
+        actions.resetBlocks([opening, card, closing]);
+        assert.equal(editor.canRemoveBlock(card.clientId), false);
+        assert.equal(editor.canMoveBlocks([card.clientId]), true);
+        actions.moveBlocksUp([card.clientId]);
+        assert.equal(editor.getBlockOrder()[0], card.clientId);
+        const reloaded = wp.blocks.parse(wp.blocks.serialize(editor.getBlocks()));
+        assert.equal(reloaded[0].attributes.lock.remove, true);
+        assert.notEqual(reloaded[0].attributes.lock.move, true);
+        actions.updateSettings({ templateLock: 'all' });
+        assert.equal(editor.canMoveBlocks([card.clientId]), false, 'The block overrides the template movement lock');
+        actions.updateSettings({ templateLock: false });
+        const group = wp.blocks.createBlock('core/group', {}, [reloaded[0]]);
+        actions.resetBlocks([group]);
+        // Native locks do not propagate to containers. The published fallback and
+        // recovery action cover deletion of an enclosing group.
+        assert.equal(editor.canRemoveBlock(group.clientId), true);
+        assert.equal(wp.blocks.getBlockType('bcgov-clarity/child-page-cards').supports.multiple, false);
+        actions.resetBlocks([]);
+        assert.equal(editor.canInsertBlockType('bcgov-clarity/child-page-cards'), true, 'Hidden inserter support prevents restoration');
+    });
+    await check('Navigation starter keeps one protected cards block and recovery preserves existing content', async () => {
+        const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
+        const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} },
+            element: { ...wp.element, createElement: element, useState: value => [value, () => {}] },
+            data: { ...wp.data, useSelect: fn => fn(wp.data.select) } } };
+        const { navigationStarterBlocks, NavigationCardsSetup } = evaluate('page-settings', mock, ['navigationStarterBlocks', 'NavigationCardsSetup']);
+        const starter = navigationStarterBlocks(wp.blocks.parse(patterns.find(item => item.name === 'bcgov-clarity/page-topic').content));
+        const cards = descendants(starter).filter(block => block.name === 'bcgov-clarity/child-page-cards');
+        assert.equal(cards.length, 1);
+        assert.equal(cards[0].attributes.lock.remove, true);
+        const paragraph = wp.blocks.createBlock('core/paragraph', { content: 'Keep this introduction' });
+        actions.resetBlocks([paragraph]);
+        actions.updateSettings({ allowedBlockTypes: false });
+        const blocked = walk(NavigationCardsSetup()).find(node => node.children?.includes('Restore navigation cards'));
+        assert.equal(blocked.props.disabled, true);
+        await blocked.props.onClick();
+        assert.equal(editor.getBlocks().length, 1);
+        actions.updateSettings({ allowedBlockTypes: true });
+        const tree = NavigationCardsSetup();
+        const restore = walk(tree).find(node => node.children?.includes('Restore navigation cards'));
+        assert.ok(restore && !restore.props.disabled);
+        await restore.props.onClick();
+        await restore.props.onClick(); // Stale clicks must not duplicate the block.
+        assert.equal(editor.getBlocks().length, 2);
+        assert.equal(editor.getBlocks()[0].clientId, paragraph.clientId);
+        assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
+        assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
+        const selected = walk(NavigationCardsSetup()).find(node => node.children?.includes('Select navigation cards'));
+        assert.ok(selected);
+        selected.props.onClick();
+        assert.equal(editor.getSelectedBlockClientId(), editor.getBlocks()[1].clientId);
+    });
+
     await check('Starter eligibility protects existing text, attributes and nested content', () => {
         const stub = { wp: { element: { createElement: element }, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} } } };
         const { editorIsEmpty } = evaluate('page-settings', stub, ['editorIsEmpty']);

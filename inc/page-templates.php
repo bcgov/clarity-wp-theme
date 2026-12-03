@@ -12,7 +12,7 @@ function bcgov_clarity_template_blocks() {
         'page-introduction' => array( 'title' => 'Page introduction', 'icon' => 'editor-paragraph', 'description' => 'Shows the introduction entered in the page Excerpt field.' ),
         'topic-navigation' => array( 'title' => 'Topic navigation', 'icon' => 'menu', 'description' => 'Shows the page hierarchy for this topic.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'sidebar', 'disclosure' ), 'default' => 'sidebar' ) ) ),
         'page-contents' => array( 'title' => 'On this page', 'icon' => 'editor-ul', 'description' => 'Links to the level-two headings in this page.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'inline', 'sticky' ), 'default' => 'inline' ) ) ),
-        'child-page-cards' => array( 'title' => 'Child page cards', 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ) ) ),
+        'child-page-cards' => array( 'title' => 'Navigation cards', 'supports' => array( 'html' => false, 'multiple' => false, 'lock' => current_user_can( 'edit_theme_options' ) ), 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ), 'lock' => array( 'type' => 'object', 'default' => array( 'remove' => true ) ) ) ),
     ), bcgov_clarity_component_blocks(), bcgov_clarity_framework_blocks() );
     foreach ( $blocks as &$settings ) {
         $settings['description'] = trim( ( $settings['description'] ?? '' ) . ' ' . __( "Included with this site's theme.", 'bcgov-clarity' ) );
@@ -37,7 +37,7 @@ add_action( 'init', function () {
             'icon' => $settings['icon'],
             'uses_context' => array( 'postId', 'postType' ),
             'attributes' => $settings['attributes'] ?? array(),
-            'supports' => array( 'html' => false ),
+            'supports' => $settings['supports'] ?? array( 'html' => false ),
             'editor_script' => 'bcgov-clarity-template-blocks',
             'render_callback' => 'bcgov_clarity_render_' . str_replace( '-', '_', $slug ),
         ) );
@@ -157,6 +157,19 @@ function bcgov_clarity_card_title( $page ) {
     return '' !== $title ? $title : __( 'Untitled page', 'bcgov-clarity' );
 }
 
+/** Detect an explicit placement, including nested and synced content. */
+function bcgov_clarity_content_has_navigation_cards( $blocks, $layout ) {
+    foreach ( $blocks as $item ) {
+        if ( 'bcgov-clarity/child-page-cards' === $item['blockName'] && empty( $item['attrs']['automatic'] ) && ( empty( $item['attrs']['guideOnly'] ) || 'guide' === $layout ) ) {
+            return true;
+        }
+        if ( bcgov_clarity_content_has_navigation_cards( $item['innerBlocks'] ?? array(), $layout ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** Render exactly two levels below the current page, using published pages. */
 function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) {
     $page = bcgov_clarity_context_page( $block );
@@ -168,6 +181,11 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
         return '';
     }
     $editor = defined( 'REST_REQUEST' ) && REST_REQUEST;
+    // An explicit page-content block owns placement. Keep the template block as a
+    // fallback for older pages and accidental removal, including saved templates.
+    if ( ! $editor && in_array( $layout, array( 'navigation', 'guide' ), true ) && ! empty( $attributes['automatic'] ) && bcgov_clarity_content_has_navigation_cards( bcgov_clarity_expand_content_blocks( parse_blocks( $page->post_content ), array(), 0, true ), $layout ) ) {
+        return '';
+    }
     if ( ! $editor ) {
         if ( empty( $attributes['automatic'] ) && ! empty( $GLOBALS['bcgov_clarity_automatic_cards'][ $page->ID ] ) ) {
             return '';
@@ -230,7 +248,7 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
 }
 
 /** Resolve registered patterns and published synced blocks with cycle guards. */
-function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth = 0 ) {
+function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth = 0, $expand_overrides = false ) {
     if ( $depth > 20 ) {
         return array();
     }
@@ -246,13 +264,13 @@ function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth =
             $pattern = $registry->get_registered( $slug );
             $next_seen = $seen;
             $next_seen[ $key ] = true;
-            $expanded = array_merge( $expanded, bcgov_clarity_expand_content_blocks( parse_blocks( $pattern['content'] ), $next_seen, $depth + 1 ) );
+            $expanded = array_merge( $expanded, bcgov_clarity_expand_content_blocks( parse_blocks( $pattern['content'] ), $next_seen, $depth + 1, $expand_overrides ) );
             continue;
         }
         if ( 'core/block' === $item['blockName'] && ! empty( $item['attrs']['ref'] ) ) {
-            // Preserve WordPress's per-instance overrides and their binding context.
-            // These references render natively and are omitted from the heading map.
-            if ( isset( $item['attrs']['content'] ) || isset( $item['attrs']['overrides'] ) ) {
+            // Preserve native overrides for rendering and heading maps. Only block
+            // presence checks opt into expansion; they never render this copy.
+            if ( ! $expand_overrides && ( isset( $item['attrs']['content'] ) || isset( $item['attrs']['overrides'] ) ) ) {
                 $expanded[] = $item;
                 continue;
             }
@@ -263,7 +281,7 @@ function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth =
             }
             $next_seen = $seen;
             $next_seen[ $ref ] = true;
-            $expanded = array_merge( $expanded, bcgov_clarity_expand_content_blocks( parse_blocks( $pattern->post_content ), $next_seen, $depth + 1 ) );
+            $expanded = array_merge( $expanded, bcgov_clarity_expand_content_blocks( parse_blocks( $pattern->post_content ), $next_seen, $depth + 1, $expand_overrides ) );
             continue;
         }
         if ( ! empty( $item['innerBlocks'] ) ) {
@@ -275,7 +293,7 @@ function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth =
                     $slots[] = $slot;
                     continue;
                 }
-                $replacement = bcgov_clarity_expand_content_blocks( array( $item['innerBlocks'][ $index++ ] ), $seen, $depth + 1 );
+                $replacement = bcgov_clarity_expand_content_blocks( array( $item['innerBlocks'][ $index++ ] ), $seen, $depth + 1, $expand_overrides );
                 foreach ( $replacement as $child ) {
                     $nested[] = $child;
                     $slots[] = null;

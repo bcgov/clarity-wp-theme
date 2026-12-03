@@ -2,6 +2,7 @@
     'use strict';
     var config = window.bcgovClarityBlockAccess || {};
     wp.hooks.addFilter('blocks.registerBlockType', 'bcgov-clarity/contextual-components', function (settings, name) {
+        if (name === 'bcgov-clarity/child-page-cards') return Object.assign({}, settings, { supports: Object.assign({}, settings.supports, { inserter: false }) });
         if (name === 'bcgov-clarity/icon') {
             return Object.assign({}, settings, { parent: ['core/group', 'bcgov-clarity/step', 'bcgov-clarity/resource-panel', 'bcgov-clarity/audience-panel', 'bcgov-clarity/content-section'] });
         }

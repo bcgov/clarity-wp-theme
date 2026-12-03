@@ -45,7 +45,7 @@
             category: settings.category || 'theme',
             usesContext: ['postId', 'postType'],
             attributes: settings.attributes || {},
-            supports: { html: false },
+            supports: settings.supports || { html: false },
             edit: function (props) {
                 if (slug === 'page-title') { return el(TitleBlock, props); }
                 var postId = props.context && props.context.postId;
@@ -107,7 +107,7 @@
                     );
                 }
                 var sources = {
-                    'child-page-cards': 'Generated from published child pages. Edit each child page’s title and Page introduction (excerpt); use Parent and Order to change the cards. Grandchild links come from those pages’ children.',
+                    'child-page-cards': 'Move this block to place content above or below the navigation. Removal is locked by default to prevent accidental deletion. Generated from published child pages. Edit each child page’s title and Page introduction (excerpt); use Parent and Order to change the cards. Grandchild links come from those pages’ children.',
                     'page-title': props.attributes.layout ? 'The template supplies a consistent title treatment. Edit the page title, introduction and optional guide image on the page itself.' : 'Generated from the page title, Page introduction (excerpt), Featured image and Page presentation and navigation settings. Edit these on the page itself.',
                     'page-introduction': 'Edit Page introduction (excerpt) in the page’s Page presentation and navigation settings.',
                     'last-updated': 'Uses the page’s last saved modification date. Saving the page updates this field automatically.',

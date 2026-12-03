@@ -104,3 +104,5 @@ Patch 36 passed seven static checks and 137 named checks per WordPress profile (
 This is an initial regression suite, not complete test coverage. JSDOM does not establish rendered geometry, responsive layout, screen-reader behaviour, colour contrast or full keyboard accessibility. The suite does not profile the production host, MySQL/MariaDB, caching or installed companion-plugin implementations. Keep browser/device and installed-workflow acceptance checks alongside these automated checks. Future browser automation can be added as a separate layer.
 
 References: [WordPress Playground CLI](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/playground/cli) and [GitHub Actions for Node.js](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs).
+
+Navigation-card regressions cover native removal and movement locks, inherited template movement locks, one-block restoration without content replacement, role-specific unlocking, nested/synced placement and template fallback in both old and new rendering orders. Native locks do not protect an enclosing Group from deletion; recovery and published fallback cover that case.
