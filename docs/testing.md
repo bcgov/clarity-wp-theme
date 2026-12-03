@@ -1,6 +1,6 @@
 # Testing the theme
 
-Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.2. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.3. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
 
 ## Run the checks
 
@@ -92,6 +92,10 @@ After the workflow has run on GitHub, a repository administrator can make both p
 ## Patch verification
 
 Patch 33 initially passed all four static checks and 134 named checks per WordPress profile (32 PHP and 102 editor checks), including all 67 theme patterns. It was run after a clean `npm ci` install. Disposable copies with a deliberate JavaScript syntax error, doubled page-title parsing and disabled table validation each failed as expected. Restoring the editor fault returned that suite to a passing state. The dependency audit reported zero known vulnerabilities for the prepared lockfile.
+
+Patch 35 passed six static checks and 137 named checks per profile (32 PHP and 105 editor checks), including native step layout/marker save-and-reload checks. The final development-profile boot used the pinned WordPress 7.1.3 release ZIP directly after the release metadata API became unavailable; the exported runtime was verified as WordPress 7.1.3/PHP 8.3 before running the editor suite.
+
+Separate Chromium 131 fixtures reproduced the original double-marker problem before the CSS change, then passed 216 combinations of step layout, marker mode (including an omitted/default value), item count, editor/published markup and viewport width. They also checked that icons inside step content remain visible. Native toolbar markup was checked at 375, 782, 960, 961 and 1440px: the Component settings label fits on wider screens and both shortcuts remain compact at narrow widths. These fixtures use the theme styles and representative markup, not a complete installed-site editor session.
 
 ## Separate checks
 

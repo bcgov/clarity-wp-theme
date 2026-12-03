@@ -363,7 +363,7 @@
         return el(wp.blockEditor.BlockControls, { group: 'other' },
             el(wp.components.ToolbarGroup, { className: 'bc-editor-component-shortcuts' },
                 el(wp.components.ToolbarButton, { className: 'bc-editor-component-settings', icon: componentSettingsIcon, iconSize: 20, label: __('Component settings', 'bcgov-clarity'), 'aria-label': __('Component settings', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.component); } },
-                    el('span', { className: 'bc-editor-component-settings-label' }, __('Component settings', 'bcgov-clarity'))
+                    [el('span', { key: 'label', className: 'bc-editor-component-settings-label' }, __('Component settings', 'bcgov-clarity'))]
                 ),
                 targets.pattern && targets.pattern !== props.clientId && el(wp.components.ToolbarButton, { icon: selectPatternIcon, iconSize: 20, label: __('Select entire pattern', 'bcgov-clarity'), 'aria-label': __('Select entire pattern', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.pattern, false); } })
             )

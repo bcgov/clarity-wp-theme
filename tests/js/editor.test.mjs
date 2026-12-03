@@ -94,6 +94,7 @@ try {
             const settings = mount.querySelector('[aria-label="Component settings"]');
             const selectPattern = mount.querySelector('[aria-label="Select entire pattern"]');
             assert.ok(settings.textContent.includes('Component settings'));
+            assert.ok(settings.classList.contains('has-text'), 'Settings label does not reserve space beside its icon');
             assert.equal(selectPattern.textContent.trim(), '', 'Selection action should be icon-only');
             assert.equal(settings.parentElement, selectPattern.parentElement, 'Shortcuts are not adjacent');
             assert.equal(selectPattern.querySelector('svg').getAttribute('aria-hidden'), 'true');
@@ -132,6 +133,26 @@ try {
         assert.deepEqual(targets(['bc-pattern', 'synced', 'bc-icon-list', '']), { component: '2', pattern: null });
         assert.deepEqual(targets(nested, {}, true), { component: null, pattern: null });
         assert.deepEqual(targets(['ordinary-content', '']), { component: null, pattern: null });
+    });
+
+    await check('Step layout and marker switches preserve saved bodies, links and chosen icons', () => {
+        const blocks = wp.blocks.parse(patterns.find(item => item.name === 'bcgov-clarity/icon-roadmap').content);
+        const steps = descendants(blocks).find(block => block.name === 'bcgov-clarity/steps');
+        const heading = descendants(steps.innerBlocks).find(block => block.name === 'core/heading');
+        heading.attributes.content = '<a href="/leave/#requirements">Check the requirements</a>';
+        const icons = descendants(steps.innerBlocks).filter(block => block.name === 'bcgov-clarity/icon').map(block => block.attributes.icon);
+        assert.ok(icons.length > 0, 'Fixture has no stored step icons');
+        const before = wp.blocks.serialize(steps.innerBlocks);
+        for (const presentation of ['cards', 'roadmap', 'connected', 'simple']) {
+            for (const markers of ['numbers', 'icons', '']) {
+                const changed = wp.blocks.cloneBlock(steps, { presentation, markers });
+                const saved = wp.blocks.serialize([changed]);
+                const [reloaded] = wp.blocks.parse(saved);
+                assert.ok(valid([reloaded]), presentation + '/' + markers + ' failed native validation');
+                assert.equal(wp.blocks.serialize(reloaded.innerBlocks), before, presentation + '/' + markers + ' changed step content');
+                assert.deepEqual(plain(descendants(reloaded.innerBlocks).filter(block => block.name === 'bcgov-clarity/icon').map(block => block.attributes.icon)), plain(icons));
+            }
+        }
     });
 
     await check('Featured update insertions and previews default to an editable icon', () => {

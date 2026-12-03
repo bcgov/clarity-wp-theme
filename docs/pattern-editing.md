@@ -55,7 +55,7 @@ Exactly two Cards: image links use a shallower 21:9 crop when their grid is at l
 
 Cards: icons and sublinks stretch to equal heights within each row. Browsers with subgrid align the heading, introduction and link groups for the standard three-part body. Additional body blocks retain a natural layout, with equal outer card heights. No content is hidden to achieve alignment.
 
-Step icons use light artwork on dark blue markers. Connected and horizontal layouts retain circular markers; boxed steps retain square corner markers. The chosen icons and numbered alternatives remain stored.
+Step icons use light artwork on dark blue markers. Connected and horizontal layouts retain circular markers; boxed steps retain square corner markers. The chosen icons and numbered alternatives remain stored. Numbers hides those stored marker icons in every layout, including Horizontal steps; selecting Icons shows them again. Steps without an explicit marker setting use numbers. Icons nested within step content remain visible.
 
 ## Link guidance
 

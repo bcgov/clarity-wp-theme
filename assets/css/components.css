@@ -172,7 +172,7 @@ ol.bc-steps-roadmap { display: grid; grid-template-columns: repeat(auto-fit, min
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step { grid-column: auto; text-align: center; padding: 3.25rem 0 0; }
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step::before { inset-inline-start: calc(50% - 1.125rem); z-index: 1; }
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step:not(:last-child)::after { inset-inline-start: calc(50% + 1.125rem); top: 1.125rem; bottom: auto; width: calc(100% + 1.5rem - 2.25rem); border-inline-start: 0; border-top: 2px solid var(--bcds-surface-color-border-default); }
-    .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step > .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto 1rem; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; }
+    .bc-steps-roadmap.bc-steps-icons:not(:has(> .bc-step:nth-child(6))) > .bc-step > .bc-component-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto 1rem; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; }
     .bc-steps-roadmap:not(:has(> .bc-step:nth-child(6))) > .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.125rem; }
 }
 

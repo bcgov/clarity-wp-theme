@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import postcss from 'postcss';
+import { JSDOM } from 'jsdom';
 import { parseDocument } from 'yaml';
 import { root } from './paths.mjs';
 import { toolchainError } from './toolchain.mjs';
@@ -31,6 +32,45 @@ test('Every theme stylesheet parses', () => {
     for (const file of [path.join(root, 'style.css'), ...files('assets/css', '.css')]) {
         postcss.parse(fs.readFileSync(file, 'utf8'), { from: file });
     }
+});
+
+test('Numbered step markers stay hidden under every layout rule, including container queries', () => {
+    const rules = [];
+    for (const name of ['components', 'pattern-components', 'editor']) {
+        postcss.parse(fs.readFileSync(path.join(root, 'assets/css', name + '.css'), 'utf8')).walkRules(rule => {
+            if (!rule.selector.includes('.bc-steps') || rule.selector.includes('::')) return;
+            for (const declaration of rule.nodes) {
+                if (declaration.prop === 'display') rules.push({ selector: rule.selector, display: declaration.value });
+            }
+        });
+    }
+    const dom = new JSDOM('');
+    try {
+        const document = dom.window.document;
+        for (const layout of ['simple', 'connected', 'cards', 'roadmap']) {
+            for (const marker of ['', 'numbers', 'icons']) {
+                for (const editor of [false, true]) {
+                    document.body.className = editor ? 'editor-styles-wrapper' : '';
+                    const icon = '<div class="bc-component-icon"></div>';
+                    const markerBlock = editor ? '<div class="wp-block-bcgov-clarity-icon" data-marker>' + icon + '</div>' : '<div class="bc-component-icon" data-marker></div>';
+                    document.body.innerHTML = '<ol class="bc-steps bc-steps-' + layout + (marker ? ' bc-steps-' + marker : '') + '"><li class="bc-step">' + markerBlock + '<div class="step-content"><div class="bc-component-icon" data-content-icon></div></div></li></ol>';
+                    const target = document.querySelector('[data-marker]');
+                    // Check every conditional rule too: no wide-screen override may
+                    // force stored markers visible when the selected mode is Numbers.
+                    const matching = rules.filter(rule => target.matches(rule.selector));
+                    const description = `${layout}/${marker || 'default numbers'}/${editor ? 'editor' : 'published'}`;
+                    if (marker === 'icons') {
+                        assert.ok(!matching.some(rule => rule.display === 'none'), description + ' hides icon markers');
+                    } else {
+                        assert.ok(matching.some(rule => rule.display === 'none'), description + ' does not hide stored markers');
+                        assert.deepEqual(matching.filter(rule => rule.display !== 'none'), [], description + ' forces markers visible');
+                    }
+                    const contentIcon = document.querySelector('[data-content-icon]');
+                    assert.ok(!rules.some(rule => rule.display === 'none' && contentIcon.matches(rule.selector)), description + ' hides an icon inside content');
+                }
+            }
+        }
+    } finally { dom.window.close(); }
 });
 
 test('Theme JSON, test profiles and dependency lock parse', () => {

@@ -1,3 +1,12 @@
+# Clarity 2.15.3 release notes (patch 35)
+
+## Step markers after switching layouts
+
+- Restrict the horizontal step icon surface to Icons mode. Its container-query rule no longer overrides Numbers mode on the published page.
+- Hide stored marker icons in numbered steps, including older blocks whose marker attribute is omitted, in both the editor and published output. Keep nested content icons visible.
+- Preserve saved step bodies, links, order and icon choices when switching layouts or markers. Existing pages receive the stylesheet fix without reinserting their patterns.
+- Give the Component settings label the native text-button sizing treatment so it fits beside its sliders icon on wider screens; retain the compact icon-only presentation on narrow screens.
+
 # Clarity 2.15.2 release notes (patch 34)
 
 ## Pattern toolbar shortcuts

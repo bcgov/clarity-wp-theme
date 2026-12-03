@@ -1,6 +1,6 @@
 {
   "name": "clarity-wp-theme-tests",
-  "version": "2.15.2",
+  "version": "2.15.3",
   "private": true,
   "description": "Development checks for the Clarity WordPress theme",
   "engines": {
