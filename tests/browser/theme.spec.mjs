@@ -35,7 +35,7 @@ async function editor(page) {
     await login(page);
     await page.addLocatorHandler(page.getByRole('dialog', { name: /Welcome/ }), async dialog => {
         await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-    });
+    }, { noWaitAfter: true });
     await page.goto(`/wp-admin/post.php?post=${fixtures.editor}&action=edit`);
     await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
 }
@@ -239,4 +239,45 @@ test('Logged-in navigation clears the admin bar and supports enlarged text and p
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.emulateMedia({ media: 'print' });
     expect(await page.locator('.bc-returning-header').evaluate(node => getComputedStyle(node).position)).toBe('static');
+});
+
+test('Optional content review handles unsaved component content, stale results and saving', async ({ page }) => {
+    await editor(page);
+    let requests = 0;
+    page.on('request', request => { if (request.url().includes('/content-review')) requests++; });
+    await page.evaluate(() => {
+        const blocks = [
+            wp.blocks.createBlock('core/heading', { level: 4, content: 'Skipped section level' }),
+            wp.blocks.createBlock('core/paragraph', { content: '[Add service detail] <a href="#">Choose a service</a>' }),
+            wp.blocks.createBlock('bcgov-clarity/content-sections', { presentation: 'tabs' }, [
+                wp.blocks.createBlock('bcgov-clarity/content-section', { headingLevel: 6, title: 'Component section' }, [wp.blocks.createBlock('core/paragraph', { content: 'Actual component body.' })]),
+            ]),
+        ];
+        wp.data.dispatch('core/block-editor').resetBlocks(blocks);
+    });
+    await page.getByRole('tab', { name: 'Page', exact: true }).click();
+    await page.getByRole('button', { name: 'Review content', exact: true }).click();
+    const panel = page.locator('.bc-content-review-panel');
+    await expect(panel).toBeVisible(); expect(requests).toBe(0);
+    await panel.getByRole('button', { name: 'Run review', exact: true }).click();
+    await expect(panel).toContainText('Heading 4 follows Heading 1.');
+    await expect(panel).toContainText('Heading 6 follows Heading 4.');
+    await expect(panel).toContainText('Check this link: its destination is #.');
+    await expect(panel).toContainText('Check for unfinished sample text.');
+    expect(requests).toBe(1);
+    await expect(panel).not.toContainText('Content has changed. Run the review again.');
+    await page.evaluate(() => {
+        const editor = wp.data.select('core/block-editor');
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(editor.getBlockOrder()[0], { content: 'Changed after review' });
+    });
+    await expect(panel).toContainText('Content has changed. Run the review again.');
+    expect(requests).toBe(1);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    expect(await page.evaluate(() => wp.data.select('core/editor').didPostSaveRequestSucceed())).toBe(true);
+    await assertAxe(page, 'content-review-panel', '.bc-content-review-panel');
+    const inertRequests = [];
+    page.on('request', request => { if (request.url().includes('inert-review.invalid')) inertRequests.push(request.url()); });
+    await page.evaluate(() => window.bcgovClarityContentReview.analyze('<img src="https://inert-review.invalid/image.png"><script>window.reviewExecuted=true</script>', { title: 'Example' }));
+    expect(inertRequests).toEqual([]);
+    expect(await page.evaluate(() => window.reviewExecuted)).toBeUndefined();
 });

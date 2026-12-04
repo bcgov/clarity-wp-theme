@@ -164,3 +164,8 @@ The package file allowlist excludes tests, npm dependencies, CI and generated ou
 CI runs regression, dependency audit, package and browser checks for both profiles with read-only pull-request permissions. Package checks require the checkout's full Git history. Development dependencies are excluded from the installation ZIP; they do not add processing to the production theme.
 
 An exploratory scan of the broader development-profile editing canvas flagged WordPress RichText markup with `role="document"` and `aria-multiline`/`aria-readonly` attributes (`aria-allowed-attr`). The committed editor scan targets the theme-owned item-action controls and leaves axe rules enabled. That broader admin finding remains a follow-up; the scoped passing result does not establish accessibility of the full block editor.
+
+
+## Optional content review checks
+
+PHP regressions cover page-specific capabilities, unsaved rendering without storage changes, context restoration after failure, dynamic title semantics, repeated published sources, generated anchors, native synced overrides, omitted technical blocks, malformed/cyclic references, request/output limits and publication with advisory findings. JavaScript checks cover heading order, exact example hosts, local anchors, inline sample markers, inert markup, result limits and a UI that requests review only on demand. Browser coverage exercises the actual page panel, unsaved component content, stale results, saving and a scoped axe scan of the new controls.

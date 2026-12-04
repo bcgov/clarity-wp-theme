@@ -4,6 +4,7 @@ namespace ClarityThemeTests;
 
 require '/wordpress/wp-load.php';
 require __DIR__ . '/support.php';
+require __DIR__ . '/content-review.php';
 
 function run() {
     wp_set_current_user( 1 );
@@ -122,6 +123,7 @@ function run() {
 
     $editor_id = wp_insert_user( array( 'user_login' => 'test-editor', 'user_pass' => 'disposable-local-test', 'role' => 'editor' ) );
     expect( ! is_wp_error( $editor_id ), 'Editor fixture failed' );
+    content_review_checks( $editor_id );
     check( 'Editors can save audience assignments and menu visibility; vocabulary management remains admin-only', function () use ( $editor_id ) {
         wp_set_current_user( 1 );
         $term_response = request( '/wp/v2/bc_audience', array( 'name' => 'Everyone' ) );
@@ -310,7 +312,7 @@ function run() {
     } );
 
     $scripts = wp_scripts();
-    $handles = array( 'wp-block-library', 'wp-editor', 'wp-core-data' );
+    $handles = array( 'wp-block-library', 'wp-editor', 'wp-core-data', 'bcgov-clarity-content-review' );
     foreach ( \WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $block_type ) {
         if ( 0 === strpos( $name, 'bcgov-clarity/' ) ) { $handles = array_merge( $handles, $block_type->editor_script_handles ); }
     }
