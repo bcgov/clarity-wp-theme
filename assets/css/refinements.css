@@ -153,6 +153,6 @@ body.bc-reading-off .bc-page-title.bc-banner-frame > .bc-page-information { box-
 
 .bc-navigation-manual.bc-navigation-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bc-navigation-manual.bc-navigation-columns-auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-@container (min-width: 60rem) { .bc-navigation-style-icons .bc-navigation-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 60rem) { .bc-navigation-style-icons:not(.bc-navigation-columns-2) .bc-navigation-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container (max-width: 52rem) { .bc-navigation-manual.bc-navigation-columns-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 36rem) { .bc-navigation-manual.bc-navigation-columns-3, .bc-navigation-manual.bc-navigation-columns-auto { grid-template-columns: minmax(0, 1fr); } }

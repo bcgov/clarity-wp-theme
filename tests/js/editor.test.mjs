@@ -535,16 +535,19 @@ try {
         assert.equal(preview.props.attributes.editorPreview, true);
         assert.equal(preview.props.attributes.previewStyle, 'rows');
         assert.equal(preview.props.attributes.previewGuide, 'no');
-        meta = { _bc_navigation_cards: 'panels', _bc_guide_start: true };
+        assert.equal(preview.props.attributes.previewColumns, 3);
+        meta = { _bc_navigation_cards: 'panels', _bc_guide_start: true, _bc_navigation_columns: 2 };
         const guide = NavigationCardsPreview({ attributes: block.attributes, context: { postId: 42 } });
         assert.equal(guide.props.attributes.previewStyle, 'icons');
         assert.equal(guide.props.attributes.previewGuide, 'yes');
+        assert.equal(guide.props.attributes.previewColumns, 2);
         assert.equal(NavigationCardsPreview({ attributes: block.attributes, context: { postId: 99 } }).props.attributes.previewStyle, '');
         assert.equal(preview.props.urlQueryArgs.post_id, 42);
         assert.equal(block.attributes.editorPreview, false);
         assert.equal(wp.blocks.serialize([block]), saved);
         assert.ok(!saved.includes('editorPreview'));
         assert.ok(!saved.includes('previewGuide'));
+        assert.ok(!saved.includes('previewColumns'));
     });
 
     await check('Navigation cards move, retain removal protection after saving and respect inherited movement locks', () => {
@@ -600,8 +603,8 @@ try {
         assert.equal(editor.getBlocks()[0].clientId, paragraph.clientId);
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
-        let changed;
-        const panel = walk(NavigationCardsSetup({ style: 'panels', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
+        let changed, columnChoice;
+        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'panels', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
         assert.equal(panel.some(node => node.children?.includes('Restore navigation cards')), false);
         const choice = panel.find(node => node.props.label === 'Child-page links');
@@ -609,6 +612,12 @@ try {
         assert.equal(choice.props.options.length, 4);
         assert.ok(choice.props.options.some(option => option.label === 'Plain cards'));
         choice.props.onChange('image'); assert.equal(changed, 'image');
+        const columns = panel.find(node => node.props.label === 'Columns on wide screens');
+        assert.equal(columns.props.value, 3);
+        columns.props.onChange('2'); assert.equal(columnChoice, 2);
+        assert.equal(walk(NavigationCardsSetup({ style: 'icons', columns: 2 })).find(node => node.props.label === 'Columns on wide screens').props.value, 2);
+        for (const style of ['standard', 'image', 'rows']) assert.equal(walk(NavigationCardsSetup({ style })).some(node => node.props.label === 'Columns on wide screens'), false);
+        assert.equal(walk(NavigationCardsSetup({ guide: true, style: 'icons' })).some(node => node.props.label === 'Columns on wide screens'), false);
         assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Child-page links'), false);
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
     });

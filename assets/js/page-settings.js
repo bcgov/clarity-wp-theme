@@ -117,6 +117,12 @@
                 label: 'Child-page links', value: style, options: Object.keys(props.styles || {}).map(function (value) { return { label: props.styles[value], value: value }; }),
                 disabled: !!props.unavailable, onChange: props.onChange, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
             }),
+            !props.guide && style === 'icons' && el(wp.components.SelectControl, {
+                label: 'Columns on wide screens', value: Number(props.columns) === 2 ? 2 : 3,
+                options: [{ label: '2 columns', value: 2 }, { label: '3 columns', value: 3 }], disabled: !!props.unavailable,
+                help: 'Cards adapt to the available space and stack on narrow screens.',
+                onChange: function (value) { props.onColumnsChange(Number(value)); }, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
+            }),
             !props.guide && el('p', { className: 'bc-page-sidebar-help' }, 'Icon layouts use each child page’s Page icon. Grandchild links stay as text. Plain cards can show each child page’s optional image.'),
             el('p', { className: 'bc-page-sidebar-help' }, data.id ? 'Move the Navigation cards block in the page to place content above or below it.' : 'Restore the Navigation cards block to choose where the generated links appear within the page.'),
             error && el(wp.components.Notice, { status: 'error', isDismissible: false }, error),
@@ -362,7 +368,7 @@
                 data.canManage && select({ label: 'Visibility in the site menu', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
             ), true),
             family === 'navigation' && !overview && !home && el(NavigationStarter),
-            !home && (family === 'navigation' || !managed) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, styles: options.styles, unavailable: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); } }),
+            !home && (family === 'navigation' || !managed) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, columns: data.meta._bc_navigation_columns, styles: options.styles, unavailable: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); }, onColumnsChange: function (value) { update('_bc_navigation_columns', value); } }),
             reading,
             (home || !managed) && panel('bcgov-clarity-title-presentation', 'Page title', select({ label: 'Presentation', value: titleStyle, options: Object.keys(window.bcgovClarityTitleSettings.styles).filter(Boolean).map(function (value) { return { label: window.bcgovClarityTitleSettings.styles[value], value: value }; }), onChange: function (value) { update('_bc_title_style', value); } })),
             media,

@@ -150,3 +150,9 @@ Ordinary editor paragraphs, headings, lists, quotations and Heading and paragrap
 Switching the guide setting off restores the prior card style and ordinary child/grandchild navigation. The Navigation cards panel remains available for guides, with a description of its fixed chapter-row layout and a Restore action if the block is missing. Select navigation cards and the separate Navigation appearance panel have been removed.
 
 The retired Icon panels choice is no longer offered. Its saved metadata remains accepted for compatibility and renders as Icon cards. Plain cards retains the saved `image` identifier; renaming the label does not remove existing images.
+
+## Icon card columns
+
+Choose **Navigation cards → Child-page links → Icon cards**, then set **Columns on wide screens** to **2 columns** or **3 columns**. The existing default is 3. The choice updates the editor preview immediately and is saved per page.
+
+Three-column layouts reduce to two columns at medium widths; both choices stack on narrow screens. Card heights continue to match within each row. Standard and Plain cards retain two columns on wide screens, while Compact icon rows and guide chapters remain single-column. The icon column preference remains stored when switching styles or guide mode.

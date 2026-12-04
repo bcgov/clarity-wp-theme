@@ -11,15 +11,20 @@ function bcgov_clarity_navigation_card_style( $id ) {
     if ( 'panels' === $style ) return 'icons';
     return isset( bcgov_clarity_navigation_card_styles()[ $style ] ) ? $style : 'standard';
 }
+function bcgov_clarity_navigation_columns( $id ) {
+    return in_array( bcgov_clarity_page_meta( $id, '_bc_navigation_columns' ), array( 2, '2' ), true ) ? 2 : 3;
+}
 add_action( 'init', function () {
     $fields = array(
         '_bc_navigation_panels' => array( 'both', array( 'both', 'page', 'section', 'none' ) ),
         // Accept the retired value in saved records; display it as Icon cards.
         '_bc_navigation_cards' => array( 'standard', array_merge( array_keys( bcgov_clarity_navigation_card_styles() ), array( 'panels' ) ) ),
+        '_bc_navigation_columns' => array( 3, array( 2, 3 ) ),
         '_bc_page_icon' => array( 'document', array_keys( bcgov_clarity_component_icons() ) ),
     );
     foreach ( $fields as $key => $settings ) {
-        register_post_meta( 'page', $key, array( 'type' => 'string', 'single' => true, 'default' => $settings[0], 'show_in_rest' => array( 'schema' => array( 'type' => 'string', 'enum' => $settings[1] ) ),
+        $type = is_int( $settings[0] ) ? 'integer' : 'string';
+        register_post_meta( 'page', $key, array( 'type' => $type, 'single' => true, 'default' => $settings[0], 'show_in_rest' => array( 'schema' => array( 'type' => $type, 'enum' => $settings[1] ) ),
             'auth_callback' => function ( $allowed, $key, $id ) { return current_user_can( 'edit_post', $id ); },
             'sanitize_callback' => function ( $value ) use ( $settings ) { return in_array( $value, $settings[1], true ) ? $value : $settings[0]; },
         ) );

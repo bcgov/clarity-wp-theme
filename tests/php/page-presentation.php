@@ -43,6 +43,32 @@ function page_presentation_checks() {
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) );
         expect( false === strpos( $html, 'bc-grandchild-links' ) );
     } );
+    check( 'Icon column preference accepts two or three and stays out of other layouts', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_bc_navigation_cards' => 'icons' ) ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        same( bcgov_clarity_navigation_columns( $parent ), 3 );
+        foreach ( array( 2, 3 ) as $columns ) {
+            $response = request( '/wp/v2/pages/' . $parent, array( 'meta' => array( '_bc_navigation_columns' => $columns ) ) );
+            same( $response->get_status(), 200 ); same( $response->get_data()['meta']['_bc_navigation_columns'], $columns );
+            same( bcgov_clarity_navigation_columns( $parent ), $columns );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+            expect( false !== strpos( $html, 'bc-navigation-columns-' . $columns ) );
+        }
+        same( request( '/wp/v2/pages/' . $parent, array( 'meta' => array( '_bc_navigation_columns' => 4 ) ) )->get_status(), 400 );
+        same( bcgov_clarity_navigation_columns( $parent ), 3 );
+        foreach ( array( 'standard', 'image', 'rows' ) as $style ) {
+            update_post_meta( $parent, '_bc_navigation_cards', $style );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            expect( false === strpos( bcgov_clarity_render_child_page_cards( array(), '', $block ), 'bc-navigation-columns-' ) );
+        }
+        update_post_meta( $parent, '_bc_navigation_cards', 'icons' );
+        update_post_meta( $parent, '_bc_guide_start', true );
+        unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+        $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+        expect( false !== strpos( $html, 'bc-navigation-style-rows' ) && false === strpos( $html, 'bc-navigation-columns-' ) );
+    } );
     check( 'Retired icon panels map to Icon cards while legacy metadata remains saveable', function () {
         $styles = bcgov_clarity_navigation_card_styles();
         same( count( $styles ), 4 ); same( $styles['image'], 'Plain cards' );

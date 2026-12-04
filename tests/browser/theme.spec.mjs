@@ -52,9 +52,12 @@ async function setPattern(page, name) {
     return canvas(page);
 }
 async function openPageSettings(page) {
+    const settings = page.getByRole('button', { name: 'Settings', exact: true });
+    await expect(settings).toBeVisible();
+    if (await settings.getAttribute('aria-pressed') !== 'true' && await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
     const tab = page.getByRole('tab', { name: 'Page', exact: true });
-    if (!await tab.isVisible()) await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await tab.click();
+    await expect(tab).toBeVisible();
+    if (await tab.getAttribute('aria-selected') !== 'true') await tab.click();
 }
 async function introduction(page) {
     const panel = page.getByRole('button', { name: 'Short introduction', exact: true });
@@ -574,4 +577,54 @@ test('An established navigation page switches to a guide and back with the exist
     await page.reload();
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, guidePages.root);
     await expect((await canvas(page)).locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
+});
+
+test('Icon cards offer two or three columns with live previews, saved preferences and responsive stacking', async ({ page }) => {
+    await editor(page);
+    const root = await page.evaluate(async () => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const parent = await create({ title: 'Icon columns fixture', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'icons' }, content: '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' });
+        for (let index = 1; index <= 4; index++) await create({ title: 'Destination ' + index, parent: parent.id, excerpt: index === 1 ? 'A longer introduction gives people enough detail to understand the destination. Its extra text wraps over more lines than the shorter descriptions in neighbouring cards.' : 'Short description.' });
+        return parent.id;
+    });
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await page.goto(`/wp-admin/post.php?post=${root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, root);
+    await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
+    await openPageSettings(page);
+    const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    const choice = page.getByLabel('Columns on wide screens', { exact: true }), surface = await canvas(page);
+    await expect(choice).toHaveValue('3');
+    for (const columns of [3, 2]) {
+        await choice.selectOption(String(columns));
+        const grid = surface.locator(`.bc-navigation-columns-${columns} .bc-navigation-cards`);
+        await expect(grid.locator('.bc-navigation-card')).toHaveCount(4);
+        expect(await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(/\s+/).length)).toBe(columns);
+        const rows = await grid.locator('.bc-navigation-card').evaluateAll(nodes => {
+            const rows = {};
+            for (const node of nodes) { const r = node.getBoundingClientRect(); (rows[Math.round(r.top)] ||= []).push(r.height); }
+            return Object.values(rows);
+        });
+        for (const heights of rows) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+        const content = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+        expect(content).not.toContain('previewColumns');
+        await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+        const publicPage = await page.context().newPage();
+        try {
+            await publicPage.goto(`/?page_id=${root}`);
+            for (const [width, expected] of [[1800, columns], [1000, 2], [600, 1]]) {
+                await publicPage.setViewportSize({ width, height: 1000 });
+                const grid = publicPage.locator(`.bc-navigation-columns-${columns} .bc-navigation-cards`);
+                await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(/\s+/).length)).toBe(expected);
+            }
+        } finally { await publicPage.close(); }
+    }
+    await page.reload();
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, root);
+    await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
+    await openPageSettings(page);
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
 });
