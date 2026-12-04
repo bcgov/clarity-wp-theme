@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.18
+Version 2.15.19
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.

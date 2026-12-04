@@ -104,7 +104,7 @@
         edit: editable(function (props) {
             var inner = useInnerBlocksProps(useBlockProps({ className: 'bc-resource-tabs' }), {
                 allowedBlocks: ['bcgov-clarity/resource-panel'],
-                template: [['bcgov-clarity/resource-panel', { title: 'Getting started' }], ['bcgov-clarity/resource-panel', { title: 'Guidance and tools' }]],
+                template: [['bcgov-clarity/resource-panel', { title: '' }], ['bcgov-clarity/resource-panel', { title: '' }]],
                 renderAppender: function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/resource-panel', label: __('Add tab', 'bcgov-clarity'), create: tools.resource }); }
             });
             return el(wp.element.Fragment, {},
@@ -136,12 +136,12 @@
             return el(wp.element.Fragment, {}, el(tools.HeadingControls, { value: props.attributes.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }), el('section', useBlockProps({ className: 'bc-tab-panel' }),
                 el(wp.blockEditor.RichText, {
                     tagName: 'h' + tools.headingLevel(props.attributes.headingLevel), className: 'bc-tab-panel-title', value: props.attributes.title,
-                    identifier: 'title', 'aria-label': __('Resource group name', 'bcgov-clarity'),
-                    allowedFormats: [], placeholder: __('Resource group name', 'bcgov-clarity'),
+                    identifier: 'title', 'aria-label': __('Tab label', 'bcgov-clarity'),
+                    allowedFormats: [], placeholder: __('Tab label', 'bcgov-clarity'),
                     onChange: function (title) { props.setAttributes({ title: title }); }
                 }),
                 el('div', { className: 'bc-tab-panel-content' }, el(wp.blockEditor.InnerBlocks, {
-                    template: [['core/paragraph', { placeholder: __('Add resources for this group.', 'bcgov-clarity') }]],
+                    template: [['core/paragraph', { placeholder: __('Add tab content', 'bcgov-clarity') }]],
                     renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender
                 })),
                 el(tools.ItemActions, { clientId: props.clientId, name: 'bcgov-clarity/resource-panel', label: __('Resource group controls', 'bcgov-clarity') })
@@ -165,8 +165,8 @@
         edit: editable(function (props) {
             var inner = useInnerBlocksProps(useBlockProps({ className: 'bc-audience-tabs bc-audience-tabs-' + props.attributes.presentation }), {
                 allowedBlocks: ['bcgov-clarity/audience-panel'],
-                template: [['bcgov-clarity/audience-panel', { title: 'Audience one' }], ['bcgov-clarity/audience-panel', { title: 'Audience two' }]],
-                renderAppender: function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/audience-panel', label: __('Add tab', 'bcgov-clarity'), create: function () { return wp.blocks.createBlock('bcgov-clarity/audience-panel', { title: '' }, [wp.blocks.createBlock('core/paragraph', { placeholder: __('Add content or insert a pattern for this audience.', 'bcgov-clarity') })]); } }); }
+                template: [['bcgov-clarity/audience-panel', { title: '' }], ['bcgov-clarity/audience-panel', { title: '' }]],
+                renderAppender: function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/audience-panel', label: __('Add tab', 'bcgov-clarity'), create: function () { return wp.blocks.createBlock('bcgov-clarity/audience-panel', { title: '' }, [wp.blocks.createBlock('core/paragraph', { placeholder: __('Add tab content', 'bcgov-clarity') })]); } }); }
             });
             return el(wp.element.Fragment, {},
                 el(wp.blockEditor.InspectorControls, {},
@@ -205,13 +205,13 @@
                     el(wp.blockEditor.RichText, {
                         tagName: 'h' + tools.headingLevel(props.attributes.headingLevel), className: 'bc-audience-panel-title', value: props.attributes.title,
                         identifier: 'title', 'aria-label': __('Tab label', 'bcgov-clarity'),
-                        allowedFormats: [], placeholder: __('Name this tab', 'bcgov-clarity'),
+                        allowedFormats: [], placeholder: __('Tab label', 'bcgov-clarity'),
                         onChange: function (title) { props.setAttributes({ title: title }); }
                     }),
                     el(tools.ItemActions, { clientId: props.clientId, name: 'bcgov-clarity/audience-panel', label: __('Tab controls', 'bcgov-clarity') })
                 ),
                 el('div', { className: 'bc-audience-panel-content bc-pattern-flow' }, el(wp.blockEditor.InnerBlocks, {
-                    template: [['core/paragraph', { placeholder: __('Add content or insert a pattern for this audience.', 'bcgov-clarity') }]],
+                    template: [['core/paragraph', { placeholder: __('Add tab content', 'bcgov-clarity') }]],
                     templateLock: false, renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender
                 }))
             ));

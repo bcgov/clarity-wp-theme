@@ -174,3 +174,7 @@ Browser tests exercise automatic indicators, their gutter placement, focus/hover
 ## Generic pattern prompts
 
 Starter-prompt regressions check empty fields, absent accordion section headings, the standalone table, four compact-link types, emphasized paragraph callouts and list-free starter steps across layouts. They check Add-item factories and verify that existing saved callout/accordion markup is unchanged. Browser coverage edits and publishes real accordion text, exercises the callout main point as a paragraph, and checks compact-link prompts.
+
+## Inserter preview isolation
+
+The content-pattern audit checks empty text fields throughout the component catalogue, including hidden layout variants. Read-only preview regressions check filled sample rendering, unchanged source serialization, independent table cell arrays, authored content/destination retention, registry boundaries and empty new-tab templates. A real inserter browser test checks a visible filled checklist preview and verifies that selecting it inserts empty prompts.

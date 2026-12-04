@@ -319,3 +319,40 @@ test('Flexible callout and compact links show neutral empty fields without publi
     await rows.first().locator('p[contenteditable=true]').fill('Community services');
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('<p>Community services</p>');
 });
+
+test('Real pattern inserter previews show filled examples and insert empty prompts', async ({ page }) => {
+    await editor(page);
+    const existing = await page.evaluate(() => {
+        const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
+        return flatten(wp.data.select('core/block-editor').getBlocks()).map(block => ({ id: block.clientId, content: String(block.attributes.content || '') }));
+    });
+    await page.evaluate(() => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); });
+    const patternsTab = page.getByRole('tab', { name: 'Patterns', exact: true });
+    await expect(async () => {
+        if (!(await patternsTab.isVisible())) await page.getByRole('button', { name: /Block Inserter|Toggle block inserter/i }).first().click();
+        await expect(patternsTab).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    await patternsTab.click();
+    await page.getByRole('tab', { name: 'Common patterns', exact: true }).click();
+    // Common patterns includes Checklist: before you start, which has empty source fields.
+    const checklist = page.getByRole('option', { name: 'Checklist: before you start', exact: true });
+    await expect(checklist).toBeVisible();
+    const frame = checklist.locator('iframe').contentFrame();
+    await expect(frame.locator('h2')).toContainText('Section heading');
+    await expect(frame.locator('li').first()).toContainText('An item in this list');
+    await expect(frame.locator('.bc-component-icon svg')).toHaveCount(1);
+    expect(await frame.locator('.bc-before-start-body').evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(200);
+    const size = await checklist.locator('iframe').boundingBox(); expect(size.height).toBeGreaterThan(30);
+    await checklist.click();
+    const inserted = await page.evaluate(existing => {
+        const ids = new Set(existing.map(block => block.id));
+        const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
+        return flatten(wp.data.select('core/block-editor').getBlocks()).filter(block => !ids.has(block.clientId) && ['core/heading', 'core/paragraph', 'core/list-item'].includes(block.name)).map(block => ({ content: String(block.attributes.content || ''), placeholder: block.attributes.placeholder }));
+    }, existing);
+    const retained = await page.evaluate(existing => existing.filter(block => block.content).every(block => String(wp.data.select('core/block-editor').getBlockAttributes(block.id)?.content || '') === block.content), existing);
+    expect(retained).toBe(true);
+    expect(inserted.filter(field => field.placeholder === 'Checklist heading').length).toBeGreaterThan(0);
+    expect(inserted.every(field => !field.content.includes('An item in this list') && !field.content.includes('Supporting text describes'))).toBe(true);
+    expect(inserted.filter(field => field.placeholder).every(field => field.content === '')).toBe(true);
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).not.toContain('preview-icon');
+});

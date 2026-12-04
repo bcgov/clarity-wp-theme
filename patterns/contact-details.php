@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"Contact: structured details"}} -->
 <div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-component-support bc-structured-contact","layout":{"type":"default"},"metadata":{"name":"Contact details"}} -->
-<div class="wp-block-group bc-component-support bc-structured-contact"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Contact the office</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Contact this team for help with your application or questions about the service.</p><!-- /wp:paragraph -->
+<div class="wp-block-group bc-component-support bc-structured-contact"><!-- wp:heading {"level":3,"placeholder":"Contact heading"} --><h3 class="wp-block-heading"></h3><!-- /wp:heading -->
+<!-- wp:paragraph {"placeholder":"Add contact introduction"} --><p></p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"bc-contact-details","layout":{"type":"default"},"metadata":{"name":"Contact methods"}} -->
 <div class="wp-block-group bc-contact-details">
 <!-- wp:group {"className":"bc-contact-method","layout":{"type":"default"},"metadata":{"name":"Email"}} --><div class="wp-block-group bc-contact-method"><!-- wp:bcgov-clarity/icon {"icon":"contact"} /--><!-- wp:paragraph {"placeholder":"Email address (add an email link)"} --><p></p><!-- /wp:paragraph --></div><!-- /wp:group -->

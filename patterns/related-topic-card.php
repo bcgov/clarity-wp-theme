@@ -10,4 +10,4 @@
  * Inserter: no
  */
 ?>
-<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-component-card","layout":{"type":"default"}} --><div class="wp-block-group bc-component-card"><!-- wp:heading {"level":3,"placeholder":"Related topic title"} --><h3 class="wp-block-heading"></h3><!-- /wp:heading --><!-- wp:paragraph {"placeholder":"Add a short description of what people will find on this page."} --><p></p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-component-card","layout":{"type":"default"}} --><div class="wp-block-group bc-component-card"><!-- wp:heading {"level":3,"placeholder":"Card heading"} --><h3 class="wp-block-heading"></h3><!-- /wp:heading --><!-- wp:paragraph {"placeholder":"Add card description"} --><p></p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group -->

@@ -26,6 +26,14 @@ Links: compact list starts with one icon and empty text field for an internal pa
 
 Data table inserts only the managed Table block, without a surrounding section heading or Group. The caption, column headings and data cells start empty. The table still needs a descriptive title and column headings before publishing. Use Table title in the sidebar to enter its caption. A separate page-section heading can be added above the table when needed.
 
+## Inserter previews and generic fields
+
+Content patterns use short, generic prompts for section and column headings, card headings/descriptions, tab labels and tab content. Lists begin with empty items. Tabs do not assume audiences such as Applicants or Reviewers, and column layouts do not assume a service journey. Notice bodies retain guidance suited to their type. Starter copy affects fresh insertions; saved page text and saved prompt attributes are preserved.
+
+The pattern inserter shows filled examples so you can recognize each layout. Selecting a pattern inserts its empty fields and prompts. Fill those fields with your own content. The preview’s example copy does not appear in the inserted pattern or on the public page.
+
+Normal editing keeps the empty prompts and the existing Add, move, duplicate and remove controls. New columns, cards and tabs follow the same generic-field approach.
+
 ## Adding and arranging items
 
 Select a pattern or its collection to find Add card, Add link, Add summary, Add column, Add checklist, Add panel, Add contact method or Add tab. The name describes the item being added. A checklist item is still edited with the native List block controls.
