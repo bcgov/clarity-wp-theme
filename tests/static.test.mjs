@@ -4,19 +4,36 @@ import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import os from 'node:os';
+import { unzipSync } from 'fflate';
 import postcss from 'postcss';
 import { JSDOM } from 'jsdom';
 import { parseDocument } from 'yaml';
 import { root } from './paths.mjs';
 import { toolchainError } from './toolchain.mjs';
+import { packageTheme } from '../tools/package-theme.mjs';
 
 function files(directory, extension) {
     return fs.readdirSync(path.join(root, directory), { recursive: true })
         .filter(name => name.endsWith(extension)).map(name => path.join(root, directory, name));
 }
 
+test('Distributable archives are repeatable and contain runtime files without development tooling', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'clarity-archive-'));
+    try {
+        const first = await packageTheme(root, path.join(directory, 'first.zip'));
+        const second = await packageTheme(root, path.join(directory, 'second.zip'));
+        assert.equal(first.sha256, second.sha256);
+        const files = Object.keys(unzipSync(fs.readFileSync(path.join(directory, 'first.zip'))));
+        for (const name of ['style.css', 'functions.php', 'theme.json', 'assets/js/site-header.js', 'parts/header.html', 'LICENSE.txt']) assert.ok(files.includes('bcgov-clarity/' + name), name);
+        assert.ok(!files.some(name => /\/(?:node_modules|tests|test-results|\.git|dist)\//.test(name)));
+        assert.ok(!files.includes('bcgov-clarity/package.json'));
+        await assert.rejects(packageTheme(root, path.join(directory, 'unsafe.zip'), '../other'), /Theme directory/);
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
 test('Every theme and test script parses', () => {
-    const scripts = [...files('assets/js', '.js'), ...files('tests', '.mjs')];
+    const scripts = [...files('assets/js', '.js'), ...files('tests', '.mjs'), ...files('tools', '.mjs')];
     for (const file of scripts) {
         if (file.endsWith('.mjs')) {
             const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
@@ -139,6 +156,10 @@ test('CI runs the same profiles and keeps pull-request permissions read-only', (
     const configured = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'tests/profiles.json'))));
     assert.deepEqual([...ci.jobs.regression.strategy.matrix.profile].sort(), configured.sort());
     assert.ok(ci.jobs.regression.steps.some(step => step.run === 'npm test -- --profile=${{ matrix.profile }}'));
+    for (const command of ['npm run test:package -- --profile=${{ matrix.profile }}', 'npm run test:browser -- --profile=${{ matrix.profile }}', 'npm run audit:dependencies']) {
+        assert.ok(ci.jobs.regression.steps.some(step => step.run === command), 'Missing CI check: ' + command);
+    }
+    assert.ok(ci.jobs.regression.steps.some(step => step.with?.['fetch-depth'] === 0), 'Upgrade tests need the genuine baseline history');
     for (const step of ci.jobs.regression.steps.filter(step => step.uses)) {
         assert.match(step.uses, /^[\w/-]+@[a-f0-9]{40}$/);
     }

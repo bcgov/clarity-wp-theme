@@ -1,0 +1,27 @@
+<?php
+/** Generated public examples, used only by the local browser test server. */
+require '/wordpress/wp-load.php';
+wp_set_current_user( 1 );
+$browser_user = get_user_by( 'login', 'test-admin' );
+if ( ! $browser_user ) {
+    $browser_user = get_user_by( 'id', wp_create_user( 'test-admin', 'disposable-local-test', 'browser-tests@example.invalid' ) );
+}
+$browser_user->set_role( 'administrator' );
+wp_set_password( 'disposable-local-test', $browser_user->ID );
+update_option( 'blogname', 'Clarity browser tests' );
+update_option( 'blogdescription', 'Disposable example site' );
+$paragraph = '<!-- wp:paragraph --><p>Community gardens give people space to grow food, share tools and learn new skills. Choose the information you need for your next visit.</p><!-- /wp:paragraph -->';
+$content = '';
+for ( $i = 1; $i <= 10; $i++ ) {
+    $content .= '<!-- wp:heading {"anchor":"section-' . $i . '"} --><h2 class="wp-block-heading" id="section-' . $i . '">Garden section ' . $i . '</h2><!-- /wp:heading -->' . str_repeat( $paragraph, 4 );
+}
+$content .= '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">What to bring</h3><!-- /wp:heading -->' . $paragraph;
+$content .= '<!-- wp:heading {"level":4} --><h4 class="wp-block-heading">Shared tools</h4><!-- /wp:heading -->' . $paragraph;
+$root = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Community programs', 'post_content' => $paragraph, 'post_excerpt' => 'Find local programs and activities.' ) );
+update_post_meta( $root, '_wp_page_template', 'bc-topic-landing' );
+$topic = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Community gardens', 'post_parent' => $root, 'post_content' => $content, 'post_excerpt' => 'Read about visiting a community garden.' ) );
+update_post_meta( $topic, '_bc_navigation_mode', 'both' );
+$other = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Local workshops', 'post_parent' => $root, 'post_content' => $paragraph, 'post_excerpt' => 'Learn a new skill at a local workshop.' ) );
+$patterns = WP_Block_Patterns_Registry::get_instance()->get_all_registered();
+$editor = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Editor workflow fixture', 'post_content' => $paragraph ) );
+file_put_contents( '/test-results/fixtures.json', wp_json_encode( array( 'root' => $root, 'topic' => $topic, 'editor' => $editor, 'other' => $other, 'wordpress' => $GLOBALS['wp_version'], 'php' => PHP_VERSION, 'patterns' => $patterns ) ) );

@@ -1,6 +1,6 @@
 {
   "name": "clarity-wp-theme-tests",
-  "version": "2.15.13",
+  "version": "2.15.14",
   "private": true,
   "description": "Development checks for the Clarity WordPress theme",
   "engines": {
@@ -9,10 +9,18 @@
   },
   "scripts": {
     "test": "node tests/run.mjs",
-    "test:static": "node --test tests/static.test.mjs"
+    "test:static": "node --test tests/static.test.mjs",
+    "build:theme": "node tools/package-theme.mjs",
+    "test:package": "node tests/package/run.mjs",
+    "test:browser": "node tests/browser/run.mjs",
+    "test:browser:install": "playwright install chromium",
+    "audit:dependencies": "npm audit --audit-level=high"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@wp-playground/cli": "3.1.67",
+    "fflate": "0.8.3",
     "jsdom": "26.1.0",
     "postcss": "8.5.34",
     "yaml": "2.8.3"

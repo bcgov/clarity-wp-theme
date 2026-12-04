@@ -127,3 +127,10 @@ Create draft marks the explicit page path, applies the native title, excerpt, te
 While the screen is open it locks native autosaving and prevents unrelated native saves; explicit Create draft releases the creation save lock while retaining the autosave lock through completion. Waiting for order data has a recoverable timeout. A failed save keeps the form and its choices; retry updates the same page ID. Back or field changes can correct the choices before retrying. A successful save closes the screen, releases its locks and focuses the normal editor. Published visibility and access controls are unchanged.
 
 The implementation uses native modal, focus, form, media and picker controls. Parent-picker cancellation returns to the setup without changing its parent choice. New-page creation JavaScript and styles are not enqueued for existing-page editing or the front end. The regular Page icon panel remains available after creation, including when the current parent does not display icons.
+
+
+## Returning site navigation
+
+The site header and Browse topics bar return together after about 24 pixels of upward scrolling. Scrolling down hides them once the page has moved beyond the header. Search focus or an expanded menu keeps the header visible. Anchor targets and the reading rail use the visible header height when calculating their offsets.
+
+This progressively enhances the existing header template; saved headers that retain the `bc-site-header` group and Mega menu inside one header work without being reset. Unusually tall headers on short screens remain in normal page flow so they do not cover most of the viewport. Without JavaScript, the normal header and expandable fallback menu remain available. Reduced-motion preferences disable the slide animation.

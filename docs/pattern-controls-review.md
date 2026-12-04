@@ -65,3 +65,9 @@ Clarity's existing repository can host these checks without adopting monorepo to
 Add was visible at collection level while management commands lived in a selected item's toolbar menu or inline controls. The collection footer now also shows Move up/down, Duplicate and Remove for its selected item, with a position label identifying the target. With no item selected, it displays a selection prompt. Card and column footer commands name their item explicitly.
 
 The toolbar and existing inline controls remain available. Pointer and focus handling keep the intended editor selection while interacting with the footer. Confirmation state is keyed to the target item. Optional content remains removable, and native permissions/locks still apply.
+
+## Adoption checks started (2.15.14)
+
+The repository now includes a repeatable real-browser/axe layer and native ZIP installation, upgrade and rollback checks in both compatibility profiles. CI audits locked dependencies, and the new upgrade/extension guide documents existing compatibility declarations, installed-directory identifiers, Site Editor overrides and specific integration filters. It deliberately leaves maintenance duration and service-level commitments open for the maintaining team.
+
+Remaining priorities are advisory content review across components, incremental linting, deployed performance measurements with companion plugins, manual accessibility acceptance and an agreed maintenance policy. The automated browser cases are representative; they do not exercise every editor or production workflow.
