@@ -109,4 +109,6 @@ Navigation-card regressions cover native removal and movement locks, inherited t
 
 Navigation preview checks verify inactive title and grandchild links, retained readable text and working published destinations. The editor request must not persist its preview flag. Browser geometry checks cover per-row card heights, narrow single-column cards, text enlargement and unchanged alternative layouts.
 
-The text-hierarchy contract uses 32/28/22px H2/H3/H4 sizes, compact 1.25 heading leading, 8px below headings and 16px between paragraphs. Browser checks compare standalone, wrapped and native editor text, authored margins, component titles, responsive layouts and introduction widths with and without reading navigation.
+The text-hierarchy contract uses 32/28/22px H2/H3/H4 sizes, compact 1.25 heading leading, 12px below headings and 16px between paragraphs. Browser checks compare standalone, wrapped and native editor text, authored margins, component titles, responsive layouts and introduction widths with and without reading navigation.
+
+Table regression checks run native HTML conversion, saved-table reloads, header and merged-cell preservation, and row/column edits with immutable source attributes. Native browser interaction checks cover the selected-cell controls, current text retention, required headings and Tab navigation.

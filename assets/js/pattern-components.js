@@ -146,8 +146,76 @@
         if (has(a, 'bc-data-table-row-headers') && (a.body || []).some(function (row) { return !row.cells[0] || !text(row.cells[0].content); })) errors.push('Give each row a row heading.');
         return errors.filter(function (value, i, all) { return all.indexOf(value) === i; });
     }
+    function tableStructureEditable(a) {
+        var rows = [].concat(a.head || [], a.body || [], a.foot || []), width = rows[0] && rows[0].cells.length;
+        return !!width && (a.head || []).length <= 1 && rows.every(function (row) {
+            return row.cells.length === width && row.cells.every(function (cell) { return Number(cell.colspan || 1) === 1 && Number(cell.rowspan || 1) === 1; });
+        });
+    }
+    function editTableStructure(a, selected, action) {
+        if (!selected || !tableStructureEditable(a) || ['head', 'body', 'foot'].indexOf(selected.section) < 0) return null;
+        var rows = a[selected.section] || [], row = rows[selected.row];
+        if (!row || !row.cells[selected.column]) return null;
+        var width = row.cells.length, next = Object.assign({}, a), target = Object.assign({}, selected);
+        ['head', 'body', 'foot'].forEach(function (section) { next[section] = (a[section] || []).map(function (item) { return Object.assign({}, item, { cells: item.cells.slice() }); }); });
+        if (action === 'row-above' || action === 'row-below') {
+            if (selected.section === 'head' && action === 'row-above') return null;
+            var section = selected.section === 'head' ? 'body' : selected.section;
+            var position = selected.section === 'head' ? 0 : selected.row + (action === 'row-below' ? 1 : 0);
+            next[section].splice(position, 0, { cells: Array.from({ length: width }, function () { return { content: '', tag: 'td' }; }) });
+            target.section = section; target.row = position;
+        } else if (action === 'delete-row') {
+            if (selected.section === 'head') return null;
+            next[selected.section].splice(selected.row, 1);
+            target.row = Math.max(0, Math.min(selected.row, next[selected.section].length - 1));
+            if (!next[selected.section].length) { target.section = 'head'; target.row = 0; }
+        } else if (['column-before', 'column-after', 'delete-column'].indexOf(action) !== -1) {
+            if (action === 'delete-column' && width <= 1) return null;
+            var column = selected.column + (action === 'column-after' ? 1 : 0);
+            ['head', 'body', 'foot'].forEach(function (section) { next[section].forEach(function (item) {
+                if (action === 'delete-column') item.cells.splice(selected.column, 1);
+                else item.cells.splice(column, 0, { content: '', tag: section === 'head' ? 'th' : 'td' });
+            }); });
+            target.column = action === 'delete-column' ? Math.min(selected.column, width - 2) : column;
+        } else return null;
+        return { patch: normalizeTable(next), selected: target };
+    }
     function TableEdit(props) {
         var a = props.attributes, managed = has(a, 'bc-data-table') || !!(a.metadata && a.metadata.bcDataTable), warning = wp.element.useState(''), message = warning[0], setMessage = warning[1];
+        var selectedState = wp.element.useState(null), selected = selectedState[0], setSelected = selectedState[1];
+        var registry = wp.data.useRegistry();
+        var root = wp.element.useRef(null), focusCell = wp.element.useRef(false);
+        var readOnly = wp.data.useSelect(function (select) {
+            var editor = select(store);
+            return !!(editor.getSettings() || {}).readOnly || editor.getBlockEditingMode(props.clientId) === 'disabled';
+        }, [props.clientId]);
+        // Raw HTML can carry its source class; the managed marker must stay visible.
+        wp.element.useEffect(function () {
+            if (managed && !has(a, 'bc-data-table') && !readOnly) props.setAttributes({ className: classes(a, ['is-style-stripes'], ['bc-data-table']) });
+        }, [managed, a.className, readOnly]);
+        wp.element.useEffect(function () {
+            if (!focusCell.current || !root.current || !selected) return;
+            focusCell.current = false;
+            var section = root.current.querySelector({ head: 'thead', body: 'tbody', foot: 'tfoot' }[selected.section]);
+            var row = section && section.rows[selected.row], cell = row && row.cells[selected.column];
+            if (cell) (cell.querySelector('[contenteditable="true"]') || cell).focus();
+        }, [a.head, a.body, a.foot, selected]);
+        function rememberCell(event) {
+            var cell = event.target.closest && event.target.closest('td, th');
+            if (!cell || !root.current || !root.current.contains(cell)) return;
+            var row = cell.parentElement, section = row.parentElement.tagName.toLowerCase();
+            var next = { section: { thead: 'head', tbody: 'body', tfoot: 'foot' }[section], row: row.sectionRowIndex, column: cell.cellIndex };
+            if (!next.section) return;
+            setSelected(function (old) { return old && old.section === next.section && old.row === next.row && old.column === next.column ? old : next; });
+        }
+        function structure(action) {
+            var editor = registry.select(store);
+            if ((editor.getSettings() || {}).readOnly || editor.getBlockEditingMode(props.clientId) === 'disabled') return;
+            var result = editTableStructure(editor.getBlockAttributes(props.clientId) || a, selected, action);
+            if (!result) return;
+            change(result.patch); focusCell.current = true; setSelected(result.selected);
+        }
+
         function prepare(patch, base) {
             if (!patch || !managed) return patch || {};
             patch = Object.assign({}, patch);
@@ -162,7 +230,7 @@
         }
         function change(patch) {
             // Resolve native updater functions against the latest attributes before adding safeguards.
-            var current = wp.data.select(store).getBlockAttributes(props.clientId) || a;
+            var current = registry.select(store).getBlockAttributes(props.clientId) || a;
             props.setAttributes(prepare(typeof patch === 'function' ? patch(current) : patch, current));
         }
         var errors = managed ? tableIssues(a) : [], panel = el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Table headings', initialOpen: true },
@@ -174,7 +242,22 @@
                 message && el(wp.components.Notice, { status: 'info', isDismissible: true, onRemove: function () { setMessage(''); } }, message)
             ) : el(wp.element.Fragment, {}, el('p', {}, 'This table uses the standard WordPress editor. Check its headings and caption before publishing.'), el(wp.components.Button, { variant: 'secondary', onClick: function () { var next = Object.assign({}, a, { className: classes(a, [], ['bc-data-table']) }); var rows = normalizeTable(next); if (!rows.head.length) { var width = rows.body[0] ? rows.body[0].cells.length : 2; rows.head = [{ cells: Array.from({ length: width }, function () { return { content: '', tag: 'th', scope: 'col' }; }) }]; } props.setAttributes(Object.assign({ className: next.className, metadata: Object.assign({}, a.metadata || {}, { name: 'Data table', bcDataTable: true }) }, rows)); } }, 'Use Data table checks'), el('p', {}, 'Adds a heading row if needed and keeps all existing data. A title and headings are required before publication.'))
         ));
-        return el(wp.element.Fragment, {}, managed && (props.isSelected || !text(a.caption)) && el('div', { className: 'bc-editor-table-title' }, el(wp.components.TextControl, { label: 'Table title (required)', value: plainText(a.caption), onChange: function (value) { change({ caption: escaped(value) }); } })), el(props.original, Object.assign({}, props, { setAttributes: change })), props.isSelected && panel);
+        var selectedRow = selected && (a[selected.section] || [])[selected.row], structureReady = !readOnly && tableStructureEditable(a) && selectedRow && selectedRow.cells[selected.column];
+        var tableEditing = managed && el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Table editing', initialOpen: true },
+            el('p', {}, 'Click a cell to edit its text. Tab moves to the next cell; Shift+Tab moves back.'),
+            el('p', { role: 'status' }, selected ? 'Selected: ' + (selected.section === 'head' ? 'heading' : selected.section === 'foot' ? 'footer' : 'data') + ' row ' + (selected.row + 1) + ', column ' + (selected.column + 1) + '.' : 'Choose a cell in the table to enable the row and column buttons.'),
+            !tableStructureEditable(a) && el('p', {}, 'These controls need a simple table with even rows and no merged cells. The existing table toolbar remains available.'),
+            el('div', { className: 'bc-table-edit-actions' }, [
+                ['row-above', 'Add row above'], ['row-below', 'Add row below'], ['delete-row', 'Delete row'],
+                ['column-before', 'Add column before'], ['column-after', 'Add column after'], ['delete-column', 'Delete column']
+            ].map(function (item) { return el(wp.components.Button, { key: item[0], variant: 'secondary', isDestructive: item[0].indexOf('delete-') === 0,
+                disabled: !structureReady || (selected.section === 'head' && ['row-above', 'delete-row'].indexOf(item[0]) !== -1) || (item[0] === 'delete-column' && selectedRow.cells.length <= 1), onClick: function () { structure(item[0]); }
+            }, item[1]); }))
+        ));
+        return el('div', { ref: root, className: 'bc-editor-table-edit', onFocusCapture: rememberCell, onClickCapture: rememberCell },
+            managed && (props.isSelected || !text(a.caption)) && el('div', { className: 'bc-editor-table-title' }, el(wp.components.TextControl, { label: 'Table title (required)', value: plainText(a.caption), onChange: function (value) { change({ caption: escaped(value) }); } })),
+            el(props.original, Object.assign({}, props, { setAttributes: change })), props.isSelected && el(wp.element.Fragment, {}, panel, tableEditing)
+        );
     }
     wp.hooks.addFilter('editor.BlockEdit', 'bcgov-clarity/pattern-families', function (BlockEdit) {
         return function (props) {

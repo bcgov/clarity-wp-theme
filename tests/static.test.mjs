@@ -96,14 +96,14 @@ test('Plain text and Heading and paragraph share compact heading and paragraph s
                 const content = `<div class="${classes}"><h${level}>Heading</h${level}><p>First paragraph</p><p>Second paragraph</p></div>`;
                 document.body.innerHTML = pattern ? '<div class="bc-pattern">' + content + '</div>' : content;
                 const [first, second] = document.querySelectorAll('p');
-                assert.ok(rules.some(rule => rule.value === '.5rem' && first.matches(rule.selector)), classes + '/h' + level + ' lacks the shared heading gap');
+                assert.ok(rules.some(rule => rule.value === '.75rem' && first.matches(rule.selector)), classes + '/h' + level + ' lacks the shared heading gap');
                 assert.ok(rules.some(rule => rule.value === '1rem' && second.matches(rule.selector)), classes + '/h' + level + ' lacks the shared paragraph gap');
             }
         }
         for (const classes of ['wp-block-group is-layout-flex', 'wp-block-group is-layout-grid', 'wp-block-group bc-notice is-layout-flow', 'wp-block-group bc-component-card is-layout-flow']) {
             document.body.innerHTML = `<div class="${classes}"><h2>Heading</h2><p>Text</p></div>`;
             const paragraph = document.querySelector('p');
-            assert.deepEqual(rules.filter(rule => paragraph.matches(rule.selector) && ['.5rem', '1rem'].includes(rule.value)), [], classes + ' receives article text spacing');
+            assert.deepEqual(rules.filter(rule => paragraph.matches(rule.selector) && ['.75rem', '1rem'].includes(rule.value)), [], classes + ' receives article text spacing');
         }
     } finally { dom.window.close(); }
 });

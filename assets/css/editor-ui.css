@@ -105,3 +105,5 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-location-choice.components-button { align-items: center; justify-content: space-between; gap: .75rem; }
 .bc-location-choice > .bc-location-labels { flex: 1; min-width: 0; }
 .bc-location-selected { display: inline-block; flex: none; margin-inline-start: auto; padding: .15rem .5rem; border-radius: 1rem; background: #013366; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; }
+
+.bc-table-edit-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

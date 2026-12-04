@@ -315,6 +315,81 @@ try {
         assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
     });
 
+    await check('Pasted HTML tables become Data tables without converting saved native tables', () => {
+        const { tableIssues } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['tableIssues']);
+        const html = '<table class="source-table"><tbody><tr><td>First</td><td><a href="https://example.org/">Link</a></td></tr><tr><td>Second</td><td>Value</td></tr></tbody></table>';
+        const blocks = wp.blocks.rawHandler({ HTML: html, mode: 'BLOCKS' });
+        const table = descendants(blocks).find(block => block.name === 'core/table');
+        assert.ok(table);
+        assert.equal(table.attributes.metadata.bcDataTable, true);
+        assert.ok(table.attributes.className.includes('bc-data-table'));
+        assert.equal(table.attributes.head.length, 1);
+        assert.equal(table.attributes.body.length, 2);
+        assert.equal(table.attributes.body[0].cells[0].content, 'First');
+        assert.ok(table.attributes.body[0].cells[1].content.includes('https://example.org/'));
+        assert.ok(tableIssues(table.attributes).includes('Enter a table title.'));
+        assert.ok(tableIssues(table.attributes).includes('Give each column a heading.'));
+        assert.ok(valid(wp.blocks.parse(wp.blocks.serialize(blocks))));
+        const old = wp.blocks.createBlock('core/table', { body: [{ cells: [{ tag: 'td', content: 'Existing table' }] }] });
+        const reloaded = wp.blocks.parse(wp.blocks.serialize([old]))[0];
+        assert.ok(!reloaded.attributes.metadata?.bcDataTable, 'Opening saved content converts existing tables');
+    });
+    await check('Pasted explicit headers and merged-cell data retain their contents', () => {
+        const convert = html => descendants(wp.blocks.rawHandler({ HTML: html, mode: 'BLOCKS' })).find(block => block.name === 'core/table').attributes;
+        const headings = convert('<table><tbody><tr><th>Name</th><th>Value</th></tr><tr><td>A</td><td>B</td></tr></tbody></table>');
+        assert.equal(headings.head[0].cells[0].content, 'Name');
+        assert.equal(headings.body.length, 1);
+        const merged = convert('<table><tbody><tr><td colspan="2">Keep this</td></tr><tr><td>A</td><td>B</td></tr></tbody></table>');
+        assert.equal(Number(merged.body[0].cells[0].colspan), 2);
+        assert.equal(merged.body[0].cells[0].content, 'Keep this');
+    });
+    await check('Table row and column actions preserve content and required headings', () => {
+        const { editTableStructure } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['editTableStructure']);
+        const a = { className: 'bc-data-table', caption: 'Keep the title', head: [{ cells: [{ content: 'Name', tag: 'th' }, { content: 'Value', tag: 'th' }] }], body: [{ cells: [{ content: 'A', tag: 'td' }, { content: '<strong>B</strong>', tag: 'td' }] }, { cells: [{ content: 'C', tag: 'td' }, { content: 'D', tag: 'td' }] }], foot: [{ cells: [{ content: 'Total', tag: 'td' }, { content: '2', tag: 'td' }] }] };
+        const before = JSON.stringify(a), selected = { section: 'body', row: 0, column: 1 };
+        for (const action of ['row-above', 'row-below', 'delete-row', 'column-before', 'column-after', 'delete-column']) {
+            const result = editTableStructure(a, selected, action);
+            assert.ok(result, action);
+            const merged = { ...a, ...plain(result.patch) };
+            assert.equal(merged.caption, 'Keep the title');
+            assert.equal(merged.head.length, 1);
+            assert.equal(merged.body.length, action === 'delete-row' ? 1 : action.startsWith('row-') ? 3 : 2);
+            assert.equal(merged.head[0].cells.length, action === 'delete-column' ? 1 : action.startsWith('column-') ? 3 : 2);
+            assert.ok(merged.head[0].cells.every(cell => cell.tag === 'th' && cell.scope === 'col'));
+            assert.equal(JSON.stringify(a), before, 'Source attributes were mutated');
+            const parsed = wp.blocks.parse(wp.blocks.serialize([wp.blocks.createBlock('core/table', merged)]));
+            assert.ok(valid(parsed));
+        }
+        assert.equal(editTableStructure(a, { section: 'head', row: 0, column: 0 }, 'delete-row'), null);
+        const one = { head: [{ cells: [{ content: 'Only', tag: 'th' }] }], body: [{ cells: [{ content: 'Keep', tag: 'td' }] }] };
+        assert.equal(editTableStructure(one, { section: 'body', row: 0, column: 0 }, 'delete-column'), null);
+        const complex = { ...a, body: [{ cells: [{ content: 'Merged', tag: 'td', colspan: 2 }] }] };
+        assert.equal(editTableStructure(complex, selected, 'row-below'), null);
+    });
+
+    await check('Table controls use the current editor registry and respect read-only settings', () => {
+        let readOnly = false, writes = 0, state = 0;
+        const base = { className: 'bc-data-table', caption: 'Title', head: [{ cells: [{ tag: 'th', content: 'A' }, { tag: 'th', content: 'B' }] }], body: [{ cells: [{ tag: 'td', content: 'Old text' }, { tag: 'td', content: 'Value' }] }] };
+        let latest = { ...base, body: [{ cells: [{ tag: 'td', content: 'Latest cell edit' }, { tag: 'td', content: 'Value' }] }] };
+        const selectors = { getSettings: () => ({ readOnly }), getBlockEditingMode: () => 'default', getBlockAttributes: () => latest };
+        const registry = { select: () => selectors };
+        const mock = { wp: { ...wp, hooks: { addFilter() {} }, domReady() {},
+            element: { ...wp.element, createElement: element, useState: value => [state++ === 1 ? { section: 'body', row: 0, column: 0 } : value, () => {}], useRef: () => ({ current: null }), useEffect() {} },
+            data: { ...wp.data, useRegistry: () => registry, useSelect: fn => fn(registry.select), select: () => { throw Error('Used the global editor instead of its registry'); } }
+        }, bcgovClarityEditorTools: w.bcgovClarityEditorTools };
+        const { TableEdit } = evaluate('pattern-components', mock, ['TableEdit']);
+        const tree = TableEdit({ attributes: base, clientId: 'private-editor-table', isSelected: true, original: 'NativeTable', setAttributes: patch => { writes++; latest = { ...latest, ...plain(patch) }; } });
+        const add = walk(tree).find(node => node.children?.includes('Add column after'));
+        assert.ok(add && !add.props.disabled);
+        add.props.onClick();
+        assert.equal(latest.body[0].cells[0].content, 'Latest cell edit');
+        assert.equal(latest.head[0].cells.length, 3);
+        readOnly = true;
+        const before = writes;
+        add.props.onClick();
+        assert.equal(writes, before, 'A stale button edited a read-only table');
+    });
+
     await check('Navigation card previews request inactive links without saving the preview flag', () => {
         let registration;
         const mock = { wp: { ...wp, element: { ...wp.element, createElement: element },

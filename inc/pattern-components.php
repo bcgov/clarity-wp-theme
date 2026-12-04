@@ -52,6 +52,9 @@ add_filter( 'render_block_core/group', 'bcgov_clarity_card_link_area', 20, 2 );
 
 add_action( 'init', function () {
     $version = wp_get_theme()->get( 'Version' );
+    wp_register_script( 'bcgov-clarity-data-table-import', get_theme_file_uri( 'assets/js/data-table-import.js' ), array( 'wp-blocks', 'wp-hooks' ), $version, true );
+    // Install the raw-transform filter before core blocks are registered.
+    wp_scripts()->registered['wp-block-library']->deps[] = 'bcgov-clarity-data-table-import';
     wp_register_script( 'bcgov-clarity-pattern-components', get_theme_file_uri( 'assets/js/pattern-components.js' ), array( 'bcgov-clarity-component-blocks', 'wp-dom-ready', 'wp-rich-text' ), $version, true );
     register_block_type( 'bcgov-clarity/featured-update', array(
         'description' => __( 'One linked update with an icon, photo, colour block or text. Included with this site\'s theme.', 'bcgov-clarity' ),

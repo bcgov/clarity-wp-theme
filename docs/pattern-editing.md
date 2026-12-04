@@ -16,9 +16,19 @@ Horizontal steps retains its existing responsive layout: six or more steps stack
 
 ## Ordinary text spacing
 
-Standalone headings and paragraphs and Heading and paragraph use the same 0.5rem gap below headings and 1rem gap between consecutive paragraphs. Ordinary H3 headings start a subsection with 2.5rem above (2rem on screens up to 600px); H4 headings use 1.5rem above. A section wrapper receives the gap when its first heading starts the section, so wrapping content does not add a second gap. First headings at the start of a container have no extra top margin, and consecutive headings remain close.
+Standalone headings and paragraphs and Heading and paragraph use the same 0.75rem gap below headings and 1rem gap between consecutive paragraphs. Ordinary H3 headings start a subsection with 2.5rem above (2rem on screens up to 600px); H4 headings use 1.5rem above. A section wrapper receives the gap when its first heading starts the section, so wrapping content does not add a second gap. First headings at the start of a container have no extra top margin, and consecutive headings remain close.
 
 Ordinary H2/H3/H4 use 32/28/22px at a 16px root size, with 1.25 heading line height. H4 is a deliberate Clarity adjustment from the B.C. Design System’s 24px size; its semantic heading level remains H4. Body typography retains its existing line height. Component titles keep their internal spacing. An author's explicit block margins take precedence. These shared styles apply to existing and newly inserted content.
+
+Ordinary bulleted and numbered lists have 0.75rem above the list and 0.375rem between items. Navigation lists, checklists and other component interiors retain their existing spacing.
+
+## Paste and edit data tables
+
+HTML tables pasted into the editor default to Data table styling and checks. Existing explicit column headings are retained. A first row marked entirely with header cells is treated as a heading row; if no headings are supplied, an empty heading row is added above the data. Data rows, inline formatting, links and merged-cell values are retained. Complete the required title and column headings before publishing; drafts can still be saved. Merged cells and uneven rows remain flagged for correction, without flattening the imported content.
+
+Existing saved tables and copied WordPress table blocks retain their settings. For a standard table, use **Use Data table checks** in **Table headings** to convert it explicitly.
+
+Select a cell, open **Component settings**, then **Table editing**. Add row above/below, Delete row, Add column before/after and Delete column act on the selected cell's row or column. The panel identifies that selection. The heading row and final column cannot be deleted with these controls. For complex tables, the native table toolbar remains available. Click a cell to edit its text; Tab and Shift+Tab move between cells. Native Undo can reverse table edits.
 
 ## Heading levels
 
