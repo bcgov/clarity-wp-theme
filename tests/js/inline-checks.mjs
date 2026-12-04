@@ -55,7 +55,7 @@ export async function inlineChecks(check, w, wp, patterns) {
         } finally { controller.destroy(); root.remove(); w.Range.prototype.getClientRects = rangeRects; }
         assert.equal(w.document.querySelector('.bc-inline-checks'), null);
     });
-    await check('Instructional starter copy stays out of saved pattern text; ordinary labels remain', () => {
+    await check('Instructional starter copy stays out of saved pattern text and preserves real author copy', () => {
         const instructions = /^(?:Add |Describe |Explain |Replace |Use this |Briefly |Insert |Enter |Write |Provide |Introduce |Group related )/;
         for (const pattern of patterns) {
             const root = fixture(pattern.content);
@@ -64,7 +64,8 @@ export async function inlineChecks(check, w, wp, patterns) {
         }
         const accordion = patterns.find(p => p.name === 'bcgov-clarity/accordion-group');
         const blocks = wp.blocks.parse(accordion.content); const saved = wp.blocks.serialize(blocks);
-        assert.ok(saved.includes('<summary>Examples</summary>'));
+        assert.ok(saved.includes('<summary></summary>'));
+        assert.ok(!saved.includes('<summary>Examples</summary>'));
         assert.ok(!saved.includes('<p>Add the supplementary'));
         const editable = blocks[0].innerBlocks[0].innerBlocks.find(block => block.name === 'core/details').innerBlocks[0];
         assert.equal(String(editable.attributes.content), ''); assert.ok(editable.attributes.placeholder);

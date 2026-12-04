@@ -8,9 +8,23 @@ Heading checks follow the rendered content order, starting after the page title 
 
 ## Empty starter fields
 
-New pattern insertions use empty fields with editing prompts for instructional starter copy such as “Add the supplementary information…”. Prompts appear while editing and are omitted from rendered page text. Example table values, dummy contact details and new event-session instructions also start empty. WordPress supplies its own empty-field prompt for list items, table cells and Details summaries.
+New pattern insertions use empty fields with editing prompts for instructional starter copy such as “Add accordion body text”. Prompts appear while editing and are omitted from rendered page text. Example table values, dummy contact details and new event-session instructions also start empty. WordPress supplies its own empty-field prompt for list items, table cells and Details summaries.
 
-Reusable labels such as “Examples” and “Exceptions” remain available as starting points. Review them for suitability. Existing saved pages and copied or duplicated author content retain their text; inserting a fresh pattern does not rewrite older pages. Optional paragraphs, headings, list items and collection items retain their removal controls.
+Accordion panels, checklists, icon summaries, notices and steps start with empty headings and text fields. Prompts describe the field or give guidance appropriate to the component’s purpose, without assuming a topic. Existing saved pages and copied or duplicated author content retain their text; inserting a fresh pattern does not rewrite older pages. Optional paragraphs, headings, list items and collection items retain their removal controls.
+
+## Flexible starter prompts
+
+Accordion: group inserts three empty panels and Expand all/Collapse all controls, without a section heading. Panel titles show “Accordion panel heading”; bodies show “Add accordion body text”. Add accordion panel uses the same prompts. Add a separate Heading block above the group when the page needs one.
+
+Checklist: before you start and Checklist: with icon start with empty headings and list items. Icon and text and Icon summaries use “Summary heading” and “Add summary text”. Optional headings and list items remain removable.
+
+Callout: main point (previously Callout: with heading, still searchable by that name) starts with a bold Large body paragraph showing “Summarize main point”, followed by “Add supporting information”. Its main point introduces no heading level. Existing callouts retain their saved Heading blocks. Notice headings show “Summarized main point”; their body prompts still guide authors to explain the information, risk, problem or result and any action needed.
+
+Every Steps layout starts with empty step headings and “Add step instructions”, with no starter bullet list. Add lists or other supported content inside a step when needed. Existing step content remains unchanged when switching layout.
+
+Links: compact list starts with one icon and empty text field for an internal page, an external website, a restricted-access resource and a document. The prompts describe each link type; document prompts include file type/size and restricted-link prompts ask who can access it. Enter descriptive link text and add its real destination using the native link controls. Icons remain changeable; add, remove or duplicate rows as needed.
+
+Data table inserts only the managed Table block, without a surrounding section heading or Group. The caption, column headings and data cells start empty. The table still needs a descriptive title and column headings before publishing. Use Table title in the sidebar to enter its caption. A separate page-section heading can be added above the table when needed.
 
 ## Adding and arranging items
 
@@ -69,7 +83,7 @@ A notice's direct icon follows its type: Information, Check mark, Warning or Err
 
 ## Starter content
 
-New Icon summaries contains two items. Callout: with heading starts with Good to know. Navigation: panels starts with Choose where to go and editable link placeholders. Checklist: before you start uses ordinary bullets.
+New Icon summaries contains two empty summary items. Callout: main point uses empty main-point and supporting-text fields. Accordion panels, checklists and process steps use generic prompts; checklist items retain ordinary list editing.
 
 Starter wording and initial item counts affect new insertions. Existing inserted patterns keep their saved content. No database conversion is required.
 
@@ -112,7 +126,7 @@ Choose the **Select entire pattern** object-group icon beside **Component settin
 
 ## Common patterns
 
-Common patterns is a starting collection below All in the pattern inserter. It cross-lists Outlined text card, Icon summaries, Callout: with heading, Notice: information, Notice: warning, Checklist: before you start, Steps: cards, Links: compact list, Accordion: group and Data table. Each keeps its original categories and saved identifier. All retains every available pattern.
+Common patterns is a starting collection below All in the pattern inserter. It cross-lists Outlined text card, Icon summaries, Callout: main point, Notice: information, Notice: warning, Checklist: before you start, Steps: cards, Links: compact list, Accordion: group and Data table. Each keeps its original categories and saved identifier. All retains every available pattern.
 
 ## Structured contact information
 

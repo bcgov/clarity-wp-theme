@@ -200,3 +200,7 @@ ol.bc-steps-roadmap { display: grid; grid-template-columns: repeat(auto-fit, min
     .bc-image-card { break-inside: avoid; }
     .bc-topic-banner { color: var(--bcds-typography-color-primary); background: transparent; border: 1px solid var(--bcds-surface-color-border-default); }
 }
+
+/* New callout main points use emphasized body text without a heading level. */
+.bc-component-callout > .bc-callout-main-point { margin-block-start: 0; }
+.bc-component-callout > .bc-callout-main-point + p { margin-block-start: .75rem; }

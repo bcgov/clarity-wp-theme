@@ -275,17 +275,47 @@ test('Automatic gutter indicators flag skipped headings and # links without beco
 
 test('Accordion prompts remain editable and stay out of published text', async ({ page }) => {
     await editor(page); const surface = await setPattern(page, 'accordion-group');
+    await expect(surface.locator('.bc-accordion-group h2')).toHaveCount(0);
+    await surface.locator('.bc-editor-accordion-heading[contenteditable=true]').first().fill('Eligibility');
     const paragraph = surface.locator('.bc-editor-accordion-content p[contenteditable=true]').first();
     await expect(paragraph).toBeVisible();
     const paragraphID = await paragraph.getAttribute('data-block');
-    expect(await page.evaluate(id => wp.data.select('core/block-editor').getBlockAttributes(id).placeholder, paragraphID)).toContain('Add the supplementary');
+    expect(await page.evaluate(id => wp.data.select('core/block-editor').getBlockAttributes(id).placeholder, paragraphID)).toBe('Add accordion body text');
     expect(await paragraph.evaluate(node => node.textContent.replace(/[\u200b\ufeff]/g, '').trim())).toBe('');
     const saved = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
-    expect(saved).not.toContain('<p>Add the supplementary'); expect(saved).toContain('<summary>Examples</summary>');
+    expect(saved).not.toContain('<p>Add accordion body text'); expect(saved).toContain('<summary></summary>');
+    expect(saved).not.toContain('<summary>Examples</summary>');
     await paragraph.fill('Real accordion information.');
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('<p>Real accordion information.</p>');
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.evaluate(async () => { wp.data.dispatch('core/editor').editPost({ status: 'publish' }); await wp.data.dispatch('core/editor').savePost(); });
     const response = await page.request.get(`/?page_id=${fixtures.editor}`); const publicHTML = await response.text();
-    expect(publicHTML).toContain('Real accordion information.'); expect(publicHTML).not.toContain('Add the supplementary'); expect(publicHTML).not.toContain('bc-inline-checks');
+    expect(publicHTML).toContain('Real accordion information.'); expect(publicHTML).not.toBe('Add accordion body text'); expect(publicHTML).not.toContain('bc-inline-checks');
+});
+
+test('Flexible callout and compact links show neutral empty fields without publishing prompts', async ({ page }) => {
+    await editor(page);
+    const surface = await setPattern(page, 'callout-box');
+    const lead = surface.locator('p.bc-callout-main-point[contenteditable=true]');
+    await expect(lead).toBeVisible();
+    expect(await lead.evaluate(node => getComputedStyle(node).fontSize)).toBe('18px');
+    expect(await lead.evaluate(node => getComputedStyle(node).fontWeight)).toBe('700');
+    await expect(surface.locator('.bc-component-callout h2, .bc-component-callout h3, .bc-component-callout h4')).toHaveCount(0);
+    await expect(surface.locator('.bc-inline-check-button')).toHaveCount(0);
+    await lead.fill('Bookings open on Monday.');
+    await surface.locator('.bc-component-callout p[contenteditable=true]').nth(1).fill('Choose any available appointment.');
+    await page.evaluate(async () => { wp.data.dispatch('core/editor').editPost({ status: 'publish' }); await wp.data.dispatch('core/editor').savePost(); });
+    const html = await (await page.request.get(`/?page_id=${fixtures.editor}`)).text();
+    expect(html).toContain('Bookings open on Monday.'); expect(html).not.toContain('Summarize main point');
+    expect(html).not.toContain('Add supporting information'); expect(html).not.toMatch(/<h[1-6][^>]*>Bookings open on Monday\./);
+    await setPattern(page, 'quick-access-links');
+    const rows = surface.locator('.bc-quick-link-row[data-block]'); await expect(rows).toHaveCount(4);
+    const prompts = await page.evaluate(() => {
+        const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
+        return flatten(wp.data.select('core/block-editor').getBlocks()).filter(block => block.name === 'core/paragraph').map(block => ({ text: String(block.attributes.content || ''), prompt: block.attributes.placeholder }));
+    });
+    expect(prompts.every(field => field.text === '')).toBe(true);
+    expect(prompts.map(field => field.prompt)).toEqual(['Internal page link text', 'External website link text', 'Restricted-access link text (include who can access it)', 'Document title (file type and size)']);
+    await rows.first().locator('p[contenteditable=true]').fill('Community services');
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('<p>Community services</p>');
 });

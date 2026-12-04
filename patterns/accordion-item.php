@@ -10,4 +10,4 @@
  * Inserter: yes
  */
 ?>
-<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"Accordion: single panel"}} --><div class="wp-block-group bc-pattern"><!-- wp:details {"className":"bc-accordion-item"} --><details class="wp-block-details bc-accordion-item"><summary></summary><!-- wp:paragraph {"placeholder":"Add the supplementary content for this section."} --><p></p><!-- /wp:paragraph --></details><!-- /wp:details --></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"},"metadata":{"name":"Accordion: single panel"}} --><div class="wp-block-group bc-pattern"><!-- wp:details {"className":"bc-accordion-item"} --><details class="wp-block-details bc-accordion-item"><summary></summary><!-- wp:paragraph {"placeholder":"Add accordion body text"} --><p></p><!-- /wp:paragraph --></details><!-- /wp:details --></div><!-- /wp:group -->

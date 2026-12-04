@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { root, results } from '../paths.mjs';
 import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+import { starterPromptChecks } from './starter-prompts.mjs';
 import { inlineChecks } from './inline-checks.mjs';
 import { patternControlChecks } from './pattern-controls.mjs';
 
@@ -36,6 +37,7 @@ try {
     const descendants = blocks => blocks.flatMap(block => [block, ...descendants(block.innerBlocks || [])]);
 
     await inlineChecks(check, w, wp, patterns);
+    await starterPromptChecks(check, w, wp, patterns);
 
     await check('Every theme server block has an editor registration', () => {
         const themeBlocks = serverBlocks.filter(name => name.startsWith('bcgov-clarity/'));

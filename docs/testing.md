@@ -170,3 +170,7 @@ An exploratory scan of the broader development-profile editing canvas flagged Wo
 The editor suite checks heading-level jumps, literal `#` links, real anchor links, converted accordion labels, separately stored Featured update destinations and automatic indicator cleanup. It verifies that selection and scrolling do not trigger content rescans, prompts stay out of saved visible text, and real author copy remains unchanged. Every registered pattern must still parse, save and reload with the native WordPress serializers in both profiles.
 
 Browser tests exercise automatic indicators, their gutter placement, focus/hover explanations, Escape dismissal, correction, saving and reloading. A scoped axe check covers the indicator UI. An accordion test verifies that empty prompts remain editable and are absent from public page text.
+
+## Generic pattern prompts
+
+Starter-prompt regressions check empty fields, absent accordion section headings, the standalone table, four compact-link types, emphasized paragraph callouts and list-free starter steps across layouts. They check Add-item factories and verify that existing saved callout/accordion markup is unchanged. Browser coverage edits and publishes real accordion text, exercises the callout main point as a paragraph, and checks compact-link prompts.

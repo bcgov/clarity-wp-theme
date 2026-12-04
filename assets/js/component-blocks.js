@@ -83,7 +83,7 @@
             var props = useInnerBlocksProps(useBlockProps({ className: 'bc-step' }), {
                 template: [
                     ['core/heading', { level: 3, placeholder: __('Step heading', 'bcgov-clarity') }],
-                    ['core/paragraph', { placeholder: __('Explain what to do and why.', 'bcgov-clarity') }]
+                    ['core/paragraph', { placeholder: __('Add step instructions', 'bcgov-clarity') }]
                 ],
                 renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender
             });

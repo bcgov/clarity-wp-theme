@@ -100,11 +100,11 @@
     }
     function hasClass(block, name) { return (' ' + ((block.attributes || {}).className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
     function group(name, children) { return wp.blocks.createBlock('core/group', { className: name, layout: { type: 'default' } }, children); }
-    function heading() { return wp.blocks.createBlock('core/heading', { level: 3, placeholder: __('Heading', 'bcgov-clarity') }); }
-    function paragraph() { return wp.blocks.createBlock('core/paragraph', { placeholder: __('Add your content…', 'bcgov-clarity') }); }
-    function icon() { return wp.blocks.createBlock('bcgov-clarity/icon', { icon: 'info' }); }
-    function panel() { return wp.blocks.createBlock('core/details', { className: 'bc-accordion-item', summary: '' }, [paragraph()]); }
-    function step(presentation, markers) { return wp.blocks.createBlock('bcgov-clarity/step', {}, (presentation === 'roadmap' || markers === 'icons' ? [icon()] : []).concat([heading(), paragraph()])); }
+    function heading(prompt) { return wp.blocks.createBlock('core/heading', { level: 3, placeholder: prompt || __('Heading', 'bcgov-clarity') }); }
+    function paragraph(prompt) { return wp.blocks.createBlock('core/paragraph', { placeholder: prompt || __('Add your content…', 'bcgov-clarity') }); }
+    function icon(name) { return wp.blocks.createBlock('bcgov-clarity/icon', { icon: name || 'info' }); }
+    function panel() { return wp.blocks.createBlock('core/details', { className: 'bc-accordion-item', summary: '' }, [paragraph(__('Add accordion body text', 'bcgov-clarity'))]); }
+    function step(presentation, markers) { return wp.blocks.createBlock('bcgov-clarity/step', {}, (presentation === 'roadmap' || markers === 'icons' ? [icon()] : []).concat([heading(__('Step heading', 'bcgov-clarity')), paragraph(__('Add step instructions', 'bcgov-clarity'))])); }
     function resource() { return wp.blocks.createBlock('bcgov-clarity/resource-panel', { title: '' }, [paragraph()]); }
     function copy(block) {
         var attributes = { anchor: undefined };
@@ -260,8 +260,8 @@
             ]);
         }; }
         if (kind === 'tiles') { return function () { return group('bc-quick-tile', [icon(), paragraph()]); }; }
-        if (kind === 'links') { return function () { return group('bc-quick-link-row', [icon(), paragraph()]); }; }
-        if (kind === 'icons') { return function () { return group('bc-icon-text', [icon(), group('bc-icon-text-body', [heading(), paragraph()])]); }; }
+        if (kind === 'links') { return function () { return group('bc-quick-link-row', [icon('arrow-right'), paragraph(__('Link text', 'bcgov-clarity'))]); }; }
+        if (kind === 'icons') { return function () { return group('bc-icon-text', [icon(), group('bc-icon-text-body', [heading(__('Summary heading', 'bcgov-clarity')), paragraph(__('Add summary text', 'bcgov-clarity'))])]); }; }
         if (kind === 'images') { return function () { return group('bc-image-card', [wp.blocks.createBlock('core/image'), group('bc-image-card-body', [heading(), paragraph()])]); }; }
         if (kind === 'related') { return function () { return wp.blocks.createBlock('core/column', {}, [group('bc-component-card', [heading(), paragraph()])]); }; }
         if (kind === 'navImages' || kind === 'navIcons' || kind === 'navPanels') { return function () {
@@ -270,7 +270,7 @@
             return group('bc-navigation-manual-card', [visual, group('bc-navigation-manual-body',content)]);
         }; }
         if (kind === 'linkRows') { return function () { return group('bc-link-row', [icon(), group('bc-link-row-body', [heading(), paragraph()])]); }; }
-        if (kind === 'features') { return function () { return group('bc-feature-item', [icon(), group('bc-feature-body', [heading(), paragraph(), wp.blocks.createBlock('core/list', { className: 'bc-checklist' }, [wp.blocks.createBlock('core/list-item', { content: '' })])])]); }; }
+        if (kind === 'features') { return function () { return group('bc-feature-item', [icon('clipboard'), group('bc-feature-body', [heading(__('Checklist heading', 'bcgov-clarity')), paragraph(__('Add checklist introduction', 'bcgov-clarity')), wp.blocks.createBlock('core/list', { className: 'bc-checklist' }, [wp.blocks.createBlock('core/list-item', { content: '' })])])]); }; }
         if (kind === 'contact') { return function () { return group('bc-contact-method', [icon(), paragraph()]); }; }
         return function () {
             var existing = (registry || wp.data).select(store).getBlocks(clientId), lists = existing.some(function (b) { return b.innerBlocks.some(function (c) { return c.name === 'core/list'; }); });
@@ -408,7 +408,7 @@
             )),
             el('div', blockProps,
                 el('span', { className: 'bc-editor-field-label' }, __('Panel heading', 'bcgov-clarity')),
-                el(wp.blockEditor.RichText, { tagName: 'div', className: 'bc-editor-accordion-heading', identifier: 'summary', 'aria-label': __('Panel heading', 'bcgov-clarity'), value: props.attributes.summary, placeholder: __('Enter a panel heading…', 'bcgov-clarity'), onChange: function (summary) { props.setAttributes({ summary: summary }); } }),
+                el(wp.blockEditor.RichText, { tagName: 'div', className: 'bc-editor-accordion-heading', identifier: 'summary', 'aria-label': __('Panel heading', 'bcgov-clarity'), value: props.attributes.summary, placeholder: __('Accordion panel heading', 'bcgov-clarity'), onChange: function (summary) { props.setAttributes({ summary: summary }); } }),
                 el('div', { className: 'bc-editor-accordion-content', role: 'group', 'aria-label': __('Panel content', 'bcgov-clarity') },
                     el(wp.blockEditor.InnerBlocks, { renderAppender: wp.blockEditor.InnerBlocks.ButtonBlockAppender })
                 ),
