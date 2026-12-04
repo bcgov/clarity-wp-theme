@@ -93,7 +93,8 @@
     function navigationCardId(editor) {
         return editor.getClientIdsWithDescendants().find(function (id) { return editor.getBlockName(id) === 'bcgov-clarity/child-page-cards'; });
     }
-    function NavigationCardsSetup() {
+    function NavigationCardsSetup(props) {
+        props = props || {};
         var message = wp.element.useState(''), error = message[0], setError = message[1];
         var data = wp.data.useSelect(function (select) {
             var blocks = select('core/block-editor');
@@ -110,12 +111,18 @@
                 setError('Navigation cards could not be restored. Reload the editor and try again.');
             }
         }
-        return el(Panel, { name: 'bcgov-clarity-navigation-cards', title: 'Navigation cards', className: 'bc-page-sidebar-panel' },
-            el('p', { className: 'bc-page-sidebar-help' }, data.id ? 'Move the Navigation cards block to place content above or below it. The cards are generated from published child pages. Removal is locked by default.' : 'The template supplies automatic child-page cards. Restore the block to choose where the cards appear within the page.'),
+        var style = props.style === 'panels' ? 'icons' : props.style || 'standard';
+        return el(Panel, { name: 'bcgov-clarity-navigation-cards', title: 'Navigation cards', className: 'bc-page-sidebar-panel', initialOpen: true }, el('div', { className: 'bc-page-sidebar-fields' },
+            props.guide ? el('p', { className: 'bc-page-sidebar-help' }, 'Guide chapters use compact icon rows in reading order.') : el(wp.components.SelectControl, {
+                label: 'Child-page links', value: style, options: Object.keys(props.styles || {}).map(function (value) { return { label: props.styles[value], value: value }; }),
+                disabled: !!props.unavailable, onChange: props.onChange, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
+            }),
+            !props.guide && el('p', { className: 'bc-page-sidebar-help' }, 'Icon layouts use each child page’s Page icon. Grandchild links stay as text. Plain cards can show each child page’s optional image.'),
+            el('p', { className: 'bc-page-sidebar-help' }, data.id ? 'Move the Navigation cards block in the page to place content above or below it.' : 'Restore the Navigation cards block to choose where the generated links appear within the page.'),
             error && el(wp.components.Notice, { status: 'error', isDismissible: false }, error),
             !data.id && !data.canInsert && el('p', { className: 'bc-page-sidebar-help' }, 'Your editing permissions or block locks prevent restoring navigation cards.'),
-            el(wp.components.Button, { variant: 'secondary', disabled: !data.id && !data.canInsert, onClick: data.id ? function () { wp.data.dispatch('core/block-editor').selectBlock(data.id); } : restore }, data.id ? 'Select navigation cards' : 'Restore navigation cards')
-        );
+            !data.id && el(wp.components.Button, { variant: 'secondary', disabled: !data.canInsert, onClick: restore }, 'Restore navigation cards')
+        ));
     }
     function invalidNavigationStarter(blocks, allowed) {
         return blocks.some(function (block) {
@@ -354,15 +361,12 @@
                 ),
                 data.canManage && select({ label: 'Visibility in the site menu', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
             ), true),
-            family === 'navigation' && !overview && !home && el(wp.element.Fragment, {}, el(NavigationStarter), el(NavigationCardsSetup)),
-            !home && !overview && (family === 'navigation' || !managed) && panel('bcgov-clarity-navigation-presentation', 'Navigation appearance', el(wp.element.Fragment, {},
-                select({ label: 'Child-page links', value: data.meta._bc_navigation_cards || 'standard', options: Object.keys(options.styles || {}).map(function (value) { return { label: options.styles[value], value: value }; }), disabled: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); } }),
-                help('Icon layouts use each child page’s Page icon. Grandchild links stay as text. Guides use compact icon rows.')
-            )),
+            family === 'navigation' && !overview && !home && el(NavigationStarter),
+            !home && (family === 'navigation' || !managed) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, styles: options.styles, unavailable: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); } }),
             reading,
             (home || !managed) && panel('bcgov-clarity-title-presentation', 'Page title', select({ label: 'Presentation', value: titleStyle, options: Object.keys(window.bcgovClarityTitleSettings.styles).filter(Boolean).map(function (value) { return { label: window.bcgovClarityTitleSettings.styles[value], value: value }; }), onChange: function (value) { update('_bc_title_style', value); } })),
             media,
-            !home && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', help: 'Shown beside this page when its parent uses an icon navigation layout, or when this page is a guide chapter. Standard and image cards do not show it.', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
+            !home && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', help: 'Shown beside this page when its parent uses an icon navigation layout, or when this page is a guide chapter. Standard and Plain cards do not show it.', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
             el(RelatedPages, { id: data.id, meta: data.meta, update: update }),
             window.bcgovClarityPageCreation && el(window.bcgovClarityPageCreation, { data: data, ordering: ordering, markPath: function () { explicitPaths.add(data.id); setSlugEditedId(data.id); } })
         );

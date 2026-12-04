@@ -43,6 +43,39 @@ function page_presentation_checks() {
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) );
         expect( false === strpos( $html, 'bc-grandchild-links' ) );
     } );
+    check( 'Retired icon panels map to Icon cards while legacy metadata remains saveable', function () {
+        $styles = bcgov_clarity_navigation_card_styles();
+        same( count( $styles ), 4 ); same( $styles['image'], 'Plain cards' );
+        expect( ! isset( $styles['panels'] ) );
+        $id = post( array( 'meta_input' => array( '_bc_navigation_cards' => 'panels' ) ) );
+        same( bcgov_clarity_navigation_card_style( $id ), 'icons' );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Keep legacy preference', 'meta' => array( '_bc_navigation_cards' => 'panels' ) ) )->get_status(), 200 );
+        same( get_post_meta( $id, '_bc_navigation_cards', true ), 'panels' );
+    } );
+    check( 'Existing movable navigation becomes a guide and back without rewriting content or placement', function () {
+        $content = '<!-- wp:paragraph --><p>Opening context</p><!-- /wp:paragraph --><!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /--><!-- wp:paragraph --><p>Closing context</p><!-- /wp:paragraph -->';
+        $parent = post( array( 'post_status' => 'publish', 'post_content' => $content, 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing', '_bc_navigation_cards' => 'image' ) ) );
+        $first = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Chapter one', 'menu_order' => 0 ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Chapter two', 'menu_order' => 1 ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $first, 'post_title' => 'Nested chapter' ) );
+        $nested = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Separate guide', 'menu_order' => 2, 'meta_input' => array( '_bc_guide_start' => true ) ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $nested, 'post_title' => 'Separate chapter' ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        foreach ( array( false, true, false ) as $guide ) {
+            update_post_meta( $parent, '_bc_guide_start', $guide );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+            expect( false !== strpos( $html, $guide ? 'bc-navigation-style-rows' : 'bc-navigation-style-image' ) );
+            same( false !== strpos( $html, 'bc-grandchild-links' ), ! $guide );
+            if ( $guide ) {
+                expect( strpos( $html, 'Chapter one' ) < strpos( $html, 'Nested chapter' ) );
+                expect( strpos( $html, 'Nested chapter' ) < strpos( $html, 'Chapter two' ) );
+                expect( false === strpos( $html, 'Separate guide' ) && false === strpos( $html, 'Separate chapter' ) );
+            }
+            same( get_post( $parent )->post_content, $content );
+            same( get_post_meta( $parent, '_bc_navigation_cards', true ), 'image' );
+        }
+    } );
     check( 'Expanded icons preserve saved identifiers and provide visual and conceptual keywords', function () {
         $icons = bcgov_clarity_component_icons();
         same( count( $icons ), 89 );

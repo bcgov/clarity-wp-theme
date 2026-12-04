@@ -5,15 +5,17 @@ function bcgov_clarity_navigation_panels( $id ) {
     $mode = bcgov_clarity_page_meta( $id, '_bc_navigation_panels' ) ?: 'both';
     return array( 'page' => in_array( $mode, array( 'both', 'page' ), true ), 'section' => in_array( $mode, array( 'both', 'section' ), true ) );
 }
-function bcgov_clarity_navigation_card_styles() { return array( 'standard' => 'Standard cards', 'image' => 'Image cards', 'icons' => 'Icon cards', 'panels' => 'Icon panels', 'rows' => 'Compact icon rows' ); }
+function bcgov_clarity_navigation_card_styles() { return array( 'standard' => 'Standard cards', 'image' => 'Plain cards', 'icons' => 'Icon cards', 'rows' => 'Compact icon rows' ); }
 function bcgov_clarity_navigation_card_style( $id ) {
     $style = bcgov_clarity_page_meta( $id, '_bc_navigation_cards' );
+    if ( 'panels' === $style ) return 'icons';
     return isset( bcgov_clarity_navigation_card_styles()[ $style ] ) ? $style : 'standard';
 }
 add_action( 'init', function () {
     $fields = array(
         '_bc_navigation_panels' => array( 'both', array( 'both', 'page', 'section', 'none' ) ),
-        '_bc_navigation_cards' => array( 'standard', array_keys( bcgov_clarity_navigation_card_styles() ) ),
+        // Accept the retired value in saved records; display it as Icon cards.
+        '_bc_navigation_cards' => array( 'standard', array_merge( array_keys( bcgov_clarity_navigation_card_styles() ), array( 'panels' ) ) ),
         '_bc_page_icon' => array( 'document', array_keys( bcgov_clarity_component_icons() ) ),
     );
     foreach ( $fields as $key => $settings ) {

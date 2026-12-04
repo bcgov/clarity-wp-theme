@@ -12,7 +12,7 @@ function bcgov_clarity_template_blocks( $include_icon_options = true ) {
         'page-introduction' => array( 'title' => 'Page introduction', 'icon' => 'editor-paragraph', 'description' => 'Shows the introduction entered in the page Excerpt field.' ),
         'topic-navigation' => array( 'title' => 'Topic navigation', 'icon' => 'menu', 'description' => 'Shows the page hierarchy for this topic.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'sidebar', 'disclosure' ), 'default' => 'sidebar' ) ) ),
         'page-contents' => array( 'title' => 'On this page', 'icon' => 'editor-ul', 'description' => 'Links to the level-two headings in this page.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'inline', 'sticky' ), 'default' => 'inline' ) ) ),
-        'child-page-cards' => array( 'title' => 'Navigation cards', 'supports' => array( 'html' => false, 'multiple' => false, 'lock' => current_user_can( 'edit_theme_options' ) ), 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ), 'editorPreview' => array( 'type' => 'boolean', 'default' => false ), 'previewStyle' => array( 'type' => 'string', 'enum' => array_merge( array( '' ), array_keys( bcgov_clarity_navigation_card_styles() ) ), 'default' => '' ), 'lock' => array( 'type' => 'object', 'default' => array( 'remove' => true ) ) ) ),
+        'child-page-cards' => array( 'title' => 'Navigation cards', 'supports' => array( 'html' => false, 'multiple' => false, 'lock' => current_user_can( 'edit_theme_options' ) ), 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ), 'editorPreview' => array( 'type' => 'boolean', 'default' => false ), 'previewStyle' => array( 'type' => 'string', 'enum' => array_merge( array( '' ), array_keys( bcgov_clarity_navigation_card_styles() ) ), 'default' => '' ), 'previewGuide' => array( 'type' => 'string', 'enum' => array( '', 'yes', 'no' ), 'default' => '' ), 'lock' => array( 'type' => 'object', 'default' => array( 'remove' => true ) ) ) ),
     ), bcgov_clarity_component_blocks( $include_icon_options ), bcgov_clarity_framework_blocks() );
     foreach ( $blocks as &$settings ) {
         $settings['description'] = trim( ( $settings['description'] ?? '' ) . ' ' . __( "Included with this site's theme.", 'bcgov-clarity' ) );
@@ -190,10 +190,15 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
         return bcgov_clarity_empty_preview( 'Save this page to preview its child page cards.' );
     }
     $layout = bcgov_clarity_page_layout( $page, $attributes['layout'] ?? '' );
+    // Movable cards inserted before guide setup often have no layout attribute.
+    if ( ! $layout && bcgov_clarity_page_meta( $page->ID, '_bc_guide_start' ) ) $layout = 'guide';
+    $editor = defined( 'REST_REQUEST' ) && REST_REQUEST;
+    if ( $editor && ! empty( $attributes['editorPreview'] ) && in_array( $attributes['previewGuide'] ?? '', array( 'yes', 'no' ), true ) ) {
+        $layout = 'yes' === $attributes['previewGuide'] ? 'guide' : ( 'guide' === $layout ? 'navigation' : $layout );
+    }
     if ( ! empty( $attributes['guideOnly'] ) && 'guide' !== $layout ) {
         return '';
     }
-    $editor = defined( 'REST_REQUEST' ) && REST_REQUEST;
     // An explicit page-content block owns placement. Keep the template block as a
     // fallback for older pages and accidental removal, including saved templates.
     if ( ! $editor && in_array( $layout, array( 'navigation', 'guide' ), true ) && ! empty( $attributes['automatic'] ) && bcgov_clarity_content_has_navigation_cards( bcgov_clarity_expand_content_blocks( parse_blocks( $page->post_content ), array(), 0, true ), $layout ) ) {

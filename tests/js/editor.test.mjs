@@ -518,11 +518,11 @@ try {
         assert.equal(writes, before, 'A stale button edited a read-only table');
     });
 
-    await check('Navigation card previews request inactive links without saving the preview flag', () => {
-        let registration;
+    await check('Navigation card previews follow styles and guide state without saving preview flags', () => {
+        let registration, meta = { _bc_navigation_cards: 'rows', _bc_guide_start: false };
         const mock = { wp: { ...wp, element: { ...wp.element, createElement: element },
             blocks: { ...wp.blocks, registerBlockType: (name, settings) => { registration = settings; } },
-            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) }, data: { ...wp.data, useSelect: fn => fn(() => ({ getCurrentPostId: () => 42, getEditedPostAttribute: () => ({ _bc_navigation_cards: 'rows' }) })) } },
+            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) }, data: { ...wp.data, useSelect: fn => fn(() => ({ getCurrentPostId: () => 42, getEditedPostAttribute: () => meta })) } },
             bcgovClarityEditorTools: w.bcgovClarityEditorTools,
             bcgovClarityTemplateBlocks: { 'child-page-cards': w.bcgovClarityTemplateBlocks['child-page-cards'] } };
         const { NavigationCardsPreview } = evaluate('template-blocks', mock, ['NavigationCardsPreview']);
@@ -534,11 +534,17 @@ try {
         assert.ok(preview);
         assert.equal(preview.props.attributes.editorPreview, true);
         assert.equal(preview.props.attributes.previewStyle, 'rows');
+        assert.equal(preview.props.attributes.previewGuide, 'no');
+        meta = { _bc_navigation_cards: 'panels', _bc_guide_start: true };
+        const guide = NavigationCardsPreview({ attributes: block.attributes, context: { postId: 42 } });
+        assert.equal(guide.props.attributes.previewStyle, 'icons');
+        assert.equal(guide.props.attributes.previewGuide, 'yes');
         assert.equal(NavigationCardsPreview({ attributes: block.attributes, context: { postId: 99 } }).props.attributes.previewStyle, '');
         assert.equal(preview.props.urlQueryArgs.post_id, 42);
         assert.equal(block.attributes.editorPreview, false);
         assert.equal(wp.blocks.serialize([block]), saved);
         assert.ok(!saved.includes('editorPreview'));
+        assert.ok(!saved.includes('previewGuide'));
     });
 
     await check('Navigation cards move, retain removal protection after saving and respect inherited movement locks', () => {
@@ -594,10 +600,17 @@ try {
         assert.equal(editor.getBlocks()[0].clientId, paragraph.clientId);
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
-        const selected = walk(NavigationCardsSetup()).find(node => node.children?.includes('Select navigation cards'));
-        assert.ok(selected);
-        selected.props.onClick();
-        assert.equal(editor.getSelectedBlockClientId(), editor.getBlocks()[1].clientId);
+        let changed;
+        const panel = walk(NavigationCardsSetup({ style: 'panels', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
+        assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
+        assert.equal(panel.some(node => node.children?.includes('Restore navigation cards')), false);
+        const choice = panel.find(node => node.props.label === 'Child-page links');
+        assert.equal(choice.props.value, 'icons');
+        assert.equal(choice.props.options.length, 4);
+        assert.ok(choice.props.options.some(option => option.label === 'Plain cards'));
+        choice.props.onChange('image'); assert.equal(changed, 'image');
+        assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Child-page links'), false);
+        assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
     });
 
     await check('Starter eligibility protects existing text, attributes and nested content', () => {

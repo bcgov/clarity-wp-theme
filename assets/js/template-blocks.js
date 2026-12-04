@@ -6,13 +6,14 @@
     var IconGraphic = window.bcgovClarityEditorTools.IconGraphic;
     function NavigationCardsPreview(props) {
         var postId = props.context && props.context.postId;
-        var style = wp.data.useSelect(function (select) {
+        var state = wp.data.useSelect(function (select) {
             var editor = select('core/editor');
-            if (!editor || Number(editor.getCurrentPostId()) !== Number(postId)) return '';
-            return (editor.getEditedPostAttribute('meta') || {})._bc_navigation_cards || 'standard';
+            if (!editor || Number(editor.getCurrentPostId()) !== Number(postId)) return { style: '', guide: '' };
+            var meta = editor.getEditedPostAttribute('meta') || {}, style = meta._bc_navigation_cards || 'standard';
+            return { style: style === 'panels' ? 'icons' : style, guide: meta._bc_guide_start ? 'yes' : 'no' };
         }, [postId]);
         // Keep pending preview responses attached to their original page and layout.
-        return el(ServerSideRender, { key: (postId || 0) + ':' + style, block: 'bcgov-clarity/child-page-cards', attributes: Object.assign({}, props.attributes, { editorPreview: true, previewStyle: style }), urlQueryArgs: postId ? { post_id: postId } : {}, httpMethod: 'POST' });
+        return el(ServerSideRender, { key: (postId || 0) + ':' + state.style + ':' + state.guide, block: 'bcgov-clarity/child-page-cards', attributes: Object.assign({}, props.attributes, { editorPreview: true, previewStyle: state.style, previewGuide: state.guide }), urlQueryArgs: postId ? { post_id: postId } : {}, httpMethod: 'POST' });
     }
     function TitleBlock(props) {
         var a = props.attributes, config = window.bcgovClarityTitleSettings;

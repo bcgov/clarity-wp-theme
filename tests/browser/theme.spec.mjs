@@ -435,15 +435,20 @@ test('Navigation appearance switches live between card layouts and saves the cho
         wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('bcgov-clarity/child-page-cards', { layout: 'navigation' })]);
     });
     await openPageSettings(page);
-    await page.getByRole('button', { name: 'Navigation appearance', exact: true }).click();
+    const cardsPanel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    if (await cardsPanel.getAttribute('aria-expanded') !== 'true') await cardsPanel.click();
+    await expect(page.getByRole('button', { name: 'Navigation appearance', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
     const choice = page.getByLabel('Child-page links', { exact: true });
     const surface = await canvas(page);
-    await expect(choice.locator('option')).toHaveCount(5);
-    for (const style of ['rows', 'icons', 'panels', 'image', 'standard', 'rows']) {
+    await expect(choice.locator('option')).toHaveCount(4);
+    await expect(choice.locator('option', { hasText: 'Icon panels' })).toHaveCount(0);
+    await expect(choice.locator('option[value="image"]')).toHaveText('Plain cards');
+    for (const style of ['rows', 'icons', 'image', 'standard', 'rows']) {
         await choice.selectOption(style);
         await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
         expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
-        if (['rows', 'icons', 'panels'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
+        if (['rows', 'icons'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
     }
     const serialized = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
     expect(serialized).not.toContain('previewStyle'); expect(serialized).not.toContain('editorPreview');
@@ -481,4 +486,92 @@ test('Introduction controls keep overlong pasted text and enforce 300 characters
     await short.fill('B'.repeat(300));
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
     await expect(setup.getByRole('button', { name: 'Choose parent page', exact: true })).toBeVisible();
+});
+
+test('Every navigation card layout matches heights within each row with uneven copy and sublinks', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(async ids => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        await wp.apiFetch({ path: '/wp/v2/pages/' + ids.topic, method: 'POST', data: { excerpt: 'A longer introduction explains what people can find here and how this section helps them. It supplies enough detail to wrap across several lines while another card uses a very short description.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages/' + ids.other, method: 'POST', data: { excerpt: 'Short introduction.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Zebra chapter', parent: ids.root, status: 'publish', excerpt: 'Another destination.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Nested chapter', parent: ids.topic, status: 'publish', excerpt: 'Details within a chapter.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages/' + ids.root, method: 'POST', data: { template: 'bc-topic-landing', meta: { _bc_guide_start: false, _bc_navigation_cards: 'standard' }, content: '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' } });
+    }, fixtures);
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
+    await openPageSettings(page);
+    const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    const surface = await canvas(page), choice = page.getByLabel('Child-page links', { exact: true });
+    for (const style of ['standard', 'image', 'icons', 'rows']) {
+        await choice.selectOption(style);
+        const cards = surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
+        await expect(cards).toHaveCount(3);
+        const boxes = await cards.evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { top: Math.round(r.top), height: r.height }; }));
+        const rows = new Map();
+        for (const box of boxes) { if (!rows.has(box.top)) rows.set(box.top, []); rows.get(box.top).push(box.height); }
+        if (style !== 'rows') expect([...rows.values()].some(heights => heights.length > 1)).toBe(true);
+        for (const heights of rows.values()) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+        expect(await cards.locator('a[href]').count()).toBe(0);
+        await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+        const publicPage = await page.context().newPage();
+        try {
+            await publicPage.goto(`/?page_id=${fixtures.root}`);
+            const publicCards = publicPage.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
+            await expect(publicCards).toHaveCount(3);
+            const rows = await publicCards.evaluateAll(nodes => {
+                const rows = {};
+                for (const node of nodes) { const r = node.getBoundingClientRect(), key = Math.round(r.top); (rows[key] ||= []).push(r.height); }
+                return Object.values(rows);
+            });
+            for (const heights of rows) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+        } finally { await publicPage.close(); }
+    }
+});
+
+test('An established navigation page switches to a guide and back with the existing movable block', async ({ page }) => {
+    await editor(page);
+    const guidePages = await page.evaluate(async () => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const root = await create({ title: 'Guide transition fixture', template: 'bc-topic-landing', meta: { _bc_guide_start: false, _bc_navigation_cards: 'image' }, content: '<!-- wp:paragraph --><p>Keep opening context.</p><!-- /wp:paragraph --><!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /--><!-- wp:paragraph --><p>Keep closing context.</p><!-- /wp:paragraph -->' });
+        const first = await create({ title: 'Chapter one', parent: root.id });
+        await create({ title: 'Chapter two', parent: root.id });
+        await create({ title: 'Chapter three', parent: root.id });
+        await create({ title: 'Nested chapter', parent: first.id });
+        return { root: root.id, topic: first.id };
+    });
+    await page.goto(`/wp-admin/post.php?post=${guidePages.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, guidePages.root);
+    await openPageSettings(page);
+    const setup = page.getByRole('button', { name: 'Page setup', exact: true });
+    if (await setup.getAttribute('aria-expanded') !== 'true') await setup.click();
+    const surface = await canvas(page), toggle = page.getByLabel('This page starts a guide', { exact: true });
+    const before = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
+    await toggle.check();
+    await expect(surface.locator('.bc-navigation-style-rows .bc-navigation-card')).toHaveCount(4);
+    await expect(surface.locator('.bc-grandchild-links')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Navigation cards', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Child-page links', { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    const publicPage = await page.context().newPage();
+    try {
+        await publicPage.goto(`/?page_id=${guidePages.root}`);
+        await expect(publicPage.locator('.bc-navigation-style-rows .bc-navigation-card')).toHaveCount(4);
+        await expect(publicPage.locator('.bc-layout-title-guide')).toBeVisible();
+        await publicPage.goto(`/?page_id=${guidePages.topic}`);
+        await expect(publicPage.locator('.bc-guide-position')).toContainText('Chapter 1 of 4');
+    } finally { await publicPage.close(); }
+    await toggle.uncheck();
+    await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
+    await expect(page.getByLabel('Child-page links', { exact: true })).toHaveValue('image');
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.reload();
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, guidePages.root);
+    await expect((await canvas(page)).locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
 });
