@@ -51,6 +51,11 @@ async function setPattern(page, name) {
     await page.evaluate(content => wp.data.dispatch('core/block-editor').resetBlocks(wp.blocks.parse(content)), content);
     return canvas(page);
 }
+async function openPageSettings(page) {
+    const tab = page.getByRole('tab', { name: 'Page', exact: true });
+    if (!await tab.isVisible()) await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await tab.click();
+}
 async function introduction(page) {
     const panel = page.getByRole('button', { name: 'Short introduction', exact: true });
     await expect(panel).toBeVisible();
@@ -399,4 +404,81 @@ test('Link lists and card sublinks show native Link text hints; ordinary lists s
     const surface = await setPattern(page, 'three-column-lists');
     const columns = surface.locator('.bc-three-column-grid[data-block]'); await expect(columns).toBeVisible();
     await expect(columns.locator('.wp-block-list [data-rich-text-placeholder]').first()).toHaveAttribute('data-rich-text-placeholder', 'List');
+});
+
+test('Ordinary prose and heading patterns share the start edge with wider patterns in the editor', async ({ page }) => {
+    await editor(page);
+    const ids = await page.evaluate(({ smallContent, wideContent }) => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const prose = [wp.blocks.createBlock('core/heading', { content: 'Ordinary heading' }), wp.blocks.createBlock('core/paragraph', { content: 'Ordinary paragraph' })];
+        const small = wp.blocks.parse(smallContent);
+        const wide = wp.blocks.parse(wideContent);
+        wp.data.dispatch('core/block-editor').resetBlocks([...prose, ...small, ...wide]);
+        return [...prose, small[0], wide[0]].map(block => block.clientId);
+    }, { smallContent: fixtures.patterns.find(pattern => pattern.name === 'bcgov-clarity/heading-and-paragraph').content, wideContent: fixtures.patterns.find(pattern => pattern.name === 'bcgov-clarity/quick-access-links').content });
+    const surface = await canvas(page);
+    for (const width of [1400, 1000]) {
+        await page.setViewportSize({ width, height: 900 });
+        const boxes = [];
+        for (const id of ids) boxes.push(await surface.locator(`[data-block="${id}"]`).boundingBox());
+        for (const box of boxes) expect(Math.abs(box.x - boxes.at(-1).x)).toBeLessThanOrEqual(1);
+        for (const box of boxes.slice(0, 3)) expect(box.width).toBeLessThanOrEqual(833);
+    }
+});
+
+test('Navigation appearance switches live between card layouts and saves the choice', async ({ page }) => {
+    await editor(page);
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
+    await page.evaluate(() => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('bcgov-clarity/child-page-cards', { layout: 'navigation' })]);
+    });
+    await openPageSettings(page);
+    await page.getByRole('button', { name: 'Navigation appearance', exact: true }).click();
+    const choice = page.getByLabel('Child-page links', { exact: true });
+    const surface = await canvas(page);
+    await expect(choice.locator('option')).toHaveCount(5);
+    for (const style of ['rows', 'icons', 'panels', 'image', 'standard', 'rows']) {
+        await choice.selectOption(style);
+        await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
+        expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
+        if (['rows', 'icons', 'panels'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
+    }
+    const serialized = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    expect(serialized).not.toContain('previewStyle'); expect(serialized).not.toContain('editorPreview');
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.goto(`/?page_id=${fixtures.root}`);
+    await expect(page.locator('.bc-navigation-style-rows .bc-navigation-card-icon svg').first()).toBeVisible();
+    await assertAxe(page, 'icon-navigation', '.bc-navigation-cards-frame');
+});
+
+test('Introduction controls keep overlong pasted text and enforce 300 characters in setup and saving', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    await openPageSettings(page);
+    const intro = await introduction(page);
+    await intro.fill('A'.repeat(301));
+    await expect(intro).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText(/301 \/ 300 characters/)).toBeVisible();
+    const error = await page.evaluate(async id => {
+        try { await wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { excerpt: 'A'.repeat(301) } }); }
+        catch (error) { return error.code; }
+    }, fixtures.editor);
+    expect(error).toBe('bcgov_clarity_introduction_too_long');
+    await expect(intro).toHaveValue('A'.repeat(301));
+    await intro.fill('A'.repeat(300));
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).excerpt.raw, fixtures.editor)).toBe('A'.repeat(300));
+    await page.goto('/wp-admin/post-new.php?post_type=page');
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await expect(setup).toBeVisible();
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('New page');
+    const short = setup.getByLabel('Short introduction (optional)', { exact: true });
+    await short.fill('B'.repeat(301));
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await expect(short).toBeVisible(); await expect(short).toHaveValue('B'.repeat(301));
+    await short.fill('B'.repeat(300));
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await expect(setup.getByRole('button', { name: 'Choose parent page', exact: true })).toBeVisible();
 });

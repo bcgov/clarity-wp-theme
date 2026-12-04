@@ -193,7 +193,7 @@
         function change(values) { setDraft(function (current) { return Object.assign({}, current, values); }); setDirty(true); setError(''); }
         function optional(label) { return label + ' ' + __('(optional)'); }
         function valid(number) {
-            if (number === 1) return !!draft.title.trim();
+            if (number === 1) return !!draft.title.trim() && window.bcgovClarityEditorTools.introductionLength(draft.excerpt) <= window.bcgovClarityEditorTools.introductionLimit();
             if (number === 2) return parent !== null && !!clean(draft.slug) && !context.loading && !context.failed && siblings.ready && draft.after !== null && (!draft.after || siblings.pages.some(function (page) { return page.id === draft.after; }));
             return true;
         }
@@ -256,7 +256,7 @@
             el('div', { className: 'bc-page-creation-fields' },
                 control(wp.components.TextControl, { label: __('Page title (required)'), value: draft.title, onChange: function (value) { change(Object.assign({ title: value }, draft.slugManual ? {} : { slug: clean(value) })); }, 'aria-invalid': showErrors && !draft.title.trim() }),
                 showErrors && !draft.title.trim() && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Enter a page title.')),
-                control(wp.components.TextareaControl, { label: __('Short introduction (optional)'), value: draft.excerpt, rows: 4, help: __('Shown below the title and in navigation cards.'), onChange: function (value) { change({ excerpt: value }); } }),
+                el(window.bcgovClarityEditorTools.IntroductionControl, { label: __('Short introduction (optional)'), value: draft.excerpt, onChange: function (value) { change({ excerpt: value }); } }),
                 control(wp.components.SelectControl, { label: __('Page type (required)'), value: draft.family, options: [{ label: __('Topic page'), value: 'topic' }, { label: __('Navigation page'), value: 'navigation' }], onChange: function (value) { change({ family: value }); } }),
                 draft.family === 'navigation' && control(wp.components.CheckboxControl, { label: __('This page starts a guide'), help: __('Its child pages are chapters in one connected guide.'), checked: draft.guide, onChange: function (value) { change({ guide: value }); } })
             ), headingPreview()

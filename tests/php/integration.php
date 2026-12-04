@@ -9,6 +9,8 @@ function run() {
     wp_set_current_user( 1 );
     $GLOBALS['clarity_test_results'] = array();
     $theme = get_template_directory();
+    require __DIR__ . '/page-presentation.php';
+    page_presentation_checks();
 
     check( 'All theme and test PHP files parse in this runtime', function () use ( $theme ) {
         $files = new \RecursiveCallbackFilterIterator( new \RecursiveDirectoryIterator( $theme, \FilesystemIterator::SKIP_DOTS ), function ( $file ) {

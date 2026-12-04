@@ -273,9 +273,8 @@
         var hubNavigator = managed && nestedHub;
         var mode = data.meta._bc_navigation_panels || 'both';
         var options = window.bcgovClarityNavigationOptions || {}, unavailable = !!window.bcgovClarityNavigationOptions && !options.ready;
-        var parentLayout = data.parent ? layouts[data.parent.template || 'default'] || '' : '';
         var parentMeta = data.parent && data.parent.meta || {};
-        var parentImage = !parentLayout && parentMeta._bc_navigation_cards === 'image';
+        var parentImage = !parentMeta._bc_guide_start && parentMeta._bc_navigation_cards === 'image';
         var titleStyle = data.meta._bc_title_style || (window.bcgovClarityLegacyTemplates || {})[data.template] || 'plain';
         function edit(values) { wp.data.dispatch('core/editor').editPost(values); }
         function update(key, value) {
@@ -334,7 +333,7 @@
             !!data.mediaId && el(wp.components.Button, { variant: 'tertiary', onClick: function () { edit({ featured_media: 0 }); } }, 'Remove image')
         ));
         return el(wp.element.Fragment, {},
-            panel('bcgov-clarity-page-introduction', 'Short introduction', el(wp.components.TextareaControl, { label: 'Introduction', value: data.excerpt, rows: 4, __nextHasNoMarginBottom: true, onChange: function (value) { edit({ excerpt: value }); } }), true),
+            panel('bcgov-clarity-page-introduction', 'Short introduction', el(window.bcgovClarityEditorTools.IntroductionControl, { label: 'Introduction', value: data.excerpt, onChange: function (value) { edit({ excerpt: value }); } }), true),
             panel('bcgov-clarity-page-setup', 'Page setup', el(wp.element.Fragment, {},
                 home ? el('div', {}, el('strong', {}, 'Page purpose'), el('div', {}, 'Home page')) : el(wp.element.Fragment, {},
                 select({ label: 'Page purpose', value: family, options: purposeOptions, onChange: purpose }),
@@ -356,10 +355,14 @@
                 data.canManage && select({ label: 'Visibility in the site menu', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
             ), true),
             family === 'navigation' && !overview && !home && el(wp.element.Fragment, {}, el(NavigationStarter), el(NavigationCardsSetup)),
+            !home && !overview && (family === 'navigation' || !managed) && panel('bcgov-clarity-navigation-presentation', 'Navigation appearance', el(wp.element.Fragment, {},
+                select({ label: 'Child-page links', value: data.meta._bc_navigation_cards || 'standard', options: Object.keys(options.styles || {}).map(function (value) { return { label: options.styles[value], value: value }; }), disabled: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); } }),
+                help('Icon layouts use each child page’s Page icon. Grandchild links stay as text. Guides use compact icon rows.')
+            )),
             reading,
             (home || !managed) && panel('bcgov-clarity-title-presentation', 'Page title', select({ label: 'Presentation', value: titleStyle, options: Object.keys(window.bcgovClarityTitleSettings.styles).filter(Boolean).map(function (value) { return { label: window.bcgovClarityTitleSettings.styles[value], value: value }; }), onChange: function (value) { update('_bc_title_style', value); } })),
             media,
-            !home && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', help: 'Used in icon cards linking to this page.', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
+            !home && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', help: 'Shown beside this page when its parent uses an icon navigation layout, or when this page is a guide chapter. Standard and image cards do not show it.', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
             el(RelatedPages, { id: data.id, meta: data.meta, update: update }),
             window.bcgovClarityPageCreation && el(window.bcgovClarityPageCreation, { data: data, ordering: ordering, markPath: function () { explicitPaths.add(data.id); setSlugEditedId(data.id); } })
         );

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { root, results } from '../paths.mjs';
 import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+import { pagePresentationChecks } from './page-presentation.mjs';
 import { patternPreviewChecks } from './pattern-previews.mjs';
 import { starterPromptChecks } from './starter-prompts.mjs';
 import { inlineChecks } from './inline-checks.mjs';
@@ -40,6 +41,7 @@ try {
     await inlineChecks(check, w, wp, patterns);
     await starterPromptChecks(check, w, wp, patterns);
     await patternPreviewChecks(check, w, wp, patterns);
+    await pagePresentationChecks(check, w, wp);
 
     await check('Every theme server block has an editor registration', () => {
         const themeBlocks = serverBlocks.filter(name => name.startsWith('bcgov-clarity/'));
@@ -520,16 +522,19 @@ try {
         let registration;
         const mock = { wp: { ...wp, element: { ...wp.element, createElement: element },
             blocks: { ...wp.blocks, registerBlockType: (name, settings) => { registration = settings; } },
-            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) } },
+            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) }, data: { ...wp.data, useSelect: fn => fn(() => ({ getCurrentPostId: () => 42, getEditedPostAttribute: () => ({ _bc_navigation_cards: 'rows' }) })) } },
             bcgovClarityEditorTools: w.bcgovClarityEditorTools,
             bcgovClarityTemplateBlocks: { 'child-page-cards': w.bcgovClarityTemplateBlocks['child-page-cards'] } };
-        evaluate('template-blocks', mock);
+        const { NavigationCardsPreview } = evaluate('template-blocks', mock, ['NavigationCardsPreview']);
         const block = wp.blocks.createBlock('bcgov-clarity/child-page-cards');
         const saved = wp.blocks.serialize([block]);
         const tree = registration.edit({ attributes: Object.freeze({ ...block.attributes }), context: { postId: 42 }, isSelected: true });
-        const preview = walk(tree).find(node => node.props.block === 'bcgov-clarity/child-page-cards');
+        const renderer = walk(tree).find(node => node.type === NavigationCardsPreview);
+        const preview = renderer.type(renderer.props);
         assert.ok(preview);
         assert.equal(preview.props.attributes.editorPreview, true);
+        assert.equal(preview.props.attributes.previewStyle, 'rows');
+        assert.equal(NavigationCardsPreview({ attributes: block.attributes, context: { postId: 99 } }).props.attributes.previewStyle, '');
         assert.equal(preview.props.urlQueryArgs.post_id, 42);
         assert.equal(block.attributes.editorPreview, false);
         assert.equal(wp.blocks.serialize([block]), saved);

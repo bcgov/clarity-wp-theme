@@ -4,6 +4,16 @@
     var ServerSideRender = wp.serverSideRender.default || wp.serverSideRender;
     var IconPicker = window.bcgovClarityEditorTools.IconPicker;
     var IconGraphic = window.bcgovClarityEditorTools.IconGraphic;
+    function NavigationCardsPreview(props) {
+        var postId = props.context && props.context.postId;
+        var style = wp.data.useSelect(function (select) {
+            var editor = select('core/editor');
+            if (!editor || Number(editor.getCurrentPostId()) !== Number(postId)) return '';
+            return (editor.getEditedPostAttribute('meta') || {})._bc_navigation_cards || 'standard';
+        }, [postId]);
+        // Keep pending preview responses attached to their original page and layout.
+        return el(ServerSideRender, { key: (postId || 0) + ':' + style, block: 'bcgov-clarity/child-page-cards', attributes: Object.assign({}, props.attributes, { editorPreview: true, previewStyle: style }), urlQueryArgs: postId ? { post_id: postId } : {}, httpMethod: 'POST' });
+    }
     function TitleBlock(props) {
         var a = props.attributes, config = window.bcgovClarityTitleSettings;
         var data = wp.data.useSelect(function (select) {
@@ -126,10 +136,12 @@
                     var options = settings.iconOptions || [];
                     var selected = options.find(function (icon) { return icon.value === (fixedNoticeIcon || props.attributes.icon); }) || options.find(function (icon) { return icon.value === 'info'; });
                     preview = el('div', { className: 'bc-component-icon', 'aria-hidden': true }, el(IconGraphic, { icon: selected }));
+                } else if (slug === 'child-page-cards') {
+                    preview = el(NavigationCardsPreview, props);
                 } else {
                     preview = el(ServerSideRender, {
                         block: 'bcgov-clarity/' + slug,
-                        attributes: slug === 'child-page-cards' ? Object.assign({}, props.attributes, { editorPreview: true }) : props.attributes,
+                        attributes: props.attributes,
                         urlQueryArgs: postId ? { post_id: postId } : {},
                         httpMethod: 'POST'
                     });

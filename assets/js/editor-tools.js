@@ -99,6 +99,14 @@
         }, []);
     }
     function hasClass(block, name) { return (' ' + ((block.attributes || {}).className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
+    function introductionLimit() { return window.bcgovClarityIntroductionLimit || 300; }
+    function introductionLength(value) { return Array.from(String(value || '')).length; }
+    function IntroductionControl(props) {
+        var count = introductionLength(props.value), limit = introductionLimit();
+        var help = wp.i18n.sprintf(__('%1$d / %2$d characters. Shown below the title and in navigation cards.', 'bcgov-clarity'), count, limit);
+        if (count > limit) help += ' ' + __('Shorten this introduction before saving changes to it. Your text has been kept.', 'bcgov-clarity');
+        return el(wp.components.TextareaControl, Object.assign({}, props, { rows: 4, help: help, 'aria-invalid': count > limit || undefined, __nextHasNoMarginBottom: true }));
+    }
     // Sample values are render-only props in native read-only previews. No store writes.
     function emptyPreviewField(value) {
         var html = value && typeof value.toHTMLString === 'function' ? value.toHTMLString() : String(value || '');
@@ -604,5 +612,5 @@
             return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props), el(CollectionItemToolbar, props));
         };
     }, 99);
-    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
+    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, IntroductionControl: IntroductionControl, introductionLength: introductionLength, introductionLimit: introductionLimit, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);
