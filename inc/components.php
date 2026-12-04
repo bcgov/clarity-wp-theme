@@ -138,7 +138,7 @@ add_action( 'init', function () {
     register_block_type( 'bcgov-clarity/resource-panel', array(
         'description' => __( 'One named group of resources within resource tabs. Included with this site\'s theme.', 'bcgov-clarity' ),
         'api_version' => 3, 'title' => __( 'Resource group', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'icon' => 'screenoptions',
-        'attributes' => array( 'headingLevel' => bcgov_clarity_heading_level_attribute(), 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-tab-panel-title', 'default' => 'Resource group' ) ),
+        'attributes' => array( 'headingLevel' => bcgov_clarity_heading_level_attribute(), 'title' => array( 'type' => 'string', 'source' => 'html', 'selector' => '.bc-tab-panel-title', 'default' => '' ) ),
         'parent' => array( 'bcgov-clarity/resource-tabs' ), 'supports' => array( 'html' => false, 'anchor' => true, 'reusable' => false ),
         'editor_script' => 'bcgov-clarity-component-blocks',
     ) );

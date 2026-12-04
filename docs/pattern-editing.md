@@ -1,5 +1,17 @@
 # Editing content patterns
 
+## Automatic editing indicators
+
+A small red exclamation mark appears in the editing gutter beside a skipped heading level or a link whose destination is exactly `#`. Hover over it or focus it with the keyboard to read the explanation; Escape closes the explanation. Correcting the heading or destination removes the indicator automatically. Named anchors such as `#eligibility` are valid destinations and do not receive this indicator.
+
+Heading checks follow the rendered content order, starting after the page title (H1). Empty heading prompts and editor controls are ignored. Converted accordion titles are summary labels, so their bodies contribute headings without treating those labels as headings. These are editing suggestions, not a complete accessibility or link check. They do not block saving or publishing. Indicators and explanations never become page content or appear on the public site.
+
+## Empty starter fields
+
+New pattern insertions use empty fields with editing prompts for instructional starter copy such as “Add the supplementary information…”. Prompts appear while editing and are omitted from rendered page text. Example table values, dummy contact details and new event-session instructions also start empty. WordPress supplies its own empty-field prompt for list items, table cells and Details summaries.
+
+Reusable labels such as “Examples” and “Exceptions” remain available as starting points. Review them for suitability. Existing saved pages and copied or duplicated author content retain their text; inserting a fresh pattern does not rewrite older pages. Optional paragraphs, headings, list items and collection items retain their removal controls.
+
 ## Adding and arranging items
 
 Select a pattern or its collection to find Add card, Add link, Add summary, Add column, Add checklist, Add panel, Add contact method or Add tab. The name describes the item being added. A checklist item is still edited with the native List block controls.
@@ -117,8 +129,3 @@ The fills and accents use the bundled B.C. Design System tokens. Red and amber t
 Ordinary headings, paragraphs, images and complete collection items remain removable through native WordPress controls, subject to existing authored locks. Removing all items leaves the collection's Add control available. Item actions targets the complete card, column, panel or contact method, including when its inner text is selected.
 
 Pattern layouts still use structural Groups, classes and nested blocks. Ungrouping a styled container or editing its layout classes can change its presentation. This release does not automatically lock or rewrite existing saved content. Native insertion/removal permissions and the parent rules of dedicated component blocks continue to apply. Generated Navigation cards retain their separate removal protection and restoration workflow.
-
-
-## Review content
-
-Open Review content in the page settings and select Run review for optional heading-level, link-destination and unfinished-text suggestions. The current introduction and block content can be checked before saving. Saved page settings and synced sources are used. Suggestions stay in the sidebar, add no publishing restrictions and become stale after content edits. See [Review page content](content-review.md) for checks and limits.

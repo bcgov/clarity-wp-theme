@@ -76,8 +76,3 @@ Remaining priorities are advisory content review across components, incremental 
 ## Remove canvas selection notes (2.15.15)
 
 The unselected collection footer now shows only Add. Selection instructions have been removed from the canvas because they resemble authored page copy. Selecting an item or its nested content still reveals its position label and the existing move, duplicate and remove controls. The former prompt styles and strings have been removed.
-
-
-## Advisory content review (2.15.16)
-
-The optional Review content panel now checks rendered block output for heading-level gaps, empty/extra first-level headings, unfinished link destinations and explicit sample markers. It includes dynamic component titles and published shared sources, retains native synced overrides and leaves publishing rules unchanged. It runs on demand, marks edited content stale, bounds request processing and reports omitted template blocks. Full template/plugin acceptance, external link availability and semantic content judgments still require manual review. See [Review page content](content-review.md).

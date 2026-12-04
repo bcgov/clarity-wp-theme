@@ -7,11 +7,11 @@
     function plainText(value) { return wp.richText.getTextContent(wp.richText.create({ html: html(value) })); }
     function text(value) { return plainText(value).replace(/[\u00a0\u200b]/g, ' ').trim(); }
     function escaped(value) { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function para(content, className) { return wp.blocks.createBlock('core/paragraph', { content: content || '', className: className }); }
-    function heading(content, level) { return wp.blocks.createBlock('core/heading', { level: level || 3, content: content || '' }); }
+    function para(content, className) { return wp.blocks.createBlock('core/paragraph', { placeholder: content || 'Add your content…', className: className }); }
+    function heading(content, level) { return wp.blocks.createBlock('core/heading', { level: level || 3, placeholder: content || 'Heading' }); }
     function group(className, inner) { return wp.blocks.createBlock('core/group', { className: className, layout: { type: 'default' } }, inner); }
     function session(level) { return wp.blocks.createBlock('bcgov-clarity/event', {}, [heading('Session title', level || 4), para('Add the time and location.', 'bc-event-time'), para('Describe this session and add a link to its heading if needed.')]); }
-    function day(level) { level = tools.headingLevel(level, 5); return wp.blocks.createBlock('bcgov-clarity/event-day', { date: 'Add a date', headingLevel: level }, [session(level + 1)]); }
+    function day(level) { level = tools.headingLevel(level, 5); return wp.blocks.createBlock('bcgov-clarity/event-day', { date: '', headingLevel: level }, [session(level + 1)]); }
 
     function Featured(props) {
         var a = props.attributes, preview = tools.usePreview(), media = wp.data.useSelect(function (select) { return a.imageId ? select('core').getMedia(a.imageId) : null; }, [a.imageId]);
@@ -51,7 +51,7 @@
         description: "Event sessions grouped under editable dates. Included with this site's theme.",
         apiVersion: 3, title: 'Event agenda', category: 'bcgov-clarity-components', icon: 'calendar', supports: { html: false, anchor: true },
         edit: function (props) {
-            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: 'Add a date' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: function (editor) { var first = editor.getBlocks(props.clientId).find(function (block) { return block.name === 'bcgov-clarity/event-day'; }); return day(first && first.attributes.headingLevel); } }); } });
+            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: '' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, placeholder: 'Session title' }], ['core/paragraph', { placeholder: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: function (editor) { var first = editor.getBlocks(props.clientId).find(function (block) { return block.name === 'bcgov-clarity/event-day'; }); return day(first && first.attributes.headingLevel); } }); } });
             return el('div', inner);
         },
         save: function () { return el('div', be.useBlockProps.save({ className: 'bc-agenda' }), el(be.InnerBlocks.Content)); }

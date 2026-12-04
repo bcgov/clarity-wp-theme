@@ -188,7 +188,8 @@ test('Real editor inserts twenty table rows once and navigates cells with Tab', 
     const surface = await setPattern(page, 'reference-table');
     const table = surface.locator('.bc-editor-table-edit'); await expect(table).toBeVisible();
     const cell = table.locator('tbody tr').first().locator('td,th').nth(1);
-    await cell.click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type('Retained cell value');
+    const editableCell = await cell.locator('[contenteditable=true]').count() ? cell.locator('[contenteditable=true]').first() : cell;
+    await editableCell.fill('Retained cell value');
     await page.getByRole('tab', { name: 'Block', exact: true }).click();
     const count = () => table.locator('tbody tr').count();
     const initial = await count();
@@ -197,7 +198,8 @@ test('Real editor inserts twenty table rows once and navigates cells with Tab', 
     await expect.poll(count).toBe(initial + 20);
     await expect(table).toContainText('Retained cell value');
     const first = table.locator('tbody tr').first().locator('td,th').first();
-    await first.click(); await page.keyboard.press('Tab');
+    const firstEditable = await first.locator('[contenteditable=true]').count() ? first.locator('[contenteditable=true]').first() : first;
+    await firstEditable.click(); await expect(firstEditable).toBeFocused(); await page.keyboard.press('Tab');
     expect(await table.locator('tbody tr').first().locator('td,th').nth(1).evaluate(node => node.contains(node.ownerDocument.activeElement))).toBe(true);
     await page.keyboard.press('Shift+Tab');
     expect(await first.evaluate(node => node.contains(node.ownerDocument.activeElement))).toBe(true);
@@ -241,43 +243,49 @@ test('Logged-in navigation clears the admin bar and supports enlarged text and p
     expect(await page.locator('.bc-returning-header').evaluate(node => getComputedStyle(node).position)).toBe('static');
 });
 
-test('Optional content review handles unsaved component content, stale results and saving', async ({ page }) => {
+test('Automatic gutter indicators flag skipped headings and # links without becoming page content', async ({ page }) => {
     await editor(page);
-    let requests = 0;
-    page.on('request', request => { if (request.url().includes('/content-review')) requests++; });
-    await page.evaluate(() => {
-        const blocks = [
-            wp.blocks.createBlock('core/heading', { level: 4, content: 'Skipped section level' }),
-            wp.blocks.createBlock('core/paragraph', { content: '[Add service detail] <a href="#">Choose a service</a>' }),
-            wp.blocks.createBlock('bcgov-clarity/content-sections', { presentation: 'tabs' }, [
-                wp.blocks.createBlock('bcgov-clarity/content-section', { headingLevel: 6, title: 'Component section' }, [wp.blocks.createBlock('core/paragraph', { content: 'Actual component body.' })]),
-            ]),
-        ];
-        wp.data.dispatch('core/block-editor').resetBlocks(blocks);
+    const ids = await page.evaluate(() => {
+        const blocks = [wp.blocks.createBlock('core/heading', { level: 2, content: 'Section title' }), wp.blocks.createBlock('core/heading', { level: 4, content: 'Skipped level' }), wp.blocks.createBlock('core/paragraph', { content: '<a href="#">Missing destination</a> and <a href="#real-section">A real anchor</a>' })];
+        wp.data.dispatch('core/block-editor').resetBlocks(blocks); return blocks.map(block => block.clientId);
     });
-    await page.getByRole('tab', { name: 'Page', exact: true }).click();
-    await page.getByRole('button', { name: 'Review content', exact: true }).click();
-    const panel = page.locator('.bc-content-review-panel');
-    await expect(panel).toBeVisible(); expect(requests).toBe(0);
-    await panel.getByRole('button', { name: 'Run review', exact: true }).click();
-    await expect(panel).toContainText('Heading 4 follows Heading 1.');
-    await expect(panel).toContainText('Heading 6 follows Heading 4.');
-    await expect(panel).toContainText('Check this link: its destination is #.');
-    await expect(panel).toContainText('Check for unfinished sample text.');
-    expect(requests).toBe(1);
-    await expect(panel).not.toContainText('Content has changed. Run the review again.');
-    await page.evaluate(() => {
-        const editor = wp.data.select('core/block-editor');
-        wp.data.dispatch('core/block-editor').updateBlockAttributes(editor.getBlockOrder()[0], { content: 'Changed after review' });
-    });
-    await expect(panel).toContainText('Content has changed. Run the review again.');
-    expect(requests).toBe(1);
+    const surface = await canvas(page), markers = surface.locator('.bc-inline-check-button');
+    await expect(markers).toHaveCount(2);
+    const marker = surface.getByRole('button', { name: 'Check heading level', exact: true });
+    await expect(marker).toBeVisible();
+    const heading = surface.locator(`h4[data-block="${ids[1]}"]`);
+    const markerBox = await marker.boundingBox(), headingBox = await heading.boundingBox();
+    expect(markerBox.width).toBe(24); expect(markerBox.height).toBe(24);
+    expect(markerBox.x + markerBox.width).toBeLessThanOrEqual(headingBox.x + 1);
+    await marker.hover();
+    const tooltip = surface.getByRole('tooltip');
+    await expect(tooltip).toContainText('Heading 4 follows Heading 2');
+    await marker.focus(); await page.keyboard.press('Escape'); await expect(tooltip).toBeHidden();
+    await page.keyboard.press('Tab');
+    const scope = await page.locator('iframe[name="editor-canvas"]').count() ? ['iframe[name="editor-canvas"]', '.bc-inline-checks'] : '.bc-inline-checks';
+    await assertAxe(page, 'inline-indicators', scope);
+    const content = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    expect(content).not.toContain('bc-inline-check'); expect(content).not.toContain('Check heading level');
+    await page.evaluate(ids => { wp.data.dispatch('core/block-editor').updateBlockAttributes(ids[1], { level: 3 }); wp.data.dispatch('core/block-editor').updateBlockAttributes(ids[2], { content: '<a href="#real-section">A real anchor</a>' }); }, ids);
+    await expect(markers).toHaveCount(0);
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
-    expect(await page.evaluate(() => wp.data.select('core/editor').didPostSaveRequestSucceed())).toBe(true);
-    await assertAxe(page, 'content-review-panel', '.bc-content-review-panel');
-    const inertRequests = [];
-    page.on('request', request => { if (request.url().includes('inert-review.invalid')) inertRequests.push(request.url()); });
-    await page.evaluate(() => window.bcgovClarityContentReview.analyze('<img src="https://inert-review.invalid/image.png"><script>window.reviewExecuted=true</script>', { title: 'Example' }));
-    expect(inertRequests).toEqual([]);
-    expect(await page.evaluate(() => window.reviewExecuted)).toBeUndefined();
+    await page.reload(); await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+    expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostContent())).not.toContain('bc-inline-check');
+});
+
+test('Accordion prompts remain editable and stay out of published text', async ({ page }) => {
+    await editor(page); const surface = await setPattern(page, 'accordion-group');
+    const paragraph = surface.locator('.bc-editor-accordion-content p[contenteditable=true]').first();
+    await expect(paragraph).toBeVisible();
+    const paragraphID = await paragraph.getAttribute('data-block');
+    expect(await page.evaluate(id => wp.data.select('core/block-editor').getBlockAttributes(id).placeholder, paragraphID)).toContain('Add the supplementary');
+    expect(await paragraph.evaluate(node => node.textContent.replace(/[\u200b\ufeff]/g, '').trim())).toBe('');
+    const saved = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    expect(saved).not.toContain('<p>Add the supplementary'); expect(saved).toContain('<summary>Examples</summary>');
+    await paragraph.fill('Real accordion information.');
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('<p>Real accordion information.</p>');
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.evaluate(async () => { wp.data.dispatch('core/editor').editPost({ status: 'publish' }); await wp.data.dispatch('core/editor').savePost(); });
+    const response = await page.request.get(`/?page_id=${fixtures.editor}`); const publicHTML = await response.text();
+    expect(publicHTML).toContain('Real accordion information.'); expect(publicHTML).not.toContain('Add the supplementary'); expect(publicHTML).not.toContain('bc-inline-checks');
 });

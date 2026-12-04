@@ -16,11 +16,11 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:bcgov-clarity/audience-tabs -->
 <div class="wp-block-bcgov-clarity-audience-tabs bc-audience-tabs bc-audience-tabs-underlined" data-tab-label="Audience guidance"><!-- wp:bcgov-clarity/audience-panel -->
 <section class="wp-block-bcgov-clarity-audience-panel bc-audience-panel"><h3 class="bc-audience-panel-title">Applicants</h3><div class="bc-audience-panel-content bc-pattern-flow"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Before you begin</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Explain what this audience needs to know or do. Add the requirements and next steps that apply to them.</p><!-- /wp:paragraph -->
-<!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Add the first step or requirement</li><!-- /wp:list-item --><!-- wp:list-item --><li>Add any documents or details needed</li><!-- /wp:list-item --></ul><!-- /wp:list --></div></section>
+<!-- wp:paragraph {"placeholder":"Explain what this audience needs to know or do. Add the requirements and next steps that apply to them."} --><p></p><!-- /wp:paragraph -->
+<!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li></li><!-- /wp:list-item --><!-- wp:list-item --><li></li><!-- /wp:list-item --></ul><!-- /wp:list --></div></section>
 <!-- /wp:bcgov-clarity/audience-panel -->
 <!-- wp:bcgov-clarity/audience-panel -->
 <section class="wp-block-bcgov-clarity-audience-panel bc-audience-panel"><h3 class="bc-audience-panel-title">Reviewers</h3><div class="bc-audience-panel-content bc-pattern-flow"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Review the information</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Explain what this audience needs to check and how to follow up. Add text, lists or an existing pattern for this group.</p><!-- /wp:paragraph --></div></section>
+<!-- wp:paragraph {"placeholder":"Explain what this audience needs to check and how to follow up. Add text, lists or an existing pattern for this group."} --><p></p><!-- /wp:paragraph --></div></section>
 <!-- /wp:bcgov-clarity/audience-panel --></div>
 <!-- /wp:bcgov-clarity/audience-tabs --></div><!-- /wp:group --></div><!-- /wp:group -->

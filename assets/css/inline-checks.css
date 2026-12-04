@@ -1,0 +1,14 @@
+/* This layer lives outside block content, in the editor document only. */
+.bc-inline-checks { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; z-index: 20; pointer-events: none; font-family: inherit; }
+.bc-inline-checks [hidden] { display: none !important; }
+.bc-inline-check-button { position: absolute; display: grid; place-items: center; width: 24px; min-width: 24px; height: 24px; padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; cursor: help; pointer-events: auto; box-sizing: border-box; }
+.bc-inline-check-button > span { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: white; background: var(--bcds-icons-color-danger, #ce3e39); font: 700 12px/1 sans-serif; }
+.bc-inline-check-button:hover > span { background: var(--bcds-surface-color-primary-danger-button-hover, #a2312d); }
+.bc-inline-check-button:focus-visible { outline: 2px solid var(--bcds-surface-color-primary-default, #013366); outline-offset: 1px; }
+.bc-inline-check-tooltip { position: absolute; box-sizing: border-box; width: max-content; max-width: min(24rem, calc(100vw - 16px)); padding: .65rem .8rem; border: 1px solid var(--bcds-support-border-color-danger, #ce3e39); border-radius: 4px; background: white; color: #2d2d2d; box-shadow: 0 2px 8px rgb(0 0 0 / 15%); font-size: 14px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; pointer-events: auto; z-index: 2; }
+.bc-inline-check-highlight { position: absolute; box-sizing: border-box; outline: 1px solid var(--bcds-support-border-color-danger, #ce3e39); outline-offset: 1px; pointer-events: none; }
+@media (forced-colors: active) {
+    .bc-inline-check-button > span { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+    .bc-inline-check-highlight, .bc-inline-check-tooltip { border-color: CanvasText; outline-color: CanvasText; }
+}
+@media print { .bc-inline-checks { display: none !important; } }

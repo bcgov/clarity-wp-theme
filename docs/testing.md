@@ -165,7 +165,8 @@ CI runs regression, dependency audit, package and browser checks for both profil
 
 An exploratory scan of the broader development-profile editing canvas flagged WordPress RichText markup with `role="document"` and `aria-multiline`/`aria-readonly` attributes (`aria-allowed-attr`). The committed editor scan targets the theme-owned item-action controls and leaves axe rules enabled. That broader admin finding remains a follow-up; the scoped passing result does not establish accessibility of the full block editor.
 
+## Inline editing suggestions and starter prompts
 
-## Optional content review checks
+The editor suite checks heading-level jumps, literal `#` links, real anchor links, converted accordion labels, separately stored Featured update destinations and automatic indicator cleanup. It verifies that selection and scrolling do not trigger content rescans, prompts stay out of saved visible text, and real author copy remains unchanged. Every registered pattern must still parse, save and reload with the native WordPress serializers in both profiles.
 
-PHP regressions cover page-specific capabilities, unsaved rendering without storage changes, context restoration after failure, dynamic title semantics, repeated published sources, generated anchors, native synced overrides, omitted technical blocks, malformed/cyclic references, request/output limits and publication with advisory findings. JavaScript checks cover heading order, exact example hosts, local anchors, inline sample markers, inert markup, result limits and a UI that requests review only on demand. Browser coverage exercises the actual page panel, unsaved component content, stale results, saving and a scoped axe scan of the new controls.
+Browser tests exercise automatic indicators, their gutter placement, focus/hover explanations, Escape dismissal, correction, saving and reloading. A scoped axe check covers the indicator UI. An accordion test verifies that empty prompts remain editable and are absent from public page text.

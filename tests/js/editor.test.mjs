@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { root, results } from '../paths.mjs';
 import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+import { inlineChecks } from './inline-checks.mjs';
 import { patternControlChecks } from './pattern-controls.mjs';
-import { contentReviewChecks } from './content-review.mjs';
 
 const profile = process.env.CLARITY_TEST_PROFILE;
 assert.ok(profile && /^[a-z]+$/.test(profile), 'Run this suite through npm test');
@@ -31,10 +31,11 @@ const rich = wp.richText;
 try {
     wp.blockLibrary.registerCoreBlocks();
     const patterns = JSON.parse(fs.readFileSync(path.join(directory, 'patterns.json'), 'utf8'));
-    await contentReviewChecks({ check, wp, window: w });
     const serverBlocks = JSON.parse(fs.readFileSync(path.join(directory, 'blocks.json'), 'utf8'));
     const valid = blocks => blocks.every(block => block.isValid !== false && valid(block.innerBlocks || []));
     const descendants = blocks => blocks.flatMap(block => [block, ...descendants(block.innerBlocks || [])]);
+
+    await inlineChecks(check, w, wp, patterns);
 
     await check('Every theme server block has an editor registration', () => {
         const themeBlocks = serverBlocks.filter(name => name.startsWith('bcgov-clarity/'));

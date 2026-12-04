@@ -130,7 +130,7 @@
         description: __("One named group of resources within resource tabs. Included with this site's theme.", 'bcgov-clarity'),
         apiVersion: 3, title: __('Resource group', 'bcgov-clarity'), category: 'bcgov-clarity-components', icon: 'screenoptions',
         parent: ['bcgov-clarity/resource-tabs'],
-        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', source: 'html', selector: '.bc-tab-panel-title', default: 'Resource group' } },
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', source: 'html', selector: '.bc-tab-panel-title', default: '' } },
         supports: { html: false, anchor: true, reusable: false },
         edit: editable(function (props) {
             return el(wp.element.Fragment, {}, el(tools.HeadingControls, { value: props.attributes.headingLevel, onChange: function (value) { props.setAttributes({ headingLevel: value }); } }), el('section', useBlockProps({ className: 'bc-tab-panel' }),
