@@ -127,12 +127,37 @@
     function matchesItem(editor, clientId, name, className) {
         return editor.getBlockName(clientId) === name && (!className || hasClass({ attributes: editor.getBlockAttributes(clientId) }, className));
     }
+    function selectedCollectionItem(editor, parent, name, className) {
+        var selected = editor.getSelectedBlockClientId();
+        if (!selected) return null;
+        var parents = editor.getBlockParents(selected);
+        if (parents.indexOf(parent) === -1) return null;
+        var chain = [selected].concat(parents.slice().reverse());
+        for (var i = 0; i < chain.length && chain[i] !== parent; i++) {
+            var id = chain[i], type = editor.getBlockName(id);
+            if (['core/block', 'core/template-part', 'core/post-content', 'core/query', 'core/navigation'].indexOf(type) !== -1 || !canEditItems(editor, id)) return null;
+            if (editor.getBlockRootClientId(id) === parent) return matchesItem(editor, id, name, className) ? id : null;
+        }
+        return null;
+    }
+    function collectionControlText(props) {
+        if (props.controlKind === 'columns') return [__('Column controls', 'bcgov-clarity'), __('Column %1$d of %2$d', 'bcgov-clarity'), __('Select a column to move, duplicate or remove it.', 'bcgov-clarity'), __('Duplicate column', 'bcgov-clarity'), __('Remove column…', 'bcgov-clarity')];
+        if (['comparisons', 'tiles', 'images', 'related', 'navImages', 'navIcons'].indexOf(props.controlKind) !== -1) return [__('Card controls', 'bcgov-clarity'), __('Card %1$d of %2$d', 'bcgov-clarity'), __('Select a card to move, duplicate or remove it.', 'bcgov-clarity'), __('Duplicate card', 'bcgov-clarity'), __('Remove card…', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/step') return [__('Step controls', 'bcgov-clarity'), __('Step %1$d of %2$d', 'bcgov-clarity'), __('Select a step to move, duplicate or remove it.', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/resource-panel' || props.name === 'bcgov-clarity/audience-panel') return [__('Tab controls', 'bcgov-clarity'), __('Tab %1$d of %2$d', 'bcgov-clarity'), __('Select a tab or its content to move, duplicate or remove it.', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/content-section') return [__('Section controls', 'bcgov-clarity'), __('Section %1$d of %2$d', 'bcgov-clarity'), __('Select a section to move, duplicate or remove it.', 'bcgov-clarity')];
+        return [__('Item controls', 'bcgov-clarity'), __('Item %1$d of %2$d', 'bcgov-clarity'), __('Select an item to move, duplicate or remove it.', 'bcgov-clarity')];
+    }
     function Appender(props) {
         var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
-        var allowed = wp.data.useSelect(function (select) { var editor = select(store); return canEditItems(editor, props.clientId) && editor.canInsertBlockType(props.name, props.clientId); }, [props.name, props.clientId]);
-        return el('div', { className: 'bc-editor-add', onClick: function (event) { event.stopPropagation(); } },
+        var data = wp.data.useSelect(function (select) {
+            var editor = select(store), editable = canEditItems(editor, props.clientId);
+            return { allowed: editable && editor.canInsertBlockType(props.name, props.clientId), item: editable ? selectedCollectionItem(editor, props.clientId, props.name, props.itemClass) : null };
+        }, [props.name, props.clientId, props.itemClass]);
+        var labels = collectionControlText(props);
+        return el('div', { className: 'bc-editor-add', 'data-bc-collection-controls': props.clientId, onClick: function (event) { event.stopPropagation(); } },
             el(wp.components.Button, {
-                variant: 'secondary', disabled: !allowed,
+                variant: 'secondary', disabled: !data.allowed,
                 onMouseDown: function (event) { event.preventDefault(); },
                 onClick: async function () {
                     var editor = registry.select(store);
@@ -142,11 +167,13 @@
                     await registry.dispatch(store).insertBlocks([block], editor.getBlockOrder(props.clientId).length, props.clientId, false);
                     if (registry.select(store).getBlock(block.clientId)) { focusNew(block, registry); }
                 }
-            }, props.label)
+            }, props.label),
+            data.item ? el(ItemActions, { key: data.item, clientId: data.item, name: props.name, itemClass: props.itemClass, label: labels[0], positionLabel: labels[1], duplicateLabel: labels[3], removeLabel: labels[4], showLabel: true }) : el('p', { className: 'bc-editor-add-help' }, labels[2])
         );
     }
     function ItemActions(props) {
         var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
+        var host = wp.element.useRef(null);
         var confirmation = wp.element.useState(false), confirming = confirmation[0], setConfirming = confirmation[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select(store);
@@ -156,6 +183,20 @@
             var editable = canEditItems(editor, props.clientId) && canEditItems(editor, root);
             return { root: root, order: order, siblings: order.filter(function (id) { return matchesItem(editor, id, props.name, props.itemClass); }), selected: true, move: editable && editor.canMoveBlocks([props.clientId], root), remove: editable && editor.canRemoveBlocks([props.clientId]), insert: editable && editor.canInsertBlockType(props.name, root) };
         }, [props.clientId, props.name, props.itemClass, props.onlyWhenSelected]);
+        wp.element.useEffect(function () {
+            var node = host.current;
+            if (!node) return;
+            // Older editors listen to native events before React's delegated handlers.
+            function contain(event) { event.stopPropagation(); }
+            function mouseDown(event) { event.preventDefault(); event.stopPropagation(); }
+            function keyDown(event) { if (!event.ctrlKey && !event.metaKey && ['Enter', ' ', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(event.key) !== -1) event.stopPropagation(); }
+            node.addEventListener('focusin', contain); node.addEventListener('pointerdown', contain);
+            node.addEventListener('mousedown', mouseDown); node.addEventListener('keydown', keyDown);
+            return function () {
+                node.removeEventListener('focusin', contain); node.removeEventListener('pointerdown', contain);
+                node.removeEventListener('mousedown', mouseDown); node.removeEventListener('keydown', keyDown);
+            };
+        }, [!!data]);
         if (!data) { return null; }
         var siblingIndex = data.siblings.indexOf(props.clientId), dispatch = registry.dispatch(store);
         function current() {
@@ -171,8 +212,12 @@
             if (!target) return;
             dispatch.moveBlocksToPosition([props.clientId], latest.root, latest.root, latest.order.indexOf(target)); dispatch.selectBlock(props.clientId);
         }
-        return el('div', { className: 'bc-editor-item-actions', role: 'group', 'aria-label': props.label, onClick: function (event) { event.stopPropagation(); } },
-            props.showLabel && el('span', { className: 'bc-editor-action-label' }, props.label),
+        // Keep the selected item while interacting with controls outside its block.
+        return el('div', { ref: host, className: 'bc-editor-item-actions', role: 'group', 'aria-label': props.label,
+            onFocus: function (event) { event.stopPropagation(); },
+            onClick: function (event) { event.stopPropagation(); }
+        },
+            props.showLabel && el('span', { className: 'bc-editor-action-label' }, props.positionLabel ? wp.i18n.sprintf(props.positionLabel, siblingIndex + 1, data.siblings.length) : props.label),
             el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex <= 0, onClick: function () { move(-1); } }, __('Move up', 'bcgov-clarity')),
             el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex === data.siblings.length - 1, onClick: function () { move(1); } }, __('Move down', 'bcgov-clarity')),
             el(wp.components.Button, { variant: 'tertiary', disabled: !data.insert, onClick: async function () {
@@ -183,8 +228,8 @@
                 var block = copy(source);
                 await dispatch.insertBlocks([block], latest.order.indexOf(props.clientId) + 1, latest.root, false);
                 if (registry.select(store).getBlock(block.clientId)) focusNew(block, registry);
-            } }, __('Duplicate', 'bcgov-clarity')),
-            el(wp.components.Button, { variant: 'tertiary', isDestructive: true, disabled: !data.remove, onClick: function () { setConfirming(true); } }, __('Remove…', 'bcgov-clarity')),
+            } }, props.duplicateLabel || __('Duplicate', 'bcgov-clarity')),
+            el(wp.components.Button, { variant: 'tertiary', isDestructive: true, disabled: !data.remove, onClick: function () { setConfirming(true); } }, props.removeLabel || __('Remove…', 'bcgov-clarity')),
             confirming && el(wp.components.Modal, {
                 title: __('Remove this item?', 'bcgov-clarity'), focusOnMount: 'firstContentElement',
                 onRequestClose: function () { setConfirming(false); }, shouldCloseOnClickOutside: false
@@ -295,7 +340,7 @@
         if (!data.name) return null;
         var parent = data.parentName ? { name: data.parentName, attributes: data.parentAttributes } : null;
         var config = collection(props, parent);
-        return config ? el(Appender, { clientId: props.clientId, name: config[2], label: __(config[1], 'bcgov-clarity'), create: itemFactory(config[0], props.clientId, registry) }) : null;
+        return config ? el(Appender, { clientId: props.clientId, name: config[2], itemClass: config[3], controlKind: config[0], label: __(config[1], 'bcgov-clarity'), create: itemFactory(config[0], props.clientId, registry) }) : null;
     }
     function collectionItemTarget(editor, clientId) {
         var visited = Object.create(null), summaries = Object.create(null);

@@ -59,3 +59,9 @@ The wider review supports the following follow-up work:
 5. Measure complete deployed requests, asset transfer and realistic hierarchy sizes with companion plugins. Keep those results separate from isolated operation budgets.
 
 Clarity's existing repository can host these checks without adopting monorepo tooling. Broader support guarantees, demo-site hosting and a maintained child-theme starter are separate deliverables; this patch does not imply those commitments have been made.
+
+## Visible collection controls (2.15.13)
+
+Add was visible at collection level while management commands lived in a selected item's toolbar menu or inline controls. The collection footer now also shows Move up/down, Duplicate and Remove for its selected item, with a position label identifying the target. With no item selected, it displays a selection prompt. Card and column footer commands name their item explicitly.
+
+The toolbar and existing inline controls remain available. Pointer and focus handling keep the intended editor selection while interacting with the footer. Confirmation state is keyed to the target item. Optional content remains removable, and native permissions/locks still apply.

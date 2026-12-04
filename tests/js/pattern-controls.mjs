@@ -7,7 +7,7 @@ export async function patternControlChecks({ check, wp, patterns }) {
     let confirming = false;
     const mock = { wp: { ...wp,
         hooks: { addFilter() {} },
-        element: { ...wp.element, createElement: element, useState: initial => [initial === false ? confirming : initial, value => { confirming = value; }] },
+        element: { ...wp.element, createElement: element, useRef: () => ({ current: null }), useEffect() {}, useState: initial => [initial === false ? confirming : initial, value => { confirming = value; }] },
         data: { ...wp.data, useRegistry: () => registry, useSelect: fn => fn(registry.select), select() { throw Error('Used global editor selection'); }, dispatch() { throw Error('Used global editor dispatch'); } },
     } };
     const helpers = evaluate('editor-tools', mock, ['collection', 'collectionItemTarget', 'PatternControls', 'CollectionItemToolbar', 'copy']);
@@ -51,6 +51,18 @@ export async function patternControlChecks({ check, wp, patterns }) {
                     assert.equal(helpers.CollectionItemToolbar({ clientId: leaf.clientId, isSelected: false }), null);
                     const add = helpers.PatternControls(root);
                     assert.equal(add.props.label, config[1]); assert.equal(add.props.name, config[2]);
+                    actions.selectBlock(root.clientId);
+                    const unselectedFooter = tools.Appender(add.props);
+                    assert.ok(walk(unselectedFooter).some(node => node.props?.className === 'bc-editor-add-help'), 'Collection selection needs a prompt');
+                    actions.selectBlock(leaf.clientId);
+                    const selectedFooter = tools.Appender(add.props);
+                    const controls = walk(selectedFooter).find(node => node.type === tools.ItemActions);
+                    assert.ok(controls, pattern.name + ': no visible controls next to Add');
+                    assert.equal(controls.props.clientId, item.clientId);
+                    const commands = tools.ItemActions(controls.props);
+                    button(commands, 'Move up'); button(commands, 'Move down');
+                    button(commands, controls.props.duplicateLabel || 'Duplicate'); button(commands, controls.props.removeLabel || 'Remove…');
+                    assert.ok(walk(commands).some(node => node.props?.className === 'bc-editor-action-label' && /1 of \d+/.test(node.children.join(''))), 'Visible item position missing');
                     const before = editor.getBlockOrder(root.clientId).length;
                     const addButton = button(tools.Appender(add.props), config[1]);
                     assert.equal(addButton.props.disabled, false, pattern.name + ': Add disabled');
@@ -150,6 +162,22 @@ export async function patternControlChecks({ check, wp, patterns }) {
         actions.updateSettings({ isPreviewMode: true });
         assert.equal(helpers.CollectionItemToolbar({ clientId: paragraph.clientId, isSelected: true }), null);
         actions.updateSettings({ isPreviewMode: false });
+    });
+    await check('Visible footer controls follow the selected collection and respect reference boundaries', () => {
+        const column = text => wp.blocks.createBlock('core/group', { className: 'bc-text-column' }, [wp.blocks.createBlock('core/paragraph', { content: text })]);
+        const first = wp.blocks.createBlock('core/group', { className: 'bc-three-column-grid' }, [column('First')]);
+        const second = wp.blocks.createBlock('core/group', { className: 'bc-three-column-grid' }, [column('Second')]);
+        actions.resetBlocks([first, second]); actions.selectBlock(second.innerBlocks[0].innerBlocks[0].clientId);
+        const footer = root => tools.Appender(helpers.PatternControls(root).props);
+        assert.equal(walk(footer(first)).some(node => node.type === tools.ItemActions), false);
+        const controls = walk(footer(second)).find(node => node.type === tools.ItemActions);
+        assert.equal(controls.props.clientId, second.innerBlocks[0].clientId);
+        assert.equal(controls.props.removeLabel, 'Remove column…');
+        const reference = wp.blocks.createBlock('core/block', { ref: 123 });
+        const card = wp.blocks.createBlock('core/group', { className: 'bc-comparison-card' }, [reference]);
+        const grid = wp.blocks.createBlock('core/group', { className: 'bc-comparison-cards' }, [card]);
+        actions.resetBlocks([grid]); actions.selectBlock(reference.clientId);
+        assert.equal(walk(footer(grid)).some(node => node.type === tools.ItemActions), false);
     });
     await check('Component selection targets the active editor registry', () => {
         const paragraph = wp.blocks.createBlock('core/paragraph', { content: 'Local editor' });
