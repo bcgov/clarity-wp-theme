@@ -19,6 +19,10 @@ The Navigation page starter includes one cards block. On an existing page, use *
 
 Removal is locked; movement remains available. Users with `edit_theme_options` (normally administrators) can deliberately change this block's lock. Other users do not receive its lock/unlock control. These are native editor safeguards. Deleting a containing Group can still remove its children; the automatic fallback and restore action cover that case. Existing content cannot lose its navigation simply because the explicit block is missing: the template fallback remains available. In the updated Navigation template, that fallback follows the page content. Saved customized templates retain their existing fallback placement until deliberately reset in the Site Editor.
 
+Navigation card links are inactive in editor previews, including the child-page sublinks. Titles and descriptions remain readable. Editor previews request this presentation without adding the preview flag to saved blocks. Published pages and ordinary REST content retain working links.
+
+Standard Navigation cards match total heights within each grid row. Shorter cards expand their blue summary area to fill the available height; grandchild links stay below the summary. Cards stacked in a single column use natural heights. Guide rows and the existing alternative card presentations retain their layouts.
+
 An explicit cards block suppresses the template copy, including when an older saved template places that copy before the content. Guide card data, chapter order and Previous/Next behavior retain their existing sources. This change adds no new controls to guide pages.
 
 ## Titles and reading menus

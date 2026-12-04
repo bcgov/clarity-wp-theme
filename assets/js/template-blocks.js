@@ -107,7 +107,7 @@
                     );
                 }
                 var sources = {
-                    'child-page-cards': 'Move this block to place content above or below the navigation. Removal is locked by default to prevent accidental deletion. Generated from published child pages. Edit each child page’s title and Page introduction (excerpt); use Parent and Order to change the cards. Grandchild links come from those pages’ children.',
+                    'child-page-cards': 'Links are inactive in this editor preview. Move this block to place content above or below the navigation. Removal is locked by default to prevent accidental deletion. Generated from published child pages. Edit each child page’s title and Page introduction (excerpt); use Parent and Order to change the cards. Grandchild links come from those pages’ children.',
                     'page-title': props.attributes.layout ? 'The template supplies a consistent title treatment. Edit the page title, introduction and optional guide image on the page itself.' : 'Generated from the page title, Page introduction (excerpt), Featured image and Page presentation and navigation settings. Edit these on the page itself.',
                     'page-introduction': 'Edit Page introduction (excerpt) in the page’s Page presentation and navigation settings.',
                     'last-updated': 'Uses the page’s last saved modification date. Saving the page updates this field automatically.',
@@ -129,7 +129,7 @@
                 } else {
                     preview = el(ServerSideRender, {
                         block: 'bcgov-clarity/' + slug,
-                        attributes: props.attributes,
+                        attributes: slug === 'child-page-cards' ? Object.assign({}, props.attributes, { editorPreview: true }) : props.attributes,
                         urlQueryArgs: postId ? { post_id: postId } : {},
                         httpMethod: 'POST'
                     });

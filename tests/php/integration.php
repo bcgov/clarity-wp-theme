@@ -182,6 +182,38 @@ function run() {
             expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card"' ), 'Card count mismatch: ' . $html );
         } finally { $GLOBALS['post'] = $old_post; if ( $old_post ) { setup_postdata( $old_post ); } }
     } );
+    check( 'Navigation preview links are inactive while published cards keep their destinations', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
+        $fixtures = array(
+            array( 'Change benefits after a life event', 'Certain life events allow you to make changes to your benefits outside the annual open enrolment period.' ),
+            array( 'Long reference page', 'This is the page introduction.' ),
+            array( 'Short page', 'A short summary.' ),
+            array( 'Guide page', 'This is the guide introduction.' ),
+        );
+        foreach ( $fixtures as $index => $item ) {
+            $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'menu_order' => $index, 'post_title' => $item[0], 'post_excerpt' => $item[1] ) );
+        }
+        post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_title' => 'First chapter' ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_title' => 'Another chapter' ) );
+        $parsed = parse_blocks( '<!-- wp:bcgov-clarity/child-page-cards {"editorPreview":true} /-->' )[0];
+        $html = ( new \WP_Block( $parsed, array( 'postId' => $parent, 'postType' => 'page' ) ) )->render();
+        expect( false !== strpos( $html, 'href=' ), 'A preview flag disabled published links outside an editor request' );
+        $preview = bcgov_clarity_navigation_cards_preview( $html );
+        $processor = new \WP_HTML_Tag_Processor( $preview );
+        $count = 0;
+        while ( $processor->next_tag( 'A' ) ) {
+            same( $processor->get_attribute( 'href' ), null );
+            same( $processor->get_attribute( 'tabindex' ), null );
+            same( $processor->get_attribute( 'aria-disabled' ), 'true' );
+            same( $processor->get_attribute( 'role' ), 'link' );
+            $count++;
+        }
+        same( $count, 6 );
+        same( substr_count( $html, '<a ' ), $count );
+        foreach ( $fixtures as $item ) { expect( false !== strpos( $preview, $item[0] ) ); }
+        file_put_contents( '/test-results/navigation-cards.json', wp_json_encode( array( 'published' => $html, 'preview' => $preview ) ) );
+    } );
+
     check( 'Navigation placement recognizes synced blocks and preserves guide-only boundaries', function () {
         $cards = '<!-- wp:bcgov-clarity/child-page-cards /-->';
         $shared = post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => nested( $cards, 2 ) ) );

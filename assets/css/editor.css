@@ -73,3 +73,6 @@
 .bc-content-section-editor > :is(h2,h3,h4,h5,h6) { margin-block-start: 0; }
 .bc-content-section-editor-body { min-width: 0; }
 .bc-content-sections-icons .bc-content-section-editor > .bc-component-icon { color: #013366; margin-block-end: .75rem; }
+
+/* Navigation cards are generated previews; child-page links stay inactive here. */
+.editor-styles-wrapper .bc-navigation-card a[aria-disabled="true"] { cursor: default; }

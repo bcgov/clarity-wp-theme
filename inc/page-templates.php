@@ -12,7 +12,7 @@ function bcgov_clarity_template_blocks() {
         'page-introduction' => array( 'title' => 'Page introduction', 'icon' => 'editor-paragraph', 'description' => 'Shows the introduction entered in the page Excerpt field.' ),
         'topic-navigation' => array( 'title' => 'Topic navigation', 'icon' => 'menu', 'description' => 'Shows the page hierarchy for this topic.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'sidebar', 'disclosure' ), 'default' => 'sidebar' ) ) ),
         'page-contents' => array( 'title' => 'On this page', 'icon' => 'editor-ul', 'description' => 'Links to the level-two headings in this page.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'inline', 'sticky' ), 'default' => 'inline' ) ) ),
-        'child-page-cards' => array( 'title' => 'Navigation cards', 'supports' => array( 'html' => false, 'multiple' => false, 'lock' => current_user_can( 'edit_theme_options' ) ), 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ), 'lock' => array( 'type' => 'object', 'default' => array( 'remove' => true ) ) ) ),
+        'child-page-cards' => array( 'title' => 'Navigation cards', 'supports' => array( 'html' => false, 'multiple' => false, 'lock' => current_user_can( 'edit_theme_options' ) ), 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ), 'editorPreview' => array( 'type' => 'boolean', 'default' => false ), 'lock' => array( 'type' => 'object', 'default' => array( 'remove' => true ) ) ) ),
     ), bcgov_clarity_component_blocks(), bcgov_clarity_framework_blocks() );
     foreach ( $blocks as &$settings ) {
         $settings['description'] = trim( ( $settings['description'] ?? '' ) . ' ' . __( "Included with this site's theme.", 'bcgov-clarity' ) );
@@ -170,6 +170,19 @@ function bcgov_clarity_content_has_navigation_cards( $blocks, $layout ) {
     return false;
 }
 
+/** Keep generated preview text readable without active or keyboard-focusable links. */
+function bcgov_clarity_navigation_cards_preview( $html ) {
+    $processor = new WP_HTML_Tag_Processor( $html );
+    while ( $processor->next_tag( 'A' ) ) {
+        $processor->remove_attribute( 'href' );
+        $processor->remove_attribute( 'target' );
+        $processor->remove_attribute( 'tabindex' );
+        $processor->set_attribute( 'role', 'link' );
+        $processor->set_attribute( 'aria-disabled', 'true' );
+    }
+    return $processor->get_updated_html();
+}
+
 /** Render exactly two levels below the current page, using published pages. */
 function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) {
     $page = bcgov_clarity_context_page( $block );
@@ -244,7 +257,10 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
         }
         $cards .= '</section>';
     }
-    return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-child-page-cards bc-navigation-cards-frame bc-navigation-style-' . $presentation ) ) . '><div class="bc-navigation-cards">' . $cards . '</div></div>';
+    $html = '<div ' . get_block_wrapper_attributes( array( 'class' => 'bc-child-page-cards bc-navigation-cards-frame bc-navigation-style-' . $presentation ) ) . '><div class="bc-navigation-cards">' . $cards . '</div></div>';
+    // This flag is added only to the editor preview request, never to saved blocks.
+    // Public REST content retains ordinary links when no preview was requested.
+    return $editor && ! empty( $attributes['editorPreview'] ) ? bcgov_clarity_navigation_cards_preview( $html ) : $html;
 }
 
 /** Resolve registered patterns and published synced blocks with cycle guards. */

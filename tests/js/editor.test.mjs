@@ -315,6 +315,26 @@ try {
         assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
     });
 
+    await check('Navigation card previews request inactive links without saving the preview flag', () => {
+        let registration;
+        const mock = { wp: { ...wp, element: { ...wp.element, createElement: element },
+            blocks: { ...wp.blocks, registerBlockType: (name, settings) => { registration = settings; } },
+            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) } },
+            bcgovClarityEditorTools: w.bcgovClarityEditorTools,
+            bcgovClarityTemplateBlocks: { 'child-page-cards': w.bcgovClarityTemplateBlocks['child-page-cards'] } };
+        evaluate('template-blocks', mock);
+        const block = wp.blocks.createBlock('bcgov-clarity/child-page-cards');
+        const saved = wp.blocks.serialize([block]);
+        const tree = registration.edit({ attributes: Object.freeze({ ...block.attributes }), context: { postId: 42 }, isSelected: true });
+        const preview = walk(tree).find(node => node.props.block === 'bcgov-clarity/child-page-cards');
+        assert.ok(preview);
+        assert.equal(preview.props.attributes.editorPreview, true);
+        assert.equal(preview.props.urlQueryArgs.post_id, 42);
+        assert.equal(block.attributes.editorPreview, false);
+        assert.equal(wp.blocks.serialize([block]), saved);
+        assert.ok(!saved.includes('editorPreview'));
+    });
+
     await check('Navigation cards move, retain removal protection after saving and respect inherited movement locks', () => {
         const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
         actions.updateSettings({ allowedBlockTypes: true, templateLock: false });
