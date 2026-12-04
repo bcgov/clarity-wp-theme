@@ -1,6 +1,6 @@
 # Icon library
 
-Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic Solid style. The collection has 58 content-icon choices. All 44 original saved identifiers remain valid. Bank / pension now displays as Government, retaining the saved identifier `bank` and the previous name as search keywords. Their artwork updates automatically on render, including previously saved patterns, notices, guide cards and page-icon settings. No database conversion or re-selection is required.
+Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic Solid style. The collection has 89 content-icon choices. All 44 original saved identifiers remain valid. Bank / pension now displays as Government, retaining the saved identifier `bank` and the previous name as search keywords. Their artwork updates automatically on render, including previously saved patterns, notices, guide cards and page-icon settings. No database conversion or re-selection is required.
 
 ## Content icon mapping
 
@@ -36,7 +36,7 @@ Clarity bundles a curated subset of Font Awesome Free 7.3.1, using the Classic S
 | Link | `link` | `link` | related links, resources, connect |
 | Upload | `upload` | `upload` | submit documents, send files, attach |
 | Government | `bank` | `building-columns` | pension, government, building, legislature, laws, finance, institution, bank, Bank / pension |
-| Wallet / pay | `wallet` | `wallet` | pay, payments, fees, money, costs, benefits, payroll, financial help |
+| Cheque / pay | `wallet` | `money-check-dollar` | cheque, dollar sign, bank payment, payroll, pay, salary, payments, fees, money, costs, benefits, financial help, direct deposit, wallet |
 | Accessibility | `accessibility` | `universal-access` | accessible formats, accommodations, disability, inclusion, barriers |
 | Key / access | `key` | `key` | access, sign in, login, permissions, BCeID, credentials |
 | Lock / privacy | `lock` | `lock` | privacy, secure, confidential, personal information, password |
@@ -101,3 +101,45 @@ The six HR additions are separate choices. Leaving (`door-open`), Agreement (`ha
 | Ergonomics | Ergonomic assessments, seating, workstation setup and physical workspace adjustments | Laptop / telework for technology; Key / access for system access; Remote work for telework. Pair the icon with a clear label. |
 
 `people-arrows-left-right` is an upstream alias of `people-arrows`. The collection bundles the canonical artwork once; either name finds Workplace relationships in search.
+
+## HR, business and public-service additions
+
+The topics below are examples for choosing an icon. They do not impose a meaning or page structure. The picker searches both the visible shape and the practical topic. Building was already available; its keywords are expanded. Cheque / pay replaces Wallet / pay while retaining the saved identifier `wallet`. Other existing identifiers and artwork are retained.
+
+Use labels beside navigation icons. Keep icons at the child-page level; grandchild links remain text. Use Wheelchair for mobility access. For broader accessibility topics, consider the existing Accessibility / universal-access choice. Use the gavel for formal proceedings without implying guilt or the outcome of a case. The departing plane depicts travel; an arrow into a doorway depicts sign-in.
+
+| Icon | Suggested topics | Visual and conceptual search keywords |
+| --- | --- | --- |
+| `receipt` | Expense claims, reimbursements, purchase records | receipt, paper slip, itemized bill, expenses, reimbursement, proof of purchase, purchases, travel claims, payment records |
+| `money-check-dollar` | Pay, payroll, direct deposit, payments and fees | cheque, check, dollar sign, bank payment, payroll, pay, salary, payments, fees, money, costs, benefits, financial help, direct deposit, wallet, cheque book |
+| `calculator` | Pay and pension estimates, deductions, budgeting | calculator, keypad, numbers, calculations, estimate, pay estimate, deductions, tax, pension estimate, budgeting, costing |
+| `pen` | Writing, editing, forms, signatures and consent | pen, nib, writing, write, edit, drafting, signature, sign, forms, applications, consent, content |
+| `hand-holding-heart` | Caregiving, compassionate leave, employee assistance and volunteering | hand, palm, heart, care, caregiving, compassion, employee assistance, counselling, counseling, compassionate leave, support, volunteering, donations |
+| `suitcase-rolling` | Business travel, relocation and travel arrangements | suitcase, rolling luggage, wheels, baggage, travel, business travel, relocation, moving, travel arrangements, trips |
+| `umbrella-beach` | Vacation leave, holidays and vacation planning | beach umbrella, parasol, sand, vacation, holidays, annual leave, time off, vacation planning, rest |
+| `compass` | Orientation, career exploration and planning guidance | compass, needle, directions, orientation, navigation, guidance, planning, career exploration, career development, onboarding |
+| `bus-simple` | Commuting, transit passes and sustainable transportation | bus, transit vehicle, public transit, transportation, commute, commuting, bus pass, sustainable travel, transportation benefits |
+| `building` | Office locations, facilities and workplace presence | building, office block, windows, offices, workplace, facilities, workplace presence, office space, locations, premises, ministry, government, facility, business, organization |
+| `flag` | Goals, milestones, priorities and reporting concerns | flag, banner, pole, milestone, goals, objectives, priorities, reporting concerns, flag an issue, achievements |
+| `gavel` | Hearings, tribunal decisions, appeals and formal proceedings | gavel, judge hammer, law, legal, court, hearing, tribunal, appeals, decisions, adjudication, dispute resolution, discipline |
+| `seedling` | Learning and development, early careers and sustainability | seedling, sprout, young plant, leaves, growth, development, sustainability, environment, learning, early career, mentoring |
+| `user-tie` | Supervisors, leadership, management and professional roles | person, user, tie, suit, leadership, manager, supervisor, executive, professional development, management, careers |
+| `newspaper` | News, employee bulletins, announcements and publications | newspaper, newsprint, headlines, articles, news, announcements, updates, bulletins, communications, publications |
+| `signs-post` | Service choices, referrals, career paths and next steps | signpost, directional signs, arrows, directions, choices, pathways, next steps, service navigation, referrals, career paths |
+| `plane-departure` | Air travel, trip approvals and flight bookings | airplane, aeroplane, aircraft, taking off, departure, flight, air travel, business travel, travel approval, travel booking |
+| `ranking-star` | Employee recognition, awards and achievements | podium, ranking, star, recognition, awards, achievement, excellence, merit, performance, career progression |
+| `piggy-bank` | Savings, pensions, retirement planning and financial well-being | piggy bank, pig, coin slot, savings, pension, retirement planning, financial well-being, savings plans, financial planning |
+| `comments` | Consultation, workplace conversations, feedback and conflict resolution | speech bubbles, two comments, conversation, dialogue, discussion, consultation, engagement, workplace relationships, feedback, conflict resolution |
+| `stamp` | Approvals, delegated authority, certification and official records | rubber stamp, seal, authorization, certification, official records, approval, delegation, verified documents, attestations |
+| `clipboard-check` | Verification, compliance checks, inspections and completed checklists | clipboard, checklist, check mark, completed assessment, verification, compliance, inspections, requirements, onboarding checklist, audit |
+| `calendar-check` | Confirmed appointments, approved leave and scheduled events | calendar, check mark, confirmed date, appointment, booking, approved leave, scheduled event, attendance, availability |
+| `file-invoice-dollar` | Invoices, purchasing, accounts payable and supplier payments | invoice, document, file, dollar sign, bill, billing, accounts payable, procurement, purchasing, supplier payment, payment request |
+| `chart-pie` | Budget allocations, spending breakdowns and workforce data | pie chart, circle, segments, proportions, allocation, spending, budget, distribution, data, statistics, workforce reporting |
+| `user-check` | Eligibility, enrolment, applicant verification and screening | person, user, check mark, eligibility, verification, approved applicant, enrolment, enrollment, employee records, screening, attendance |
+| `hourglass-half` | Processing times, pending requests, deadlines and temporary arrangements | hourglass, sand timer, half full, waiting, pending, processing time, service standards, deadlines, temporary arrangements, time remaining |
+| `right-to-bracket` | Sign-in pages, employee portals and account access | arrow, right arrow, bracket, doorway, enter, sign in, log in, login, access, employee portal, account, self service |
+| `bed-pulse` | Medical leave, hospitalization, illness and recovery | bed, hospital bed, pulse, medical, hospitalization, hospitalisation, recovery, illness, sick leave, medical leave, health care |
+| `wheelchair` | Mobility access, accessible facilities and workplace accommodations | wheelchair, person seated, wheels, mobility, accessible facilities, accessibility, mobility assistance, disability, workplace accommodation |
+| `baby-carriage` | Parental and maternity leave, adoption and new-parent support | baby carriage, pram, stroller, infant, baby, parenting, parental leave, maternity leave, adoption, new parents, child care |
+| `house-user` | Home-based work, household responsibilities and housing support | house, person, user, home, housing, residence, household, home working, remote work, family responsibilities, housing support |
+| `business-time` | Work schedules, hours, overtime and time reporting | briefcase, clock, work time, business hours, work schedule, working hours, overtime, time reporting, flexible schedules, scheduling |

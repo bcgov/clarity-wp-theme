@@ -1,10 +1,46 @@
 # Editing content patterns
 
+## Automatic editing indicators
+
+A small red exclamation mark appears in the editing gutter beside a skipped heading level or a link whose destination is exactly `#`. Hover over it or focus it with the keyboard to read the explanation; Escape closes the explanation. Correcting the heading or destination removes the indicator automatically. Named anchors such as `#eligibility` are valid destinations and do not receive this indicator.
+
+Heading checks follow the rendered content order, starting after the page title (H1). Empty heading prompts and editor controls are ignored. Converted accordion titles are summary labels, so their bodies contribute headings without treating those labels as headings. These are editing suggestions, not a complete accessibility or link check. They do not block saving or publishing. Indicators and explanations never become page content or appear on the public site.
+
+## Empty starter fields
+
+New pattern insertions use empty fields with editing prompts for instructional starter copy such as “Add accordion body text”. Prompts appear while editing and are omitted from rendered page text. Example table values, dummy contact details and new event-session instructions also start empty. WordPress supplies its own empty-field prompt for list items, table cells and Details summaries.
+
+Accordion panels, checklists, icon summaries, notices and steps start with empty headings and text fields. Prompts describe the field or give guidance appropriate to the component’s purpose, without assuming a topic. Existing saved pages and copied or duplicated author content retain their text; inserting a fresh pattern does not rewrite older pages. Optional paragraphs, headings, list items and collection items retain their removal controls.
+
+## Flexible starter prompts
+
+Accordion: group inserts three empty panels and Expand all/Collapse all controls, without a section heading. Panel titles show “Accordion panel heading”; bodies show “Add accordion body text”. Add accordion panel uses the same prompts. Add a separate Heading block above the group when the page needs one.
+
+Checklist: before you start and Checklist: with icon start with empty headings and list items. Icon and text and Icon summaries use “Summary heading” and “Add summary text”. Optional headings and list items remain removable.
+
+Callout: main point (previously Callout: with heading, still searchable by that name) starts with a bold Large body paragraph showing “Summarize main point”, followed by “Add supporting information”. Its main point introduces no heading level. Existing callouts retain their saved Heading blocks. Notice headings show “Summarized main point”; their body prompts still guide authors to explain the information, risk, problem or result and any action needed.
+
+Every Steps layout starts with empty step headings and “Add step instructions”, with no starter bullet list. Add lists or other supported content inside a step when needed. Existing step content remains unchanged when switching layout.
+
+Links: compact list starts with one icon and empty text field for an internal page, an external website, a restricted-access resource and a document. The prompts describe each link type; document prompts include file type/size and restricted-link prompts ask who can access it. Enter descriptive link text and add its real destination using the native link controls. Icons remain changeable; add, remove or duplicate rows as needed.
+
+Data table inserts only the managed Table block, without a surrounding section heading or Group. The caption, column headings and data cells start empty. The table still needs a descriptive title and column headings before publishing. Use Table title in the sidebar to enter its caption. A separate page-section heading can be added above the table when needed.
+
+## Inserter previews and generic fields
+
+Content patterns use short, generic prompts for section and column headings, card headings/descriptions, tab labels and tab content. Lists begin with empty items. Tabs do not assume audiences such as Applicants or Reviewers, and column layouts do not assume a service journey. Notice bodies retain guidance suited to their type. Starter copy affects fresh insertions; saved page text and saved prompt attributes are preserved.
+
+The pattern inserter shows filled examples so you can recognize each layout. Selecting a pattern inserts its empty fields and prompts. Fill those fields with your own content. The preview’s example copy does not appear in the inserted pattern or on the public page.
+
+Empty entries in task-link lists and card sublinks show “Link text”. This hint follows their list context, including existing items and newly added items. Ordinary lists retain their native prompt, and explicit custom prompts are preserved. The hint does not add a link or change saved copy.
+
+Normal editing keeps the empty prompts and the existing Add, move, duplicate and remove controls. New columns, cards and tabs follow the same generic-field approach.
+
 ## Adding and arranging items
 
-Select a pattern or its collection to find Add card, Add link, Add summary, Add column, Add checklist, Add panel or Add tab. The name describes the item being added. A checklist item is still edited with the native List block controls.
+Select a pattern or its collection to find Add card, Add link, Add summary, Add column, Add checklist, Add panel, Add contact method or Add tab. The name describes the item being added. A checklist item is still edited with the native List block controls.
 
-For collections with Item actions, select an item or its content, then open Item actions in the block toolbar. Move up and Move down change its position; Duplicate copies its content and clears copied anchors; Remove asks for confirmation. Undo restores a removed item. Block insertion, movement and removal permissions still apply.
+Select an item or text/image inside it to show Move up, Move down, Duplicate and Remove in the collection footer beside Add. A label such as Card 2 of 4 identifies the complete item being managed. Card and column footers use explicit Duplicate card/column and Remove card/column labels. When the collection itself is selected, the footer shows only Add. Item actions remains available in the block toolbar. Move up and Move down change the complete item's position; Duplicate copies its content and clears copied block and converted-section title anchors; Remove asks for confirmation. Helper Groups are not collection items. Undo restores a removed item. Block insertion, movement and removal permissions still apply, including changes made while a menu is open. Steps, tab groups, content sections and event items retain their existing inline controls.
 
 Comparison cards starts with two cards. Add card creates an empty heading, introduction and Requirements list. Exactly three cards use three columns when the containing reading area is at least 58rem wide. Intermediate spaces use two columns; spaces up to 42rem use one. Four cards use the existing two-column grid where space permits.
 
@@ -57,7 +93,7 @@ A notice's direct icon follows its type: Information, Check mark, Warning or Err
 
 ## Starter content
 
-New Icon summaries contains two items. Callout: with heading starts with Good to know. Navigation: panels starts with Choose where to go and editable link placeholders. Checklist: before you start uses ordinary bullets.
+New Icon summaries contains two empty summary items. Callout: main point uses empty main-point and supporting-text fields. Accordion panels, checklists and process steps use generic prompts; checklist items retain ordinary list editing.
 
 Starter wording and initial item counts affect new insertions. Existing inserted patterns keep their saved content. No database conversion is required.
 
@@ -100,14 +136,20 @@ Choose the **Select entire pattern** object-group icon beside **Component settin
 
 ## Common patterns
 
-Common patterns is a starting collection below All in the pattern inserter. It cross-lists Outlined text card, Icon summaries, Callout: with heading, Notice: information, Notice: warning, Checklist: before you start, Steps: cards, Links: compact list, Accordion: group and Data table. Each keeps its original categories and saved identifier. All retains every available pattern.
+Common patterns is a starting collection below All in the pattern inserter. It cross-lists Outlined text card, Icon summaries, Callout: main point, Notice: information, Notice: warning, Checklist: before you start, Steps: cards, Links: compact list, Accordion: group and Data table. Each keeps its original categories and saved identifier. All retains every available pattern.
 
 ## Structured contact information
 
-Choose Contact: structured details under Contact and support. Change the team heading and introduction, then edit the labelled Email, Phone, Address and Hours rows. Update both the displayed email/phone text and its mailto:/tel: destination. Remove rows that do not apply, or duplicate a row and change its label and icon. The visible labels carry the meaning; the small Font Awesome icons are decorative. The original contact paragraph pattern remains suitable for short contact instructions.
+Choose Contact: structured details under Contact and support. Change the team heading and introduction, then edit the labelled Email, Phone, Address and Hours rows. Update both the displayed email/phone text and its mailto:/tel: destination. Use Add contact method for another row. Select a row or its text and use Item actions to duplicate, move or remove the complete row. Change its label, icon and destination as appropriate. The visible labels carry the meaning; the small Font Awesome icons are decorative. The original contact paragraph pattern remains suitable for short contact instructions.
 
 ## Comparison header colours
 
 Select an individual comparison card, or use Component settings from its text, then choose Pattern layout → Header colour. Each card can use Blue, Green, Red, Yellow or Grey independently. Choose clear headings such as Do and Do not; readers should be able to understand the comparison without colour. Header background, heading text, icon and top border change together. Other card content and normal headings retain their existing styles.
 
 The fills and accents use the bundled B.C. Design System tokens. Red and amber text derive from those tokens mixed with the primary text colour; browsers without colour-mix use primary text. All five default text/background pairs exceed 4.5:1.
+
+## Optional content and structural containers
+
+Ordinary headings, paragraphs, images and complete collection items remain removable through native WordPress controls, subject to existing authored locks. Removing all items leaves the collection's Add control available. Item actions targets the complete card, column, panel or contact method, including when its inner text is selected.
+
+Pattern layouts still use structural Groups, classes and nested blocks. Ungrouping a styled container or editing its layout classes can change its presentation. This release does not automatically lock or rewrite existing saved content. Native insertion/removal permissions and the parent rules of dedicated component blocks continue to apply. Generated Navigation cards retain their separate removal protection and restoration workflow.

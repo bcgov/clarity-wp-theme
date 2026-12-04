@@ -1,0 +1,118 @@
+<?php
+namespace ClarityThemeTests;
+
+function page_presentation_checks() {
+    check( 'Short introductions accept 300 Unicode characters and reject longer new text', function () {
+        $text = str_repeat( 'é', 150 ) . str_repeat( '😀', 150 );
+        $response = request( '/wp/v2/pages', array( 'title' => 'Introduction boundary', 'excerpt' => $text, 'status' => 'draft' ) );
+        same( $response->get_status(), 201 );
+        same( get_post( $response->get_data()['id'] )->post_excerpt, $text );
+        $response = request( '/wp/v2/pages', array( 'title' => 'Too long', 'excerpt' => $text . 'x' ) );
+        same( $response->get_status(), 400 );
+        same( $response->get_data()['code'], 'bcgov_clarity_introduction_too_long' );
+    } );
+    check( 'Existing long introductions remain intact until changed, without silent truncation', function () {
+        $legacy = str_repeat( 'Existing text. ', 30 );
+        $id = post( array( 'post_excerpt' => $legacy ) );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Updated title', 'excerpt' => $legacy ) )->get_status(), 200 );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Another title' ) )->get_status(), 200 );
+        same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => $legacy . 'Changed.' ) )->get_status(), 400 );
+        same( get_post( $id )->post_excerpt, $legacy );
+        same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => 'A short introduction.' ) )->get_status(), 200 );
+        same( get_post( $id )->post_excerpt, 'A short introduction.' );
+    } );
+    check( 'Navigation pages honour each card layout and keep grandchild links free of icons', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
+        $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Child destination', 'meta_input' => array( '_bc_page_icon' => 'heart' ) ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_title' => 'Grandchild destination', 'meta_input' => array( '_bc_page_icon' => 'gavel' ) ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        foreach ( array_keys( bcgov_clarity_navigation_card_styles() ) as $style ) {
+            update_post_meta( $parent, '_bc_navigation_cards', $style );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation', 'editorPreview' => true, 'previewStyle' => 'invalid' ), '', $block );
+            expect( false !== strpos( $html, 'bc-navigation-style-' . $style ), $style );
+            same( false !== strpos( $html, 'data-fa-icon="heart"' ), in_array( $style, array( 'icons', 'panels', 'rows' ), true ) );
+            expect( 1 === preg_match( '/<ul class="bc-grandchild-links">(.*?)<\/ul>/s', $html, $match ) );
+            expect( false !== strpos( $match[1], 'Grandchild destination' ) );
+            expect( false === strpos( $match[1], '<svg' ) );
+        }
+        update_post_meta( $parent, '_bc_guide_start', true );
+        update_post_meta( $parent, '_bc_navigation_cards', 'image' );
+        unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+        $html = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation' ), '', $block );
+        expect( false !== strpos( $html, 'bc-navigation-style-rows' ) );
+        expect( false === strpos( $html, 'bc-grandchild-links' ) );
+    } );
+    check( 'Icon column preference accepts two or three and stays out of other layouts', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_bc_navigation_cards' => 'icons' ) ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        same( bcgov_clarity_navigation_columns( $parent ), 3 );
+        foreach ( array( 2, 3 ) as $columns ) {
+            $response = request( '/wp/v2/pages/' . $parent, array( 'meta' => array( '_bc_navigation_columns' => $columns ) ) );
+            same( $response->get_status(), 200 ); same( $response->get_data()['meta']['_bc_navigation_columns'], $columns );
+            same( bcgov_clarity_navigation_columns( $parent ), $columns );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+            expect( false !== strpos( $html, 'bc-navigation-columns-' . $columns ) );
+        }
+        same( request( '/wp/v2/pages/' . $parent, array( 'meta' => array( '_bc_navigation_columns' => 4 ) ) )->get_status(), 400 );
+        same( bcgov_clarity_navigation_columns( $parent ), 3 );
+        foreach ( array( 'standard', 'image', 'rows' ) as $style ) {
+            update_post_meta( $parent, '_bc_navigation_cards', $style );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            expect( false === strpos( bcgov_clarity_render_child_page_cards( array(), '', $block ), 'bc-navigation-columns-' ) );
+        }
+        update_post_meta( $parent, '_bc_navigation_cards', 'icons' );
+        update_post_meta( $parent, '_bc_guide_start', true );
+        unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+        $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+        expect( false !== strpos( $html, 'bc-navigation-style-rows' ) && false === strpos( $html, 'bc-navigation-columns-' ) );
+    } );
+    check( 'Retired icon panels map to Icon cards while legacy metadata remains saveable', function () {
+        $styles = bcgov_clarity_navigation_card_styles();
+        same( count( $styles ), 4 ); same( $styles['image'], 'Plain cards' );
+        expect( ! isset( $styles['panels'] ) );
+        $id = post( array( 'meta_input' => array( '_bc_navigation_cards' => 'panels' ) ) );
+        same( bcgov_clarity_navigation_card_style( $id ), 'icons' );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Keep legacy preference', 'meta' => array( '_bc_navigation_cards' => 'panels' ) ) )->get_status(), 200 );
+        same( get_post_meta( $id, '_bc_navigation_cards', true ), 'panels' );
+    } );
+    check( 'Existing movable navigation becomes a guide and back without rewriting content or placement', function () {
+        $content = '<!-- wp:paragraph --><p>Opening context</p><!-- /wp:paragraph --><!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /--><!-- wp:paragraph --><p>Closing context</p><!-- /wp:paragraph -->';
+        $parent = post( array( 'post_status' => 'publish', 'post_content' => $content, 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing', '_bc_navigation_cards' => 'image' ) ) );
+        $first = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Chapter one', 'menu_order' => 0 ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Chapter two', 'menu_order' => 1 ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $first, 'post_title' => 'Nested chapter' ) );
+        $nested = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Separate guide', 'menu_order' => 2, 'meta_input' => array( '_bc_guide_start' => true ) ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $nested, 'post_title' => 'Separate chapter' ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        foreach ( array( false, true, false ) as $guide ) {
+            update_post_meta( $parent, '_bc_guide_start', $guide );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+            expect( false !== strpos( $html, $guide ? 'bc-navigation-style-rows' : 'bc-navigation-style-image' ) );
+            same( false !== strpos( $html, 'bc-grandchild-links' ), ! $guide );
+            if ( $guide ) {
+                expect( strpos( $html, 'Chapter one' ) < strpos( $html, 'Nested chapter' ) );
+                expect( strpos( $html, 'Nested chapter' ) < strpos( $html, 'Chapter two' ) );
+                expect( false === strpos( $html, 'Separate guide' ) && false === strpos( $html, 'Separate chapter' ) );
+            }
+            same( get_post( $parent )->post_content, $content );
+            same( get_post_meta( $parent, '_bc_navigation_cards', true ), 'image' );
+        }
+    } );
+    check( 'Expanded icons preserve saved identifiers and provide visual and conceptual keywords', function () {
+        $icons = bcgov_clarity_component_icons();
+        same( count( $icons ), 89 );
+        same( $icons['wallet']['name'], 'money-check-dollar' );
+        foreach ( array( 'ministry', 'government', 'facility', 'business', 'organization' ) as $word ) expect( false !== strpos( $icons['building']['keywords'], $word ) );
+        foreach ( array( 'wallet', 'payroll', 'cheque' ) as $word ) expect( false !== strpos( $icons['wallet']['keywords'], $word ) );
+        foreach ( array( 'receipt' => 'reimbursement', 'hand-holding-heart' => 'caregiving', 'suitcase-rolling' => 'luggage', 'compass' => 'orientation', 'bus-simple' => 'commuting', 'gavel' => 'tribunal', 'signs-post' => 'referrals', 'wheelchair' => 'mobility', 'baby-carriage' => 'pram', 'business-time' => 'overtime' ) as $key => $word ) {
+            expect( isset( $icons[ $key ] ), $key );
+            expect( false !== strpos( $icons[ $key ]['keywords'], $word ), $key . ': ' . $word );
+            expect( false !== strpos( bcgov_clarity_component_svg( $key ), 'data-fa-icon="' . $icons[ $key ]['name'] . '"' ) );
+        }
+        expect( isset( $icons['bank'], $icons['building'], $icons['remote-work'], $icons['family'], $icons['healthcare'] ) );
+    } );
+}

@@ -10,4 +10,4 @@
  * Inserter: yes
  */
 ?>
-<!-- wp:group {"className":"bc-pattern bc-responsive-pattern","layout":{"type":"default"},"metadata":{"name":"Featured update"}} --><div class="wp-block-group bc-pattern bc-responsive-pattern"><!-- wp:heading --><h2 class="wp-block-heading">Latest update</h2><!-- /wp:heading --><!-- wp:bcgov-clarity/featured-update {"title":"New resources to help you get started","description":"Find practical tools and guidance for your next task.","visual":"icon","icon":"document","fallback":"solid"} /--></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern bc-responsive-pattern","layout":{"type":"default"},"metadata":{"name":"Featured update"}} --><div class="wp-block-group bc-pattern bc-responsive-pattern"><!-- wp:heading {"placeholder":"Section heading"} --><h2 class="wp-block-heading"></h2><!-- /wp:heading --><!-- wp:bcgov-clarity/featured-update {"visual":"icon","icon":"document","fallback":"solid"} /--></div><!-- /wp:group -->

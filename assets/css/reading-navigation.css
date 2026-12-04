@@ -63,11 +63,10 @@
 
 /* Child-page cards use the same palette, restrained borders and body type. */
 .bc-navigation-cards-frame { container-type: inline-size; margin-block: 0 var(--bc-pattern-gap); }
-.bc-navigation-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.bc-navigation-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: stretch; }
 /* Match the full cards within each row; keep natural heights when stacked. */
-.bc-navigation-style-standard .bc-navigation-cards { align-items: stretch; }
-.bc-navigation-style-standard .bc-navigation-card { display: flex; flex-direction: column; }
-.bc-navigation-style-standard .bc-topic-card-summary { flex: 1; }
+.bc-navigation-card { display: flex; flex-direction: column; }
+.bc-topic-card-summary { flex: 1; }
 .bc-navigation-card.bc-topic-card { min-width: 0; padding: 0; border: 1px solid var(--bcds-surface-color-border-default); border-top: 4px solid var(--bcds-theme-primary-gold); border-radius: 4px; box-shadow: none; overflow-wrap: anywhere; background: white; }
 .bc-topic-card-summary { padding: 1.25rem 1.5rem; background: var(--bcds-surface-color-background-light-blue); }
 .bc-navigation-card h2 { margin: 0; font-size: 1.5rem; line-height: 1.35; }

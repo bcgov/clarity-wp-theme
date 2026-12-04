@@ -1,0 +1,21 @@
+/* Applied only after the existing header has been enhanced. Its space stays in flow. */
+.bc-returning-header {
+    position: sticky;
+    top: var(--bc-admin-offset, 0px);
+    z-index: 100;
+    transform: translateY(0);
+    transition: transform 160ms ease-out;
+}
+.bc-returning-header.is-header-hidden { transform: translateY(calc(-100% - var(--bc-admin-offset, 0px))); }
+.bc-returning-header:focus-within { transform: none; transition: none; }
+.bc-returning-header.is-header-static { position: relative; top: auto; transform: none; transition: none; }
+html:has(.bc-returning-header) { scroll-padding-top: calc(var(--bc-header-offset, 0px) + 2rem); }
+/* Anchor targets use the document offset once, including the returned header. */
+html:has(.bc-returning-header) :is(.wp-block-post-content h2[id], .bc-detail-body [id], .bc-section-menu > summary, .bc-section-toggle) { scroll-margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+    .bc-returning-header { transition: none; }
+}
+@media print {
+    .bc-returning-header { position: static; transform: none; transition: none; }
+    html:has(.bc-returning-header) { scroll-padding-top: 0; }
+}

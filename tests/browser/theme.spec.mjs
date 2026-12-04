@@ -1,0 +1,630 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const directory = process.env.CLARITY_BROWSER_RESULTS;
+const fixtures = JSON.parse(await fs.readFile(path.join(directory, 'fixtures.json')));
+const topicURL = `/?page_id=${fixtures.topic}`;
+test.beforeAll(async ({ browser }) => {
+    await fs.writeFile(path.join(directory, 'browser-runtime.json'), JSON.stringify({ chromium: browser.version(), profile: process.env.CLARITY_BROWSER_PROFILE, executableOverride: !!process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }, null, 2));
+});
+test.beforeEach(async ({ context }) => {
+    await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin === process.env.CLARITY_BROWSER_URL ? route.continue() : route.abort());
+});
+async function topic(page) {
+    await page.goto(topicURL);
+    await expect(page.locator('.bc-returning-header')).toBeVisible();
+}
+async function assertAxe(page, name, scope) {
+    let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+    if (scope) builder = builder.include(scope);
+    const report = await builder.analyze();
+    await fs.writeFile(path.join(directory, `axe-${name}.json`), JSON.stringify(report, null, 2));
+    expect(report.violations.map(issue => ({ id: issue.id, impact: issue.impact, nodes: issue.nodes.map(node => node.target) }))).toEqual([]);
+}
+async function login(page) {
+    const destination = new URL(topicURL, process.env.CLARITY_BROWSER_URL).href;
+    await page.goto('/wp-login.php?redirect_to=' + encodeURIComponent(destination));
+    await page.getByLabel('Username or Email Address').fill('test-admin');
+    await page.getByLabel('Password', { exact: true }).fill('disposable-local-test');
+    await page.getByRole('button', { name: 'Log In', exact: true }).click();
+    await expect(page.locator('#wpadminbar')).toBeVisible();
+}
+async function editor(page) {
+    await login(page);
+    await page.addLocatorHandler(page.getByRole('dialog', { name: /Welcome/ }), async dialog => {
+        await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    }, { noWaitAfter: true });
+    await page.goto(`/wp-admin/post.php?post=${fixtures.editor}&action=edit`);
+    await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+}
+async function canvas(page) {
+    await expect.poll(async () => await page.locator('iframe[name="editor-canvas"], .block-editor-block-list__layout').count()).toBeGreaterThan(0);
+    const iframe = page.locator('iframe[name="editor-canvas"]');
+    if (await iframe.count()) return page.frameLocator('iframe[name="editor-canvas"]');
+    return page;
+}
+async function setPattern(page, name) {
+    const content = fixtures.patterns.find(pattern => pattern.name === 'bcgov-clarity/' + name)?.content;
+    expect(content, 'Missing real registered pattern ' + name).toBeTruthy();
+    await page.evaluate(content => wp.data.dispatch('core/block-editor').resetBlocks(wp.blocks.parse(content)), content);
+    return canvas(page);
+}
+async function openPageSettings(page) {
+    const settings = page.getByRole('button', { name: 'Settings', exact: true });
+    await expect(settings).toBeVisible();
+    if (await settings.getAttribute('aria-pressed') !== 'true' && await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
+    const tab = page.getByRole('tab', { name: 'Page', exact: true });
+    await expect(tab).toBeVisible();
+    if (await tab.getAttribute('aria-selected') !== 'true') await tab.click();
+}
+async function introduction(page) {
+    const panel = page.getByRole('button', { name: 'Short introduction', exact: true });
+    await expect(panel).toBeVisible();
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    return page.getByLabel('Introduction', { exact: true });
+}
+
+test('Header and Browse topics return together, with scroll hysteresis and keyboard access', async ({ page }) => {
+    await topic(page);
+    const header = page.locator('.bc-returning-header');
+    await page.evaluate(() => scrollTo(0, 1400));
+    await expect(header).toHaveClass(/is-header-hidden/);
+    await page.evaluate(() => scrollBy(0, -8));
+    await expect(header).toHaveClass(/is-header-hidden/);
+    await page.evaluate(() => scrollBy(0, -30));
+    await expect(header).not.toHaveClass(/is-header-hidden/);
+    await expect.poll(async () => (await header.boundingBox()).y).toBeGreaterThanOrEqual(0);
+    await expect(header.locator('.bc-site-header')).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Browse topics', exact: true })).toBeVisible();
+    await page.evaluate(() => scrollBy(0, 100));
+    await expect(header).toHaveClass(/is-header-hidden/);
+    await header.locator('input[type="search"]').focus();
+    await expect(header).not.toHaveClass(/is-header-hidden/);
+    await page.evaluate(() => scrollBy(0, 100));
+    await expect(header).not.toHaveClass(/is-header-hidden/);
+    await header.getByRole('button', { name: 'Browse topics', exact: true }).click();
+    await expect(header.locator('.bc-mega')).toHaveClass(/has-open-panel/);
+    await page.evaluate(() => scrollBy(0, 100));
+    await expect(header).not.toHaveClass(/is-header-hidden/);
+    await page.keyboard.press('Escape');
+    await expect(header.locator('.bc-mega')).not.toHaveClass(/has-open-panel/);
+});
+
+test('Upward anchor navigation and reading rail stay below the returned header', async ({ page }) => {
+    await topic(page);
+    await page.evaluate(() => scrollTo(0, 2200));
+    await expect(page.locator('.bc-returning-header')).toHaveClass(/is-header-hidden/);
+    const anchor = page.locator('.bc-reading-page-pane a[href="#section-2"]');
+    await anchor.click();
+    await expect(page.locator('#section-2')).toBeFocused();
+    await expect.poll(async () => {
+        const header = await page.locator('.bc-returning-header').boundingBox();
+        const target = await page.locator('#section-2').boundingBox();
+        return target.y - (header.y + header.height);
+    }).toBeGreaterThanOrEqual(0);
+    await expect.poll(async () => {
+        const header = await page.locator('.bc-returning-header').boundingBox();
+        const rail = await page.locator('.bc-reading-rail').boundingBox();
+        return rail.y - (header.y + header.height);
+    }).toBeGreaterThanOrEqual(0);
+    await page.evaluate(() => { scrollTo(0, 2200); });
+    await expect(page.locator('.bc-returning-header')).toHaveClass(/is-header-hidden/);
+    await page.evaluate(() => { location.hash = 'section-1'; });
+    await expect.poll(async () => {
+        const header = await page.locator('.bc-returning-header').boundingBox();
+        const target = await page.locator('#section-1').boundingBox();
+        return target.y - (header.y + header.height);
+    }).toBeGreaterThanOrEqual(0);
+});
+
+test('Mobile menu, reduced motion, short screens and no-JavaScript fallback', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await topic(page);
+    const header = page.locator('.bc-returning-header');
+    await page.evaluate(() => scrollTo(0, 1000));
+    await expect(header).toHaveClass(/is-header-hidden/);
+    await page.evaluate(() => scrollBy(0, -30));
+    await expect(header).not.toHaveClass(/is-header-hidden/);
+    expect(await header.evaluate(node => getComputedStyle(node).transitionDuration)).toBe('0s');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await expect(header.locator('.bc-mega')).toHaveClass(/is-mobile-open/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await assertAxe(page, 'mobile-menu');
+    await page.setViewportSize({ width: 390, height: 220 });
+    await expect(header).toHaveClass(/is-header-static/);
+    await context.close();
+    const plain = await browser.newContext({ javaScriptEnabled: false });
+    const fallback = await plain.newPage(); await fallback.goto(topicURL);
+    await expect(fallback.locator('.bc-returning-header')).toHaveCount(0);
+    await fallback.locator('[data-bc-mega-fallback] summary').click();
+    await expect(fallback.locator('[data-bc-mega-fallback] a').first()).toBeVisible();
+    await plain.close();
+});
+
+test('Public topic and navigation pages pass automated accessibility checks', async ({ page }) => {
+    await topic(page); await assertAxe(page, 'topic');
+    await page.goto(`/?page_id=${fixtures.root}`);
+    await expect(page.locator('.bc-navigation-card')).toHaveCount(2);
+    const cards = await page.locator('.bc-navigation-card').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+    expect(Math.abs(cards[0] - cards[1])).toBeLessThan(2);
+    await assertAxe(page, 'navigation');
+});
+
+test('Real editor adds, duplicates, reorders and removes a card without losing content', async ({ page }) => {
+    await editor(page);
+    const surface = await setPattern(page, 'comparison-cards');
+    const collection = surface.locator('.bc-comparison-cards[data-block]');
+    await expect(collection).toBeVisible();
+    const id = await collection.getAttribute('data-block');
+    await page.evaluate(id => wp.data.dispatch('core/block-editor').selectBlock(id), id);
+    const footer = surface.locator(`[data-bc-collection-controls="${id}"]`);
+    const count = () => page.evaluate(id => wp.data.select('core/block-editor').getBlockOrder(id).length, id);
+    const initial = await count();
+    await expect(footer).toHaveText('Add card');
+    await footer.getByRole('button', { name: 'Add card', exact: true }).click();
+    await expect.poll(count).toBe(initial + 1);
+    await surface.locator('.bc-comparison-card[data-block] [contenteditable=true]').first().click();
+    await expect(footer.locator('.bc-editor-item-actions')).toBeVisible();
+    const itemScope = await page.locator('iframe[name="editor-canvas"]').count() ? ['iframe[name="editor-canvas"]', '.bc-editor-item-actions'] : '.bc-editor-item-actions';
+    await assertAxe(page, 'editor-item-controls', itemScope);
+    const before = await page.evaluate(id => wp.data.select('core/block-editor').getBlockOrder(id), id);
+    await footer.getByRole('button', { name: /^Duplicate/ }).click();
+    await expect.poll(count).toBe(initial + 2);
+    const after = await page.evaluate(id => wp.data.select('core/block-editor').getBlockOrder(id), id);
+    const copied = after.find(item => !before.includes(item));
+    const position = after.indexOf(copied);
+    const copyPosition = () => page.evaluate(([id, copied]) => wp.data.select('core/block-editor').getBlockOrder(id).indexOf(copied), [id, copied]);
+    await footer.getByRole('button', { name: 'Move down', exact: true }).click();
+    await expect.poll(copyPosition).toBe(position + 1);
+    await footer.getByRole('button', { name: 'Move up', exact: true }).click();
+    await expect.poll(copyPosition).toBe(position);
+    await footer.getByRole('button', { name: /^Remove/ }).click();
+    await page.getByRole('button', { name: 'Keep item', exact: true }).click();
+    expect(await count()).toBe(initial + 2);
+    await footer.getByRole('button', { name: /^Remove/ }).click();
+    await page.getByRole('button', { name: 'Remove item', exact: true }).click();
+    await expect.poll(count).toBe(initial + 1);
+    const errors = await page.evaluate(() => wp.data.select('core/block-editor').getBlocks().filter(block => !block.isValid).length);
+    expect(errors).toBe(0);
+});
+
+test('Real editor inserts twenty table rows once and navigates cells with Tab', async ({ page }) => {
+    await editor(page);
+    const surface = await setPattern(page, 'reference-table');
+    const table = surface.locator('.bc-editor-table-edit'); await expect(table).toBeVisible();
+    const cell = table.locator('tbody tr').first().locator('td,th').nth(1);
+    const editableCell = await cell.locator('[contenteditable=true]').count() ? cell.locator('[contenteditable=true]').first() : cell;
+    await editableCell.fill('Retained cell value');
+    await page.getByRole('tab', { name: 'Block', exact: true }).click();
+    const count = () => table.locator('tbody tr').count();
+    const initial = await count();
+    await page.getByLabel('Rows to insert', { exact: true }).fill('20');
+    await page.getByRole('button', { name: 'Insert row after', exact: true }).click();
+    await expect.poll(count).toBe(initial + 20);
+    await expect(table).toContainText('Retained cell value');
+    const first = table.locator('tbody tr').first().locator('td,th').first();
+    const firstEditable = await first.locator('[contenteditable=true]').count() ? first.locator('[contenteditable=true]').first() : first;
+    await firstEditable.click(); await expect(firstEditable).toBeFocused(); await page.keyboard.press('Tab');
+    expect(await table.locator('tbody tr').first().locator('td,th').nth(1).evaluate(node => node.contains(node.ownerDocument.activeElement))).toBe(true);
+    await page.keyboard.press('Shift+Tab');
+    expect(await first.evaluate(node => node.contains(node.ownerDocument.activeElement))).toBe(true);
+});
+
+test('Page introduction saves and generated navigation links cannot leave the editor', async ({ page }) => {
+    await editor(page);
+    await page.getByRole('tab', { name: 'Page', exact: true }).click();
+    const intro = await introduction(page);
+    await intro.fill('Introduction saved by a browser test.');
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.reload();
+    await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+    await page.getByRole('tab', { name: 'Page', exact: true }).click();
+    await expect(await introduction(page)).toHaveValue('Introduction saved by a browser test.');
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
+    await page.evaluate(() => wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('bcgov-clarity/child-page-cards', { automatic: false, layout: 'navigation' })]));
+    const surface = await canvas(page);
+    await expect(surface.locator('.bc-navigation-card').first()).toBeVisible();
+    const address = page.url();
+    await surface.locator('.bc-navigation-card').first().click();
+    expect(page.url()).toBe(address);
+    expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
+});
+
+test('Logged-in navigation clears the admin bar and supports enlarged text and print', async ({ page }) => {
+    await login(page); await topic(page);
+    await page.evaluate(() => scrollTo(0, 1400));
+    await expect(page.locator('.bc-returning-header')).toHaveClass(/is-header-hidden/);
+    await page.evaluate(() => scrollBy(0, -40));
+    await expect(page.locator('.bc-returning-header')).not.toHaveClass(/is-header-hidden/);
+    await expect.poll(async () => {
+        const header = await page.locator('.bc-returning-header').boundingBox();
+        const bar = await page.locator('#wpadminbar').boundingBox();
+        return header.y - (bar.y + bar.height);
+    }).toBeGreaterThanOrEqual(0);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.locator('.bc-returning-header').evaluate(node => getComputedStyle(node).position)).toBe('static');
+});
+
+test('Automatic gutter indicators flag skipped headings and # links without becoming page content', async ({ page }) => {
+    await editor(page);
+    const ids = await page.evaluate(() => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const blocks = [wp.blocks.createBlock('core/heading', { level: 2, content: 'Section title' }), wp.blocks.createBlock('core/heading', { level: 4, content: 'Skipped level' }), wp.blocks.createBlock('core/paragraph', { content: '<a href="#">Missing destination</a> and <a href="#real-section">A real anchor</a>' })];
+        wp.data.dispatch('core/block-editor').resetBlocks(blocks); return blocks.map(block => block.clientId);
+    });
+    const surface = await canvas(page), markers = surface.locator('.bc-inline-check-button');
+    await expect(markers).toHaveCount(2);
+    const marker = surface.getByRole('button', { name: 'Check heading level', exact: true });
+    await expect(marker).toBeVisible();
+    const heading = surface.locator(`h4[data-block="${ids[1]}"]`);
+    const markerBox = await marker.boundingBox(), headingBox = await heading.boundingBox();
+    expect(markerBox.width).toBe(24); expect(markerBox.height).toBe(24);
+    expect(markerBox.x + markerBox.width).toBeLessThanOrEqual(headingBox.x + 1);
+    await marker.hover();
+    const tooltip = surface.getByRole('tooltip');
+    await expect(tooltip).toContainText('Heading 4 follows Heading 2');
+    await marker.focus(); await page.keyboard.press('Escape'); await expect(tooltip).toBeHidden();
+    await page.keyboard.press('Tab');
+    const scope = await page.locator('iframe[name="editor-canvas"]').count() ? ['iframe[name="editor-canvas"]', '.bc-inline-checks'] : '.bc-inline-checks';
+    await assertAxe(page, 'inline-indicators', scope);
+    const content = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    expect(content).not.toContain('bc-inline-check'); expect(content).not.toContain('Check heading level');
+    await page.evaluate(ids => { wp.data.dispatch('core/block-editor').updateBlockAttributes(ids[1], { level: 3 }); wp.data.dispatch('core/block-editor').updateBlockAttributes(ids[2], { content: '<a href="#real-section">A real anchor</a>' }); }, ids);
+    await expect(markers).toHaveCount(0);
+    const stored = await page.evaluate(() => {
+        const section = wp.blocks.createBlock('bcgov-clarity/content-sections', { presentation: 'accordion' }, [wp.blocks.createBlock('bcgov-clarity/content-section', { title: 'Section label', headingLevel: 4 }, [wp.blocks.createBlock('core/paragraph', { content: 'Body copy' })])]);
+        const update = wp.blocks.createBlock('bcgov-clarity/featured-update', { title: 'Latest update', url: '#' });
+        wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('core/heading', { level: 2, content: 'Section title' }), section, update]);
+        return { section: section.clientId, update: update.clientId };
+    });
+    await expect(surface.getByRole('button', { name: 'Check link destination', exact: true })).toHaveCount(1);
+    await expect(surface.getByRole('button', { name: 'Check heading level', exact: true })).toHaveCount(0);
+    await page.evaluate(({ section, update }) => {
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(update, { url: '/destination' });
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(section, { presentation: 'tabs' });
+    }, stored);
+    await expect(surface.getByRole('button', { name: 'Check link destination', exact: true })).toHaveCount(0);
+    await expect(surface.getByRole('button', { name: 'Check heading level', exact: true })).toHaveCount(1);
+    await page.evaluate(({ section }) => wp.data.dispatch('core/block-editor').updateBlockAttributes(section, { presentation: 'accordion' }), stored);
+    await expect(markers).toHaveCount(0);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.reload(); await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+    expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostContent())).not.toContain('bc-inline-check');
+});
+
+test('Accordion prompts remain editable and stay out of published text', async ({ page }) => {
+    await editor(page); const surface = await setPattern(page, 'accordion-group');
+    await expect(surface.locator('.bc-accordion-group h2')).toHaveCount(0);
+    await surface.locator('.bc-editor-accordion-heading[contenteditable=true]').first().fill('Eligibility');
+    const paragraph = surface.locator('.bc-editor-accordion-content p[contenteditable=true]').first();
+    await expect(paragraph).toBeVisible();
+    const paragraphID = await paragraph.getAttribute('data-block');
+    expect(await page.evaluate(id => wp.data.select('core/block-editor').getBlockAttributes(id).placeholder, paragraphID)).toBe('Add accordion body text');
+    expect(await paragraph.evaluate(node => node.textContent.replace(/[\u200b\ufeff]/g, '').trim())).toBe('');
+    const saved = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    expect(saved).not.toContain('<p>Add accordion body text'); expect(saved).toContain('<summary></summary>');
+    expect(saved).not.toContain('<summary>Examples</summary>');
+    await paragraph.fill('Real accordion information.');
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('<p>Real accordion information.</p>');
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.evaluate(async () => { wp.data.dispatch('core/editor').editPost({ status: 'publish' }); await wp.data.dispatch('core/editor').savePost(); });
+    const response = await page.request.get(`/?page_id=${fixtures.editor}`); const publicHTML = await response.text();
+    expect(publicHTML).toContain('Real accordion information.'); expect(publicHTML).not.toBe('Add accordion body text'); expect(publicHTML).not.toContain('bc-inline-checks');
+});
+
+test('Flexible callout and compact links show neutral empty fields without publishing prompts', async ({ page }) => {
+    await editor(page);
+    const surface = await setPattern(page, 'callout-box');
+    const lead = surface.locator('p.bc-callout-main-point[contenteditable=true]');
+    await expect(lead).toBeVisible();
+    expect(await lead.evaluate(node => getComputedStyle(node).fontSize)).toBe('18px');
+    expect(await lead.evaluate(node => getComputedStyle(node).fontWeight)).toBe('700');
+    await expect(surface.locator('.bc-component-callout h2, .bc-component-callout h3, .bc-component-callout h4')).toHaveCount(0);
+    await expect(surface.locator('.bc-inline-check-button')).toHaveCount(0);
+    await lead.fill('Bookings open on Monday.');
+    await surface.locator('.bc-component-callout p[contenteditable=true]').nth(1).fill('Choose any available appointment.');
+    await page.evaluate(async () => { wp.data.dispatch('core/editor').editPost({ status: 'publish' }); await wp.data.dispatch('core/editor').savePost(); });
+    const html = await (await page.request.get(`/?page_id=${fixtures.editor}`)).text();
+    expect(html).toContain('Bookings open on Monday.'); expect(html).not.toContain('Summarize main point');
+    expect(html).not.toContain('Add supporting information'); expect(html).not.toMatch(/<h[1-6][^>]*>Bookings open on Monday\./);
+    await setPattern(page, 'quick-access-links');
+    const rows = surface.locator('.bc-quick-link-row[data-block]'); await expect(rows).toHaveCount(4);
+    const prompts = await page.evaluate(() => {
+        const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
+        return flatten(wp.data.select('core/block-editor').getBlocks()).filter(block => block.name === 'core/paragraph').map(block => ({ text: String(block.attributes.content || ''), prompt: block.attributes.placeholder }));
+    });
+    expect(prompts.every(field => field.text === '')).toBe(true);
+    expect(prompts.map(field => field.prompt)).toEqual(['Internal page link text', 'External website link text', 'Restricted-access link text (include who can access it)', 'Document title (file type and size)']);
+    await rows.first().locator('p[contenteditable=true]').fill('Community services');
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('<p>Community services</p>');
+});
+
+test('Real pattern inserter previews show filled examples and insert empty prompts', async ({ page }) => {
+    await editor(page);
+    const existing = await page.evaluate(() => {
+        const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
+        return flatten(wp.data.select('core/block-editor').getBlocks()).map(block => ({ id: block.clientId, content: String(block.attributes.content || '') }));
+    });
+    await page.evaluate(() => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); });
+    const patternsTab = page.getByRole('tab', { name: 'Patterns', exact: true });
+    await expect(async () => {
+        if (!(await patternsTab.isVisible())) await page.getByRole('button', { name: /Block Inserter|Toggle block inserter/i }).first().click();
+        await expect(patternsTab).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    await patternsTab.click();
+    await page.getByRole('tab', { name: 'Common patterns', exact: true }).click();
+    // Common patterns includes Checklist: before you start, which has empty source fields.
+    const checklist = page.getByRole('option', { name: 'Checklist: before you start', exact: true });
+    await expect(checklist).toBeVisible();
+    const frame = checklist.locator('iframe').contentFrame();
+    await expect(frame.locator('h2')).toContainText('Section heading');
+    await expect(frame.locator('li').first()).toContainText('An item in this list');
+    await expect(frame.locator('.bc-component-icon svg')).toHaveCount(1);
+    expect(await frame.locator('.bc-before-start-body').evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(200);
+    const size = await checklist.locator('iframe').boundingBox(); expect(size.height).toBeGreaterThan(30);
+    await checklist.click();
+    const inserted = await page.evaluate(existing => {
+        const ids = new Set(existing.map(block => block.id));
+        const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
+        return flatten(wp.data.select('core/block-editor').getBlocks()).filter(block => !ids.has(block.clientId) && ['core/heading', 'core/paragraph', 'core/list-item'].includes(block.name)).map(block => ({ content: String(block.attributes.content || ''), placeholder: block.attributes.placeholder }));
+    }, existing);
+    const retained = await page.evaluate(existing => existing.filter(block => block.content).every(block => String(wp.data.select('core/block-editor').getBlockAttributes(block.id)?.content || '') === block.content), existing);
+    expect(retained).toBe(true);
+    expect(inserted.filter(field => field.placeholder === 'Checklist heading').length).toBeGreaterThan(0);
+    expect(inserted.every(field => !field.content.includes('An item in this list') && !field.content.includes('Supporting text describes'))).toBe(true);
+    expect(inserted.filter(field => field.placeholder).every(field => field.content === '')).toBe(true);
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).not.toContain('preview-icon');
+});
+
+test('Link lists and card sublinks show native Link text hints; ordinary lists stay unchanged', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    for (const name of ['task-links-panel', 'navigation-icons', 'navigation-image']) {
+        const surface = await setPattern(page, name);
+        const selector = { 'task-links-panel': '.bc-task-panel[data-block]', 'navigation-icons': '.bc-navigation-icons-grid[data-block]', 'navigation-image': '.bc-navigation-image-grid[data-block]' }[name];
+        const container = surface.locator(selector); await expect(container).toBeVisible();
+        const list = container.locator('.bc-task-links, .bc-navigation-sublinks').first();
+        await expect(list).toBeVisible();
+        const hint = list.locator('[data-rich-text-placeholder]').first();
+        await expect(hint).toHaveAttribute('data-rich-text-placeholder', 'Link text');
+        const before = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+        const first = list.locator('[contenteditable=true]').first();
+        await first.click(); await first.focus(); await expect(first).toBeFocused();
+        await first.fill('Community resources');
+        await expect.poll(() => page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('Community resources');
+        await page.keyboard.press('Enter');
+        await expect(list.locator('li').nth(1).locator('[data-rich-text-placeholder]')).toHaveAttribute('data-rich-text-placeholder', 'Link text');
+        const saved = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+        expect(saved).toContain('Community resources');
+        expect(before).not.toContain('<li>Link text'); expect(saved).not.toContain('<li>Link text');
+    }
+    const surface = await setPattern(page, 'three-column-lists');
+    const columns = surface.locator('.bc-three-column-grid[data-block]'); await expect(columns).toBeVisible();
+    await expect(columns.locator('.wp-block-list [data-rich-text-placeholder]').first()).toHaveAttribute('data-rich-text-placeholder', 'List');
+});
+
+test('Ordinary prose and heading patterns share the start edge with wider patterns in the editor', async ({ page }) => {
+    await editor(page);
+    const ids = await page.evaluate(({ smallContent, wideContent }) => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const prose = [wp.blocks.createBlock('core/heading', { content: 'Ordinary heading' }), wp.blocks.createBlock('core/paragraph', { content: 'Ordinary paragraph' })];
+        const small = wp.blocks.parse(smallContent);
+        const wide = wp.blocks.parse(wideContent);
+        wp.data.dispatch('core/block-editor').resetBlocks([...prose, ...small, ...wide]);
+        return [...prose, small[0], wide[0]].map(block => block.clientId);
+    }, { smallContent: fixtures.patterns.find(pattern => pattern.name === 'bcgov-clarity/heading-and-paragraph').content, wideContent: fixtures.patterns.find(pattern => pattern.name === 'bcgov-clarity/quick-access-links').content });
+    const surface = await canvas(page);
+    for (const width of [1400, 1000]) {
+        await page.setViewportSize({ width, height: 900 });
+        const boxes = [];
+        for (const id of ids) boxes.push(await surface.locator(`[data-block="${id}"]`).boundingBox());
+        for (const box of boxes) expect(Math.abs(box.x - boxes.at(-1).x)).toBeLessThanOrEqual(1);
+        for (const box of boxes.slice(0, 3)) expect(box.width).toBeLessThanOrEqual(833);
+    }
+});
+
+test('Navigation appearance switches live between card layouts and saves the choice', async ({ page }) => {
+    await editor(page);
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
+    await page.evaluate(() => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('bcgov-clarity/child-page-cards', { layout: 'navigation' })]);
+    });
+    await openPageSettings(page);
+    const cardsPanel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    if (await cardsPanel.getAttribute('aria-expanded') !== 'true') await cardsPanel.click();
+    await expect(page.getByRole('button', { name: 'Navigation appearance', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
+    const choice = page.getByLabel('Child-page links', { exact: true });
+    const surface = await canvas(page);
+    await expect(choice.locator('option')).toHaveCount(4);
+    await expect(choice.locator('option', { hasText: 'Icon panels' })).toHaveCount(0);
+    await expect(choice.locator('option[value="image"]')).toHaveText('Plain cards');
+    for (const style of ['rows', 'icons', 'image', 'standard', 'rows']) {
+        await choice.selectOption(style);
+        await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
+        expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
+        if (['rows', 'icons'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
+    }
+    const serialized = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    expect(serialized).not.toContain('previewStyle'); expect(serialized).not.toContain('editorPreview');
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.goto(`/?page_id=${fixtures.root}`);
+    await expect(page.locator('.bc-navigation-style-rows .bc-navigation-card-icon svg').first()).toBeVisible();
+    await assertAxe(page, 'icon-navigation', '.bc-navigation-cards-frame');
+});
+
+test('Introduction controls keep overlong pasted text and enforce 300 characters in setup and saving', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    await openPageSettings(page);
+    const intro = await introduction(page);
+    await intro.fill('A'.repeat(301));
+    await expect(intro).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText(/301 \/ 300 characters/)).toBeVisible();
+    const error = await page.evaluate(async id => {
+        try { await wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { excerpt: 'A'.repeat(301) } }); }
+        catch (error) { return error.code; }
+    }, fixtures.editor);
+    expect(error).toBe('bcgov_clarity_introduction_too_long');
+    await expect(intro).toHaveValue('A'.repeat(301));
+    await intro.fill('A'.repeat(300));
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).excerpt.raw, fixtures.editor)).toBe('A'.repeat(300));
+    await page.goto('/wp-admin/post-new.php?post_type=page');
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await expect(setup).toBeVisible();
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('New page');
+    const short = setup.getByLabel('Short introduction (optional)', { exact: true });
+    await short.fill('B'.repeat(301));
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await expect(short).toBeVisible(); await expect(short).toHaveValue('B'.repeat(301));
+    await short.fill('B'.repeat(300));
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await expect(setup.getByRole('button', { name: 'Choose parent page', exact: true })).toBeVisible();
+});
+
+test('Every navigation card layout matches heights within each row with uneven copy and sublinks', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(async ids => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        await wp.apiFetch({ path: '/wp/v2/pages/' + ids.topic, method: 'POST', data: { excerpt: 'A longer introduction explains what people can find here and how this section helps them. It supplies enough detail to wrap across several lines while another card uses a very short description.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages/' + ids.other, method: 'POST', data: { excerpt: 'Short introduction.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Zebra chapter', parent: ids.root, status: 'publish', excerpt: 'Another destination.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Nested chapter', parent: ids.topic, status: 'publish', excerpt: 'Details within a chapter.' } });
+        await wp.apiFetch({ path: '/wp/v2/pages/' + ids.root, method: 'POST', data: { template: 'bc-topic-landing', meta: { _bc_guide_start: false, _bc_navigation_cards: 'standard' }, content: '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' } });
+    }, fixtures);
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
+    await openPageSettings(page);
+    const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    const surface = await canvas(page), choice = page.getByLabel('Child-page links', { exact: true });
+    for (const style of ['standard', 'image', 'icons', 'rows']) {
+        await choice.selectOption(style);
+        const cards = surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
+        await expect(cards).toHaveCount(3);
+        const boxes = await cards.evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { top: Math.round(r.top), height: r.height }; }));
+        const rows = new Map();
+        for (const box of boxes) { if (!rows.has(box.top)) rows.set(box.top, []); rows.get(box.top).push(box.height); }
+        if (style !== 'rows') expect([...rows.values()].some(heights => heights.length > 1)).toBe(true);
+        for (const heights of rows.values()) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+        expect(await cards.locator('a[href]').count()).toBe(0);
+        await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+        const publicPage = await page.context().newPage();
+        try {
+            await publicPage.goto(`/?page_id=${fixtures.root}`);
+            const publicCards = publicPage.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
+            await expect(publicCards).toHaveCount(3);
+            const rows = await publicCards.evaluateAll(nodes => {
+                const rows = {};
+                for (const node of nodes) { const r = node.getBoundingClientRect(), key = Math.round(r.top); (rows[key] ||= []).push(r.height); }
+                return Object.values(rows);
+            });
+            for (const heights of rows) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+        } finally { await publicPage.close(); }
+    }
+});
+
+test('An established navigation page switches to a guide and back with the existing movable block', async ({ page }) => {
+    await editor(page);
+    const guidePages = await page.evaluate(async () => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const root = await create({ title: 'Guide transition fixture', template: 'bc-topic-landing', meta: { _bc_guide_start: false, _bc_navigation_cards: 'image' }, content: '<!-- wp:paragraph --><p>Keep opening context.</p><!-- /wp:paragraph --><!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /--><!-- wp:paragraph --><p>Keep closing context.</p><!-- /wp:paragraph -->' });
+        const first = await create({ title: 'Chapter one', parent: root.id });
+        await create({ title: 'Chapter two', parent: root.id });
+        await create({ title: 'Chapter three', parent: root.id });
+        await create({ title: 'Nested chapter', parent: first.id });
+        return { root: root.id, topic: first.id };
+    });
+    await page.goto(`/wp-admin/post.php?post=${guidePages.root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, guidePages.root);
+    await openPageSettings(page);
+    const setup = page.getByRole('button', { name: 'Page setup', exact: true });
+    if (await setup.getAttribute('aria-expanded') !== 'true') await setup.click();
+    const surface = await canvas(page), toggle = page.getByLabel('This page starts a guide', { exact: true });
+    const before = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+    await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
+    await toggle.check();
+    await expect(surface.locator('.bc-navigation-style-rows .bc-navigation-card')).toHaveCount(4);
+    await expect(surface.locator('.bc-grandchild-links')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Navigation cards', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Child-page links', { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    const publicPage = await page.context().newPage();
+    try {
+        await publicPage.goto(`/?page_id=${guidePages.root}`);
+        await expect(publicPage.locator('.bc-navigation-style-rows .bc-navigation-card')).toHaveCount(4);
+        await expect(publicPage.locator('.bc-layout-title-guide')).toBeVisible();
+        await publicPage.goto(`/?page_id=${guidePages.topic}`);
+        await expect(publicPage.locator('.bc-guide-position')).toContainText('Chapter 1 of 4');
+    } finally { await publicPage.close(); }
+    await toggle.uncheck();
+    await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
+    await expect(page.getByLabel('Child-page links', { exact: true })).toHaveValue('image');
+    expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.reload();
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, guidePages.root);
+    await expect((await canvas(page)).locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
+});
+
+test('Icon cards offer two or three columns with live previews, saved preferences and responsive stacking', async ({ page }) => {
+    await editor(page);
+    const root = await page.evaluate(async () => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const parent = await create({ title: 'Icon columns fixture', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'icons' }, content: '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' });
+        for (let index = 1; index <= 4; index++) await create({ title: 'Destination ' + index, parent: parent.id, excerpt: index === 1 ? 'A longer introduction gives people enough detail to understand the destination. Its extra text wraps over more lines than the shorter descriptions in neighbouring cards.' : 'Short description.' });
+        return parent.id;
+    });
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await page.goto(`/wp-admin/post.php?post=${root}&action=edit`);
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, root);
+    await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
+    await openPageSettings(page);
+    const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    const choice = page.getByLabel('Columns on wide screens', { exact: true }), surface = await canvas(page);
+    await expect(choice).toHaveValue('3');
+    for (const columns of [3, 2]) {
+        await choice.selectOption(String(columns));
+        const grid = surface.locator(`.bc-navigation-columns-${columns} .bc-navigation-cards`);
+        await expect(grid.locator('.bc-navigation-card')).toHaveCount(4);
+        expect(await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(/\s+/).length)).toBe(columns);
+        const rows = await grid.locator('.bc-navigation-card').evaluateAll(nodes => {
+            const rows = {};
+            for (const node of nodes) { const r = node.getBoundingClientRect(); (rows[Math.round(r.top)] ||= []).push(r.height); }
+            return Object.values(rows);
+        });
+        for (const heights of rows) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+        const content = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+        expect(content).not.toContain('previewColumns');
+        await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+        const publicPage = await page.context().newPage();
+        try {
+            await publicPage.goto(`/?page_id=${root}`);
+            for (const [width, expected] of [[1800, columns], [1000, 2], [600, 1]]) {
+                await publicPage.setViewportSize({ width, height: 1000 });
+                const grid = publicPage.locator(`.bc-navigation-columns-${columns} .bc-navigation-cards`);
+                await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(/\s+/).length)).toBe(expected);
+            }
+        } finally { await publicPage.close(); }
+    }
+    await page.reload();
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, root);
+    await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
+    await openPageSettings(page);
+    if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
+    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+});

@@ -67,19 +67,24 @@ function bcgov_clarity_mega_plain_text( $text ) {
     return trim( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 }
 
-function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0 ) {
+function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0, $ancestors_visible = false ) {
     if ( $depth >= 20 || empty( $groups[ $parent ] ) ) {
         return array();
     }
     $nodes = array();
     foreach ( $groups[ $parent ] as $page ) {
-        if ( isset( $seen[ $page->ID ] ) || ! bcgov_clarity_in_mega_menu( $page->ID ) ) {
+        if ( isset( $seen[ $page->ID ] ) ) {
+            continue;
+        }
+        $mode = bcgov_clarity_navigation_mode( $page->ID );
+        // A visited branch has already checked its ancestors. Check each child once.
+        if ( 'hidden' === $mode || ( ! $ancestors_visible && ! bcgov_clarity_in_mega_menu( $page->ID ) ) ) {
             continue;
         }
         $next = $seen;
         $next[ $page->ID ] = true;
         if ( (int) $page->ID === (int) get_option( 'page_on_front' ) ) {
-            $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1 ) );
+            if ( 'branch' === $mode ) { $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true ) ); }
             continue;
         }
         $nodes[] = array(
@@ -87,7 +92,7 @@ function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0
             'title' => bcgov_clarity_mega_plain_text( bcgov_clarity_card_title( $page ) ),
             'url' => esc_url_raw( get_permalink( $page ) ),
             'summary' => bcgov_clarity_mega_summary( $page ),
-            'children' => 'page' === bcgov_clarity_navigation_mode( $page->ID ) ? array() : bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1 ),
+            'children' => 'page' === $mode ? array() : bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true ),
         );
     }
     return $nodes;

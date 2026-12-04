@@ -11,6 +11,14 @@
 .editor-styles-wrapper .is-root-container > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote),
 .editor-styles-wrapper .is-root-container > .bc-pattern:has(> .bc-heading-paragraph),
 .editor-styles-wrapper .bc-heading-paragraph > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote) { max-width: var(--bc-reading-width, 52rem); }
+/* Match Core's content inset without centring each block's narrower reading width.
+   Core uses important margins and widths for the root editor layout. */
+.editor-styles-wrapper .is-root-container > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote, .bc-pattern:has(> .bc-heading-paragraph)):not(.alignwide):not(.alignfull) {
+    max-width: var(--bc-reading-width, 52rem) !important;
+    margin-inline-start: max(0px, calc((100% - var(--wp--style--global--content-size, 64rem)) / 2)) !important;
+    margin-inline-end: auto !important;
+}
+.editor-styles-wrapper .bc-heading-paragraph > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote) { margin-inline: 0 !important; }
 
 .bc-layout-title-topic > .bc-layout-title-header, .bc-layout-title-guide > .bc-layout-title-header { padding-block: .5rem 1.75rem; border-block-end: 2px solid var(--bcds-theme-primary-gold); }
 .bc-title-information-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; margin-block-start: 1.25rem; }

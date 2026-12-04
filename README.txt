@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.10
+Version 2.15.24
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -47,7 +47,7 @@ Add page opens a three-step setup for a new, empty page: Page basics, Location a
 Create draft saves the current new-page record through WordPress and opens the normal editor. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
 
 Content patterns
-Pages and posts have 38 content patterns. The categories are:
+Pages and posts have 39 content patterns. The categories are:
 - Cards and panels
 - Text and columns
 - Images and introductions
@@ -78,7 +78,7 @@ Generated layout blocks provide functions such as breadcrumbs, page titles, auto
 Navigation page setup
 On an empty page, select the Navigation page template. Open Navigation page setup in the page settings sidebar and choose Insert navigation page starter.
 
-The template supplies automatic child-page cards. The starter adds optional manual related-link content below them. It is available only while the page body is empty and respects block locks and insertion permissions.
+The starter includes a protected Navigation cards block. Place introductory content above it and supporting content below it. The cards use published child pages and their saved order. The starter is available only while the page body is empty and respects block locks and insertion permissions. The template supplies automatic cards as a fallback for pages without an explicit Navigation cards block.
 
 Headings and spacing
 Ordinary content uses H2 at 2rem, H3 at 1.75rem and H4 at 1.5rem, including headings and paragraphs in plain text columns. Main-content section H2s use a short yellow line above the heading. This includes headings introducing entire accordion, card, tab, table, step and text-column sections.
@@ -130,3 +130,5 @@ Open Appearance → Editor → Patterns → Template parts → Site notice. Add 
 
 Development tests
 Install Node.js 24.18 or later in the 24.x series, with npm 11.16 or later, run npm ci once in the repository folder, then npm test. The suite runs in disposable WordPress/PHP installations and needs no local database or development-site login. See docs/testing.md for coverage, profiles, reports and contribution instructions. GitHub Actions runs the same checks for pull requests. Keep node_modules and test-results out of theme deployment ZIPs; WordPress needs no Node dependencies to serve the theme.
+
+Install/upgrade and extension guidance: docs/upgrades-and-extensions.md. Browser, accessibility and package checks: docs/testing.md.

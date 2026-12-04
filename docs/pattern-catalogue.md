@@ -1,6 +1,6 @@
 # Clarity pattern catalogue
 
-Clarity: BC Public Service Web Theme, version 2.15.4. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
+Clarity: BC Public Service Web Theme. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
 
 ## Availability
 
@@ -18,7 +18,7 @@ The tables below group each selectable pattern by its primary category. The last
 
 ## Common patterns
 
-Common patterns is pinned below All in the pattern inserter. Its ten entries also remain in their existing categories: Outlined text card; Icon summaries; Callout: with heading; Notice: information; Notice: warning; Checklist: before you start; Steps: cards; Links: compact list; Accordion: group; Data table. These are additional category appearances, not duplicated patterns.
+Common patterns is pinned below All in the pattern inserter. Its ten entries also remain in their existing categories: Outlined text card; Icon summaries; Callout: main point; Notice: information; Notice: warning; Checklist: before you start; Steps: cards; Links: compact list; Accordion: group; Data table. These are additional category appearances, not duplicated patterns.
 
 ## Patterns available on pages and posts
 
@@ -89,14 +89,14 @@ Common patterns is pinned below All in the pattern inserter. Its ten entries als
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
 | Comparison cards | Editable comparison cards, starting with two. Use Add card and Item actions to manage the set. Show or hide icons in Pattern layout. | Cards and panels |
-| Data table | A simple data table with a title, column headings and checks before publication. | Common patterns |
+| Data table | A standalone data table with an editable caption, column headings and checks before publication. | Common patterns |
 
 ### Notices and callouts
 
 | Pattern | Basic description | Also listed in |
 | --- | --- | --- |
 | Callout: text only | A short inset note containing text without a heading. | — |
-| Callout: with heading | An inset heading and paragraph for information that needs emphasis. | Common patterns |
+| Callout: main point | An emphasized main point and supporting paragraph, using Large body text without adding a document heading. | Common patterns |
 | Notice: error | A static message explaining a problem and what to do next, with a decorative icon. | — |
 | Notice: information | A static information message with a heading and decorative icon. | Common patterns |
 | Notice: success | A static confirmation message with a heading, decorative icon and space for next steps. | — |
@@ -210,7 +210,7 @@ Display labels describe the component; stored identifiers retain the `bcgov-clar
 | Accordion: single panel | `bcgov-clarity/accordion-item` | `patterns/accordion-item.php` |
 | Audience information | `bcgov-clarity/page-information` | `patterns/page-information.php` |
 | Callout: text only | `bcgov-clarity/callout-paragraph` | `patterns/callout-paragraph.php` |
-| Callout: with heading | `bcgov-clarity/callout-box` | `patterns/callout-box.php`, Common patterns |
+| Callout: main point | `bcgov-clarity/callout-box` | `patterns/callout-box.php`, Common patterns |
 | Outlined text card | `bcgov-clarity/outlined-text-card` | `patterns/outlined-text-card.php`, Common patterns |
 | Cards: icon links | `bcgov-clarity/quick-action-tiles` | `patterns/quick-action-tiles.php` |
 | Cards: icons and sublinks | `bcgov-clarity/navigation-icons` | `patterns/navigation-icons.php` |

@@ -29,3 +29,23 @@ These are isolated operation counts. They do not measure production page loads, 
 ## Validation
 
 Regression budgets cover unchanged row reuse, changed-row cache invalidation, header-mode changes, captions with no row work, repeated validation without repeated cell scans, component selection without subtree reads, and page-order labels. Larger server-side fixtures retain late merged-cell, footer-width and row-heading checks. Existing publication, permission and serialization tests remain in the supported WordPress/PHP profiles.
+
+## Server-side follow-up (2.15.11)
+
+- Prime guide-boundary metadata in one native WordPress cache batch. Keep the existing get_pages query and filters. Skip the direct-child query whose result was discarded in Guide layout.
+- Share theme-level parsed sources within one content-expansion call. Cache source trees rather than expanded output so each placement retains its own cycle/depth path and heading anchors. The cache is discarded when that call returns; edits, publication changes and registered-pattern replacements are resolved afresh on subsequent calls. WordPress still retrieves registered patterns through its native block-hook processing for each placement.
+- Check menu ancestors on entry to a branch and each descendant's own visibility during traversal. Keep page-only and hidden branches, front-page flattening, separately selected roots and depth/cycle guards.
+- Omit the unused icon-options list during block registration; full catalogue requests and the editor's existing localized options remain available.
+
+The before/after fixtures ran in a disposable WordPress 7.1.3/PHP 8.3 installation using the native WordPress cache. Guide metadata was deliberately cold. No hosting or database settings were changed.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Metadata SELECTs for a 30-chapter guide traversal | 30 | 1 |
+| Discarded direct-child queries when rendering Guide cards | 1 | 0 |
+| Parser calls to prepare 12 placements of the same synced source | 13 | 2 |
+| Visibility metadata reads for a 20-level menu branch | 250 | 22 |
+
+These are isolated counts rather than complete HTTP request timings. A guide already warmed by the mega menu or a persistent object cache may already avoid those database reads. Heading generation, link generation and WordPress's own rendering still run. No persistent output cache, database schema change, dependency upgrade or visual change is introduced by this pass.
+
+Further hosting work should follow measurements from the deployed site: distinguish public cached responses, authenticated previews and editor REST/save requests, and inspect database queries, PHP CPU/memory, PHP opcode caching and cache hit rates. Server configuration and companion plugins were outside this source-code review; deployment-wide speed gains have not been measured.

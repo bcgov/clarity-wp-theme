@@ -1,6 +1,6 @@
 # Testing the theme
 
-Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.4. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+Patch 33 introduced development tooling and automated checks to the repository. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
 
 ## Run the checks
 
@@ -10,7 +10,7 @@ Install a current [Node.js 24.x release](https://nodejs.org/en/download) (at lea
 npm ci
 ```
 
-Run the complete suite with:
+Run the PHP and editor regression suite with:
 
 ```sh
 npm test
@@ -29,7 +29,7 @@ Playground creates a fresh temporary WordPress installation and SQLite database 
 
 On Windows, install a current 24.x release using the official Windows installer, then close and reopen PowerShell. Check `node -v` and `npm -v` before rerunning `npm ci` and `npm test`. The download page may default to a newer major release; choose the 24.x series for this test suite. Installing a Node release also supplies npm. If the terminal still reports an old version, use `Get-Command node -All` and `Get-Command npm -All` to identify which installation it is finding.
 
-The runner uses Node argument arrays and separate host/virtual mount arguments to support paths containing spaces or Windows drive letters. The suite has been exercised on Linux. Windows execution still needs a contributor check; if PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd test`.
+The runner uses Node argument arrays and separate host/virtual mount arguments to support paths containing spaces or Windows drive letters. The suite has been exercised on Linux. Contributor-provided PowerShell output also confirms all 407 patch-47 checks passing on Windows with Node 24.23.0, npm 11.21.3 and Playwright Chromium 159.0.8154.6. If PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd test`.
 
 For a shorter run:
 
@@ -101,7 +101,7 @@ Patch 36 passed seven static checks and 137 named checks per WordPress profile (
 
 ## Separate checks
 
-This is an initial regression suite, not complete test coverage. JSDOM does not establish rendered geometry, responsive layout, screen-reader behaviour, colour contrast or full keyboard accessibility. The suite does not profile the production host, MySQL/MariaDB, caching or installed companion-plugin implementations. Keep browser/device and installed-workflow acceptance checks alongside these automated checks. Future browser automation can be added as a separate layer.
+This is an initial regression suite, not complete test coverage. JSDOM does not establish rendered geometry, responsive layout, screen-reader behaviour, colour contrast or full keyboard accessibility. The suite does not profile the production host, MySQL/MariaDB, caching or installed companion-plugin implementations. Keep browser/device and installed-workflow acceptance checks alongside these automated checks. The committed browser and package layers below complement these checks.
 
 References: [WordPress Playground CLI](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/playground/cli) and [GitHub Actions for Node.js](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs).
 
@@ -116,3 +116,65 @@ Table regression checks run native HTML conversion, saved-table reloads, header 
 Table navigation regressions cover roving tabindex, forward/backward movement across table sections and normal boundary exit. Bulk insertion checks retain original data and independent row cells, validate the quantity and keep row-heading semantics. Native browser checks confirm Table editing is the first panel and that 20 rows can be inserted with one command while Meta Boxes remains outside the table focus path.
 
 Performance regression budgets cover 500-row table normalization and analysis, cache invalidation on row replacement or row-heading changes, metadata-only component resolution, single-pass page-order labels and late server-side validation failures. See [Performance review](performance-review.md) for the cleanup scope and isolated operation counts.
+
+Server efficiency checks cover cold guide metadata queries, guide-card query selection, repeated-source parsing, unique heading anchors, in-request source/metadata changes, nested guide boundaries, menu visibility and front-page flattening. These run in both PHP profiles and record operation counts in performance.json.
+
+Pattern-control regressions cover every collection-bearing registered pattern across 14 families, native item insertion and save/reload, commands using the active editor registry, closest-item detection from nested text, helper-Group exclusion, empty collections, optional removal, stale permissions, controlled-reference boundaries and duplicate anchors. Catalogue/README counts are checked against native registrations. Separate native browser fixtures exercise private BlockEditorProvider registries; these fixtures supplied the initial interaction cases for the committed browser layer below.
+
+Collection-footer checks require visible move, duplicate and remove commands for all recognized collection families, an Add-only footer when no item is selected, target positions, isolation from other collections and synced-reference boundaries. Browser fixtures check pointer interaction, keyboard activation and removal confirmation without losing the target selection.
+
+
+## Browser and accessibility checks
+
+Install Chromium after installing npm dependencies, then run either profile or both:
+
+```sh
+npm run test:browser:install
+npm run test:browser
+npm run test:browser -- --profile=minimum
+```
+
+On PowerShell use `npm.cmd run test:browser:install` and `npm.cmd run test:browser`. Linux CI installs Chromium and its system dependencies with `npx --no-install playwright install --with-deps chromium`.
+
+The runner starts a disposable local WordPress HTTP server and exercises the actual front-end pages and post editor. The fixture creates a local test administrator with a disposable password. No real site, account or credentials are used. It verifies the same pinned WordPress/PHP versions as the regression runner and shuts down the server afterwards.
+
+Browser cases cover returning header behaviour, focused search and open menus, upward anchors, reading-rail clearance, narrow/short viewports, reduced motion, the no-JavaScript menu, navigation-card row heights, item controls, bulk table insertion, Tab/Shift+Tab, saved introductions and inactive generated links in the editor. Assertions use rendered geometry and native interactions; they do not compare committed pixel-perfect screenshots.
+
+The accessibility scans use axe-core's WCAG A/AA tags through WCAG 2.2. Whole-page scans cover the generated topic/navigation examples and the open mobile menu. Editor scanning is scoped to the theme's item controls; it is not an audit of every WordPress admin screen. A passing result establishes only what those automated rules and fixtures cover. Manual keyboard, screen-reader, zoom, text-spacing, high-contrast and site-specific acceptance checks remain necessary.
+
+Reports appear under `test-results/browser/<profile>/`, including axe results, the actual browser version, a Playwright JSON report and failed-test screenshots/traces. Open a trace locally with `npx --no-install playwright show-trace <trace.zip>`. CI retains reports for seven days. Generated examples contain no production content.
+
+Use the browser Playwright installs by default. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` optionally selects a local Chromium when the normal browser download is unavailable; the report records this override and its actual version. This fallback is not evidence that the pinned browser binary has been exercised locally.
+
+## Package installation and upgrade checks
+
+```sh
+npm run build:theme
+npm run test:package
+npm run test:package -- --profile=minimum
+npm run audit:dependencies
+```
+
+Package tests run independently of the browser tests. They build the current source and the real release commit pinned in `tests/upgrade-baseline.json`, then use WordPress's native installer/updater inside a fresh disposable site. They do not mount the source theme into the path that is being replaced.
+
+The sequence checks fresh installation, baseline activation, upgrade and rollback, including preserved page content, hierarchy/order, metadata, audience terms, synced content, theme settings and Site Editor overrides. Reports appear under `test-results/package/<profile>/`. Each verification uses a new PHP request so it loads the theme files installed by the preceding stage. A missing baseline commit fails with instructions to fetch the repository history.
+
+The package file allowlist excludes tests, npm dependencies, CI and generated output. Its manifest lists the runtime files and SHA-256 digest. See [Installing, upgrading and extending Clarity](upgrades-and-extensions.md) for installed-directory compatibility, staging, backup and rollback guidance. These checks cover the pinned baseline and fixtures; they do not establish every historical upgrade path or plugin combination.
+
+CI runs regression, dependency audit, package and browser checks for both profiles with read-only pull-request permissions. Package checks require the checkout's full Git history. Development dependencies are excluded from the installation ZIP; they do not add processing to the production theme.
+
+An exploratory scan of the broader development-profile editing canvas flagged WordPress RichText markup with `role="document"` and `aria-multiline`/`aria-readonly` attributes (`aria-allowed-attr`). The committed editor scan targets the theme-owned item-action controls and leaves axe rules enabled. That broader admin finding remains a follow-up; the scoped passing result does not establish accessibility of the full block editor.
+
+## Inline editing suggestions and starter prompts
+
+The editor suite checks heading-level jumps, literal `#` links, real anchor links, converted accordion labels, separately stored Featured update destinations and automatic indicator cleanup. It verifies that selection and scrolling do not trigger content rescans, prompts stay out of saved visible text, and real author copy remains unchanged. Every registered pattern must still parse, save and reload with the native WordPress serializers in both profiles.
+
+Browser tests exercise automatic indicators, their gutter placement, focus/hover explanations, Escape dismissal, correction, saving and reloading. A scoped axe check covers the indicator UI. An accordion test verifies that empty prompts remain editable and are absent from public page text.
+
+## Generic pattern prompts
+
+Starter-prompt regressions check empty fields, absent accordion section headings, the standalone table, four compact-link types, emphasized paragraph callouts and list-free starter steps across layouts. They check Add-item factories and verify that existing saved callout/accordion markup is unchanged. Browser coverage edits and publishes real accordion text, exercises the callout main point as a paragraph, and checks compact-link prompts.
+
+## Inserter preview isolation
+
+The content-pattern audit checks empty text fields throughout the component catalogue, including hidden layout variants. Read-only preview regressions check filled sample rendering, unchanged source serialization, independent table cell arrays, authored content/destination retention, registry boundaries and empty new-tab templates. A real inserter browser test checks a visible filled checklist preview and verifies that selecting it inserts empty prompts.

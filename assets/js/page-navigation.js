@@ -161,13 +161,16 @@
             top = Math.max(top, admin.getBoundingClientRect().bottom + 24);
         }
         var header = document.querySelector('.wp-site-blocks > header');
-        if (header) {
+        if (header && header.classList.contains('bc-returning-header')) {
+            top = Math.max(top, (parseFloat(document.documentElement.style.getPropertyValue('--bc-header-offset')) || 0) + 24);
+        } else if (header) {
             var position = window.getComputedStyle(header).position;
             var rect = header.getBoundingClientRect();
             if ((position === 'fixed' || position === 'sticky') && rect.top <= top) { top = Math.max(top, rect.bottom + 24); }
         }
         document.documentElement.style.setProperty('--bc-sticky-offset', top + 'px');
-        var activationLine = top + (parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
+        var padding = parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        var activationLine = (header && header.classList.contains('bc-returning-header') ? Math.max(top, padding) : top + padding) + 8;
         contents.forEach(function (index) {
             if (!index.entries.length) { return; }
             var active = index.entries[0];
@@ -193,6 +196,7 @@
     }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    window.addEventListener('bc-header-change', schedule);
     window.addEventListener('hashchange', schedule);
     document.addEventListener('toggle', schedule, true);
     window.addEventListener('load', schedule);

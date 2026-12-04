@@ -72,7 +72,7 @@ for (const [name, profile] of Object.entries(profiles)) {
     try {
         const cli = path.join(path.dirname(require.resolve('@wp-playground/cli/package.json')), 'wp-playground.js');
         await run(cli, [
-            'run-blueprint', `--wp=${profile.wordpress}`, `--php=${profile.php}`,
+            'run-blueprint', `--wp=https://wordpress.org/wordpress-${profile.wordpress}.zip`, `--php=${profile.php}`,
             '--define-bool', 'DISABLE_WP_CRON', 'true',
             '--mount-dir', root, '/wordpress/wp-content/themes/bcgov-clarity',
             '--mount-dir', path.join(root, 'tests'), '/theme-tests',

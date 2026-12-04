@@ -4,6 +4,11 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { root, results } from '../paths.mjs';
 import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+import { pagePresentationChecks } from './page-presentation.mjs';
+import { patternPreviewChecks } from './pattern-previews.mjs';
+import { starterPromptChecks } from './starter-prompts.mjs';
+import { inlineChecks } from './inline-checks.mjs';
+import { patternControlChecks } from './pattern-controls.mjs';
 
 const profile = process.env.CLARITY_TEST_PROFILE;
 assert.ok(profile && /^[a-z]+$/.test(profile), 'Run this suite through npm test');
@@ -32,6 +37,11 @@ try {
     const serverBlocks = JSON.parse(fs.readFileSync(path.join(directory, 'blocks.json'), 'utf8'));
     const valid = blocks => blocks.every(block => block.isValid !== false && valid(block.innerBlocks || []));
     const descendants = blocks => blocks.flatMap(block => [block, ...descendants(block.innerBlocks || [])]);
+
+    await inlineChecks(check, w, wp, patterns);
+    await starterPromptChecks(check, w, wp, patterns);
+    await patternPreviewChecks(check, w, wp, patterns);
+    await pagePresentationChecks(check, w, wp);
 
     await check('Every theme server block has an editor registration', () => {
         const themeBlocks = serverBlocks.filter(name => name.startsWith('bcgov-clarity/'));
@@ -82,6 +92,7 @@ try {
             hooks: { addFilter() {} },
             data: { ...wp.data, dispatch: name => name === 'core/interface' ? { enableComplementaryArea: (...args) => sidebarCalls.push(args) } : wp.data.dispatch(name) },
         } };
+        shortcutWindow.wp.data.useRegistry = () => ({ select: wp.data.select, dispatch: shortcutWindow.wp.data.dispatch });
         const { ComponentShortcut } = evaluate('editor-tools', shortcutWindow, ['ComponentShortcut']);
         const mount = w.document.createElement('div');
         w.document.body.append(mount);
@@ -507,24 +518,36 @@ try {
         assert.equal(writes, before, 'A stale button edited a read-only table');
     });
 
-    await check('Navigation card previews request inactive links without saving the preview flag', () => {
-        let registration;
+    await check('Navigation card previews follow styles and guide state without saving preview flags', () => {
+        let registration, meta = { _bc_navigation_cards: 'rows', _bc_guide_start: false };
         const mock = { wp: { ...wp, element: { ...wp.element, createElement: element },
             blocks: { ...wp.blocks, registerBlockType: (name, settings) => { registration = settings; } },
-            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) } },
+            blockEditor: { ...wp.blockEditor, useBlockProps: () => ({}) }, data: { ...wp.data, useSelect: fn => fn(() => ({ getCurrentPostId: () => 42, getEditedPostAttribute: () => meta })) } },
             bcgovClarityEditorTools: w.bcgovClarityEditorTools,
             bcgovClarityTemplateBlocks: { 'child-page-cards': w.bcgovClarityTemplateBlocks['child-page-cards'] } };
-        evaluate('template-blocks', mock);
+        const { NavigationCardsPreview } = evaluate('template-blocks', mock, ['NavigationCardsPreview']);
         const block = wp.blocks.createBlock('bcgov-clarity/child-page-cards');
         const saved = wp.blocks.serialize([block]);
         const tree = registration.edit({ attributes: Object.freeze({ ...block.attributes }), context: { postId: 42 }, isSelected: true });
-        const preview = walk(tree).find(node => node.props.block === 'bcgov-clarity/child-page-cards');
+        const renderer = walk(tree).find(node => node.type === NavigationCardsPreview);
+        const preview = renderer.type(renderer.props);
         assert.ok(preview);
         assert.equal(preview.props.attributes.editorPreview, true);
+        assert.equal(preview.props.attributes.previewStyle, 'rows');
+        assert.equal(preview.props.attributes.previewGuide, 'no');
+        assert.equal(preview.props.attributes.previewColumns, 3);
+        meta = { _bc_navigation_cards: 'panels', _bc_guide_start: true, _bc_navigation_columns: 2 };
+        const guide = NavigationCardsPreview({ attributes: block.attributes, context: { postId: 42 } });
+        assert.equal(guide.props.attributes.previewStyle, 'icons');
+        assert.equal(guide.props.attributes.previewGuide, 'yes');
+        assert.equal(guide.props.attributes.previewColumns, 2);
+        assert.equal(NavigationCardsPreview({ attributes: block.attributes, context: { postId: 99 } }).props.attributes.previewStyle, '');
         assert.equal(preview.props.urlQueryArgs.post_id, 42);
         assert.equal(block.attributes.editorPreview, false);
         assert.equal(wp.blocks.serialize([block]), saved);
         assert.ok(!saved.includes('editorPreview'));
+        assert.ok(!saved.includes('previewGuide'));
+        assert.ok(!saved.includes('previewColumns'));
     });
 
     await check('Navigation cards move, retain removal protection after saving and respect inherited movement locks', () => {
@@ -580,10 +603,23 @@ try {
         assert.equal(editor.getBlocks()[0].clientId, paragraph.clientId);
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
-        const selected = walk(NavigationCardsSetup()).find(node => node.children?.includes('Select navigation cards'));
-        assert.ok(selected);
-        selected.props.onClick();
-        assert.equal(editor.getSelectedBlockClientId(), editor.getBlocks()[1].clientId);
+        let changed, columnChoice;
+        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'panels', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
+        assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
+        assert.equal(panel.some(node => node.children?.includes('Restore navigation cards')), false);
+        const choice = panel.find(node => node.props.label === 'Child-page links');
+        assert.equal(choice.props.value, 'icons');
+        assert.equal(choice.props.options.length, 4);
+        assert.ok(choice.props.options.some(option => option.label === 'Plain cards'));
+        choice.props.onChange('image'); assert.equal(changed, 'image');
+        const columns = panel.find(node => node.props.label === 'Columns on wide screens');
+        assert.equal(columns.props.value, 3);
+        columns.props.onChange('2'); assert.equal(columnChoice, 2);
+        assert.equal(walk(NavigationCardsSetup({ style: 'icons', columns: 2 })).find(node => node.props.label === 'Columns on wide screens').props.value, 2);
+        for (const style of ['standard', 'image', 'rows']) assert.equal(walk(NavigationCardsSetup({ style })).some(node => node.props.label === 'Columns on wide screens'), false);
+        assert.equal(walk(NavigationCardsSetup({ guide: true, style: 'icons' })).some(node => node.props.label === 'Columns on wide screens'), false);
+        assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Child-page links'), false);
+        assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
     });
 
     await check('Starter eligibility protects existing text, attributes and nested content', () => {
@@ -604,7 +640,7 @@ try {
     });
 
     await itemAndPreviewChecks();
-    await appenderChecks();
+    await patternControlChecks({ check, wp, patterns });
     await observerChecks();
     await check('Native runtime has no unhandled DOM errors', () => assert.deepEqual(native.errors, []));
 } finally {
@@ -626,7 +662,7 @@ async function itemAndPreviewChecks() {
         const mock = { wp: {
             element: { createElement: element, Fragment: 'Fragment', useState: value => [typeof value === 'string' ? search : value, () => {}], useMemo: fn => fn(), useRef: () => ({ current: null }), useEffect() {} },
             i18n: { __: value => value }, hooks: { addFilter() {} }, components: { Button: 'Button', ComboboxControl: 'ComboboxControl' },
-            data: { useSelect: fn => fn(() => editor), dispatch: () => ({ moveBlocksToPosition: (...args) => moves.push(args), selectBlock: id => selected.push(id) }) },
+            data: { select: () => editor, useSelect: fn => fn(() => editor), dispatch: () => ({ moveBlocksToPosition: (...args) => moves.push(args), selectBlock: id => selected.push(id) }) },
         } };
         evaluate('editor-tools', mock);
         return { tree: mock.bcgovClarityEditorTools.ItemActions({ clientId: 'b', name: 'core/group', onlyWhenSelected, label: 'Item' }), moves, selected, reads, tools: mock.bcgovClarityEditorTools };
@@ -715,28 +751,4 @@ async function observerChecks() {
         }
         assert.equal(w.document.querySelector('[data-bc-duplicate-setting]'), null);
     });
-}
-
-async function appenderChecks() {
-    for (const [className, label] of [
-        ['bc-accordion-group', 'Add accordion panel'], ['bc-icon-list', 'Add summary'], ['bc-image-card-grid', 'Add card'],
-        ['bc-comparison-cards', 'Add card'], ['bc-feature-list', 'Add checklist'], ['bc-navigation-icons-grid', 'Add card'], ['bc-quick-links-list', 'Add link'],
-    ]) {
-        await check('Collection appender and item menu: ' + className, () => {
-            const records = { root: { name: 'core/group', attributes: { className } }, child: { name: 'core/group', attributes: {}, parent: 'root' } };
-            const selectors = {
-                getBlock: () => { throw new Error('Appender read a full ancestor tree'); },
-                getBlockName: id => records[id]?.name, getBlockAttributes: id => records[id]?.attributes,
-                getBlockRootClientId: id => records[id]?.parent || '',
-            };
-            const mock = { wp: { element: { createElement: element, Fragment: 'Fragment' }, i18n: { __: value => value },
-                components: { ToolbarGroup: 'ToolbarGroup', Dropdown: 'Dropdown' }, blockEditor: { BlockControls: 'BlockControls' },
-                data: { useSelect: fn => fn(() => selectors) }, hooks: { addFilter() {} } } };
-            const { PatternControls } = evaluate('editor-tools', mock, ['PatternControls']);
-            const collection = PatternControls({ ...records.root, clientId: 'root' });
-            assert.ok(walk(collection).some(node => node.props.label === label && node.props.clientId === 'root'));
-            const child = PatternControls({ ...records.child, clientId: 'child' });
-            assert.ok(walk(child).some(node => node.type === 'Dropdown'), 'Collection item menu missing');
-        });
-    }
 }

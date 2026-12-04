@@ -4,7 +4,7 @@ The standard templates provide two page families, Navigation and Topic, with a g
 
 | Page role | Existing template or setting | Presentation |
 | --- | --- | --- |
-| Navigation hub or subsection | Navigation page | Full-width blue title band; standard child-page cards and grandchild links |
+| Navigation hub or subsection | Navigation page | Full-width blue title band; a choice of child-page cards or compact icon rows, with text grandchild links |
 | Topic | Topic page in Page setup; existing `page` or `bc-long-reference` assignment | Blue title on white with a yellow rule; the same reading width on both templates |
 | Guide overview | Enable **This page starts a guide** on one of those templates | Plain blue title with a yellow underline, introduction and compact icon rows in the guide's existing chapter order |
 | Guide chapter | A page inside a marked guide | Topic title, guide contents and Previous/Next links |
@@ -15,13 +15,13 @@ Use a guide for chapters that form one connected reading sequence. A normal Navi
 
 Navigation pages can contain a **Navigation cards** block in their page content. Use the normal move controls or List View to place paragraphs and patterns before or after it. The cards remain generated from published child pages, excerpts, Parent and Order settings.
 
-The Navigation page starter includes one cards block. On an existing page, use **Navigation cards → Restore navigation cards** in the page settings to add it after the current content. **Select navigation cards** selects the existing block. Restoring preserves the current page body and respects insertion permissions and container locks. Opening a page does not migrate or rewrite its content.
+The Navigation page starter includes one cards block. On an existing page, use **Navigation cards → Restore navigation cards** in the page settings to add it after the current content. Restoring preserves the current page body and respects insertion permissions and container locks. Opening a page does not migrate or rewrite its content.
 
 Removal is locked; movement remains available. Users with `edit_theme_options` (normally administrators) can deliberately change this block's lock. Other users do not receive its lock/unlock control. These are native editor safeguards. Deleting a containing Group can still remove its children; the automatic fallback and restore action cover that case. Existing content cannot lose its navigation simply because the explicit block is missing: the template fallback remains available. In the updated Navigation template, that fallback follows the page content. Saved customized templates retain their existing fallback placement until deliberately reset in the Site Editor.
 
 Navigation card links are inactive in editor previews, including the child-page sublinks. Titles and descriptions remain readable. Editor previews request this presentation without adding the preview flag to saved blocks. Published pages and ordinary REST content retain working links.
 
-Standard Navigation cards match total heights within each grid row. Shorter cards expand their blue summary area to fill the available height; grandchild links stay below the summary. Cards stacked in a single column use natural heights. Guide rows and the existing alternative card presentations retain their layouts.
+Standard, Plain and Icon cards match total heights within each grid row, including cards with different introductions, optional images or grandchild links. The summary area expands to fill unused space. Cards stacked in a single column, including Compact icon rows and guide chapters, use natural heights.
 
 An explicit cards block suppresses the template copy, including when an older saved template places that copy before the content. Guide card data, chapter order and Previous/Next behavior retain their existing sources. This change adds no new controls to guide pages.
 
@@ -57,14 +57,14 @@ Child links use published pages. Password-protected pages do not expose their ex
 
 The updated file-based templates opt into these treatments through their template-block attributes. Existing saved Site Editor templates retain their own markup until deliberately updated or reset. Existing legacy title-template aliases keep their earlier rendering. Stored title and card preferences remain available to layouts that use them; rendering does not rewrite page records.
 
-The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Guide and reference remains supported for existing assignments and appears as an existing Topic template in advanced template listings. Per-page title and card-style selectors are hidden, including on custom and earlier layouts. Their stored values and existing rendering remain intact. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
+The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Guide and reference remains supported for existing assignments and appears as an existing Topic template in advanced template listings. Per-page title selectors remain hidden for standard templates. Navigation cards exposes the supported card-style choices on Navigation pages and eligible custom or earlier layouts. Their stored values and existing rendering remain intact. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
 
 Headers, footers, existing page addresses, page content, related pages and publishing permissions are preserved. Page path is a normal visible setting in Page setup; an explicitly edited path is saved through WordPress. The existing publishing workflow remains in use. Navigation layouts retain bottom padding before feedback, including pages with only automatic cards and no body content.
 
 
 ## Page settings
 
-- **Short introduction:** first theme panel; one excerpt field used beneath the title and in navigation cards.
+- **Short introduction:** first theme panel; one excerpt field used beneath the title and in navigation cards, with a 300-character counter. New or changed introductions over 300 Unicode characters are rejected by the page REST save route. Existing longer introductions can be saved unchanged while other page fields are edited; no text is silently shortened. Guided creation uses the same counter and limit.
 - **Page setup:** Topic or Navigation purpose, Navigation guide switch, current guide name, Parent page, Position in this section, Page path and full-address preview. Authors who can edit the page also see Visibility in the site menu. Home retains its centrally managed layout and read-only address.
 - **Parent page:** Choose parent page opens a collapsed page hierarchy, with expandable sections and a Search pages field. Clicking a page name selects the parent and closes the picker. Top-level page selects native parent ID 0. The displayed breadcrumb ends at the selected parent; the full address below includes the current page. Search results show the containing page path; exact names rank first, followed by title-prefix and other title matches, then path or slug matches. Duplicate names remain distinct. Selection changes the editor's parent field; the normal Save/Update action persists it. Cancelling the picker leaves the current selection intact. The duplicate native Parent row is hidden while this control is present.
 - **Position in this section:** First in this section or After another page, followed by an After picker listing only the other available siblings in their actual order. Duplicate titles are distinguished by their page-path segment. The current page is excluded. Existing placement is derived from the saved sequence. A new page or changed parent defaults after the last available sibling, or first in an empty section. Loading the new section's siblings and preparing that default temporarily locks saving. The controller remains mounted when the settings sidebar is closed. Changing back to the saved parent restores its existing placement unless another position is explicitly chosen.
@@ -127,3 +127,32 @@ Create draft marks the explicit page path, applies the native title, excerpt, te
 While the screen is open it locks native autosaving and prevents unrelated native saves; explicit Create draft releases the creation save lock while retaining the autosave lock through completion. Waiting for order data has a recoverable timeout. A failed save keeps the form and its choices; retry updates the same page ID. Back or field changes can correct the choices before retrying. A successful save closes the screen, releases its locks and focuses the normal editor. Published visibility and access controls are unchanged.
 
 The implementation uses native modal, focus, form, media and picker controls. Parent-picker cancellation returns to the setup without changing its parent choice. New-page creation JavaScript and styles are not enqueued for existing-page editing or the front end. The regular Page icon panel remains available after creation, including when the current parent does not display icons.
+
+
+## Returning site navigation
+
+The site header and Browse topics bar return together after about 24 pixels of upward scrolling. Scrolling down hides them once the page has moved beyond the header. Search focus or an expanded menu keeps the header visible. Anchor targets and the reading rail use the visible header height when calculating their offsets.
+
+This progressively enhances the existing header template; saved headers that retain the `bc-site-header` group and Mega menu inside one header work without being reset. Unusually tall headers on short screens remain in normal page flow so they do not cover most of the viewport. Without JavaScript, the normal header and expandable fallback menu remain available. Reduced-motion preferences disable the slide animation.
+
+## Navigation cards and page icons
+
+On a Navigation page, open **Navigation cards → Child-page links**. Choose Standard cards, Plain cards, Icon cards or Compact icon rows. Standard cards remain the default. Choices update the inactive-link editor preview before saving; saving stores the choice on the parent page. Guides retain their compact rows and chapter ordering.
+
+Each icon entry uses the Page icon selected on its child page. Grandchildren remain text links. Standard and Plain cards do not display page icons. Plain cards retain optional child-page images, and a child's Page image setting appears when its parent uses them. Page icons also remain available to components using the shared icon picker; changing the page's icon does not replace icons in manually authored cards.
+
+Ordinary editor paragraphs, headings, lists, quotations and Heading and paragraph patterns retain their reading width and align with the start edge of wider patterns. The correction is editor-only and preserves deliberate wide/full alignments and component layouts.
+
+## Switching an established page to a guide
+
+**Page setup → This page starts a guide** updates the existing movable Navigation cards block, including older blocks without an explicit layout attribute. The editor preview immediately switches to a flat chapter listing in guide order. Saving applies the guide title and chapter navigation on the published site. The block's position, surrounding copy, child pages and stored card-style preference are preserved.
+
+Switching the guide setting off restores the prior card style and ordinary child/grandchild navigation. The Navigation cards panel remains available for guides, with a description of its fixed chapter-row layout and a Restore action if the block is missing. Select navigation cards and the separate Navigation appearance panel have been removed.
+
+The retired Icon panels choice is no longer offered. Its saved metadata remains accepted for compatibility and renders as Icon cards. Plain cards retains the saved `image` identifier; renaming the label does not remove existing images.
+
+## Icon card columns
+
+Choose **Navigation cards → Child-page links → Icon cards**, then set **Columns on wide screens** to **2 columns** or **3 columns**. The existing default is 3. The choice updates the editor preview immediately and is saved per page.
+
+Three-column layouts reduce to two columns at medium widths; both choices stack on narrow screens. Card heights continue to match within each row. Standard and Plain cards retain two columns on wide screens, while Compact icon rows and guide chapters remain single-column. The icon column preference remains stored when switching styles or guide mode.

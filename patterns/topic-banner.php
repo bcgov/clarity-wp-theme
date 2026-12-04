@@ -9,4 +9,4 @@
  * Inserter: no
  */
 ?>
-<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-topic-banner","layout":{"type":"default"}} --><div class="wp-block-group bc-topic-banner"><!-- wp:heading --><h2 class="wp-block-heading">Explore this topic</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Introduce the topic and explain what people can find or do here.</p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group -->
+<!-- wp:group {"className":"bc-pattern","layout":{"type":"default"}} --><div class="wp-block-group bc-pattern"><!-- wp:group {"className":"bc-topic-banner","layout":{"type":"default"}} --><div class="wp-block-group bc-topic-banner"><!-- wp:heading {"placeholder":"Banner heading"} --><h2 class="wp-block-heading"></h2><!-- /wp:heading --><!-- wp:paragraph {"placeholder":"Add introduction text"} --><p></p><!-- /wp:paragraph --></div><!-- /wp:group --></div><!-- /wp:group -->

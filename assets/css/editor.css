@@ -1,6 +1,7 @@
 /* Editing controls are deliberately separate from saved component markup. */
 .bc-editor-add { clear: both; display: block; width: 100%; padding: .75rem 0; margin: .5rem 0; grid-column: 1 / -1; box-sizing: border-box; }
 .bc-editor-add .components-button { min-height: 40px; height: auto; white-space: normal; text-align: start; }
+.bc-editor-add > .bc-editor-item-actions { margin-top: .5rem; }
 .bc-steps > .block-list-appender, .bc-resource-tabs > .block-list-appender, .bc-audience-tabs > .block-list-appender { position: static; width: 100%; grid-column: 1 / -1; }
 .bc-accordion-group > .block-list-appender, .bc-quick-tiles > .block-list-appender, .bc-quick-links-list > .block-list-appender, .bc-icon-list > .block-list-appender, .bc-image-card-grid > .block-list-appender, .bc-three-column-grid > .block-list-appender, .bc-comparison-cards > .block-list-appender, .bc-component-related > .wp-block-columns > .block-list-appender { display: none; }
 .bc-editor-item-actions { display: flex; flex-wrap: wrap; gap: .25rem; border-top: 1px dashed #8a8a8a; padding: .5rem 0; margin-top: 1rem; clear: both; grid-column: 1 / -1; }

@@ -95,17 +95,19 @@
         return matches.length === 1 ? matches[0] : null;
     }
     function ConversionControl(props) {
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
         var data = wp.data.useSelect(function (select) {
+            if (!props.isSelected) return null;
             var editor = select(store), selected = editor.getBlock(props.clientId), target = findSource(selected);
             return target ? { target: target, allowed: editor.canRemoveBlocks([target.clientId]) && editor.canInsertBlockType(parentName, editor.getBlockRootClientId(target.clientId)) } : null;
-        }, [props.clientId]);
+        }, [props.clientId, props.isSelected]);
         if (!props.isSelected || !data) return null;
         return el(be.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Content layout' }, el(wp.components.SelectControl, {
             label: 'Display as', value: source(data.target).mode, options: choices, disabled: !data.allowed,
             onChange: function (value) {
-                var editor = wp.data.select(store), latest = editor.getBlock(data.target.clientId), next = conversion(latest, value);
+                var editor = registry.select(store), latest = editor.getBlock(data.target.clientId), next = conversion(latest, value);
                 if (!next || !editor.canRemoveBlocks([latest.clientId]) || !editor.canInsertBlockType(parentName, editor.getBlockRootClientId(latest.clientId))) return;
-                wp.data.dispatch(store).replaceBlocks([latest.clientId], [next]);
+                registry.dispatch(store).replaceBlocks([latest.clientId], [next]);
             }
         })));
     }
