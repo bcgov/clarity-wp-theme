@@ -119,7 +119,7 @@ try {
             const blocks = classes.map((entry, index) => ({ clientId: String(index), name: entry === 'synced' ? 'core/block' : 'core/group', attributes: { className: entry } }));
             const byID = Object.fromEntries(blocks.map(block => [block.clientId, block]));
             return plain(w.bcgovClarityEditorTools.componentTargets({
-                getSettings: () => ({ readOnly }), getBlock: id => byID[id],
+                getSettings: () => ({ readOnly }), getBlockName: id => byID[id]?.name, getBlockAttributes: id => byID[id]?.attributes, getBlockOrder: () => [],
                 getBlockParents: () => blocks.slice(0, -1).map(block => block.clientId),
                 getBlockEditingMode: id => modes[id] || 'default',
                 getBlocks: () => [],
@@ -315,6 +315,88 @@ try {
         assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
     });
 
+    await check('Page ordering decodes each title once and retains duplicate/status labels', () => {
+        let parses = 0;
+        const siblings = Array.from({ length: 1000 }, (_, index) => ({ id: index + 1, title: { raw: index < 2 ? 'Benefits' : 'Page ' + index }, slug: 'page-' + index, status: index === 1 ? 'draft' : 'publish' }));
+        const mock = { wp: { ...wp, element: { ...wp.element, createElement: element, useMemo: fn => fn() }, richText: { ...rich, create: input => { parses++;return rich.create(input); } } }, bcgovClarityPageSettings: { locationStatusLabels: { draft: 'Draft' } } };
+        const { PageOrderControls } = evaluate('page-order', mock, ['PageOrderControls']);
+        const tree = PageOrderControls({ model: { siblings, after: 2, valid: true, ready: true } });
+        const options = walk(tree).find(node => node.props.label === 'After').props.options;
+        assert.equal(parses, 1000);
+        assert.equal(options[0].label, 'Benefits (page-0)');
+        assert.equal(options[1].label, 'Benefits (page-1) (Draft)');
+    });
+
+    await check('Table normalization reuses immutable rows and skips unrelated sections', () => {
+        const { normalizeTable } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['normalizeTable']);
+        let reads = 0;
+        const cell = (tag, content) => ({ get tag() { reads++; return tag; }, content, scope: tag === 'th' ? 'col' : undefined });
+        const a = { head: [{ cells: Array.from({ length: 8 }, () => cell('th', 'Heading')) }], body: Array.from({ length: 500 }, () => ({ cells: Array.from({ length: 8 }, () => cell('td', 'Value')) })), foot: [{ cells: Array.from({ length: 8 }, () => cell('td', 'Total')) }] };
+        const normalized = normalizeTable(a);
+        assert.equal(normalized.head, a.head);assert.equal(normalized.body, a.body);assert.equal(normalized.foot, a.foot);
+        reads = 0;
+        assert.deepEqual(plain(normalizeTable({ ...a, caption: 'Changed title' }, [])), {});
+        assert.equal(reads, 0);
+        const body = a.body.slice();body[200] = { cells: Array.from({ length: 8 }, () => cell('td', 'Changed')) };
+        const update = normalizeTable({ ...a, body }, ['body']);
+        assert.equal(reads, 8, 'Unchanged rows were scanned again');
+        assert.equal(update.body, body);assert.ok(!('head' in update) && !('foot' in update));
+        const { editTableStructure } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['editTableStructure']);
+        const added = editTableStructure(a, { section: 'body', row: 0, column: 0 }, 'row-below', 20);
+        assert.equal(added.patch.body[0], a.body[0]);assert.equal(added.patch.body[21], a.body[1]);assert.equal(added.patch.foot, a.foot);
+        const rowHeadings = normalizeTable({ ...a, className: 'bc-data-table-row-headers' }, ['body']);
+        assert.equal(rowHeadings.body[0].cells[0].tag, 'th');assert.equal(rowHeadings.body[0].cells[0].scope, 'row');
+        assert.equal(a.body[0].cells[0].tag, 'td');
+    });
+    await check('Table validation shares row scans and refreshes changed rows', () => {
+        const { tableIssues, tableStructureEditable } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['tableIssues', 'tableStructureEditable']);
+        let scans = 0;
+        const cells = tag => Array.from({ length: 8 }, () => ({ tag, content: 'Text', get colspan() { scans++; return undefined; } }));
+        const a = { caption: 'Title', head: [{ cells: cells('th') }], body: Array.from({ length: 500 }, () => ({ cells: cells('td') })) };
+        assert.deepEqual(plain(tableIssues(a)), []);assert.equal(tableStructureEditable(a), true);
+        scans = 0;
+        for (let index = 0; index < 10; index++) { tableIssues(a); tableStructureEditable(a); }
+        assert.equal(scans, 0, 'Unchanged cells were rescanned');
+        const body = a.body.slice();body[100] = { cells: [{ tag: 'td', content: 'Merged', colspan: 2 }, ...a.body[100].cells.slice(1)] };
+        assert.ok(tableIssues({ ...a, body }).includes('Use a simple table without merged cells.'));
+        assert.equal(tableStructureEditable({ ...a, body }), false);
+        const headings = { ...a, className: 'bc-data-table-row-headers' };
+        assert.deepEqual(plain(tableIssues(headings)), []);
+        const empty = a.body.slice();empty[20] = { cells: [{ tag: 'td', content: '' }, ...a.body[20].cells.slice(1)] };
+        assert.ok(tableIssues({ ...headings, body: empty }).includes('Give each row a row heading.'));
+        assert.deepEqual(plain(tableIssues(headings)), [], 'Returning to a valid row reused a stale error');
+        const head = [{ cells: [{ tag: 'th', content: '' }, ...a.head[0].cells.slice(1)] }];
+        assert.ok(tableIssues({ ...a, head }).includes('Give each column a heading.'));
+        assert.deepEqual(plain(tableIssues(a)), []);
+    });
+    await check('Pattern settings resolve through metadata without reading text subtrees', () => {
+        const { findPatternOptions } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['findPatternOptions']);
+        const records = { pattern: { name: 'core/group', attributes: { className: 'bc-pattern' }, children: ['heading', 'collection'] }, heading: { name: 'core/heading', attributes: {}, children: [] }, collection: { name: 'core/group', attributes: { className: 'bc-icon-list' }, children: [] } };
+        const selectors = { getSettings: () => ({}), getBlockParents: id => id === 'heading' ? ['pattern'] : [], getBlockEditingMode: () => 'default', getBlockName: id => { assert.ok(records[id], 'Read past the second controls owner');return records[id].name; }, getBlockAttributes: id => records[id].attributes, getBlockOrder: id => records[id].children, getBlock: () => { throw Error('Read a full block tree'); }, getBlocks: () => { throw Error('Read all descendant content'); } };
+        assert.equal(findPatternOptions(selectors, 'pattern').id, 'collection');
+        assert.deepEqual(plain(w.bcgovClarityEditorTools.componentTargets(selectors, 'heading')), { component: 'collection', pattern: 'pattern' });
+        records.second = { name: 'core/group', attributes: { className: 'bc-comparison-cards' }, children: [] };
+        records.pattern.children = ['collection', 'second', 'unvisited'];
+        assert.deepEqual(plain(w.bcgovClarityEditorTools.componentTargets(selectors, 'pattern')), { component: 'pattern', pattern: 'pattern' });
+    });
+
+    await check('Link guidance reads only the actual card and skips ordinary text subtrees', () => {
+        let reads = 0;
+        const attributes = { leaf: {}, card: {}, pattern: { className: 'bc-pattern' } };
+        const selectors = { getBlockParents: () => ['pattern', 'card'], getBlockAttributes: id => attributes[id], getBlock: id => {
+            assert.equal(id, 'card', 'Scanned an ordinary block or its enclosing pattern');reads++;
+            return { name: 'core/group', attributes: attributes.card, innerBlocks: [{ name: 'core/heading', attributes: { content: 'Linked title' }, innerBlocks: [] }] };
+        } };
+        const mock = { wp: { ...wp, hooks: { addFilter() {} }, element: { ...wp.element, createElement: element }, data: { useSelect: fn => fn(() => selectors) }, richText: { create: () => ({ formats: [[{ type: 'core/link', attributes: { url: '/destination/' } }]] }) } } };
+        const { LinkGuidance } = evaluate('editor-tools', mock, ['LinkGuidance']);
+        assert.equal(LinkGuidance({ clientId: 'leaf', isSelected: true }), null);assert.equal(reads, 0);
+        attributes.card = { className: 'bc-image-card' };
+        const linked = LinkGuidance({ clientId: 'leaf', isSelected: true });
+        assert.ok(walk(linked).some(node => node.children?.includes('The card title links to its destination. Keep the description as plain text.')));assert.equal(reads, 1);
+        attributes.leaf = { className: 'bc-navigation-sublinks' };reads = 0;
+        assert.ok(LinkGuidance({ clientId: 'leaf', isSelected: true }));assert.equal(reads, 0);
+    });
+
     await check('Pasted HTML tables become Data tables without converting saved native tables', () => {
         const { tableIssues } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['tableIssues']);
         const html = '<table class="source-table"><tbody><tr><td>First</td><td><a href="https://example.org/">Link</a></td></tr><tr><td>Second</td><td>Value</td></tr></tbody></table>';
@@ -404,7 +486,7 @@ try {
         const selectors = { getSettings: () => ({ readOnly }), getBlockEditingMode: () => 'default', getBlockAttributes: () => latest };
         const registry = { select: () => selectors };
         const mock = { wp: { ...wp, hooks: { addFilter() {} }, domReady() {},
-            element: { ...wp.element, createElement: element, useState: value => [state++ === 1 ? { section: 'body', row: 0, column: 0 } : value, () => {}], useRef: () => ({ current: null }), useEffect() {} },
+            element: { ...wp.element, createElement: element, useState: value => [state++ === 1 ? { section: 'body', row: 0, column: 0 } : value, () => {}], useRef: () => ({ current: null }), useEffect() {}, useMemo: fn => fn() },
             data: { ...wp.data, useRegistry: () => registry, useSelect: fn => fn(registry.select), select: () => { throw Error('Used the global editor instead of its registry'); } }
         }, bcgovClarityEditorTools: w.bcgovClarityEditorTools };
         const { TableEdit } = evaluate('pattern-components', mock, ['TableEdit']);

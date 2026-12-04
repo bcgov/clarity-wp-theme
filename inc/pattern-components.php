@@ -125,6 +125,8 @@ function bcgov_clarity_data_table_issues( $block ) {
     if ( substr_count( strtolower( $html ), '<table' ) !== 1 || preg_match( '/\b(?:colspan|rowspan)\s*=\s*["\']?(?:[2-9]|[1-9][0-9])/i', $html ) ) { return array( 'Use a simple table without merged cells or nested tables.' ); }
     preg_match_all( '/<(?:th|td)\b[^>]*>/is', $html, $cell_tags );
     foreach ( $cell_tags[0] as $cell_html ) {
+        // Most cells have no spans; only parse tags that may declare one.
+        if ( false === stripos( $cell_html, 'colspan' ) && false === stripos( $cell_html, 'rowspan' ) ) { continue; }
         $tag = new WP_HTML_Tag_Processor( $cell_html ); $tag->next_tag();
         foreach ( array( 'colspan', 'rowspan' ) as $span ) { $value = $tag->get_attribute( $span ); if ( null !== $value && '1' !== (string) $value ) { return array( 'Use a simple table without merged cells or nested tables.' ); } }
     }
@@ -145,10 +147,11 @@ function bcgov_clarity_data_table_issues( $block ) {
             preg_match_all( '/<(th|td)\b([^>]*)>(.*?)<\/\1>/is', $row, $cells, PREG_SET_ORDER );
             if ( $head && count( $cells ) !== count( $head ) ) { $issues[] = 'Give every row the same number of cells as the heading row.'; break; }
             foreach ( $cells as $i => $cell ) {
-                $tag = new WP_HTML_Tag_Processor( '<' . $cell[1] . $cell[2] . '>' ); $tag->next_tag();
                 $is_row = $rows_headers && 0 === $i;
-                if ( $is_row && ( 'th' !== strtolower( $cell[1] ) || 'row' !== $tag->get_attribute( 'scope' ) || ! bcgov_clarity_table_has_text( $cell[3] ) ) ) { $issues[] = 'Give each row a row heading.'; break 2; }
-                if ( ! $is_row && 'th' === strtolower( $cell[1] ) ) { $issues[] = 'Use the Row headings option to identify row headings consistently.'; break 2; }
+                if ( $is_row ) {
+                    $tag = new WP_HTML_Tag_Processor( '<' . $cell[1] . $cell[2] . '>' ); $tag->next_tag();
+                    if ( 'th' !== strtolower( $cell[1] ) || 'row' !== $tag->get_attribute( 'scope' ) || ! bcgov_clarity_table_has_text( $cell[3] ) ) { $issues[] = 'Give each row a row heading.'; break 2; }
+                } elseif ( 'th' === strtolower( $cell[1] ) ) { $issues[] = 'Use the Row headings option to identify row headings consistently.'; break 2; }
             }
         }
     }

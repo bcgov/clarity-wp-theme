@@ -45,6 +45,19 @@ function run() {
         check( $name, function () use ( $fixture ) { same( bcgov_clarity_validate_data_tables( $fixture[0] ), $fixture[1] ); } );
     }
 
+    check( 'Large table validation still checks late spans, row headings and footer widths', function () {
+        $head = '<thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead>';
+        $body = str_repeat( '<tr><td>Item</td><td>Value</td></tr>', 500 );
+        $html = '<!-- wp:table {"className":"bc-data-table"} --><figure class="wp-block-table bc-data-table"><table>' . $head . '<tbody>' . $body . '</tbody><tfoot><tr><td>Total</td><td>500</td></tr></tfoot></table><figcaption>Items</figcaption></figure><!-- /wp:table -->';
+        same( bcgov_clarity_validate_data_tables( $html ), array() );
+        $merged = str_replace( '<td>500</td>', '<td ROWSPAN="2">500</td>', $html );
+        same( bcgov_clarity_validate_data_tables( $merged ), array( 'Use a simple table without merged cells or nested tables.' ) );
+        $uneven = str_replace( '<td>500</td>', '', $html );
+        same( bcgov_clarity_validate_data_tables( $uneven ), array( 'Give every row the same number of cells as the heading row.' ) );
+        $row_headings = str_replace( '"className":"bc-data-table"', '"className":"bc-data-table bc-data-table-row-headers"', $html );
+        expect( in_array( 'Give each row a row heading.', bcgov_clarity_validate_data_tables( $row_headings ), true ) );
+    } );
+
     $shared = post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => nested( $bad, 5 ) ) );
     $reference = '<!-- wp:block {"ref":' . $shared . '} /-->';
     check( 'Repeated synced references retain one validation message', function () use ( $reference, $missing_title ) {

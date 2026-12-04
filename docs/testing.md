@@ -114,3 +114,5 @@ The text-hierarchy contract uses 32/28/22px H2/H3/H4 sizes, compact 1.25 heading
 Table regression checks run native HTML conversion, saved-table reloads, header and merged-cell preservation, and row/column edits with immutable source attributes. Native browser interaction checks cover the selected-cell controls, current text retention, required headings and Tab navigation.
 
 Table navigation regressions cover roving tabindex, forward/backward movement across table sections and normal boundary exit. Bulk insertion checks retain original data and independent row cells, validate the quantity and keep row-heading semantics. Native browser checks confirm Table editing is the first panel and that 20 rows can be inserted with one command while Meta Boxes remains outside the table focus path.
+
+Performance regression budgets cover 500-row table normalization and analysis, cache invalidation on row replacement or row-heading changes, metadata-only component resolution, single-pass page-order labels and late server-side validation failures. See [Performance review](performance-review.md) for the cleanup scope and isolated operation counts.

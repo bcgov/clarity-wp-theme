@@ -203,14 +203,17 @@
     function LinkGuidance(props) {
         var hint = wp.data.useSelect(function (select) {
             if (!props.isSelected) return '';
-            var editor = select(store), block = editor.getBlock(props.clientId);
-            var chain = [block].concat(editor.getBlockParents(props.clientId).slice().reverse().map(function (id) { return editor.getBlock(id); }));
+            var editor = select(store), chain = [props.clientId].concat(editor.getBlockParents(props.clientId).slice().reverse());
             function contains(block, name) { return hasClass(block, name) || block.innerBlocks.some(function (child) { return contains(child, name); }); }
             for (var i = 0; i < chain.length; i++) {
-                var card = chain[i];
+                var attributes = editor.getBlockAttributes(chain[i]);
+                if (!attributes) continue;
+                var summary = { attributes: attributes };
+                if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(summary, name); })) return 'multiple';
+                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(summary, name); })) continue;
+                // Only an actual card needs a content scan; ancestors need metadata.
+                var card = editor.getBlock(chain[i]);
                 if (!card) continue;
-                if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(card, name); })) return 'multiple';
-                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(card, name); })) continue;
                 if (contains(card, 'bc-navigation-sublinks')) return 'multiple';
                 var title = null;
                 function find(block) { if (title) return; if (block.name === 'core/heading' || (hasClass(card, 'bc-quick-tile') && block.name === 'core/paragraph')) { title = block; return; } block.innerBlocks.forEach(find); }
@@ -252,7 +255,7 @@
     function AccordionEdit(props) {
         var state = wp.data.useSelect(function (select) {
             var editor = select(store);
-            return { owned: hasClass(props, 'bc-accordion-item') || editor.getBlockParents(props.clientId).some(function (id) { var b = editor.getBlock(id); return b && hasClass(b, 'bc-accordion-group'); }), disabled: editor.getBlockEditingMode(props.clientId) === 'disabled' };
+            return { owned: hasClass(props, 'bc-accordion-item') || editor.getBlockParents(props.clientId).some(function (id) { var attributes = editor.getBlockAttributes(id); return attributes && hasClass({ attributes: attributes }, 'bc-accordion-group'); }), disabled: editor.getBlockEditingMode(props.clientId) === 'disabled' };
         }, [props.clientId, props.attributes.className]);
         if (!state.owned || state.disabled) { return el(props.original, props); }
         return el(PanelEdit, props);
@@ -314,8 +317,12 @@
         function boundary(block) { return ['core/block', 'core/template-part', 'core/post-content', 'core/query', 'core/navigation'].indexOf(block.name) !== -1; }
         function editable(block) { return !editor.getBlockEditingMode || editor.getBlockEditingMode(block.clientId) === 'default'; }
         if ((editor.getSettings() || {}).readOnly) { return result; }
+        function summary(id) {
+            var name = editor.getBlockName(id);
+            return name ? { clientId: id, name: name, attributes: editor.getBlockAttributes(id) || {} } : null;
+        }
         for (var i = 0; i < chain.length; i++) {
-            var block = editor.getBlock(chain[i]);
+            var block = summary(chain[i]);
             if (!block || boundary(block) || !editable(block)) { break; }
             if (!result.component && owner(block)) { result.component = block.clientId; }
             if (hasClass(block, 'bc-pattern')) { result.pattern = block.clientId; break; }
@@ -323,21 +330,23 @@
         // A pattern heading is a sibling of its component. Resolve only one owner.
         if (!result.component && result.pattern) {
             var candidates = [];
-            function walk(blocks) {
-                blocks.forEach(function (block) {
-                    if (boundary(block) || !editable(block)) { return; }
-                    if (owner(block)) { candidates.push(block.clientId); }
-                    else { walk(block.innerBlocks || []); }
-                });
+            function walk(parent) {
+                var ids = editor.getBlockOrder(parent);
+                for (var index = 0; index < ids.length && candidates.length < 2; index++) {
+                    var block = summary(ids[index]);
+                    if (!block || boundary(block) || !editable(block)) continue;
+                    if (owner(block)) candidates.push(block.clientId);
+                    else if (!editor.areInnerBlocksControlled || !editor.areInnerBlocksControlled(block.clientId)) walk(block.clientId);
+                }
             }
-            walk(editor.getBlocks(result.pattern));
+            walk(result.pattern);
             result.component = candidates.length === 1 ? candidates[0] : result.pattern;
         }
         return result;
     }
     function selectComponent(clientId, openSettings) {
-        var editor = wp.data.select(store), block = editor.getBlock(clientId);
-        if (!block || (editor.getBlockEditingMode && editor.getBlockEditingMode(clientId) !== 'default')) { return; }
+        var editor = wp.data.select(store), name = editor.getBlockName(clientId);
+        if (!name || (editor.getBlockEditingMode && editor.getBlockEditingMode(clientId) !== 'default')) { return; }
         wp.data.dispatch(store).selectBlock(clientId);
         if (openSettings === false) { return; }
         // WordPress 6.6+ shares the Block sidebar across the post and site editors.
