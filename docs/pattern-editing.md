@@ -28,7 +28,9 @@ HTML tables pasted into the editor default to Data table styling and checks. Exi
 
 Existing saved tables and copied WordPress table blocks retain their settings. For a standard table, use **Use Data table checks** in **Table headings** to convert it explicitly.
 
-Select a cell, open **Component settings**, then **Table editing**. Add row above/below, Delete row, Add column before/after and Delete column act on the selected cell's row or column. The panel identifies that selection. The heading row and final column cannot be deleted with these controls. For complex tables, the native table toolbar remains available. Click a cell to edit its text; Tab and Shift+Tab move between cells. Native Undo can reverse table edits.
+Select a cell and open **Component settings**. **Table editing** appears before the other table settings, with the native WordPress icons and labels: Insert row before/after, Delete row, Insert column before/after and Delete column. The panel identifies the selected cell below the commands. To insert multiple rows, set **Rows to insert** (1–100), then choose Insert row before or after once. The count affects insertion only; Delete row removes one row. The heading row and final column remain protected.
+
+Tab explicitly moves to the next editable table cell; Shift+Tab moves back, including between header, body and footer sections. From the last cell, Tab leaves the table normally; Shift+Tab from the first cell also leaves normally. Other keyboard shortcuts retain their normal behaviour. For complex tables, the native toolbar remains available. Native Undo can reverse table edits.
 
 ## Heading levels
 

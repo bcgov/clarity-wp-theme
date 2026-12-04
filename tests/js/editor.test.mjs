@@ -367,6 +367,36 @@ try {
         assert.equal(editTableStructure(complex, selected, 'row-below'), null);
     });
 
+    await check('Bulk table insertion adds twenty independent rows and validates its count', () => {
+        const { editTableStructure } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['editTableStructure']);
+        const a = { className: 'bc-data-table bc-data-table-row-headers', head: [{ cells: [{ content: 'Name', tag: 'th' }, { content: 'Value', tag: 'th' }] }], body: [{ cells: [{ content: 'First', tag: 'th' }, { content: 'One', tag: 'td' }] }, { cells: [{ content: 'Last', tag: 'th' }, { content: 'Two', tag: 'td' }] }], foot: [{ cells: [{ content: 'Total', tag: 'td' }, { content: '2', tag: 'td' }] }] };
+        const selected = { section: 'body', row: 0, column: 0 };
+        const result = editTableStructure(a, selected, 'row-below', 20);
+        assert.equal(result.patch.body.length, 22);
+        assert.equal(result.patch.body[0].cells[0].content, 'First');
+        assert.equal(result.patch.body[21].cells[0].content, 'Last');
+        assert.equal(result.patch.foot[0].cells[0].content, 'Total');
+        assert.ok(result.patch.body.slice(1, 21).every(row => row.cells[0].tag === 'th' && row.cells[0].scope === 'row'));
+        assert.notEqual(result.patch.body[1], result.patch.body[2]);
+        assert.notEqual(result.patch.body[1].cells[0], result.patch.body[2].cells[0]);
+        for (const count of [0, -1, 1.5, 101, '', 'bad']) assert.equal(editTableStructure(a, selected, 'row-below', count), null);
+        assert.equal(a.body.length, 2);
+    });
+    await check('Explicit table Tab navigation follows cells and allows normal exit', () => {
+        const { moveTableCell } = evaluate('pattern-components', { wp: { ...wp, hooks: { addFilter() {} }, domReady() {} }, bcgovClarityEditorTools: w.bcgovClarityEditorTools }, ['moveTableCell']);
+        const root = w.document.createElement('div');root.innerHTML = '<table><thead><tr><th><div contenteditable="true" tabindex="-1">Header</div></th></tr></thead><tbody><tr><td><div contenteditable="true" tabindex="-1">First</div></td></tr><tr><td><div contenteditable="true" tabindex="-1">Last</div></td></tr></tbody></table>';
+        w.document.body.append(root);
+        try {
+            const cells = root.querySelectorAll('[contenteditable]');let prevented = false;
+            const event = (target, shiftKey = false) => ({ key: 'Tab', target, shiftKey, preventDefault() { prevented = true; }, stopPropagation() {} });
+            cells[0].focus();assert.equal(moveTableCell(event(cells[0]), root), true);assert.equal(w.document.activeElement, cells[1]);assert.equal(prevented, true);
+            assert.equal(moveTableCell(event(cells[1], true), root), true);assert.equal(w.document.activeElement, cells[0]);
+            prevented = false;assert.equal(moveTableCell(event(cells[2]), root), false);assert.equal(prevented, false);
+            assert.equal(moveTableCell(event(cells[0], true), root), false);
+            assert.equal(moveTableCell({ ...event(cells[1]), ctrlKey: true }, root), false);
+        } finally { root.remove(); }
+    });
+
     await check('Table controls use the current editor registry and respect read-only settings', () => {
         let readOnly = false, writes = 0, state = 0;
         const base = { className: 'bc-data-table', caption: 'Title', head: [{ cells: [{ tag: 'th', content: 'A' }, { tag: 'th', content: 'B' }] }], body: [{ cells: [{ tag: 'td', content: 'Old text' }, { tag: 'td', content: 'Value' }] }] };
@@ -379,7 +409,7 @@ try {
         }, bcgovClarityEditorTools: w.bcgovClarityEditorTools };
         const { TableEdit } = evaluate('pattern-components', mock, ['TableEdit']);
         const tree = TableEdit({ attributes: base, clientId: 'private-editor-table', isSelected: true, original: 'NativeTable', setAttributes: patch => { writes++; latest = { ...latest, ...plain(patch) }; } });
-        const add = walk(tree).find(node => node.children?.includes('Add column after'));
+        const add = walk(tree).find(node => node.children?.includes('Insert column after'));
         assert.ok(add && !add.props.disabled);
         add.props.onClick();
         assert.equal(latest.body[0].cells[0].content, 'Latest cell edit');

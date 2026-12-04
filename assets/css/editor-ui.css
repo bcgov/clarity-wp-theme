@@ -106,4 +106,8 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-location-choice > .bc-location-labels { flex: 1; min-width: 0; }
 .bc-location-selected { display: inline-block; flex: none; margin-inline-start: auto; padding: .15rem .5rem; border-radius: 1rem; background: #013366; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; }
 
-.bc-table-edit-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bc-table-edit-actions { display: flex; flex-direction: column; gap: 0; margin-block: .5rem; }
+.bc-table-edit-actions .bc-table-edit-command { justify-content: flex-start; gap: .5rem; width: 100%; min-height: 36px; height: auto; padding: 6px 8px; color: #1e1e1e; text-align: start; }
+.bc-table-edit-actions .bc-table-edit-command:not(:disabled):hover { color: #1e1e1e; background: #f0f0f0; }
+.bc-table-edit-command svg { flex: none; }
+.bc-table-selection { margin-block: .5rem 0; font-size: 12px; color: #50575e; }
