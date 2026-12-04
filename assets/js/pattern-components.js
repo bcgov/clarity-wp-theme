@@ -51,7 +51,7 @@
         description: "Event sessions grouped under editable dates. Included with this site's theme.",
         apiVersion: 3, title: 'Event agenda', category: 'bcgov-clarity-components', icon: 'calendar', supports: { html: false, anchor: true },
         edit: function (props) {
-            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: 'Add a date' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: function () { var first = wp.data.select(store).getBlocks(props.clientId).find(function (block) { return block.name === 'bcgov-clarity/event-day'; }); return day(first && first.attributes.headingLevel); } }); } });
+            var preview = tools.usePreview(), inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-agenda' }), { allowedBlocks: ['bcgov-clarity/event-day'], template: [['bcgov-clarity/event-day', { date: 'Add a date' }, [['bcgov-clarity/event', {}, [['core/heading', { level: 4, content: 'Session title' }], ['core/paragraph', { content: 'Add the time and location.', className: 'bc-event-time' }]]]]]], renderAppender: preview ? false : function () { return el(tools.Appender, { clientId: props.clientId, name: 'bcgov-clarity/event-day', label: 'Add date group', create: function (editor) { var first = editor.getBlocks(props.clientId).find(function (block) { return block.name === 'bcgov-clarity/event-day'; }); return day(first && first.attributes.headingLevel); } }); } });
             return el('div', inner);
         },
         save: function () { return el('div', be.useBlockProps.save({ className: 'bc-agenda' }), el(be.InnerBlocks.Content)); }
@@ -91,12 +91,13 @@
         return null;
     }
     function GroupOptions(props) {
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
         var target = wp.data.useSelect(function (select) {
             if (!props.isSelected || !has(props.attributes, 'bc-pattern')) return null;
             return findPatternOptions(select(store), props.clientId);
         }, [props.clientId, props.isSelected, props.attributes.className]);
         var a = target ? target.attributes : props.attributes, options = [];
-        function change(patch) { if (target) wp.data.dispatch(store).updateBlockAttributes(target.id,patch); else props.setAttributes(patch); }
+        function change(patch) { if (target) registry.dispatch(store).updateBlockAttributes(target.id,patch); else props.setAttributes(patch); }
         if (has(a, 'bc-comparison-card')) {
             var tones = ['blue', 'green', 'red', 'yellow', 'grey'];
             var selectedTone = tones.find(function (tone) { return has(a, 'bc-comparison-tone-' + tone); }) || 'blue';
@@ -106,12 +107,12 @@
             options.push(el(wp.components.ToggleControl, { key: 'comparison-icons', label: 'Show icons', checked: has(a, 'bc-comparison-icons'), onChange: async function (value) {
                 change({ className: classes(a, ['bc-comparison-icons'], value ? ['bc-comparison-icons'] : []) });
                 if (!value) return;
-                var editor = wp.data.select(store), id = target ? target.id : props.clientId;
+                var editor = registry.select(store), id = target ? target.id : props.clientId;
                 var headers = editor.getBlocks(id).map(function (card) { return card.innerBlocks.find(function (b) { return b.name === 'core/group' && has(b.attributes, 'bc-comparison-header'); }); }).filter(Boolean);
                 for (var i = 0; i < headers.length; i++) {
                     var header = headers[i];
                     if (!header.innerBlocks.some(function (b) { return b.name === 'bcgov-clarity/icon'; }) && editor.canInsertBlockType('bcgov-clarity/icon', header.clientId)) {
-                        await wp.data.dispatch(store).insertBlocks([wp.blocks.createBlock('bcgov-clarity/icon', {icon:'info'})], 0, header.clientId, false);
+                        await registry.dispatch(store).insertBlocks([wp.blocks.createBlock('bcgov-clarity/icon', {icon:'info'})], 0, header.clientId, false);
                     }
                 }
             }, help: 'Choose an icon to change it. Turning icons off keeps them for later. Keep headings clear so the meaning is also available in text.' }));

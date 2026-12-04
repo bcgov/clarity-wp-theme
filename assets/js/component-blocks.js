@@ -22,6 +22,7 @@
         attributes: { presentation: { type: 'string', enum: ['simple', 'connected', 'cards', 'roadmap'], default: 'connected' }, markers: { type: 'string', enum: ['', 'numbers', 'icons'], default: '' } },
         supports: { html: false },
         edit: editable(function (props) {
+            var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
             var presentation = props.attributes.presentation;
             var markers = props.attributes.markers || 'numbers';
             var blockProps = useBlockProps({ className: 'bc-steps bc-steps-' + presentation + (props.attributes.markers ? ' bc-steps-' + markers : ''), role: 'list' });
@@ -50,9 +51,9 @@
                             options: [{ label: __('Numbers', 'bcgov-clarity'), value: 'numbers' }, { label: __('Icons', 'bcgov-clarity'), value: 'icons' }],
                             onChange: function (value) {
                                 if (value === 'icons') {
-                                    wp.data.select('core/block-editor').getBlocks(props.clientId).forEach(function (block) {
-                                        if (!block.innerBlocks.some(function (child) { return child.name === 'bcgov-clarity/icon'; }) && wp.data.select('core/block-editor').canInsertBlockType('bcgov-clarity/icon', block.clientId)) {
-                                            wp.data.dispatch('core/block-editor').insertBlocks([wp.blocks.createBlock('bcgov-clarity/icon', { icon: 'clipboard' })], 0, block.clientId, false);
+                                    registry.select('core/block-editor').getBlocks(props.clientId).forEach(function (block) {
+                                        if (!block.innerBlocks.some(function (child) { return child.name === 'bcgov-clarity/icon'; }) && registry.select('core/block-editor').canInsertBlockType('bcgov-clarity/icon', block.clientId)) {
+                                            registry.dispatch('core/block-editor').insertBlocks([wp.blocks.createBlock('bcgov-clarity/icon', { icon: 'clipboard' })], 0, block.clientId, false);
                                         }
                                     });
                                 }

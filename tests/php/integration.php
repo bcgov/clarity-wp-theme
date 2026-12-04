@@ -278,6 +278,9 @@ function run() {
         wp_set_current_user( 1 );
     } );
 
+    require __DIR__ . '/server-efficiency.php';
+    server_efficiency_checks( $measurements );
+
     $registry = \WP_Block_Patterns_Registry::get_instance();
     $patterns = array_values( array_filter( $registry->get_all_registered(), function ( $pattern ) { return 0 === strpos( $pattern['name'], 'bcgov-clarity/' ); } ) );
     check( 'Common patterns retain their purpose categories', function () use ( $patterns ) {
@@ -289,6 +292,21 @@ function run() {
             $actual[] = substr( $pattern['name'], strlen( 'bcgov-clarity/' ) );
         }
         sort( $actual ); sort( $expected ); same( $actual, $expected );
+    } );
+    check( 'Published pattern counts match the registered catalogue', function () use ( $patterns, $theme ) {
+        $selectable = array_filter( $patterns, function ( $pattern ) { return false !== ( $pattern['inserter'] ?? true ); } );
+        $catalogue = file_get_contents( $theme . '/docs/pattern-catalogue.md' );
+        foreach ( array( 'page' => 'Pages', 'post' => 'Posts', 'wp_template' => 'Templates', 'wp_template_part' => 'Template parts' ) as $type => $label ) {
+            $available = array_filter( $selectable, function ( $pattern ) use ( $type ) { return empty( $pattern['postTypes'] ) || in_array( $type, $pattern['postTypes'], true ); } );
+            expect( 1 === preg_match( '/\| ' . preg_quote( $label, '/' ) . ' \| (\d+)/', $catalogue, $match ), 'Missing catalogue count: ' . $label );
+            same( (int) $match[1], count( $available ) );
+            if ( 'page' === $type ) {
+                expect( 1 === preg_match( '/Pages and posts have (\d+) content patterns/', file_get_contents( $theme . '/README.txt' ), $readme ) );
+                same( (int) $readme[1], count( $available ) );
+            }
+        }
+        expect( 1 === preg_match( '/There are (\d+) registered pattern identifiers: (\d+) general inserter choices and (\d+) hidden entries/', $catalogue, $counts ) );
+        same( (int) $counts[1], count( $patterns ) ); same( (int) $counts[2], count( $selectable ) ); same( (int) $counts[3], count( $patterns ) - count( $selectable ) );
     } );
 
     $scripts = wp_scripts();

@@ -2,9 +2,9 @@
 
 ## Adding and arranging items
 
-Select a pattern or its collection to find Add card, Add link, Add summary, Add column, Add checklist, Add panel or Add tab. The name describes the item being added. A checklist item is still edited with the native List block controls.
+Select a pattern or its collection to find Add card, Add link, Add summary, Add column, Add checklist, Add panel, Add contact method or Add tab. The name describes the item being added. A checklist item is still edited with the native List block controls.
 
-For collections with Item actions, select an item or its content, then open Item actions in the block toolbar. Move up and Move down change its position; Duplicate copies its content and clears copied anchors; Remove asks for confirmation. Undo restores a removed item. Block insertion, movement and removal permissions still apply.
+For collections with Item actions, select an item or text/image inside it, then open Item actions in the block toolbar. Move up and Move down change the complete item's position; Duplicate copies its content and clears copied block and converted-section title anchors; Remove asks for confirmation. Helper Groups are not collection items. Undo restores a removed item. Block insertion, movement and removal permissions still apply, including changes made while a menu is open. Steps, tab groups, content sections and event items retain their existing inline controls.
 
 Comparison cards starts with two cards. Add card creates an empty heading, introduction and Requirements list. Exactly three cards use three columns when the containing reading area is at least 58rem wide. Intermediate spaces use two columns; spaces up to 42rem use one. Four cards use the existing two-column grid where space permits.
 
@@ -104,10 +104,16 @@ Common patterns is a starting collection below All in the pattern inserter. It c
 
 ## Structured contact information
 
-Choose Contact: structured details under Contact and support. Change the team heading and introduction, then edit the labelled Email, Phone, Address and Hours rows. Update both the displayed email/phone text and its mailto:/tel: destination. Remove rows that do not apply, or duplicate a row and change its label and icon. The visible labels carry the meaning; the small Font Awesome icons are decorative. The original contact paragraph pattern remains suitable for short contact instructions.
+Choose Contact: structured details under Contact and support. Change the team heading and introduction, then edit the labelled Email, Phone, Address and Hours rows. Update both the displayed email/phone text and its mailto:/tel: destination. Use Add contact method for another row. Select a row or its text and use Item actions to duplicate, move or remove the complete row. Change its label, icon and destination as appropriate. The visible labels carry the meaning; the small Font Awesome icons are decorative. The original contact paragraph pattern remains suitable for short contact instructions.
 
 ## Comparison header colours
 
 Select an individual comparison card, or use Component settings from its text, then choose Pattern layout → Header colour. Each card can use Blue, Green, Red, Yellow or Grey independently. Choose clear headings such as Do and Do not; readers should be able to understand the comparison without colour. Header background, heading text, icon and top border change together. Other card content and normal headings retain their existing styles.
 
 The fills and accents use the bundled B.C. Design System tokens. Red and amber text derive from those tokens mixed with the primary text colour; browsers without colour-mix use primary text. All five default text/background pairs exceed 4.5:1.
+
+## Optional content and structural containers
+
+Ordinary headings, paragraphs, images and complete collection items remain removable through native WordPress controls, subject to existing authored locks. Removing all items leaves the collection's Add control available. Item actions targets the complete card, column, panel or contact method, including when its inner text is selected.
+
+Pattern layouts still use structural Groups, classes and nested blocks. Ungrouping a styled container or editing its layout classes can change its presentation. This release does not automatically lock or rewrite existing saved content. Native insertion/removal permissions and the parent rules of dedicated component blocks continue to apply. Generated Navigation cards retain their separate removal protection and restoration workflow.

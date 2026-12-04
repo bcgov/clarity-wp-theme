@@ -107,9 +107,11 @@
     function step(presentation, markers) { return wp.blocks.createBlock('bcgov-clarity/step', {}, (presentation === 'roadmap' || markers === 'icons' ? [icon()] : []).concat([heading(), paragraph()])); }
     function resource() { return wp.blocks.createBlock('bcgov-clarity/resource-panel', { title: '' }, [paragraph()]); }
     function copy(block) {
-        return wp.blocks.cloneBlock(block, { anchor: undefined }, block.innerBlocks.map(copy));
+        var attributes = { anchor: undefined };
+        if (Object.prototype.hasOwnProperty.call(block.attributes, 'titleAnchor')) attributes.titleAnchor = undefined;
+        return wp.blocks.cloneBlock(block, attributes, block.innerBlocks.map(copy));
     }
-    function focusNew(block) {
+    function focusNew(block, registry) {
         var target = block;
         function find(b) {
             if (b.name === 'core/heading' || b.name === 'core/paragraph' || b.name === 'core/details' || b.name === 'bcgov-clarity/resource-panel' || b.name === 'bcgov-clarity/audience-panel') { return b; }
@@ -117,39 +119,71 @@
             return null;
         }
         target = find(block) || target;
-        wp.data.dispatch(store).selectBlock(target.clientId, 0);
+        (registry || wp.data).dispatch(store).selectBlock(target.clientId, 0);
+    }
+    function canEditItems(editor, clientId) {
+        return !(editor.getSettings && (editor.getSettings() || {}).readOnly) && (!editor.getBlockEditingMode || editor.getBlockEditingMode(clientId) === 'default');
+    }
+    function matchesItem(editor, clientId, name, className) {
+        return editor.getBlockName(clientId) === name && (!className || hasClass({ attributes: editor.getBlockAttributes(clientId) }, className));
     }
     function Appender(props) {
-        var allowed = wp.data.useSelect(function (select) { return select(store).canInsertBlockType(props.name, props.clientId); }, [props.name, props.clientId]);
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
+        var allowed = wp.data.useSelect(function (select) { var editor = select(store); return canEditItems(editor, props.clientId) && editor.canInsertBlockType(props.name, props.clientId); }, [props.name, props.clientId]);
         return el('div', { className: 'bc-editor-add', onClick: function (event) { event.stopPropagation(); } },
             el(wp.components.Button, {
                 variant: 'secondary', disabled: !allowed,
                 onMouseDown: function (event) { event.preventDefault(); },
                 onClick: async function () {
-                    var editor = wp.data.select(store), block = props.create();
+                    var editor = registry.select(store);
+                    if (!canEditItems(editor, props.clientId) || !editor.canInsertBlockType(props.name, props.clientId)) return;
+                    var block = props.create(editor);
                     if (!editor.canInsertBlockType(block.name, props.clientId)) { return; }
-                    await wp.data.dispatch(store).insertBlocks([block], editor.getBlockOrder(props.clientId).length, props.clientId, false);
-                    if (wp.data.select(store).getBlock(block.clientId)) { focusNew(block); }
+                    await registry.dispatch(store).insertBlocks([block], editor.getBlockOrder(props.clientId).length, props.clientId, false);
+                    if (registry.select(store).getBlock(block.clientId)) { focusNew(block, registry); }
                 }
             }, props.label)
         );
     }
     function ItemActions(props) {
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
         var confirmation = wp.element.useState(false), confirming = confirmation[0], setConfirming = confirmation[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select(store);
             if (!editor.isBlockSelected(props.clientId) && (props.onlyWhenSelected || !editor.hasSelectedInnerBlock(props.clientId, true))) return null;
+            if (!matchesItem(editor, props.clientId, props.name, props.itemClass)) return null;
             var root = editor.getBlockRootClientId(props.clientId), order = editor.getBlockOrder(root);
-            return { root: root, order: order, siblings: order.filter(function (id) { return editor.getBlockName(id) === props.name; }), selected: true, move: editor.canMoveBlocks([props.clientId], root), remove: editor.canRemoveBlocks([props.clientId]), insert: editor.canInsertBlockType(props.name, root) };
-        }, [props.clientId, props.name, props.onlyWhenSelected]);
+            var editable = canEditItems(editor, props.clientId) && canEditItems(editor, root);
+            return { root: root, order: order, siblings: order.filter(function (id) { return matchesItem(editor, id, props.name, props.itemClass); }), selected: true, move: editable && editor.canMoveBlocks([props.clientId], root), remove: editable && editor.canRemoveBlocks([props.clientId]), insert: editable && editor.canInsertBlockType(props.name, root) };
+        }, [props.clientId, props.name, props.itemClass, props.onlyWhenSelected]);
         if (!data) { return null; }
-        var index = data.order.indexOf(props.clientId), siblingIndex = data.siblings.indexOf(props.clientId), dispatch = wp.data.dispatch(store);
-        function move(offset) { var target = data.siblings[siblingIndex + offset]; if (!target) { return; } dispatch.moveBlocksToPosition([props.clientId], data.root, data.root, data.order.indexOf(target)); dispatch.selectBlock(props.clientId); }
+        var siblingIndex = data.siblings.indexOf(props.clientId), dispatch = registry.dispatch(store);
+        function current() {
+            var editor = registry.select(store), root = editor.getBlockRootClientId(props.clientId);
+            if (!matchesItem(editor, props.clientId, props.name, props.itemClass) || !canEditItems(editor, props.clientId) || !canEditItems(editor, root)) return null;
+            return { editor: editor, root: root, order: editor.getBlockOrder(root) };
+        }
+        function move(offset) {
+            var latest = current();
+            if (!latest || !latest.editor.canMoveBlocks([props.clientId], latest.root)) return;
+            var siblings = latest.order.filter(function (id) { return matchesItem(latest.editor, id, props.name, props.itemClass); });
+            var target = siblings[siblings.indexOf(props.clientId) + offset];
+            if (!target) return;
+            dispatch.moveBlocksToPosition([props.clientId], latest.root, latest.root, latest.order.indexOf(target)); dispatch.selectBlock(props.clientId);
+        }
         return el('div', { className: 'bc-editor-item-actions', role: 'group', 'aria-label': props.label, onClick: function (event) { event.stopPropagation(); } },
             props.showLabel && el('span', { className: 'bc-editor-action-label' }, props.label),
             el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex <= 0, onClick: function () { move(-1); } }, __('Move up', 'bcgov-clarity')),
             el(wp.components.Button, { variant: 'tertiary', disabled: !data.move || siblingIndex === data.siblings.length - 1, onClick: function () { move(1); } }, __('Move down', 'bcgov-clarity')),
-            el(wp.components.Button, { variant: 'tertiary', disabled: !data.insert, onClick: async function () { var block = copy(wp.data.select(store).getBlock(props.clientId)); await dispatch.insertBlocks([block], index + 1, data.root, false); if (wp.data.select(store).getBlock(block.clientId)) { focusNew(block); } } }, __('Duplicate', 'bcgov-clarity')),
+            el(wp.components.Button, { variant: 'tertiary', disabled: !data.insert, onClick: async function () {
+                var latest = current();
+                if (!latest || !latest.editor.canInsertBlockType(props.name, latest.root)) return;
+                var source = latest.editor.getBlock(props.clientId);
+                if (!source) return;
+                var block = copy(source);
+                await dispatch.insertBlocks([block], latest.order.indexOf(props.clientId) + 1, latest.root, false);
+                if (registry.select(store).getBlock(block.clientId)) focusNew(block, registry);
+            } }, __('Duplicate', 'bcgov-clarity')),
             el(wp.components.Button, { variant: 'tertiary', isDestructive: true, disabled: !data.remove, onClick: function () { setConfirming(true); } }, __('Remove…', 'bcgov-clarity')),
             confirming && el(wp.components.Modal, {
                 title: __('Remove this item?', 'bcgov-clarity'), focusOnMount: 'firstContentElement',
@@ -159,17 +193,20 @@
                 el('div', { className: 'bc-editor-confirm-actions' },
                     el(wp.components.Button, { variant: 'secondary', onClick: function () { setConfirming(false); } }, __('Keep item', 'bcgov-clarity')),
                     el(wp.components.Button, { variant: 'primary', isDestructive: true, onClick: async function () {
-                        if (!wp.data.select(store).canRemoveBlocks([props.clientId])) { setConfirming(false); return; }
-                        var next = data.order[index + 1] || data.order[index - 1] || data.root;
+                        var latest = current();
+                        if (!latest || !latest.editor.canRemoveBlocks([props.clientId])) { setConfirming(false); return; }
+                        var index = latest.order.indexOf(props.clientId), next = latest.order[index + 1] || latest.order[index - 1] || latest.root;
                         await dispatch.removeBlocks([props.clientId], false);
+                        setConfirming(false);
+                        if (registry.select(store).getBlock(props.clientId)) return;
                         if (next) { dispatch.selectBlock(next); }
-                        wp.data.dispatch('core/notices').createNotice('success', __('Item removed. Use Undo to restore it.', 'bcgov-clarity'), { type: 'snackbar' });
+                        registry.dispatch('core/notices').createNotice('success', __('Item removed. Use Undo to restore it.', 'bcgov-clarity'), { type: 'snackbar' });
                     } }, __('Remove item', 'bcgov-clarity'))
                 )
             )
         );
     }
-    function itemFactory(kind, clientId) {
+    function itemFactory(kind, clientId, registry) {
         if (kind === 'accordion') { return panel; }
         if (kind === 'comparisons') { return function () {
             return wp.blocks.createBlock('core/group', { className: 'bc-comparison-card', tagName: 'section', layout: { type: 'default' } }, [
@@ -189,15 +226,31 @@
         }; }
         if (kind === 'linkRows') { return function () { return group('bc-link-row', [icon(), group('bc-link-row-body', [heading(), paragraph()])]); }; }
         if (kind === 'features') { return function () { return group('bc-feature-item', [icon(), group('bc-feature-body', [heading(), paragraph(), wp.blocks.createBlock('core/list', { className: 'bc-checklist' }, [wp.blocks.createBlock('core/list-item', { content: '' })])])]); }; }
+        if (kind === 'contact') { return function () { return group('bc-contact-method', [icon(), paragraph()]); }; }
         return function () {
-            var existing = wp.data.select(store).getBlocks(clientId), lists = existing.some(function (b) { return b.innerBlocks.some(function (c) { return c.name === 'core/list'; }); });
+            var existing = (registry || wp.data).select(store).getBlocks(clientId), lists = existing.some(function (b) { return b.innerBlocks.some(function (c) { return c.name === 'core/list'; }); });
             return group('bc-text-column', [heading(), lists ? wp.blocks.createBlock('core/list', {}, [wp.blocks.createBlock('core/list-item', { content: '' })]) : paragraph()]);
         };
     }
     function collection(block, parent) {
-        var classes = { 'bc-accordion-group': ['accordion', 'Add accordion panel'], 'bc-quick-tiles': ['tiles', 'Add card'], 'bc-quick-links-list': ['links', 'Add link'], 'bc-icon-list': ['icons', 'Add summary'], 'bc-image-card-grid': ['images', 'Add card'], 'bc-three-column-grid': ['columns', 'Add column'], 'bc-link-rows': ['linkRows', 'Add link'], 'bc-feature-list': ['features', 'Add checklist'], 'bc-navigation-image-grid': ['navImages', 'Add card'], 'bc-navigation-icons-grid': ['navIcons', 'Add card'], 'bc-navigation-panels-grid': ['navPanels', 'Add panel'], 'bc-comparison-cards': ['comparisons', 'Add card'] };
+        // Factory, Add label, native item type, and optional item class.
+        var classes = {
+            'bc-accordion-group': ['accordion', 'Add accordion panel', 'core/details'],
+            'bc-quick-tiles': ['tiles', 'Add card', 'core/group', 'bc-quick-tile'],
+            'bc-quick-links-list': ['links', 'Add link', 'core/group', 'bc-quick-link-row'],
+            'bc-icon-list': ['icons', 'Add summary', 'core/group', 'bc-icon-text'],
+            'bc-image-card-grid': ['images', 'Add card', 'core/group', 'bc-image-card'],
+            'bc-three-column-grid': ['columns', 'Add column', 'core/group', 'bc-text-column'],
+            'bc-link-rows': ['linkRows', 'Add link', 'core/group', 'bc-link-row'],
+            'bc-feature-list': ['features', 'Add checklist', 'core/group', 'bc-feature-item'],
+            'bc-navigation-image-grid': ['navImages', 'Add card', 'core/group', 'bc-navigation-manual-card'],
+            'bc-navigation-icons-grid': ['navIcons', 'Add card', 'core/group', 'bc-navigation-manual-card'],
+            'bc-navigation-panels-grid': ['navPanels', 'Add panel', 'core/group', 'bc-navigation-manual-card'],
+            'bc-comparison-cards': ['comparisons', 'Add card', 'core/group', 'bc-comparison-card'],
+            'bc-contact-details': ['contact', 'Add contact method', 'core/group', 'bc-contact-method']
+        };
         if (block.name === 'core/group') { for (var name in classes) { if (hasClass(block, name)) { return classes[name]; } } }
-        if (block.name === 'core/columns' && parent && hasClass(parent, 'bc-component-related')) { return ['related', 'Add card']; }
+        if (block.name === 'core/columns' && parent && hasClass(parent, 'bc-component-related')) { return ['related', 'Add card', 'core/column']; }
         return null;
     }
     function LinkGuidance(props) {
@@ -210,7 +263,7 @@
                 if (!attributes) continue;
                 var summary = { attributes: attributes };
                 if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(summary, name); })) return 'multiple';
-                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(summary, name); })) continue;
+                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row', 'bc-component-card'].some(function (name) { return hasClass(summary, name); })) continue;
                 // Only an actual card needs a content scan; ancestors need metadata.
                 var card = editor.getBlock(chain[i]);
                 if (!card) continue;
@@ -234,23 +287,52 @@
         return el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: __('Links', 'bcgov-clarity') }, el('p', {}, messages[hint])));
     }
     function PatternControls(props) {
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
         var data = wp.data.useSelect(function (select) {
-            var editor = select(store), root = editor.getBlockRootClientId(props.clientId), grandparent = root && editor.getBlockRootClientId(root);
-            return { name: editor.getBlockName(props.clientId), parentName: root && editor.getBlockName(root), parentAttributes: root && editor.getBlockAttributes(root), grandparentName: grandparent && editor.getBlockName(grandparent), grandparentAttributes: grandparent && editor.getBlockAttributes(grandparent) };
+            var editor = select(store), root = editor.getBlockRootClientId(props.clientId);
+            return { name: editor.getBlockName(props.clientId), parentName: root && editor.getBlockName(root), parentAttributes: root && editor.getBlockAttributes(root) };
         }, [props.clientId]);
         if (!data.name) return null;
         var parent = data.parentName ? { name: data.parentName, attributes: data.parentAttributes } : null;
-        var grandparent = data.grandparentName ? { name: data.grandparentName, attributes: data.grandparentAttributes } : null;
-        var config = collection(props, parent), parentConfig = parent && collection(parent, grandparent);
-        return el(wp.element.Fragment, {},
-            config && el(Appender, { clientId: props.clientId, name: config[0] === 'accordion' ? 'core/details' : config[0] === 'related' ? 'core/column' : 'core/group', label: __(config[1], 'bcgov-clarity'), create: itemFactory(config[0], props.clientId) }),
-            parentConfig && el(wp.blockEditor.BlockControls, {}, el(wp.components.ToolbarGroup, {},
-                el(wp.components.Dropdown, {
-                    renderToggle: function (toggle) { return el(wp.components.ToolbarButton, { onClick: toggle.onToggle, 'aria-expanded': toggle.isOpen, label: __('Item actions', 'bcgov-clarity') }, __('Item actions', 'bcgov-clarity')); },
-                    renderContent: function () { return el('div', { className: 'bc-editor-item-menu' }, el(ItemActions, { clientId: props.clientId, name: props.name, label: __('Item controls', 'bcgov-clarity') })); }
-                })
-            ))
-        );
+        var config = collection(props, parent);
+        return config ? el(Appender, { clientId: props.clientId, name: config[2], label: __(config[1], 'bcgov-clarity'), create: itemFactory(config[0], props.clientId, registry) }) : null;
+    }
+    function collectionItemTarget(editor, clientId) {
+        var visited = Object.create(null), summaries = Object.create(null);
+        function summary(id) {
+            if (!id) return null;
+            if (!summaries[id]) {
+                var name = editor.getBlockName(id);
+                summaries[id] = name ? { clientId: id, name: name, attributes: editor.getBlockAttributes(id) || {} } : null;
+            }
+            return summaries[id];
+        }
+        function boundary(block) { return ['core/block', 'core/template-part', 'core/post-content', 'core/query', 'core/navigation'].indexOf(block.name) !== -1; }
+        for (var item = summary(clientId); item && !visited[item.clientId]; item = summary(editor.getBlockRootClientId(item.clientId))) {
+            visited[item.clientId] = true;
+            if (boundary(item) || !canEditItems(editor, item.clientId)) return null;
+            var parent = summary(editor.getBlockRootClientId(item.clientId));
+            if (!parent || boundary(parent) || !canEditItems(editor, parent.clientId)) return null;
+            var grandparent = parent.name === 'core/columns' ? summary(editor.getBlockRootClientId(parent.clientId)) : null;
+            var config = collection(parent, grandparent);
+            if (config && item.name === config[2] && (!config[3] || hasClass(item, config[3]))) return { clientId: item.clientId, name: config[2], itemClass: config[3] };
+        }
+        return null;
+    }
+    function CollectionItemToolbar(props) {
+        var target = wp.data.useSelect(function (select) {
+            if (!props.isSelected) return null;
+            var editor = select(store), settings = editor.getSettings();
+            if (settings.isPreviewMode !== undefined ? settings.isPreviewMode : settings.__unstableIsPreviewMode) return null;
+            return collectionItemTarget(editor, props.clientId);
+        }, [props.clientId, props.isSelected]);
+        if (!target) return null;
+        return el(wp.blockEditor.BlockControls, { group: 'other' }, el(wp.components.ToolbarGroup, {},
+            el(wp.components.Dropdown, {
+                renderToggle: function (toggle) { return el(wp.components.ToolbarButton, { onClick: toggle.onToggle, 'aria-expanded': toggle.isOpen, label: __('Item actions', 'bcgov-clarity') }, __('Item actions', 'bcgov-clarity')); },
+                renderContent: function () { return el('div', { className: 'bc-editor-item-menu' }, el(ItemActions, Object.assign({}, target, { label: __('Item controls', 'bcgov-clarity') }))); }
+            })
+        ));
     }
     function AccordionEdit(props) {
         var state = wp.data.useSelect(function (select) {
@@ -261,14 +343,15 @@
         return el(PanelEdit, props);
     }
     function PanelEdit(props) {
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
         var blockProps = wp.blockEditor.useBlockProps({ className: 'bc-editor-accordion-panel' });
         async function editContent() {
-            var editor = wp.data.select(store), children = editor.getBlocks(props.clientId), first = children[0];
+            var editor = registry.select(store), children = editor.getBlocks(props.clientId), first = children[0];
             if (!first && editor.canInsertBlockType('core/paragraph', props.clientId)) {
                 first = paragraph();
-                await wp.data.dispatch(store).insertBlocks([first], 0, props.clientId, false);
+                await registry.dispatch(store).insertBlocks([first], 0, props.clientId, false);
             }
-            if (first && wp.data.select(store).getBlock(first.clientId)) { focusNew(first); }
+            if (first && registry.select(store).getBlock(first.clientId)) { focusNew(first, registry); }
         }
         return el(wp.element.Fragment, {},
             el(wp.blockEditor.BlockControls, {}, el(wp.components.ToolbarGroup, {},
@@ -344,13 +427,14 @@
         }
         return result;
     }
-    function selectComponent(clientId, openSettings) {
-        var editor = wp.data.select(store), name = editor.getBlockName(clientId);
+    function selectComponent(clientId, openSettings, registry) {
+        registry = registry || wp.data;
+        var editor = registry.select(store), name = editor.getBlockName(clientId);
         if (!name || (editor.getBlockEditingMode && editor.getBlockEditingMode(clientId) !== 'default')) { return; }
-        wp.data.dispatch(store).selectBlock(clientId);
+        registry.dispatch(store).selectBlock(clientId);
         if (openSettings === false) { return; }
         // WordPress 6.6+ shares the Block sidebar across the post and site editors.
-        var sidebar = wp.data.dispatch('core/interface');
+        var sidebar = registry.dispatch('core/interface');
         if (sidebar && sidebar.enableComplementaryArea) { sidebar.enableComplementaryArea('core', 'edit-post/block'); }
     }
     // Font Awesome Free 6.7.2 by Fonticons, Inc. (copyright 2024).
@@ -364,6 +448,7 @@
         el('path', { d: 'M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z' })
     );
     function ComponentShortcut(props) {
+        var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
         var preview = usePreview();
         var targets = wp.data.useSelect(function (select) {
             return props.isSelected ? componentTargets(select(store), props.clientId) : { component: null, pattern: null };
@@ -371,16 +456,16 @@
         if (preview || !targets.component) { return null; }
         return el(wp.blockEditor.BlockControls, { group: 'other' },
             el(wp.components.ToolbarGroup, { className: 'bc-editor-component-shortcuts' },
-                el(wp.components.ToolbarButton, { className: 'bc-editor-component-settings', icon: componentSettingsIcon, iconSize: 20, label: __('Component settings', 'bcgov-clarity'), 'aria-label': __('Component settings', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.component); } },
+                el(wp.components.ToolbarButton, { className: 'bc-editor-component-settings', icon: componentSettingsIcon, iconSize: 20, label: __('Component settings', 'bcgov-clarity'), 'aria-label': __('Component settings', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.component, true, registry); } },
                     [el('span', { key: 'label', className: 'bc-editor-component-settings-label' }, __('Component settings', 'bcgov-clarity'))]
                 ),
-                targets.pattern && targets.pattern !== props.clientId && el(wp.components.ToolbarButton, { icon: selectPatternIcon, iconSize: 20, label: __('Select entire pattern', 'bcgov-clarity'), 'aria-label': __('Select entire pattern', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.pattern, false); } })
+                targets.pattern && targets.pattern !== props.clientId && el(wp.components.ToolbarButton, { icon: selectPatternIcon, iconSize: 20, label: __('Select entire pattern', 'bcgov-clarity'), 'aria-label': __('Select entire pattern', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.pattern, false, registry); } })
             )
         );
     }
     wp.hooks.addFilter('editor.BlockEdit', 'bcgov-clarity/component-shortcut', function (BlockEdit) {
         return function (props) {
-            return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props));
+            return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props), el(CollectionItemToolbar, props));
         };
     }, 99);
     window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };

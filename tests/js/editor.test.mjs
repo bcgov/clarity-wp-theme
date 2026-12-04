@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { root, results } from '../paths.mjs';
 import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+import { patternControlChecks } from './pattern-controls.mjs';
 
 const profile = process.env.CLARITY_TEST_PROFILE;
 assert.ok(profile && /^[a-z]+$/.test(profile), 'Run this suite through npm test');
@@ -82,6 +83,7 @@ try {
             hooks: { addFilter() {} },
             data: { ...wp.data, dispatch: name => name === 'core/interface' ? { enableComplementaryArea: (...args) => sidebarCalls.push(args) } : wp.data.dispatch(name) },
         } };
+        shortcutWindow.wp.data.useRegistry = () => ({ select: wp.data.select, dispatch: shortcutWindow.wp.data.dispatch });
         const { ComponentShortcut } = evaluate('editor-tools', shortcutWindow, ['ComponentShortcut']);
         const mount = w.document.createElement('div');
         w.document.body.append(mount);
@@ -604,7 +606,7 @@ try {
     });
 
     await itemAndPreviewChecks();
-    await appenderChecks();
+    await patternControlChecks({ check, wp, patterns });
     await observerChecks();
     await check('Native runtime has no unhandled DOM errors', () => assert.deepEqual(native.errors, []));
 } finally {
@@ -626,7 +628,7 @@ async function itemAndPreviewChecks() {
         const mock = { wp: {
             element: { createElement: element, Fragment: 'Fragment', useState: value => [typeof value === 'string' ? search : value, () => {}], useMemo: fn => fn(), useRef: () => ({ current: null }), useEffect() {} },
             i18n: { __: value => value }, hooks: { addFilter() {} }, components: { Button: 'Button', ComboboxControl: 'ComboboxControl' },
-            data: { useSelect: fn => fn(() => editor), dispatch: () => ({ moveBlocksToPosition: (...args) => moves.push(args), selectBlock: id => selected.push(id) }) },
+            data: { select: () => editor, useSelect: fn => fn(() => editor), dispatch: () => ({ moveBlocksToPosition: (...args) => moves.push(args), selectBlock: id => selected.push(id) }) },
         } };
         evaluate('editor-tools', mock);
         return { tree: mock.bcgovClarityEditorTools.ItemActions({ clientId: 'b', name: 'core/group', onlyWhenSelected, label: 'Item' }), moves, selected, reads, tools: mock.bcgovClarityEditorTools };
@@ -715,28 +717,4 @@ async function observerChecks() {
         }
         assert.equal(w.document.querySelector('[data-bc-duplicate-setting]'), null);
     });
-}
-
-async function appenderChecks() {
-    for (const [className, label] of [
-        ['bc-accordion-group', 'Add accordion panel'], ['bc-icon-list', 'Add summary'], ['bc-image-card-grid', 'Add card'],
-        ['bc-comparison-cards', 'Add card'], ['bc-feature-list', 'Add checklist'], ['bc-navigation-icons-grid', 'Add card'], ['bc-quick-links-list', 'Add link'],
-    ]) {
-        await check('Collection appender and item menu: ' + className, () => {
-            const records = { root: { name: 'core/group', attributes: { className } }, child: { name: 'core/group', attributes: {}, parent: 'root' } };
-            const selectors = {
-                getBlock: () => { throw new Error('Appender read a full ancestor tree'); },
-                getBlockName: id => records[id]?.name, getBlockAttributes: id => records[id]?.attributes,
-                getBlockRootClientId: id => records[id]?.parent || '',
-            };
-            const mock = { wp: { element: { createElement: element, Fragment: 'Fragment' }, i18n: { __: value => value },
-                components: { ToolbarGroup: 'ToolbarGroup', Dropdown: 'Dropdown' }, blockEditor: { BlockControls: 'BlockControls' },
-                data: { useSelect: fn => fn(() => selectors) }, hooks: { addFilter() {} } } };
-            const { PatternControls } = evaluate('editor-tools', mock, ['PatternControls']);
-            const collection = PatternControls({ ...records.root, clientId: 'root' });
-            assert.ok(walk(collection).some(node => node.props.label === label && node.props.clientId === 'root'));
-            const child = PatternControls({ ...records.child, clientId: 'child' });
-            assert.ok(walk(child).some(node => node.type === 'Dropdown'), 'Collection item menu missing');
-        });
-    }
 }

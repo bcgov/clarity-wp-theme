@@ -102,12 +102,14 @@ function bcgov_clarity_icon_options() {
     return $options;
 }
 
-function bcgov_clarity_component_blocks() {
-    return array(
-        'icon' => array( 'title' => __( 'Component icon', 'bcgov-clarity' ), 'icon' => 'info', 'description' => __( 'A decorative icon accompanying a heading or message.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'iconOptions' => bcgov_clarity_icon_options(), 'attributes' => array( 'icon' => array( 'type' => 'string', 'enum' => array_keys( bcgov_clarity_component_icons() ), 'default' => 'info' ) ) ),
+function bcgov_clarity_component_blocks( $include_icon_options = true ) {
+    $blocks = array(
+        'icon' => array( 'title' => __( 'Component icon', 'bcgov-clarity' ), 'icon' => 'info', 'description' => __( 'A decorative icon accompanying a heading or message.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components', 'attributes' => array( 'icon' => array( 'type' => 'string', 'enum' => array_keys( bcgov_clarity_component_icons() ), 'default' => 'info' ) ) ),
         'accordion-controls' => array( 'title' => __( 'Accordion controls', 'bcgov-clarity' ), 'icon' => 'list-view', 'description' => __( 'Expand all and Collapse all for the Details blocks in an accordion group.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components' ),
         'last-updated' => array( 'title' => __( 'Last updated', 'bcgov-clarity' ), 'icon' => 'calendar-alt', 'description' => __( 'Shows the last saved modification date using the site date format and time zone.', 'bcgov-clarity' ), 'category' => 'bcgov-clarity-components' ),
     );
+    if ( $include_icon_options ) { $blocks['icon']['iconOptions'] = bcgov_clarity_icon_options(); }
+    return $blocks;
 }
 
 add_filter( 'block_categories_all', function ( $categories ) {

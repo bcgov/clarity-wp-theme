@@ -1,6 +1,6 @@
 # Testing the theme
 
-Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.4. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+Patch 33 introduced development tooling and automated checks to the repository. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
 
 ## Run the checks
 
@@ -116,3 +116,7 @@ Table regression checks run native HTML conversion, saved-table reloads, header 
 Table navigation regressions cover roving tabindex, forward/backward movement across table sections and normal boundary exit. Bulk insertion checks retain original data and independent row cells, validate the quantity and keep row-heading semantics. Native browser checks confirm Table editing is the first panel and that 20 rows can be inserted with one command while Meta Boxes remains outside the table focus path.
 
 Performance regression budgets cover 500-row table normalization and analysis, cache invalidation on row replacement or row-heading changes, metadata-only component resolution, single-pass page-order labels and late server-side validation failures. See [Performance review](performance-review.md) for the cleanup scope and isolated operation counts.
+
+Server efficiency checks cover cold guide metadata queries, guide-card query selection, repeated-source parsing, unique heading anchors, in-request source/metadata changes, nested guide boundaries, menu visibility and front-page flattening. These run in both PHP profiles and record operation counts in performance.json.
+
+Pattern-control regressions cover every collection-bearing registered pattern across 14 families, native item insertion and save/reload, commands using the active editor registry, closest-item detection from nested text, helper-Group exclusion, empty collections, optional removal, stale permissions, controlled-reference boundaries and duplicate anchors. Catalogue/README counts are checked against native registrations. Separate native browser fixtures exercise private BlockEditorProvider registries; these fixtures are not yet a browser CI job.

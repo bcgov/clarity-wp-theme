@@ -116,7 +116,10 @@ function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
 }
 
 function bcgov_clarity_guide_pages( $root ) {
-    return get_pages( array( 'child_of' => $root, 'sort_column' => 'menu_order,post_title,ID', 'post_status' => 'publish' ) );
+    $pages = get_pages( array( 'child_of' => $root, 'sort_column' => 'menu_order,post_title,ID', 'post_status' => 'publish' ) );
+    // Guide traversal checks each chapter's boundary metadata. Prime it once.
+    if ( $pages ) { update_meta_cache( 'post', wp_list_pluck( $pages, 'ID' ) ); }
+    return $pages;
 }
 
 function bcgov_clarity_render_guide_contents( $attributes, $content, $block ) {
