@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { evaluate, plain } from './runtime.mjs';
+import { evaluate, plain, element, walk } from './runtime.mjs';
 
 export async function starterPromptChecks(check, w, wp, patterns) {
     const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
@@ -93,8 +93,23 @@ export async function starterPromptChecks(check, w, wp, patterns) {
         assert.equal(isLinkListItem(editor, 'synced'), false);
         const custom = { content: '', placeholder: 'Reference title' };
         assert.equal(LinkListItemEdit({ clientId: 'item', attributes: custom, original }).props.attributes, custom);
+        const getParents = editor.getBlockParents;
+        editor.getBlockParents = () => { throw Error('Read ancestors despite an explicit prompt'); };
+        assert.equal(LinkListItemEdit({ clientId: 'item', attributes: custom, original }).props.attributes, custom);
+        editor.getBlockParents = getParents;
         nodes.list.attributes.className = 'bc-checklist';
         assert.equal(LinkListItemEdit({ clientId: 'item', attributes, original }).props.attributes, attributes);
+    });
+    await check('Link guidance mounts only for the selected block', () => {
+        let enhance;
+        const mock = { wp: { ...wp, hooks: { addFilter(name, namespace, callback) { if (name === 'editor.BlockEdit' && namespace === 'bcgov-clarity/editor-tools') enhance = callback; } }, element: { ...wp.element, createElement: element }, data: { useSelect: fn => fn(() => ({ getSettings: () => ({}) })) } } };
+        const { LinkGuidance } = evaluate('editor-tools', mock, ['LinkGuidance']);
+        const edit = enhance(() => null);
+        for (const name of ['core/group', 'core/columns', 'core/paragraph', 'core/list-item']) {
+            const props = { name, clientId: 'block', attributes: {} };
+            assert.equal(walk(edit({ ...props, isSelected: false })).some(node => node.type === LinkGuidance), false, name);
+            assert.equal(walk(edit({ ...props, isSelected: true })).filter(node => node.type === LinkGuidance).length, 1, name);
+        }
     });
 
 }

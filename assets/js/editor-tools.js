@@ -102,6 +102,7 @@
     // Sample values are render-only props in native read-only previews. No store writes.
     function emptyPreviewField(value) {
         var html = value && typeof value.toHTMLString === 'function' ? value.toHTMLString() : String(value || '');
+        if (!html) return true;
         return !wp.richText.getTextContent(wp.richText.create({ html: html })).replace(/[\u200b\ufeff]/g, '').trim();
     }
     function previewAttributes(name, attributes, index) {
@@ -502,7 +503,7 @@
         return false;
     }
     function LinkListItemEdit(props) {
-        var link = wp.data.useSelect(function (select) { return isLinkListItem(select(store), props.clientId); }, [props.clientId]);
+        var link = wp.data.useSelect(function (select) { return !props.attributes.placeholder && isLinkListItem(select(store), props.clientId); }, [props.clientId, props.attributes.placeholder]);
         var attributes = link && !props.attributes.placeholder ? Object.assign({}, props.attributes, { placeholder: __('Link text', 'bcgov-clarity') }) : props.attributes;
         return el(props.original, Object.assign({}, props, { attributes: attributes }));
     }
@@ -515,12 +516,12 @@
             if (preview) { return el(PatternPreview, Object.assign({}, props, { original: BlockEdit })); }
             if (props.name === 'core/details') { return el(AccordionEdit, Object.assign({}, props, { original: BlockEdit })); }
             if (props.name === 'core/group' || props.name === 'core/columns' || props.name === 'core/column') {
-                return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props), el(LinkGuidance, props));
+                return el(wp.element.Fragment, {}, el(BlockEdit, props), el(PatternControls, props), props.isSelected && el(LinkGuidance, props));
             }
             if (props.name === 'bcgov-clarity/accordion-controls') {
                 return el(AccordionControlsEdit);
             }
-            return el(wp.element.Fragment, {}, props.name === 'core/list-item' ? el(LinkListItemEdit, Object.assign({}, props, { original: BlockEdit })) : el(BlockEdit, props), el(LinkGuidance, props));
+            return el(wp.element.Fragment, {}, props.name === 'core/list-item' ? el(LinkListItemEdit, Object.assign({}, props, { original: BlockEdit })) : el(BlockEdit, props), props.isSelected && el(LinkGuidance, props));
         };
     });
     // Resolve controls owners, not incidental Groups around individual text blocks.

@@ -246,6 +246,7 @@ test('Logged-in navigation clears the admin bar and supports enlarged text and p
 test('Automatic gutter indicators flag skipped headings and # links without becoming page content', async ({ page }) => {
     await editor(page);
     const ids = await page.evaluate(() => {
+        wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
         const blocks = [wp.blocks.createBlock('core/heading', { level: 2, content: 'Section title' }), wp.blocks.createBlock('core/heading', { level: 4, content: 'Skipped level' }), wp.blocks.createBlock('core/paragraph', { content: '<a href="#">Missing destination</a> and <a href="#real-section">A real anchor</a>' })];
         wp.data.dispatch('core/block-editor').resetBlocks(blocks); return blocks.map(block => block.clientId);
     });
@@ -267,6 +268,22 @@ test('Automatic gutter indicators flag skipped headings and # links without beco
     const content = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
     expect(content).not.toContain('bc-inline-check'); expect(content).not.toContain('Check heading level');
     await page.evaluate(ids => { wp.data.dispatch('core/block-editor').updateBlockAttributes(ids[1], { level: 3 }); wp.data.dispatch('core/block-editor').updateBlockAttributes(ids[2], { content: '<a href="#real-section">A real anchor</a>' }); }, ids);
+    await expect(markers).toHaveCount(0);
+    const stored = await page.evaluate(() => {
+        const section = wp.blocks.createBlock('bcgov-clarity/content-sections', { presentation: 'accordion' }, [wp.blocks.createBlock('bcgov-clarity/content-section', { title: 'Section label', headingLevel: 4 }, [wp.blocks.createBlock('core/paragraph', { content: 'Body copy' })])]);
+        const update = wp.blocks.createBlock('bcgov-clarity/featured-update', { title: 'Latest update', url: '#' });
+        wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('core/heading', { level: 2, content: 'Section title' }), section, update]);
+        return { section: section.clientId, update: update.clientId };
+    });
+    await expect(surface.getByRole('button', { name: 'Check link destination', exact: true })).toHaveCount(1);
+    await expect(surface.getByRole('button', { name: 'Check heading level', exact: true })).toHaveCount(0);
+    await page.evaluate(({ section, update }) => {
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(update, { url: '/destination' });
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(section, { presentation: 'tabs' });
+    }, stored);
+    await expect(surface.getByRole('button', { name: 'Check link destination', exact: true })).toHaveCount(0);
+    await expect(surface.getByRole('button', { name: 'Check heading level', exact: true })).toHaveCount(1);
+    await page.evaluate(({ section }) => wp.data.dispatch('core/block-editor').updateBlockAttributes(section, { presentation: 'accordion' }), stored);
     await expect(markers).toHaveCount(0);
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.reload(); await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());

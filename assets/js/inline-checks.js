@@ -22,7 +22,19 @@
         }
         return !!visibleText(node);
     }
-    function issues(root, blocks) {
+    // Text checks use the canvas. These attributes also change issues without text edits.
+    var inputBlockNames = ['bcgov-clarity/featured-update', 'bcgov-clarity/content-sections'];
+    function checkInputs(editor) {
+        var inputs = {};
+        editor.getBlocksByName(inputBlockNames).forEach(function (id) {
+            var attributes = editor.getBlockAttributes(id);
+            if (!attributes) return;
+            if (editor.getBlockName(id) === 'bcgov-clarity/content-sections') inputs[id] = attributes.presentation || 'accordion';
+            else if (clean(attributes.url) === '#') inputs[id] = '#';
+        });
+        return inputs;
+    }
+    function issues(root, inputs) {
         var result = new Map(), previous = 1;
         function add(node, kind, message) {
             var heading = node.closest(headingSelector);
@@ -43,11 +55,8 @@
             add(node, 'link', label ? wp.i18n.sprintf(__('“%s” links to #. Add a destination or confirm that it should go to the top of the page.'), label) : __('This link points to #. Add a destination or confirm that it should go to the top of the page.'));
         });
         // Featured update stores its destination separately from the editable title.
-        var featured = new Map();
-        function collect(list) { (list || []).forEach(function (block) { if (block.name === 'bcgov-clarity/featured-update') featured.set(block.clientId, block.attributes.url); collect(block.innerBlocks); }); }
-        collect(blocks);
         root.querySelectorAll('[data-type="bcgov-clarity/featured-update"]').forEach(function (node) {
-            if (clean(featured.get(node.getAttribute('data-block'))) === '#') {
+            if (inputs && inputs[node.getAttribute('data-block')] === '#') {
                 var title = node.querySelector('.bc-featured-title');
                 if (title) add(title, 'link', __('This update links to #. Add its destination in Component settings.'));
             }
@@ -78,7 +87,7 @@
         }
         return bounds;
     }
-    function attach(doc, root, getBlocks) {
+    function attach(doc, root, getInputs) {
         var win = doc.defaultView, destroyed = false, timer = null, frame = null, composing = false, active = null, hideTimer = null, found = [], buttons = new Map();
         var layer = doc.createElement('div'); layer.className = 'bc-inline-checks'; layer.setAttribute('data-bc-inline-ui', 'true');
         var tooltip = doc.createElement('div'); tooltip.className = 'bc-inline-check-tooltip'; var suffix = 0; while (doc.getElementById('bc-inline-check-tooltip-' + suffix)) suffix++; tooltip.id = 'bc-inline-check-tooltip-' + suffix; tooltip.setAttribute('role', 'tooltip'); tooltip.hidden = true; layer.appendChild(tooltip);
@@ -149,7 +158,7 @@
             placeTooltip();
         }
         function schedulePosition() { if (!destroyed && frame === null) frame = win.requestAnimationFrame(position); }
-        function scan() { timer = null; if (destroyed || composing) return; found = issues(root, getBlocks()); schedulePosition(); }
+        function scan() { timer = null; if (destroyed || composing) return; found = issues(root, getInputs()); schedulePosition(); }
         function schedule() { if (timer !== null) win.clearTimeout(timer); timer = win.setTimeout(scan, 150); }
         var observer = new win.MutationObserver(function (records) {
             if (records.some(function (record) { var target = record.target.nodeType === 1 ? record.target : record.target.parentElement; return target && !target.closest(excluded); })) schedule();
@@ -169,8 +178,8 @@
         } };
     }
     function InlineChecks() {
-        var blocks = wp.data.useSelect(function (select) { return select('core/block-editor').getBlocks(); }, []);
-        var state = wp.element.useRef({ blocks: blocks, controller: null }); state.current.blocks = blocks;
+        var inputs = wp.data.useSelect(function (select) { return checkInputs(select('core/block-editor')); }, []);
+        var state = wp.element.useRef({ inputs: inputs, controller: null }); state.current.inputs = inputs;
         wp.element.useEffect(function () {
             var current = state.current, queued = null, canvas = null, watched = null, canvasObserver = null;
             function mount() {
@@ -184,7 +193,7 @@
                 }
                 var root = doc && doc.querySelector('.editor-styles-wrapper .block-editor-block-list__layout, .block-editor-block-list__layout');
                 if (current.controller && (current.controller.root !== root || !root || !root.isConnected)) { current.controller.destroy(); current.controller = null; }
-                if (root && !current.controller) current.controller = attach(doc, root, function () { return current.blocks; });
+                if (root && !current.controller) current.controller = attach(doc, root, function () { return current.inputs; });
             }
             function schedule() { if (queued === null) queued = window.requestAnimationFrame(mount); }
             var observer = new MutationObserver(function (records) {
@@ -194,7 +203,7 @@
             observer.observe(document.body, { childList: true, subtree: true }); document.addEventListener('scroll', reposition, true); window.addEventListener('resize', reposition); mount();
             return function () { observer.disconnect(); if (canvasObserver) canvasObserver.disconnect(); if (queued !== null) window.cancelAnimationFrame(queued); if (canvas) canvas.removeEventListener('load', schedule); document.removeEventListener('scroll', reposition, true); window.removeEventListener('resize', reposition); if (current.controller) current.controller.destroy(); current.controller = null; };
         }, []);
-        wp.element.useEffect(function () { if (state.current.controller) state.current.controller.schedule(); }, [blocks]);
+        wp.element.useEffect(function () { if (state.current.controller) state.current.controller.schedule(); }, [inputs]);
         return null;
     }
         wp.plugins.registerPlugin('bcgov-clarity-inline-checks', { render: InlineChecks });

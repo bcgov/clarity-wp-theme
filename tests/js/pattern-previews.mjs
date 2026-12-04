@@ -5,6 +5,15 @@ export async function patternPreviewChecks(check, w, wp, patterns) {
     const flatten = list => list.flatMap(block => [block, ...flatten(block.innerBlocks || [])]);
     const mock = { wp: { ...wp, hooks: { addFilter() {} } }, bcgovClarityIconOptions: w.bcgovClarityIconOptions };
     const { previewBlocks, previewAttributes, staticPreviewTree, PatternPreview } = evaluate('editor-tools', mock, ['previewBlocks', 'previewAttributes', 'staticPreviewTree', 'PatternPreview']);
+    await check('Empty preview fields skip RichText parsing while formatted content keeps native semantics', () => {
+        let parses = 0;
+        const { emptyPreviewField } = evaluate('editor-tools', { wp: { ...wp, hooks: { addFilter() {} }, richText: { ...wp.richText, create: options => { parses++; return wp.richText.create(options); } } } }, ['emptyPreviewField']);
+        for (const value of [undefined, null, '', { toHTMLString: () => '' }]) assert.equal(emptyPreviewField(value), true);
+        assert.equal(parses, 0);
+        assert.equal(emptyPreviewField('<strong>&nbsp;\u200b</strong>'), true);
+        assert.equal(emptyPreviewField('<a href="/destination">Real text</a>'), false);
+        assert.equal(parses, 2);
+    });
     await check('All content-pattern text fields are empty prompts, including hidden layout variants', () => {
         let inspected = 0;
         for (const pattern of patterns) {

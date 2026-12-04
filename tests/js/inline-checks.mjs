@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { evaluate, waitFor, frames } from './runtime.mjs';
+import { evaluate, waitFor, frames, plain, instrument } from './runtime.mjs';
 
 export async function inlineChecks(check, w, wp, patterns) {
-    const { issues, attach } = evaluate('inline-checks', { wp: { ...wp, plugins: { registerPlugin() {} } } }, ['issues', 'attach']);
+    const { issues, attach, checkInputs } = evaluate('inline-checks', { wp: { ...wp, plugins: { registerPlugin() {} } } }, ['issues', 'attach', 'checkInputs']);
     function fixture(markup) { const root = w.document.createElement('div'); root.innerHTML = markup; w.document.body.append(root); return root; }
     await check('Inline checks identify skipped levels and literal # links without changing content', () => {
         const root = fixture('<h2>Start</h2><h4><a href="#">Needs work</a></h4><h3>Back</h3><h4>Nested</h4><p><a href="#section">Real anchor</a> <a href="https://example.org/#">External</a> <a href=" # ">Blank destination</a></p>');
@@ -23,9 +23,50 @@ export async function inlineChecks(check, w, wp, patterns) {
     await check('Featured update checks the separately stored destination', () => {
         const root = fixture('<h2>Start</h2><div data-type="bcgov-clarity/featured-update" data-block="update"><h3 class="bc-featured-title">An update</h3></div>');
         try {
-            assert.equal(issues(root, [{ name: 'bcgov-clarity/featured-update', clientId: 'update', attributes: { url: '#' } }]).length, 1);
-            assert.equal(issues(root, [{ name: 'bcgov-clarity/featured-update', clientId: 'update', attributes: { url: '#section' } }]).length, 0);
+            let url = ' # ';
+            const editor = { getBlocksByName(name) { assert.deepEqual(Array.from(name), ['bcgov-clarity/featured-update', 'bcgov-clarity/content-sections']); return ['update']; }, getBlockAttributes: () => ({ url }), getBlockName: () => 'bcgov-clarity/featured-update', getBlocks() { throw Error('Read full content for a stored link'); } };
+            assert.equal(issues(root, checkInputs(editor)).length, 1);
+            url = '#section'; assert.equal(issues(root, checkInputs(editor)).length, 0);
+            assert.deepEqual(plain(checkInputs({ ...editor, getBlocksByName: () => [] })), {});
         } finally { root.remove(); }
+    });
+    await check('Inline link subscription ignores ordinary typing and reacts to nested update destinations', async () => {
+        const editor = wp.data.select('core/block-editor'), dispatch = wp.data.dispatch('core/block-editor');
+        const before = editor.getBlocks();
+        const paragraph = wp.blocks.createBlock('core/paragraph', { content: 'Original' });
+        const update = wp.blocks.createBlock('bcgov-clarity/featured-update', { title: 'Update', url: '#' });
+        const sections = wp.blocks.createBlock('bcgov-clarity/content-sections', { presentation: 'accordion' });
+        const nativeWP = w.wp;
+        try { w.wp = { ...wp, plugins: { registerPlugin() {} } }; w.eval(instrument('inline-checks', ['checkInputs'])); }
+        finally { w.wp = nativeWP; }
+        const nativeInputs = w.__clarityTest.checkInputs;
+        dispatch.resetBlocks([wp.blocks.createBlock('core/group', {}, [paragraph, update, sections])]);
+        let renders = 0, snapshot;
+        function Probe() {
+            snapshot = wp.data.useSelect(select => nativeInputs(select('core/block-editor')), []);
+            renders++; return null;
+        }
+        const host = w.document.createElement('div'); w.document.body.append(host);
+        const mounted = wp.element.createRoot(host);
+        try {
+            mounted.render(wp.element.createElement(Probe));
+            await waitFor(() => renders > 0, 'Link subscription did not mount');
+            await frames(w);
+            assert.deepEqual(plain(snapshot), { [update.clientId]: '#', [sections.clientId]: 'accordion' });
+            const count = renders;
+            dispatch.updateBlockAttributes(paragraph.clientId, { content: 'Typing ordinary body text' });
+            dispatch.updateBlockAttributes(update.clientId, { title: 'Revised heading' });
+            dispatch.selectBlock(paragraph.clientId); await frames(w);
+            assert.equal(renders, count, 'Typing or selection rerendered the stored-link subscription');
+            dispatch.updateBlockAttributes(sections.clientId, { presentation: 'tabs' });
+            await waitFor(() => snapshot[sections.clientId] === 'tabs', 'Changing section presentation did not trigger a recheck');
+            dispatch.updateBlockAttributes(update.clientId, { url: '/destination' });
+            await waitFor(() => !snapshot[update.clientId], 'Correcting the destination did not clear the snapshot');
+            dispatch.updateBlockAttributes(update.clientId, { url: ' # ' });
+            await waitFor(() => snapshot[update.clientId], 'Changing the destination did not update the snapshot');
+            dispatch.removeBlocks([update.clientId]);
+            await waitFor(() => !snapshot[update.clientId], 'Removing a nested update retained its issue');
+        } finally { mounted.unmount(); host.remove(); dispatch.resetBlocks(before); }
     });
     await check('Indicators update automatically outside content, preserve typing, and clean up observers', async () => {
         const root = fixture('<h2>Start</h2><h4>Needs a level</h4><p><a href="#">Destination</a></p>');
