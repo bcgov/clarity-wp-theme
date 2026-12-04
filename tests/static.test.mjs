@@ -73,7 +73,7 @@ test('Numbered step markers stay hidden under every layout rule, including conta
     } finally { dom.window.close(); }
 });
 
-test('Plain text and Heading and paragraph share heading spacing and inherit paragraph flow', () => {
+test('Plain text and Heading and paragraph share compact heading and paragraph spacing', () => {
     const rules = [];
     postcss.parse(fs.readFileSync(path.join(root, 'assets/css/page-framework.css'), 'utf8')).walkRules(rule => {
         for (const declaration of rule.nodes) {
@@ -96,16 +96,25 @@ test('Plain text and Heading and paragraph share heading spacing and inherit par
                 const content = `<div class="${classes}"><h${level}>Heading</h${level}><p>First paragraph</p><p>Second paragraph</p></div>`;
                 document.body.innerHTML = pattern ? '<div class="bc-pattern">' + content + '</div>' : content;
                 const [first, second] = document.querySelectorAll('p');
-                assert.ok(rules.some(rule => rule.value === '.75rem' && first.matches(rule.selector)), classes + '/h' + level + ' lacks the shared heading gap');
-                assert.deepEqual(rules.filter(rule => second.matches(rule.selector)), [], classes + '/h' + level + ' overrides ordinary paragraph flow');
+                assert.ok(rules.some(rule => rule.value === '.5rem' && first.matches(rule.selector)), classes + '/h' + level + ' lacks the shared heading gap');
+                assert.ok(rules.some(rule => rule.value === '1rem' && second.matches(rule.selector)), classes + '/h' + level + ' lacks the shared paragraph gap');
             }
         }
         for (const classes of ['wp-block-group is-layout-flex', 'wp-block-group is-layout-grid', 'wp-block-group bc-notice is-layout-flow', 'wp-block-group bc-component-card is-layout-flow']) {
             document.body.innerHTML = `<div class="${classes}"><h2>Heading</h2><p>Text</p></div>`;
             const paragraph = document.querySelector('p');
-            assert.deepEqual(rules.filter(rule => paragraph.matches(rule.selector)), [], classes + ' receives article text spacing');
+            assert.deepEqual(rules.filter(rule => paragraph.matches(rule.selector) && ['.5rem', '1rem'].includes(rule.value)), [], classes + ' receives article text spacing');
         }
     } finally { dom.window.close(); }
+});
+
+test('Ordinary headings retain H2/H3 sizes and distinguish Clarity H4 with compact line height', () => {
+    const theme = JSON.parse(fs.readFileSync(path.join(root, 'theme.json')));
+    const sizes = Object.fromEntries(theme.settings.typography.fontSizes.map(size => [size.slug, size.size]));
+    assert.equal(theme.styles.elements.h2.typography.fontSize, '2rem');
+    assert.equal(sizes['heading-three'], '1.75rem');
+    assert.equal(theme.styles.elements.h4.typography.fontSize, '1.375rem');
+    assert.equal(theme.styles.elements.heading.typography.lineHeight, '1.25');
 });
 
 test('Theme JSON, test profiles and dependency lock parse', () => {

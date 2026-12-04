@@ -33,6 +33,8 @@ Guide chapters use Guide contents in the same position, with Chapter N of M when
 
 The title renderer owns its disclosure, so saved templates containing the dynamic title receive the new position without a template reset, including older title blocks without the layout attribute. The existing Section menu block remains as an inline fallback for customized templates without that title. Without JavaScript, a native disclosure summary remains available below the divider; with JavaScript, its trigger sits beside the metadata. Escape closes the disclosure and returns focus to its trigger. Opening the list leaves the page index available.
 
+Navigation-page introductions use the available header content width. Topic and guide introductions use the reading measure (52rem by default), rather than a separate character-count cap. Ordinary article text and Heading and paragraph follow that measure too. Cards and other components can retain their wider layout areas. These are shared presentation changes; saved introductions and page content stay in place.
+
 Navigation-page blue and gold title backgrounds extend to the screen edges; the title and introduction retain the shared inner content margins. The feedback strip uses a full-width neutral background above Related pages. Body content retains its reading measure.
 
 Both Topic templates use a 52rem maximum reading width for ordinary content. Comparison groups may use a wider area when space permits. Titles and articles stay aligned at desktop sizes. Layouts stack on smaller screens. Unboxed section H2s retain their existing 2rem type and yellow accent; card and menu headings keep their component styles.

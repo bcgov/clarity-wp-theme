@@ -16,7 +16,9 @@ Horizontal steps retains its existing responsive layout: six or more steps stack
 
 ## Ordinary text spacing
 
-Standalone headings and paragraphs and Heading and paragraph use the same spacing: 0.75rem immediately below a heading, followed by the normal WordPress block-flow gap between paragraphs (1.5rem by default). The text uses the same inherited typography. This applies to existing content as well as new insertions; an author's explicit block margins still take precedence.
+Standalone headings and paragraphs and Heading and paragraph use the same 0.5rem gap below headings and 1rem gap between consecutive paragraphs. Ordinary H3 headings start a subsection with 2.5rem above (2rem on screens up to 600px); H4 headings use 1.5rem above. A section wrapper receives the gap when its first heading starts the section, so wrapping content does not add a second gap. First headings at the start of a container have no extra top margin, and consecutive headings remain close.
+
+Ordinary H2/H3/H4 use 32/28/22px at a 16px root size, with 1.25 heading line height. H4 is a deliberate Clarity adjustment from the B.C. Design System’s 24px size; its semantic heading level remains H4. Body typography retains its existing line height. Component titles keep their internal spacing. An author's explicit block margins take precedence. These shared styles apply to existing and newly inserted content.
 
 ## Heading levels
 
