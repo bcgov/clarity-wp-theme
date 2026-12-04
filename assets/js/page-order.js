@@ -53,9 +53,10 @@
         var model = props.model;
         var options = wp.element.useMemo(function () {
             var counts = Object.create(null), labels = (window.bcgovClarityPageSettings || {}).locationStatusLabels || {};
-            model.siblings.forEach(function (page) { var label = name(page); counts[label] = (counts[label] || 0) + 1; });
-            return model.siblings.map(function (page) {
-                var label = name(page);
+            var names = model.siblings.map(name);
+            names.forEach(function (label) { counts[label] = (counts[label] || 0) + 1; });
+            return model.siblings.map(function (page, index) {
+                var label = names[index];
                 if (counts[label] > 1) label += ' (' + page.slug + ')';
                 if (page.status !== 'publish') label += ' (' + (labels[page.status] || page.status) + ')';
                 return { value: String(page.id), label: label };

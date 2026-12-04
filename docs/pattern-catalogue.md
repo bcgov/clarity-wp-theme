@@ -1,6 +1,6 @@
 # Clarity pattern catalogue
 
-Clarity: BC Public Service Web Theme, version 2.15.1. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
+Clarity: BC Public Service Web Theme, version 2.15.4. Pattern and custom block names describe their purpose without a brand or acronym prefix. Descriptions identify them as included with this site’s theme. The custom block category is **Site components**.
 
 ## Availability
 
@@ -146,7 +146,9 @@ These seven patterns are available in template and template-part editing. Their 
 
 Select the **Navigation page** template on an empty page. In the page settings sidebar, open **Navigation page setup** and select **Insert navigation page starter**. A default empty paragraph is also treated as empty content.
 
-The template already supplies automatic child-page cards. The action adds the starter's optional manual related-link content below them and omits a second automatic card group. It respects insertion permissions and block locks, rechecks the current page before inserting, and becomes unavailable once content exists. It does not replace an existing page body.
+The starter adds one protected **Navigation cards** block followed by optional related-link content. The cards still come from published child pages. Move the block to place other content above or below it; its removal lock remains enabled after saving. The action respects insertion permissions and block locks, rechecks the current page before inserting, and becomes unavailable once content exists. It does not replace an existing page body.
+
+On existing Navigation pages, open **Navigation cards** in the page settings and choose **Restore navigation cards** to add the movable block after the current content. Once present, **Select navigation cards** selects it in the editor. The template copy is suppressed when the page contains its own cards block. If the block is missing, the standard template supplies automatic cards after the content. Saved custom templates keep their existing fallback placement until reset in the Site Editor.
 
 This starter is separate from the general pattern picker. The retired Home, standard-content and guide/reference starters are not setup options.
 

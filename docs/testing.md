@@ -1,6 +1,6 @@
 # Testing the theme
 
-Patch 33 adds development tooling and automated checks to the repository. The theme remains version 2.15.1. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
+Patch 33 introduced development tooling and automated checks to the repository. The current theme version is 2.15.4. WordPress does not load these test files during normal use, and editors use the same controls and workflows.
 
 ## Run the checks
 
@@ -50,7 +50,7 @@ A failed assertion, missing dependency/export, PHP startup error or unexpected r
 | Static | Theme JavaScript and test-module syntax, stylesheet syntax, theme/configuration JSON, workflow YAML and matrix consistency. |
 | WordPress integration | PHP syntax in the selected runtime, theme/editor registrations and dependencies, managed tables and shared-reference cycles, actual REST draft/publication and metadata saves, parent validation, sibling ordering and lock conflicts, administrator/editor/anonymous permissions, taxonomy assignments and Common patterns categories. |
 | Native editor | Every registered theme pattern parses, saves and reloads through the matching WordPress block library; all theme server blocks have editor registrations. Content conversions preserve section titles and bodies. Featured update insertions and previews retain their icon defaults and editable icon value. |
-| Editor controls | Parent and related-page eligibility, search ranking, controlled audience values, visible Selected badge and audience choices on focus, parent-path updates, starter eligibility, item-control eligibility and movement, icon search, previews and sidebar observer behaviour. |
+| Editor controls | Native component and whole-pattern toolbar selection, preserved content and nesting/lock/reference boundaries, parent and related-page eligibility, search ranking, controlled audience values, visible Selected badge and audience choices on focus, parent-path updates, starter eligibility, item-control eligibility and movement, icon search, previews and sidebar observer behaviour. |
 | Performance | Parser-call budgets for nested and shared content, one title parse per catalogue entry, stable derived metadata and avoided full-tree reads, preview-only child subscriptions and filtered/batched sidebar scans. |
 
 Performance checks enforce repeatable work budgets. Millisecond measurements are saved as informational data and do not decide whether CI passes.
@@ -93,8 +93,26 @@ After the workflow has run on GitHub, a repository administrator can make both p
 
 Patch 33 initially passed all four static checks and 134 named checks per WordPress profile (32 PHP and 102 editor checks), including all 67 theme patterns. It was run after a clean `npm ci` install. Disposable copies with a deliberate JavaScript syntax error, doubled page-title parsing and disabled table validation each failed as expected. Restoring the editor fault returned that suite to a passing state. The dependency audit reported zero known vulnerabilities for the prepared lockfile.
 
+Patch 35 passed six static checks and 137 named checks per profile (32 PHP and 105 editor checks), including native step layout/marker save-and-reload checks. The final development-profile boot used the pinned WordPress 7.1.3 release ZIP directly after the release metadata API became unavailable; the exported runtime was verified as WordPress 7.1.3/PHP 8.3 before running the editor suite.
+
+Separate Chromium 131 fixtures reproduced the original double-marker problem before the CSS change, then passed 216 combinations of step layout, marker mode (including an omitted/default value), item count, editor/published markup and viewport width. They also checked that icons inside step content remain visible. Native toolbar markup was checked at 375, 782, 960, 961 and 1440px: the Component settings label fits on wider screens and both shortcuts remain compact at narrow widths. These fixtures use the theme styles and representative markup, not a complete installed-site editor session.
+
+Patch 36 passed seven static checks and 137 named checks per WordPress profile (281 total), using the configured, verified releases via their pinned ZIP URLs. A separate Chromium 131 fixture reproduced the original 12px/24px spacing mismatch, then passed 60 combinations of heading level (H2–H6), viewport width, published/native-editor markup and authored spacing overrides. The editor fixture used the native BlockList markup and WordPress-generated root layout styles. Both authoring routes produced 12px immediately below headings, the normal 24px paragraph gap and identical inherited text line heights at the default root size.
+
 ## Separate checks
 
 This is an initial regression suite, not complete test coverage. JSDOM does not establish rendered geometry, responsive layout, screen-reader behaviour, colour contrast or full keyboard accessibility. The suite does not profile the production host, MySQL/MariaDB, caching or installed companion-plugin implementations. Keep browser/device and installed-workflow acceptance checks alongside these automated checks. Future browser automation can be added as a separate layer.
 
 References: [WordPress Playground CLI](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/playground/cli) and [GitHub Actions for Node.js](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs).
+
+Navigation-card regressions cover native removal and movement locks, inherited template movement locks, one-block restoration without content replacement, role-specific unlocking, nested/synced placement and template fallback in both old and new rendering orders. Native locks do not protect an enclosing Group from deletion; recovery and published fallback cover that case.
+
+Navigation preview checks verify inactive title and grandchild links, retained readable text and working published destinations. The editor request must not persist its preview flag. Browser geometry checks cover per-row card heights, narrow single-column cards, text enlargement and unchanged alternative layouts.
+
+The text-hierarchy contract uses 32/28/22px H2/H3/H4 sizes, compact 1.25 heading leading, 12px below headings and 16px between paragraphs. Browser checks compare standalone, wrapped and native editor text, authored margins, component titles, responsive layouts and introduction widths with and without reading navigation.
+
+Table regression checks run native HTML conversion, saved-table reloads, header and merged-cell preservation, and row/column edits with immutable source attributes. Native browser interaction checks cover the selected-cell controls, current text retention, required headings and Tab navigation.
+
+Table navigation regressions cover roving tabindex, forward/backward movement across table sections and normal boundary exit. Bulk insertion checks retain original data and independent row cells, validate the quantity and keep row-heading semantics. Native browser checks confirm Table editing is the first panel and that 20 rows can be inserted with one command while Meta Boxes remains outside the table focus path.
+
+Performance regression budgets cover 500-row table normalization and analysis, cache invalidation on row replacement or row-heading changes, metadata-only component resolution, single-pass page-order labels and late server-side validation failures. See [Performance review](performance-review.md) for the cleanup scope and isolated operation counts.

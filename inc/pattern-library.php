@@ -65,7 +65,7 @@ add_filter( 'allowed_block_types_all', function ( $allowed, $context ) {
     return array_values( array_diff( $types, array(
         'bcgov-clarity/page-title', 'bcgov-clarity/home-content', 'bcgov-clarity/footer-feedback',
         'bcgov-clarity/reading-navigation', 'bcgov-clarity/section-menu', 'bcgov-clarity/breadcrumbs',
-        'bcgov-clarity/page-introduction', 'bcgov-clarity/topic-navigation', 'bcgov-clarity/child-page-cards',
+        'bcgov-clarity/page-introduction', 'bcgov-clarity/topic-navigation',
         'bcgov-clarity/page-information', 'bcgov-clarity/last-updated', 'bcgov-clarity/mega-menu',
         'bcgov-clarity/page-contents', 'bcgov-clarity/guide-contents', 'bcgov-clarity/guide-navigation',
     ) ) );

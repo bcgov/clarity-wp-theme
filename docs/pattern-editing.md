@@ -14,6 +14,24 @@ Pattern layout uses Columns for text columns, link columns and manual navigation
 
 Horizontal steps retains its existing responsive layout: six or more steps stack vertically. Its Layout setting describes this behaviour.
 
+## Ordinary text spacing
+
+Standalone headings and paragraphs and Heading and paragraph use the same 0.75rem gap below headings and 1rem gap between consecutive paragraphs. Ordinary H3 headings start a subsection with 2.5rem above (2rem on screens up to 600px); H4 headings use 1.5rem above. A section wrapper receives the gap when its first heading starts the section, so wrapping content does not add a second gap. First headings at the start of a container have no extra top margin, and consecutive headings remain close.
+
+Ordinary H2/H3/H4 use 32/28/22px at a 16px root size, with 1.25 heading line height. H4 is a deliberate Clarity adjustment from the B.C. Design System’s 24px size; its semantic heading level remains H4. Body typography retains its existing line height. Component titles keep their internal spacing. An author's explicit block margins take precedence. These shared styles apply to existing and newly inserted content.
+
+Ordinary bulleted and numbered lists have 0.75rem above the list and 0.375rem between items. Navigation lists, checklists and other component interiors retain their existing spacing.
+
+## Paste and edit data tables
+
+HTML tables pasted into the editor default to Data table styling and checks. Existing explicit column headings are retained. A first row marked entirely with header cells is treated as a heading row; if no headings are supplied, an empty heading row is added above the data. Data rows, inline formatting, links and merged-cell values are retained. Complete the required title and column headings before publishing; drafts can still be saved. Merged cells and uneven rows remain flagged for correction, without flattening the imported content.
+
+Existing saved tables and copied WordPress table blocks retain their settings. For a standard table, use **Use Data table checks** in **Table headings** to convert it explicitly.
+
+Select a cell and open **Component settings**. **Table editing** appears before the other table settings, with the native WordPress icons and labels: Insert row before/after, Delete row, Insert column before/after and Delete column. The panel identifies the selected cell below the commands. To insert multiple rows, set **Rows to insert** (1–100), then choose Insert row before or after once. The count affects insertion only; Delete row removes one row. The heading row and final column remain protected.
+
+Tab explicitly moves to the next editable table cell; Shift+Tab moves back, including between header, body and footer sections. From the last cell, Tab leaves the table normally; Shift+Tab from the first cell also leaves normally. Other keyboard shortcuts retain their normal behaviour. For complex tables, the native toolbar remains available. Native Undo can reverse table edits.
+
 ## Heading levels
 
 Use the Heading level setting for these component titles:
@@ -55,7 +73,7 @@ Exactly two Cards: image links use a shallower 21:9 crop when their grid is at l
 
 Cards: icons and sublinks stretch to equal heights within each row. Browsers with subgrid align the heading, introduction and link groups for the standard three-part body. Additional body blocks retain a natural layout, with equal outer card heights. No content is hidden to achieve alignment.
 
-Step icons use light artwork on dark blue markers. Connected and horizontal layouts retain circular markers; boxed steps retain square corner markers. The chosen icons and numbered alternatives remain stored.
+Step icons use light artwork on dark blue markers. Connected and horizontal layouts retain circular markers; boxed steps retain square corner markers. The chosen icons and numbered alternatives remain stored. Numbers hides those stored marker icons in every layout, including Horizontal steps; selecting Icons shows them again. Steps without an explicit marker setting use numbers. Icons nested within step content remain visible.
 
 ## Link guidance
 
@@ -76,7 +94,9 @@ Comparison groups may use a wider Topic layout where there is sufficient space. 
 
 Select text or an image inside a theme component, then choose **Component settings** in the block toolbar. This selects the nearest component that owns the layout controls and opens the Block sidebar. For example, text inside a Step selects Steps; text inside Content sections selects the shared accordion, tabs and icon-summary controls. Incidental Groups around paragraphs are skipped. A pattern heading can resolve its single component too.
 
-Choose **Select entire pattern** after the content/layout controls in the sidebar to select the enclosing pattern with its section heading, for moving or duplicating the whole pattern. Nested components select their own nearest controls. Selection changes no content or saved attributes. Disabled, content-only and synced-reference boundaries are respected; ordinary content outside recognized components keeps its normal toolbar.
+Choose the **Select entire pattern** object-group icon beside **Component settings** in the toolbar to select the enclosing pattern with its section heading, for moving, copying or duplicating the whole pattern. Hover over or focus the icon to see its label. The action disappears once the whole pattern is selected. The former Pattern sidebar panel is removed.
+
+**Component settings** uses a sliders icon and opens the Block sidebar. At viewport widths of 960px or less, its visible text is hidden to keep both actions compact; both retain their tooltips and accessible names. **Select entire pattern** changes selection without opening the sidebar. Nested components select their own nearest controls. Selection changes no content or saved attributes. Disabled, content-only and synced-reference boundaries are respected; ordinary content outside recognized components keeps its normal toolbar. The two icons are inline SVGs from Font Awesome Free; no font or external request is added.
 
 ## Common patterns
 

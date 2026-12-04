@@ -10,7 +10,7 @@
 .bc-steps-icons > .bc-step::before { display: none; }
 .bc-steps-icons > .bc-step > .bc-component-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; margin: 0; }
 .bc-steps-icons > .bc-step > .bc-component-icon svg { width: 1.6rem; height: 1.6rem; }
-.bc-steps-numbers > .bc-step > .bc-component-icon { display: none; }
+.bc-steps:not(.bc-steps-icons) > .bc-step > .bc-component-icon { display: none; }
 .bc-steps-cards.bc-steps-icons > .bc-step > .bc-component-icon { width: 3rem; height: 3rem; border-radius: 3px 0 4px 0; }
 @container (min-width: 50rem) {
     .bc-steps-roadmap.bc-steps-icons:not(:has(> .bc-step:nth-child(6))) > .bc-step > .bc-component-icon { inset-inline-start: calc(50% - 1.125rem); width: 2.25rem; height: 2.25rem; }

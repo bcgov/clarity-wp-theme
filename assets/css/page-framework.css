@@ -8,7 +8,43 @@
 :is(.wp-block-post-content, .bc-page-starter, .bc-pattern-flow) > .bc-pattern { margin-block: var(--bc-pattern-gap) 0; }
 :is(.wp-block-post-content, .bc-page-starter, .bc-pattern-flow) > .bc-pattern:first-child { margin-block-start: 0; }
 :is(.wp-block-post-content, .bc-page-starter, .bc-pattern-flow) > .bc-pattern + * { margin-block-start: var(--bc-pattern-gap); }
-.bc-pattern h2 + p, .bc-pattern h3 + p, .bc-heading-paragraph > p { margin-block-start: .75rem; }
+/* Preserve the earlier pattern rhythm inside components. */
+.bc-pattern h2 + p, .bc-pattern h3 + p, .bc-heading-paragraph > p + p { margin-block-start: .75rem; }
+/* Ordinary headings sit close to their first paragraph in either authoring route. */
+:is(.wp-block-post-content, .bc-detail-body, .bc-page-starter, .bc-pattern-flow, .bc-home-content, .is-root-container, .bc-pattern, .bc-pattern-section, .bc-content-section, .bc-heading-paragraph, .wp-block-group:where(.is-layout-flow, .is-layout-constrained):not([class*="bc-"])) > :is(h2, h3, h4, h5, h6) + p:not(:where(
+    header *, nav *, aside *, footer *, .bc-page-feedback *, .bc-footer-feedback *, .bc-related-pages *,
+    .bc-component-card *, .bc-component-callout *, .bc-notice *, .bc-quick-links-panel *, .bc-task-panel *,
+    .bc-split-introduction *, .bc-topic-banner *, .bc-banner *, .bc-media-feature *, .bc-resource-panel *,
+    .bc-support-panel *, .bc-component-support *, .bc-featured-update *, .bc-comparison-card *, .bc-image-card *,
+    .bc-navigation-card *, .bc-navigation-manual-card *, .bc-tab-panel *, .bc-audience-panel *, .bc-step *,
+    .wp-block-details *, .wp-block-group.has-background *, .wp-block-group.has-border-color *
+)) { margin-block-start: .75rem; }
+/* Paragraphs have more separation than a heading and its first paragraph. */
+:is(.wp-block-post-content, .bc-detail-body, .bc-page-starter, .bc-pattern-flow, .bc-home-content, .is-root-container, .bc-pattern, .bc-pattern-section, .bc-content-section, .bc-heading-paragraph, .wp-block-group:where(.is-layout-flow, .is-layout-constrained):not([class*="bc-"])) > p + p:not(:where(
+    header *, nav *, aside *, footer *, .bc-page-feedback *, .bc-footer-feedback *, .bc-related-pages *,
+    .bc-component-card *, .bc-component-callout *, .bc-notice *, .bc-quick-links-panel *, .bc-task-panel *,
+    .bc-split-introduction *, .bc-topic-banner *, .bc-banner *, .bc-media-feature *, .bc-resource-panel *,
+    .bc-support-panel *, .bc-component-support *, .bc-featured-update *, .bc-comparison-card *, .bc-image-card *,
+    .bc-navigation-card *, .bc-navigation-manual-card *, .bc-tab-panel *, .bc-audience-panel *, .bc-step *,
+    .wp-block-details *, .wp-block-group.has-background *, .wp-block-group.has-border-color *
+)) { margin-block-start: 1rem; }
+/* Ordinary lists sit close to their introduction; items have a modest gap. */
+:is(.wp-block-post-content, .bc-detail-body, .bc-page-starter, .bc-pattern-flow, .bc-home-content, .is-root-container, .bc-pattern, .bc-pattern-section, .bc-content-section, .bc-heading-paragraph, .wp-block-group:where(.is-layout-flow, .is-layout-constrained):not([class*="bc-"])) > :is(ul, ol):not(:where(
+    header *, nav *, aside *, footer *, .bc-page-feedback *, .bc-footer-feedback *, .bc-related-pages *,
+    .bc-component-card *, .bc-component-callout *, .bc-notice *, .bc-quick-links-panel *, .bc-task-panel *,
+    .bc-split-introduction *, .bc-topic-banner *, .bc-banner *, .bc-media-feature *, .bc-resource-panel *,
+    .bc-support-panel *, .bc-component-support *, .bc-featured-update *, .bc-comparison-card *, .bc-image-card *,
+    .bc-navigation-card *, .bc-navigation-manual-card *, .bc-tab-panel *, .bc-audience-panel *, .bc-step *,
+    .wp-block-details *, .wp-block-group.has-background *, .wp-block-group.has-border-color *
+)) { margin-block-start: .75rem; }
+:is(.wp-block-post-content, .bc-detail-body, .bc-page-starter, .bc-pattern-flow, .bc-home-content, .is-root-container, .bc-pattern, .bc-pattern-section, .bc-content-section, .bc-heading-paragraph, .wp-block-group:where(.is-layout-flow, .is-layout-constrained):not([class*="bc-"])) > :is(ul, ol):not(:where(
+    header *, nav *, aside *, footer *, .bc-page-feedback *, .bc-footer-feedback *, .bc-related-pages *,
+    .bc-component-card *, .bc-component-callout *, .bc-notice *, .bc-quick-links-panel *, .bc-task-panel *,
+    .bc-split-introduction *, .bc-topic-banner *, .bc-banner *, .bc-media-feature *, .bc-resource-panel *,
+    .bc-support-panel *, .bc-component-support *, .bc-featured-update *, .bc-comparison-card *, .bc-image-card *,
+    .bc-navigation-card *, .bc-navigation-manual-card *, .bc-tab-panel *, .bc-audience-panel *, .bc-step *,
+    .wp-block-details *, .wp-block-group.has-background *, .wp-block-group.has-border-color *
+)) li + li { margin-block-start: .375rem; }
 /* Old, already-inserted components also receive the same outer rhythm. */
 .bc-pattern-section, .bc-topic-banner, .bc-task-panel, .bc-split-introduction { margin-block: 0; }
 .wp-block-post-content > :is(.bc-pattern-section, .bc-topic-banner, .bc-task-panel, .bc-split-introduction, .bc-component-callout, .bc-accordion-group, .bc-accordion-item, .bc-component-related, .bc-component-card, .bc-icon-text, .bc-icon-list, .bc-steps, .bc-quick-actions, .bc-quick-links-panel, .bc-banner-frame, .bc-reference-table):not(:first-child) { margin-block: var(--bc-pattern-gap) 0; }

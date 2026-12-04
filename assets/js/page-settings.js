@@ -85,10 +85,37 @@
         });
     }
     function navigationStarterBlocks(blocks) {
-        // The Navigation page template already supplies the automatic cards.
-        return blocks.filter(function (block) { return block.name !== 'bcgov-clarity/child-page-cards'; }).map(function (block) {
-            return wp.blocks.cloneBlock(block, {}, navigationStarterBlocks(block.innerBlocks || []));
+        return blocks.map(function (block) {
+            var attributes = block.name === 'bcgov-clarity/child-page-cards' ? { automatic: false, lock: { remove: true } } : {};
+            return wp.blocks.cloneBlock(block, attributes, navigationStarterBlocks(block.innerBlocks || []));
         });
+    }
+    function navigationCardId(editor) {
+        return editor.getClientIdsWithDescendants().find(function (id) { return editor.getBlockName(id) === 'bcgov-clarity/child-page-cards'; });
+    }
+    function NavigationCardsSetup() {
+        var message = wp.element.useState(''), error = message[0], setError = message[1];
+        var data = wp.data.useSelect(function (select) {
+            var blocks = select('core/block-editor');
+            return { id: navigationCardId(blocks), canInsert: blocks.canInsertBlockType('bcgov-clarity/child-page-cards') };
+        }, []);
+        async function restore() {
+            var blocks = wp.data.select('core/block-editor');
+            if (navigationCardId(blocks) || !blocks.canInsertBlockType('bcgov-clarity/child-page-cards')) return;
+            setError('');
+            try {
+                await wp.data.dispatch('core/block-editor').insertBlocks(wp.blocks.createBlock('bcgov-clarity/child-page-cards', { lock: { remove: true } }), blocks.getBlockOrder().length);
+                if (!navigationCardId(wp.data.select('core/block-editor'))) throw new Error('Insertion was blocked.');
+            } catch (failure) {
+                setError('Navigation cards could not be restored. Reload the editor and try again.');
+            }
+        }
+        return el(Panel, { name: 'bcgov-clarity-navigation-cards', title: 'Navigation cards', className: 'bc-page-sidebar-panel' },
+            el('p', { className: 'bc-page-sidebar-help' }, data.id ? 'Move the Navigation cards block to place content above or below it. The cards are generated from published child pages. Removal is locked by default.' : 'The template supplies automatic child-page cards. Restore the block to choose where the cards appear within the page.'),
+            error && el(wp.components.Notice, { status: 'error', isDismissible: false }, error),
+            !data.id && !data.canInsert && el('p', { className: 'bc-page-sidebar-help' }, 'Your editing permissions or block locks prevent restoring navigation cards.'),
+            el(wp.components.Button, { variant: 'secondary', disabled: !data.id && !data.canInsert, onClick: data.id ? function () { wp.data.dispatch('core/block-editor').selectBlock(data.id); } : restore }, data.id ? 'Select navigation cards' : 'Restore navigation cards')
+        );
     }
     function invalidNavigationStarter(blocks, allowed) {
         return blocks.some(function (block) {
@@ -328,7 +355,7 @@
                 ),
                 data.canManage && select({ label: 'Visibility in the site menu', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
             ), true),
-            family === 'navigation' && !overview && !home && el(NavigationStarter),
+            family === 'navigation' && !overview && !home && el(wp.element.Fragment, {}, el(NavigationStarter), el(NavigationCardsSetup)),
             reading,
             (home || !managed) && panel('bcgov-clarity-title-presentation', 'Page title', select({ label: 'Presentation', value: titleStyle, options: Object.keys(window.bcgovClarityTitleSettings.styles).filter(Boolean).map(function (value) { return { label: window.bcgovClarityTitleSettings.styles[value], value: value }; }), onChange: function (value) { update('_bc_title_style', value); } })),
             media,

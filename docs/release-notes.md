@@ -1,3 +1,30 @@
+# Clarity 2.15.4 release notes (patch 36)
+
+## Consistent ordinary text spacing
+
+- Share the 0.75rem heading-to-paragraph gap between ordinary page/editor text flows and Heading and paragraph, across H2–H6.
+- Replace the pattern's blanket paragraph override with the shared heading rule. Later paragraphs inherit the normal WordPress flow gap (1.5rem by default) in both authoring routes.
+- Apply the stylesheet correction to existing blocks and patterns without rebuilding content. Keep flex/grid Groups and component containers out of the new ordinary-flow selector.
+- Restore the original Bottleneck dependency ranges after they were inadvertently included in the preceding version-number replacement. Resolved dependency versions are unchanged.
+
+# Clarity 2.15.3 release notes (patch 35)
+
+## Step markers after switching layouts
+
+- Restrict the horizontal step icon surface to Icons mode. Its container-query rule no longer overrides Numbers mode on the published page.
+- Hide stored marker icons in numbered steps, including older blocks whose marker attribute is omitted, in both the editor and published output. Keep nested content icons visible.
+- Preserve saved step bodies, links, order and icon choices when switching layouts or markers. Existing pages receive the stylesheet fix without reinserting their patterns.
+- Give the Component settings label the native text-button sizing treatment so it fits beside its sliders icon on wider screens; retain the compact icon-only presentation on narrow screens.
+
+# Clarity 2.15.2 release notes (patch 34)
+
+## Pattern toolbar shortcuts
+
+- Move Select entire pattern from the Pattern sidebar panel to an icon-only toolbar button immediately beside Component settings. Use Font Awesome Free’s regular object-group icon, a tooltip and an accessible button name. Hide the action once its target pattern is already selected.
+- Give Component settings a sliders icon and keep its text on wider screens. At viewport widths of 960px or less, hide the visible text so both actions remain compact; retain both accessible names and tooltips.
+- Keep Component settings opening the nearest controls owner in the Block sidebar. Whole-pattern selection selects the enclosing pattern and its heading without opening the sidebar. Retain nested-component, locked/content-only and synced-reference boundaries; selection does not change saved content.
+- Bundle both icons as inline SVGs with the existing Font Awesome attribution. Add no font, package or external request. Update editor guidance and exercise the native toolbar buttons and selection boundaries in both WordPress test profiles.
+
 # Test toolchain check (patch 33a)
 
 - Declare the locked Playground packages’ full minimums: Node.js 24.18.0 within the 24.x series and npm 11.16.0. Reject unsupported installation versions and give a concise preflight message before tests start WordPress.

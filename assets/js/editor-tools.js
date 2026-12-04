@@ -203,14 +203,17 @@
     function LinkGuidance(props) {
         var hint = wp.data.useSelect(function (select) {
             if (!props.isSelected) return '';
-            var editor = select(store), block = editor.getBlock(props.clientId);
-            var chain = [block].concat(editor.getBlockParents(props.clientId).slice().reverse().map(function (id) { return editor.getBlock(id); }));
+            var editor = select(store), chain = [props.clientId].concat(editor.getBlockParents(props.clientId).slice().reverse());
             function contains(block, name) { return hasClass(block, name) || block.innerBlocks.some(function (child) { return contains(child, name); }); }
             for (var i = 0; i < chain.length; i++) {
-                var card = chain[i];
+                var attributes = editor.getBlockAttributes(chain[i]);
+                if (!attributes) continue;
+                var summary = { attributes: attributes };
+                if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(summary, name); })) return 'multiple';
+                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(summary, name); })) continue;
+                // Only an actual card needs a content scan; ancestors need metadata.
+                var card = editor.getBlock(chain[i]);
                 if (!card) continue;
-                if (['bc-navigation-sublinks', 'bc-quick-links-list', 'bc-task-links'].some(function (name) { return hasClass(card, name); })) return 'multiple';
-                if (!['bc-image-card', 'bc-navigation-manual-card', 'bc-quick-tile', 'bc-link-row'].some(function (name) { return hasClass(card, name); })) continue;
                 if (contains(card, 'bc-navigation-sublinks')) return 'multiple';
                 var title = null;
                 function find(block) { if (title) return; if (block.name === 'core/heading' || (hasClass(card, 'bc-quick-tile') && block.name === 'core/paragraph')) { title = block; return; } block.innerBlocks.forEach(find); }
@@ -252,7 +255,7 @@
     function AccordionEdit(props) {
         var state = wp.data.useSelect(function (select) {
             var editor = select(store);
-            return { owned: hasClass(props, 'bc-accordion-item') || editor.getBlockParents(props.clientId).some(function (id) { var b = editor.getBlock(id); return b && hasClass(b, 'bc-accordion-group'); }), disabled: editor.getBlockEditingMode(props.clientId) === 'disabled' };
+            return { owned: hasClass(props, 'bc-accordion-item') || editor.getBlockParents(props.clientId).some(function (id) { var attributes = editor.getBlockAttributes(id); return attributes && hasClass({ attributes: attributes }, 'bc-accordion-group'); }), disabled: editor.getBlockEditingMode(props.clientId) === 'disabled' };
         }, [props.clientId, props.attributes.className]);
         if (!state.owned || state.disabled) { return el(props.original, props); }
         return el(PanelEdit, props);
@@ -314,8 +317,12 @@
         function boundary(block) { return ['core/block', 'core/template-part', 'core/post-content', 'core/query', 'core/navigation'].indexOf(block.name) !== -1; }
         function editable(block) { return !editor.getBlockEditingMode || editor.getBlockEditingMode(block.clientId) === 'default'; }
         if ((editor.getSettings() || {}).readOnly) { return result; }
+        function summary(id) {
+            var name = editor.getBlockName(id);
+            return name ? { clientId: id, name: name, attributes: editor.getBlockAttributes(id) || {} } : null;
+        }
         for (var i = 0; i < chain.length; i++) {
-            var block = editor.getBlock(chain[i]);
+            var block = summary(chain[i]);
             if (!block || boundary(block) || !editable(block)) { break; }
             if (!result.component && owner(block)) { result.component = block.clientId; }
             if (hasClass(block, 'bc-pattern')) { result.pattern = block.clientId; break; }
@@ -323,40 +330,51 @@
         // A pattern heading is a sibling of its component. Resolve only one owner.
         if (!result.component && result.pattern) {
             var candidates = [];
-            function walk(blocks) {
-                blocks.forEach(function (block) {
-                    if (boundary(block) || !editable(block)) { return; }
-                    if (owner(block)) { candidates.push(block.clientId); }
-                    else { walk(block.innerBlocks || []); }
-                });
+            function walk(parent) {
+                var ids = editor.getBlockOrder(parent);
+                for (var index = 0; index < ids.length && candidates.length < 2; index++) {
+                    var block = summary(ids[index]);
+                    if (!block || boundary(block) || !editable(block)) continue;
+                    if (owner(block)) candidates.push(block.clientId);
+                    else if (!editor.areInnerBlocksControlled || !editor.areInnerBlocksControlled(block.clientId)) walk(block.clientId);
+                }
             }
-            walk(editor.getBlocks(result.pattern));
+            walk(result.pattern);
             result.component = candidates.length === 1 ? candidates[0] : result.pattern;
         }
         return result;
     }
-    function selectComponent(clientId) {
-        var editor = wp.data.select(store), block = editor.getBlock(clientId);
-        if (!block || (editor.getBlockEditingMode && editor.getBlockEditingMode(clientId) !== 'default')) { return; }
+    function selectComponent(clientId, openSettings) {
+        var editor = wp.data.select(store), name = editor.getBlockName(clientId);
+        if (!name || (editor.getBlockEditingMode && editor.getBlockEditingMode(clientId) !== 'default')) { return; }
         wp.data.dispatch(store).selectBlock(clientId);
+        if (openSettings === false) { return; }
         // WordPress 6.6+ shares the Block sidebar across the post and site editors.
         var sidebar = wp.data.dispatch('core/interface');
         if (sidebar && sidebar.enableComplementaryArea) { sidebar.enableComplementaryArea('core', 'edit-post/block'); }
     }
+    // Font Awesome Free 6.7.2 by Fonticons, Inc. (copyright 2024).
+    // Object group (regular) and sliders (solid), adapted as inline SVGs.
+    // Icons: CC BY 4.0, https://fontawesome.com/license/free.
+    // Full attribution and license: licenses/font-awesome-free.txt.
+    var selectPatternIcon = el('svg', { viewBox: '0 0 576 512', width: 20, height: 20, fill: 'currentColor', 'aria-hidden': true, focusable: 'false' },
+        el('path', { d: 'M48 115.8C38.2 107 32 94.2 32 80c0-26.5 21.5-48 48-48c14.2 0 27 6.2 35.8 16l344.4 0c8.8-9.8 21.6-16 35.8-16c26.5 0 48 21.5 48 48c0 14.2-6.2 27-16 35.8l0 280.4c9.8 8.8 16 21.6 16 35.8c0 26.5-21.5 48-48 48c-14.2 0-27-6.2-35.8-16l-344.4 0c-8.8 9.8-21.6 16-35.8 16c-26.5 0-48-21.5-48-48c0-14.2 6.2-27 16-35.8l0-280.4zM125.3 96c-4.8 13.6-15.6 24.4-29.3 29.3l0 261.5c13.6 4.8 24.4 15.6 29.3 29.3l325.5 0c4.8-13.6 15.6-24.4 29.3-29.3l0-261.5c-13.6-4.8-24.4-15.6-29.3-29.3L125.3 96zm2.7 64c0-17.7 14.3-32 32-32l128 0c17.7 0 32 14.3 32 32l0 96c0 17.7-14.3 32-32 32l-128 0c-17.7 0-32-14.3-32-32l0-96zM256 320l32 0c35.3 0 64-28.7 64-64l0-32 64 0c17.7 0 32 14.3 32 32l0 96c0 17.7-14.3 32-32 32l-128 0c-17.7 0-32-14.3-32-32l0-32z' })
+    );
+    var componentSettingsIcon = el('svg', { viewBox: '0 0 512 512', width: 20, height: 20, fill: 'currentColor', 'aria-hidden': true, focusable: 'false' },
+        el('path', { d: 'M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z' })
+    );
     function ComponentShortcut(props) {
         var preview = usePreview();
         var targets = wp.data.useSelect(function (select) {
             return props.isSelected ? componentTargets(select(store), props.clientId) : { component: null, pattern: null };
         }, [props.isSelected, props.clientId]);
         if (preview || !targets.component) { return null; }
-        return el(wp.element.Fragment, {},
-            el(wp.blockEditor.BlockControls, { group: 'other' }, el(wp.components.ToolbarGroup, {},
-                el(wp.components.ToolbarButton, { label: __('Component settings', 'bcgov-clarity'), onClick: function () { selectComponent(targets.component); } }, __('Component settings', 'bcgov-clarity'))
-            )),
-            targets.pattern && targets.pattern !== props.clientId && el(wp.blockEditor.InspectorControls, {},
-                el(wp.components.PanelBody, { title: __('Pattern', 'bcgov-clarity'), initialOpen: true },
-                    el(wp.components.Button, { variant: 'secondary', onClick: function () { selectComponent(targets.pattern); } }, __('Select entire pattern', 'bcgov-clarity'))
-                )
+        return el(wp.blockEditor.BlockControls, { group: 'other' },
+            el(wp.components.ToolbarGroup, { className: 'bc-editor-component-shortcuts' },
+                el(wp.components.ToolbarButton, { className: 'bc-editor-component-settings', icon: componentSettingsIcon, iconSize: 20, label: __('Component settings', 'bcgov-clarity'), 'aria-label': __('Component settings', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.component); } },
+                    [el('span', { key: 'label', className: 'bc-editor-component-settings-label' }, __('Component settings', 'bcgov-clarity'))]
+                ),
+                targets.pattern && targets.pattern !== props.clientId && el(wp.components.ToolbarButton, { icon: selectPatternIcon, iconSize: 20, label: __('Select entire pattern', 'bcgov-clarity'), 'aria-label': __('Select entire pattern', 'bcgov-clarity'), showTooltip: true, onClick: function () { selectComponent(targets.pattern, false); } })
             )
         );
     }

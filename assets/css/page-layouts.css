@@ -1,8 +1,17 @@
 /* Standard template roles share their title treatment at every screen size. */
 .bc-layout-title { margin-block: 0 2rem; color: var(--bcds-typography-color-primary); }
 .bc-layout-title h1 { margin: 0; font-size: 2.25rem; line-height: 1.25; color: var(--bcds-surface-color-primary-default); overflow-wrap: anywhere; }
-.bc-layout-title .bc-page-introduction { max-width: 65ch; color: var(--bcds-typography-color-primary); font-size: 1.125rem; line-height: 1.6; }
+.bc-layout-title .bc-page-introduction { max-width: var(--bc-reading-width, 52rem); overflow-wrap: anywhere; color: var(--bcds-typography-color-primary); font-size: 1.125rem; line-height: 1.6; }
 .bc-layout-title .bc-page-introduction p { margin-block: .75rem 0; }
+/* Navigation introductions use their header; prose follows the reading measure. */
+.bc-layout-title-navigation .bc-page-introduction { max-width: none; }
+.bc-layout-consistent :is(.bc-detail-body, .bc-topic-content) > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.bc-layout-consistent :is(.bc-detail-body, .bc-topic-content) > .bc-pattern:has(> .bc-heading-paragraph),
+.bc-layout-consistent :is(.bc-detail-body, .bc-topic-content) .bc-heading-paragraph > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.editor-styles-wrapper .is-root-container > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote),
+.editor-styles-wrapper .is-root-container > .bc-pattern:has(> .bc-heading-paragraph),
+.editor-styles-wrapper .bc-heading-paragraph > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote) { max-width: var(--bc-reading-width, 52rem); }
+
 .bc-layout-title-topic > .bc-layout-title-header, .bc-layout-title-guide > .bc-layout-title-header { padding-block: .5rem 1.75rem; border-block-end: 2px solid var(--bcds-theme-primary-gold); }
 .bc-title-information-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; margin-block-start: 1.25rem; }
 .bc-title-information-row > .bc-page-information { flex: 1 1 18rem; margin: 0; }

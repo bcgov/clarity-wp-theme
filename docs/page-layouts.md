@@ -11,6 +11,20 @@ The standard templates provide two page families, Navigation and Topic, with a g
 
 Use a guide for chapters that form one connected reading sequence. A normal Navigation page is suitable for browsing a collection of topics.
 
+## Place content around navigation cards
+
+Navigation pages can contain a **Navigation cards** block in their page content. Use the normal move controls or List View to place paragraphs and patterns before or after it. The cards remain generated from published child pages, excerpts, Parent and Order settings.
+
+The Navigation page starter includes one cards block. On an existing page, use **Navigation cards → Restore navigation cards** in the page settings to add it after the current content. **Select navigation cards** selects the existing block. Restoring preserves the current page body and respects insertion permissions and container locks. Opening a page does not migrate or rewrite its content.
+
+Removal is locked; movement remains available. Users with `edit_theme_options` (normally administrators) can deliberately change this block's lock. Other users do not receive its lock/unlock control. These are native editor safeguards. Deleting a containing Group can still remove its children; the automatic fallback and restore action cover that case. Existing content cannot lose its navigation simply because the explicit block is missing: the template fallback remains available. In the updated Navigation template, that fallback follows the page content. Saved customized templates retain their existing fallback placement until deliberately reset in the Site Editor.
+
+Navigation card links are inactive in editor previews, including the child-page sublinks. Titles and descriptions remain readable. Editor previews request this presentation without adding the preview flag to saved blocks. Published pages and ordinary REST content retain working links.
+
+Standard Navigation cards match total heights within each grid row. Shorter cards expand their blue summary area to fill the available height; grandchild links stay below the summary. Cards stacked in a single column use natural heights. Guide rows and the existing alternative card presentations retain their layouts.
+
+An explicit cards block suppresses the template copy, including when an older saved template places that copy before the content. Guide card data, chapter order and Previous/Next behavior retain their existing sources. This change adds no new controls to guide pages.
+
 ## Titles and reading menus
 
 On this page indexes the article's H2 headings and keeps its own desktop rail. Section pages is an optional title-area control, right-aligned beside Written for, Applies to and Last updated, above the divider. Its published page tree expands in document flow below the divider. Long parent titles appear inside the panel. The control wraps below the metadata in narrow spaces; it never covers the page index. Existing Topic and subsection menu preferences remain stored and continue to apply.
@@ -18,6 +32,8 @@ On this page indexes the article's H2 headings and keeps its own desktop rail. S
 Guide chapters use Guide contents in the same position, with Chapter N of M when the current page is in the published sequence. The overview link and numbered chapter list use the same traversal as overview cards and Previous/Next, including nested chapters and separate-guide boundaries. Guide overviews list their chapters once and omit the duplicate dropdown, H2 contents list and Previous/Next links. The first chapter links back to the overview. The earlier overview-menu preference remains stored for compatibility but has no effect in the standard overview layout.
 
 The title renderer owns its disclosure, so saved templates containing the dynamic title receive the new position without a template reset, including older title blocks without the layout attribute. The existing Section menu block remains as an inline fallback for customized templates without that title. Without JavaScript, a native disclosure summary remains available below the divider; with JavaScript, its trigger sits beside the metadata. Escape closes the disclosure and returns focus to its trigger. Opening the list leaves the page index available.
+
+Navigation-page introductions use the available header content width. Topic and guide introductions use the reading measure (52rem by default), rather than a separate character-count cap. Ordinary article text and Heading and paragraph follow that measure too. Cards and other components can retain their wider layout areas. These are shared presentation changes; saved introductions and page content stay in place.
 
 Navigation-page blue and gold title backgrounds extend to the screen edges; the title and introduction retain the shared inner content margins. The feedback strip uses a full-width neutral background above Related pages. Body content retains its reading measure.
 

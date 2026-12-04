@@ -45,6 +45,19 @@ function run() {
         check( $name, function () use ( $fixture ) { same( bcgov_clarity_validate_data_tables( $fixture[0] ), $fixture[1] ); } );
     }
 
+    check( 'Large table validation still checks late spans, row headings and footer widths', function () {
+        $head = '<thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead>';
+        $body = str_repeat( '<tr><td>Item</td><td>Value</td></tr>', 500 );
+        $html = '<!-- wp:table {"className":"bc-data-table"} --><figure class="wp-block-table bc-data-table"><table>' . $head . '<tbody>' . $body . '</tbody><tfoot><tr><td>Total</td><td>500</td></tr></tfoot></table><figcaption>Items</figcaption></figure><!-- /wp:table -->';
+        same( bcgov_clarity_validate_data_tables( $html ), array() );
+        $merged = str_replace( '<td>500</td>', '<td ROWSPAN="2">500</td>', $html );
+        same( bcgov_clarity_validate_data_tables( $merged ), array( 'Use a simple table without merged cells or nested tables.' ) );
+        $uneven = str_replace( '<td>500</td>', '', $html );
+        same( bcgov_clarity_validate_data_tables( $uneven ), array( 'Give every row the same number of cells as the heading row.' ) );
+        $row_headings = str_replace( '"className":"bc-data-table"', '"className":"bc-data-table bc-data-table-row-headers"', $html );
+        expect( in_array( 'Give each row a row heading.', bcgov_clarity_validate_data_tables( $row_headings ), true ) );
+    } );
+
     $shared = post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => nested( $bad, 5 ) ) );
     $reference = '<!-- wp:block {"ref":' . $shared . '} /-->';
     check( 'Repeated synced references retain one validation message', function () use ( $reference, $missing_title ) {
@@ -137,6 +150,97 @@ function run() {
         same( apply_filters( 'allowed_block_types_all', false, $context ), false );
     } );
     wp_set_current_user( 1 );
+
+    check( 'Navigation cards retain removal protection and restrict unlocking to theme administrators', function () use ( $editor_id ) {
+        $context = new \WP_Block_Editor_Context( array( 'post' => get_post( post( array() ) ) ) );
+        foreach ( array( $editor_id => false, 1 => true ) as $user => $unlock ) {
+            wp_set_current_user( $user );
+            $settings = bcgov_clarity_template_blocks()['child-page-cards'];
+            same( $settings['supports']['lock'], $unlock );
+            same( $settings['supports']['multiple'], false );
+            same( $settings['attributes']['lock']['default'], array( 'remove' => true ) );
+            expect( in_array( 'bcgov-clarity/child-page-cards', apply_filters( 'allowed_block_types_all', true, $context ), true ) );
+            same( apply_filters( 'allowed_block_types_all', array( 'core/paragraph' ), $context ), array( 'core/paragraph' ) );
+        }
+        wp_set_current_user( 1 );
+    } );
+    check( 'Explicit navigation placement suppresses template cards in either template order', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
+        $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Destination', 'post_excerpt' => 'Destination introduction' ) );
+        $before = '<!-- wp:paragraph --><p>Opening context</p><!-- /wp:paragraph -->';
+        $after = '<!-- wp:paragraph --><p>Supporting context</p><!-- /wp:paragraph -->';
+        $cards = '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->';
+        $content = $before . nested( $cards, 2 ) . $after;
+        wp_update_post( array( 'ID' => $parent, 'post_content' => $content ) );
+        $context = array( 'postId' => $parent, 'postType' => 'page' );
+        $fallback = parse_blocks( '<!-- wp:bcgov-clarity/child-page-cards {"automatic":true,"layout":"navigation"} /-->' )[0];
+        $body = parse_blocks( '<!-- wp:post-content /-->' )[0];
+        $old_post = $GLOBALS['post'] ?? null;
+        $GLOBALS['post'] = get_post( $parent );
+        setup_postdata( $GLOBALS['post'] );
+        try {
+            foreach ( array( array( $fallback, $body ), array( $body, $fallback ) ) as $sequence ) {
+                unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+                $html = '';
+                foreach ( $sequence as $item ) { $html .= ( new \WP_Block( $item, $context ) )->render(); }
+                expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card"' ), 'Card count mismatch: ' . $html );
+                expect( strpos( $html, 'Opening context' ) < strpos( $html, 'Destination introduction' ) );
+                expect( strpos( $html, 'Destination introduction' ) < strpos( $html, 'Supporting context' ) );
+                expect( false !== strpos( $html, esc_url( get_permalink( $child ) ) ) );
+            }
+            // Removing the content block restores automatic navigation without changing the page body.
+            wp_update_post( array( 'ID' => $parent, 'post_content' => $before . $after ) );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = ( new \WP_Block( $fallback, $context ) )->render();
+            expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card"' ), 'Card count mismatch: ' . $html );
+        } finally { $GLOBALS['post'] = $old_post; if ( $old_post ) { setup_postdata( $old_post ); } }
+    } );
+    check( 'Navigation preview links are inactive while published cards keep their destinations', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
+        $fixtures = array(
+            array( 'Change benefits after a life event', 'Certain life events allow you to make changes to your benefits outside the annual open enrolment period.' ),
+            array( 'Long reference page', 'This is the page introduction.' ),
+            array( 'Short page', 'A short summary.' ),
+            array( 'Guide page', 'This is the guide introduction.' ),
+        );
+        foreach ( $fixtures as $index => $item ) {
+            $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'menu_order' => $index, 'post_title' => $item[0], 'post_excerpt' => $item[1] ) );
+        }
+        post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_title' => 'First chapter' ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_title' => 'Another chapter' ) );
+        $parsed = parse_blocks( '<!-- wp:bcgov-clarity/child-page-cards {"editorPreview":true} /-->' )[0];
+        $html = ( new \WP_Block( $parsed, array( 'postId' => $parent, 'postType' => 'page' ) ) )->render();
+        expect( false !== strpos( $html, 'href=' ), 'A preview flag disabled published links outside an editor request' );
+        $preview = bcgov_clarity_navigation_cards_preview( $html );
+        $processor = new \WP_HTML_Tag_Processor( $preview );
+        $count = 0;
+        while ( $processor->next_tag( 'A' ) ) {
+            same( $processor->get_attribute( 'href' ), null );
+            same( $processor->get_attribute( 'tabindex' ), null );
+            same( $processor->get_attribute( 'aria-disabled' ), 'true' );
+            same( $processor->get_attribute( 'role' ), 'link' );
+            $count++;
+        }
+        same( $count, 6 );
+        same( substr_count( $html, '<a ' ), $count );
+        foreach ( $fixtures as $item ) { expect( false !== strpos( $preview, $item[0] ) ); }
+        file_put_contents( '/test-results/navigation-cards.json', wp_json_encode( array( 'published' => $html, 'preview' => $preview ) ) );
+    } );
+
+    check( 'Navigation placement recognizes synced blocks and preserves guide-only boundaries', function () {
+        $cards = '<!-- wp:bcgov-clarity/child-page-cards /-->';
+        $shared = post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => nested( $cards, 2 ) ) );
+        $blocks = bcgov_clarity_expand_content_blocks( parse_blocks( '<!-- wp:block {"ref":' . $shared . '} /-->' ) );
+        expect( bcgov_clarity_content_has_navigation_cards( $blocks, 'navigation' ) );
+        expect( bcgov_clarity_content_has_navigation_cards( $blocks, 'guide' ) );
+        $overridden = parse_blocks( '<!-- wp:block {"ref":' . $shared . ',"content":{}} /-->' );
+        expect( bcgov_clarity_content_has_navigation_cards( bcgov_clarity_expand_content_blocks( $overridden, array(), 0, true ), 'navigation' ) );
+        same( bcgov_clarity_expand_content_blocks( $overridden )[0]['blockName'], 'core/block' );
+        $guide_only = parse_blocks( '<!-- wp:bcgov-clarity/child-page-cards {"guideOnly":true} /-->' );
+        expect( ! bcgov_clarity_content_has_navigation_cards( $guide_only, 'navigation' ) );
+        expect( bcgov_clarity_content_has_navigation_cards( $guide_only, 'guide' ) );
+        expect( ! bcgov_clarity_content_has_navigation_cards( parse_blocks( '<!-- wp:bcgov-clarity/child-page-cards {"automatic":true} /-->' ), 'navigation' ) );
+    } );
 
     check( 'Parent changes reject self, descendant and unavailable destinations', function () {
         $root = post( array() );

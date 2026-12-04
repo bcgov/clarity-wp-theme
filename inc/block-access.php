@@ -15,7 +15,7 @@ function bcgov_clarity_content_block_names() {
         'core/buttons', 'core/button', 'core/columns', 'core/column', 'core/group',
         'core/details', 'core/table', 'core/separator', 'core/embed', 'core/footnotes',
         'core/block', 'core/pattern', 'core/missing', 'core/search',
-        'bcgov-clarity/icon', 'bcgov-clarity/accordion-controls', 'bcgov-clarity/steps', 'bcgov-clarity/step',
+        'bcgov-clarity/child-page-cards', 'bcgov-clarity/icon', 'bcgov-clarity/accordion-controls', 'bcgov-clarity/steps', 'bcgov-clarity/step',
         'bcgov-clarity/resource-tabs', 'bcgov-clarity/resource-panel', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/audience-panel',
         'bcgov-clarity/content-sections', 'bcgov-clarity/content-section',
         'bcgov-clarity/featured-update', 'bcgov-clarity/agenda', 'bcgov-clarity/event-day', 'bcgov-clarity/event',
