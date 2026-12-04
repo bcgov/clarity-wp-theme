@@ -141,12 +141,12 @@
         return null;
     }
     function collectionControlText(props) {
-        if (props.controlKind === 'columns') return [__('Column controls', 'bcgov-clarity'), __('Column %1$d of %2$d', 'bcgov-clarity'), __('Select a column to move, duplicate or remove it.', 'bcgov-clarity'), __('Duplicate column', 'bcgov-clarity'), __('Remove column…', 'bcgov-clarity')];
-        if (['comparisons', 'tiles', 'images', 'related', 'navImages', 'navIcons'].indexOf(props.controlKind) !== -1) return [__('Card controls', 'bcgov-clarity'), __('Card %1$d of %2$d', 'bcgov-clarity'), __('Select a card to move, duplicate or remove it.', 'bcgov-clarity'), __('Duplicate card', 'bcgov-clarity'), __('Remove card…', 'bcgov-clarity')];
-        if (props.name === 'bcgov-clarity/step') return [__('Step controls', 'bcgov-clarity'), __('Step %1$d of %2$d', 'bcgov-clarity'), __('Select a step to move, duplicate or remove it.', 'bcgov-clarity')];
-        if (props.name === 'bcgov-clarity/resource-panel' || props.name === 'bcgov-clarity/audience-panel') return [__('Tab controls', 'bcgov-clarity'), __('Tab %1$d of %2$d', 'bcgov-clarity'), __('Select a tab or its content to move, duplicate or remove it.', 'bcgov-clarity')];
-        if (props.name === 'bcgov-clarity/content-section') return [__('Section controls', 'bcgov-clarity'), __('Section %1$d of %2$d', 'bcgov-clarity'), __('Select a section to move, duplicate or remove it.', 'bcgov-clarity')];
-        return [__('Item controls', 'bcgov-clarity'), __('Item %1$d of %2$d', 'bcgov-clarity'), __('Select an item to move, duplicate or remove it.', 'bcgov-clarity')];
+        if (props.controlKind === 'columns') return [__('Column controls', 'bcgov-clarity'), __('Column %1$d of %2$d', 'bcgov-clarity'), __('Duplicate column', 'bcgov-clarity'), __('Remove column…', 'bcgov-clarity')];
+        if (['comparisons', 'tiles', 'images', 'related', 'navImages', 'navIcons'].indexOf(props.controlKind) !== -1) return [__('Card controls', 'bcgov-clarity'), __('Card %1$d of %2$d', 'bcgov-clarity'), __('Duplicate card', 'bcgov-clarity'), __('Remove card…', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/step') return [__('Step controls', 'bcgov-clarity'), __('Step %1$d of %2$d', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/resource-panel' || props.name === 'bcgov-clarity/audience-panel') return [__('Tab controls', 'bcgov-clarity'), __('Tab %1$d of %2$d', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/content-section') return [__('Section controls', 'bcgov-clarity'), __('Section %1$d of %2$d', 'bcgov-clarity')];
+        return [__('Item controls', 'bcgov-clarity'), __('Item %1$d of %2$d', 'bcgov-clarity')];
     }
     function Appender(props) {
         var registry = wp.data.useRegistry ? wp.data.useRegistry() : wp.data;
@@ -168,7 +168,7 @@
                     if (registry.select(store).getBlock(block.clientId)) { focusNew(block, registry); }
                 }
             }, props.label),
-            data.item ? el(ItemActions, { key: data.item, clientId: data.item, name: props.name, itemClass: props.itemClass, label: labels[0], positionLabel: labels[1], duplicateLabel: labels[3], removeLabel: labels[4], showLabel: true }) : el('p', { className: 'bc-editor-add-help' }, labels[2])
+            data.item ? el(ItemActions, { key: data.item, clientId: data.item, name: props.name, itemClass: props.itemClass, label: labels[0], positionLabel: labels[1], duplicateLabel: labels[2], removeLabel: labels[3], showLabel: true }) : null
         );
     }
     function ItemActions(props) {

@@ -29,7 +29,7 @@ Playground creates a fresh temporary WordPress installation and SQLite database 
 
 On Windows, install a current 24.x release using the official Windows installer, then close and reopen PowerShell. Check `node -v` and `npm -v` before rerunning `npm ci` and `npm test`. The download page may default to a newer major release; choose the 24.x series for this test suite. Installing a Node release also supplies npm. If the terminal still reports an old version, use `Get-Command node -All` and `Get-Command npm -All` to identify which installation it is finding.
 
-The runner uses Node argument arrays and separate host/virtual mount arguments to support paths containing spaces or Windows drive letters. The suite has been exercised on Linux. Windows execution still needs a contributor check; if PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd test`.
+The runner uses Node argument arrays and separate host/virtual mount arguments to support paths containing spaces or Windows drive letters. The suite has been exercised on Linux. Contributor-provided PowerShell output also confirms all 407 patch-47 checks passing on Windows with Node 24.23.0, npm 11.21.3 and Playwright Chromium 159.0.8154.6. If PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd test`.
 
 For a shorter run:
 
@@ -121,7 +121,7 @@ Server efficiency checks cover cold guide metadata queries, guide-card query sel
 
 Pattern-control regressions cover every collection-bearing registered pattern across 14 families, native item insertion and save/reload, commands using the active editor registry, closest-item detection from nested text, helper-Group exclusion, empty collections, optional removal, stale permissions, controlled-reference boundaries and duplicate anchors. Catalogue/README counts are checked against native registrations. Separate native browser fixtures exercise private BlockEditorProvider registries; these fixtures supplied the initial interaction cases for the committed browser layer below.
 
-Collection-footer checks require visible move, duplicate and remove commands for all recognized collection families, selection prompts, target positions, isolation from other collections and synced-reference boundaries. Browser fixtures check pointer interaction, keyboard activation and removal confirmation without losing the target selection.
+Collection-footer checks require visible move, duplicate and remove commands for all recognized collection families, an Add-only footer when no item is selected, target positions, isolation from other collections and synced-reference boundaries. Browser fixtures check pointer interaction, keyboard activation and removal confirmation without losing the target selection.
 
 
 ## Browser and accessibility checks

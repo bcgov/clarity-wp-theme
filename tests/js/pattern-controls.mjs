@@ -53,7 +53,7 @@ export async function patternControlChecks({ check, wp, patterns }) {
                     assert.equal(add.props.label, config[1]); assert.equal(add.props.name, config[2]);
                     actions.selectBlock(root.clientId);
                     const unselectedFooter = tools.Appender(add.props);
-                    assert.ok(walk(unselectedFooter).some(node => node.props?.className === 'bc-editor-add-help'), 'Collection selection needs a prompt');
+                    assert.deepEqual(unselectedFooter.children.filter(Boolean).map(node => node.type), [wp.components.Button], pattern.name + ': unselected footer should contain only Add');
                     actions.selectBlock(leaf.clientId);
                     const selectedFooter = tools.Appender(add.props);
                     const controls = walk(selectedFooter).find(node => node.type === tools.ItemActions);

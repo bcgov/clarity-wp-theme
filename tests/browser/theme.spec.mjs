@@ -155,6 +155,7 @@ test('Real editor adds, duplicates, reorders and removes a card without losing c
     const footer = surface.locator(`[data-bc-collection-controls="${id}"]`);
     const count = () => page.evaluate(id => wp.data.select('core/block-editor').getBlockOrder(id).length, id);
     const initial = await count();
+    await expect(footer).toHaveText('Add card');
     await footer.getByRole('button', { name: 'Add card', exact: true }).click();
     await expect.poll(count).toBe(initial + 1);
     await surface.locator('.bc-comparison-card[data-block] [contenteditable=true]').first().click();

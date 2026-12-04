@@ -71,3 +71,8 @@ The toolbar and existing inline controls remain available. Pointer and focus han
 The repository now includes a repeatable real-browser/axe layer and native ZIP installation, upgrade and rollback checks in both compatibility profiles. CI audits locked dependencies, and the new upgrade/extension guide documents existing compatibility declarations, installed-directory identifiers, Site Editor overrides and specific integration filters. It deliberately leaves maintenance duration and service-level commitments open for the maintaining team.
 
 Remaining priorities are advisory content review across components, incremental linting, deployed performance measurements with companion plugins, manual accessibility acceptance and an agreed maintenance policy. The automated browser cases are representative; they do not exercise every editor or production workflow.
+
+
+## Remove canvas selection notes (2.15.15)
+
+The unselected collection footer now shows only Add. Selection instructions have been removed from the canvas because they resemble authored page copy. Selecting an item or its nested content still reveals its position label and the existing move, duplicate and remove controls. The former prompt styles and strings have been removed.
