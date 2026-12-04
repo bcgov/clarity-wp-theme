@@ -408,7 +408,12 @@ try {
         assert.equal(table.attributes.head.length, 1);
         assert.equal(table.attributes.body.length, 2);
         assert.equal(table.attributes.body[0].cells[0].content, 'First');
-        assert.ok(table.attributes.body[0].cells[1].content.includes('https://example.org/'));
+        const pastedCell = w.document.createElement('div');
+        pastedCell.innerHTML = table.attributes.body[0].cells[1].content;
+        const links = pastedCell.querySelectorAll('a');
+        assert.equal(links.length, 1);
+        assert.equal(links[0].getAttribute('href'), 'https://example.org/');
+        assert.equal(links[0].textContent, 'Link');
         assert.ok(tableIssues(table.attributes).includes('Enter a table title.'));
         assert.ok(tableIssues(table.attributes).includes('Give each column a heading.'));
         assert.ok(valid(wp.blocks.parse(wp.blocks.serialize(blocks))));
