@@ -32,6 +32,8 @@ Content patterns use short, generic prompts for section and column headings, car
 
 The pattern inserter shows filled examples so you can recognize each layout. Selecting a pattern inserts its empty fields and prompts. Fill those fields with your own content. The preview’s example copy does not appear in the inserted pattern or on the public page.
 
+Empty entries in task-link lists and card sublinks show “Link text”. This hint follows their list context, including existing items and newly added items. Ordinary lists retain their native prompt, and explicit custom prompts are preserved. The hint does not add a link or change saved copy.
+
 Normal editing keeps the empty prompts and the existing Add, move, duplicate and remove controls. New columns, cards and tabs follow the same generic-field approach.
 
 ## Adding and arranging items

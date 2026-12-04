@@ -76,4 +76,25 @@ export async function starterPromptChecks(check, w, wp, patterns) {
         assert.equal(saved.replace(/>\s+</g, '><'), original.replace(/>\s+</g, '><'));
         assert.ok(!saved.includes('bc-callout-main-point')); // No conversion of existing Heading blocks.
     });
+    await check('Link-list hints follow context without changing ordinary lists, custom prompts or saved text', () => {
+        let kind = 'bc-task-links';
+        const nodes = { list: { name: 'core/list', attributes: { className: kind } }, reference: { name: 'core/block', attributes: { ref: 5 } } };
+        const editor = { getBlockParents: id => id === 'synced' ? ['list', 'reference'] : ['list'], getBlockName: id => nodes[id].name, getBlockAttributes: id => nodes[id].attributes, getBlocks() { throw Error('Read complete content for a hint'); } };
+        const mock = { wp: { ...wp, hooks: { addFilter() {} }, element: { ...wp.element, createElement: (type, props) => ({ type, props }) }, data: { useSelect: fn => fn(() => editor) } } };
+        const { LinkListItemEdit, isLinkListItem } = evaluate('editor-tools', mock, ['LinkListItemEdit', 'isLinkListItem']);
+        const attributes = { content: '' }, original = () => null;
+        for (const className of ['bc-task-links', 'bc-navigation-sublinks']) {
+            nodes.list.attributes.className = className;
+            assert.equal(LinkListItemEdit({ clientId: 'item', attributes, original }).props.attributes.placeholder, 'Link text');
+        }
+        assert.deepEqual(attributes, { content: '' });
+        const authored = { content: '<a href="/real-page">Real link</a>' };
+        assert.equal(LinkListItemEdit({ clientId: 'item', attributes: authored, original }).props.attributes.content, authored.content);
+        assert.equal(isLinkListItem(editor, 'synced'), false);
+        const custom = { content: '', placeholder: 'Reference title' };
+        assert.equal(LinkListItemEdit({ clientId: 'item', attributes: custom, original }).props.attributes, custom);
+        nodes.list.attributes.className = 'bc-checklist';
+        assert.equal(LinkListItemEdit({ clientId: 'item', attributes, original }).props.attributes, attributes);
+    });
+
 }

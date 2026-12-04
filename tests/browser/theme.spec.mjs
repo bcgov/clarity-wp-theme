@@ -356,3 +356,30 @@ test('Real pattern inserter previews show filled examples and insert empty promp
     expect(inserted.filter(field => field.placeholder).every(field => field.content === '')).toBe(true);
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).not.toContain('preview-icon');
 });
+
+test('Link lists and card sublinks show native Link text hints; ordinary lists stay unchanged', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    for (const name of ['task-links-panel', 'navigation-icons', 'navigation-image']) {
+        const surface = await setPattern(page, name);
+        const selector = { 'task-links-panel': '.bc-task-panel[data-block]', 'navigation-icons': '.bc-navigation-icons-grid[data-block]', 'navigation-image': '.bc-navigation-image-grid[data-block]' }[name];
+        const container = surface.locator(selector); await expect(container).toBeVisible();
+        const list = container.locator('.bc-task-links, .bc-navigation-sublinks').first();
+        await expect(list).toBeVisible();
+        const hint = list.locator('[data-rich-text-placeholder]').first();
+        await expect(hint).toHaveAttribute('data-rich-text-placeholder', 'Link text');
+        const before = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+        const first = list.locator('[contenteditable=true]').first();
+        await first.click(); await first.focus(); await expect(first).toBeFocused();
+        await first.fill('Community resources');
+        await expect.poll(() => page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toContain('Community resources');
+        await page.keyboard.press('Enter');
+        await expect(list.locator('li').nth(1).locator('[data-rich-text-placeholder]')).toHaveAttribute('data-rich-text-placeholder', 'Link text');
+        const saved = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
+        expect(saved).toContain('Community resources');
+        expect(before).not.toContain('<li>Link text'); expect(saved).not.toContain('<li>Link text');
+    }
+    const surface = await setPattern(page, 'three-column-lists');
+    const columns = surface.locator('.bc-three-column-grid[data-block]'); await expect(columns).toBeVisible();
+    await expect(columns.locator('.wp-block-list [data-rich-text-placeholder]').first()).toHaveAttribute('data-rich-text-placeholder', 'List');
+});

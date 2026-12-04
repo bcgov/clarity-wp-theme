@@ -490,6 +490,22 @@
             )
         );
     }
+    function isLinkListItem(editor, clientId) {
+        var parents = editor.getBlockParents(clientId).slice().reverse();
+        for (var i = 0; i < parents.length; i++) {
+            var name = editor.getBlockName(parents[i]);
+            if (name === 'core/block') return false;
+            if (name !== 'core/list') continue;
+            var block = { attributes: editor.getBlockAttributes(parents[i]) };
+            if (hasClass(block, 'bc-task-links') || hasClass(block, 'bc-navigation-sublinks')) return true;
+        }
+        return false;
+    }
+    function LinkListItemEdit(props) {
+        var link = wp.data.useSelect(function (select) { return isLinkListItem(select(store), props.clientId); }, [props.clientId]);
+        var attributes = link && !props.attributes.placeholder ? Object.assign({}, props.attributes, { placeholder: __('Link text', 'bcgov-clarity') }) : props.attributes;
+        return el(props.original, Object.assign({}, props, { attributes: attributes }));
+    }
     function AccordionControlsEdit() {
         return el('div', wp.blockEditor.useBlockProps({ className: 'bc-editor-generated' }), __('Expand all and Collapse all appear on the published page. Panels stay open while editing.', 'bcgov-clarity'));
     }
@@ -504,7 +520,7 @@
             if (props.name === 'bcgov-clarity/accordion-controls') {
                 return el(AccordionControlsEdit);
             }
-            return el(wp.element.Fragment, {}, el(BlockEdit, props), el(LinkGuidance, props));
+            return el(wp.element.Fragment, {}, props.name === 'core/list-item' ? el(LinkListItemEdit, Object.assign({}, props, { original: BlockEdit })) : el(BlockEdit, props), el(LinkGuidance, props));
         };
     });
     // Resolve controls owners, not incidental Groups around individual text blocks.
