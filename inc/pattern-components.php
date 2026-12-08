@@ -63,8 +63,8 @@ add_action( 'init', function () {
             'headingLevel' => bcgov_clarity_heading_level_attribute(),
             'title' => array( 'type' => 'string', 'default' => '' ), 'description' => array( 'type' => 'string', 'default' => '' ),
             'url' => array( 'type' => 'string', 'default' => '' ), 'date' => array( 'type' => 'string', 'default' => '' ),
-            'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'graphic', 'icon' ), 'default' => 'none' ),
-            'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'graphic', 'icon' ), 'default' => 'graphic' ),
+            'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'icon' ), 'default' => 'none' ),
+            'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'icon' ), 'default' => 'icon' ),
             'icon' => array( 'type' => 'string', 'default' => 'document', 'enum' => array_keys( bcgov_clarity_component_icons() ) ),
             'imageId' => array( 'type' => 'number', 'default' => 0 ), 'imageAlt' => array( 'type' => 'string', 'default' => '' ),
         ),
@@ -94,14 +94,11 @@ add_action( 'enqueue_block_assets', function () {
 function bcgov_clarity_render_featured_update( $a ) {
     $heading_level = in_array( $a['headingLevel'] ?? 3, array( 2, 3, 4, 5, 6 ), true ) ? ( $a['headingLevel'] ?? 3 ) : 3;
     $visual = $a['visual'] ?? 'none'; $media = '';
-    // Retain earlier saved values while replacing the retired graphic with its icon equivalent.
-    if ( 'graphic' === $visual ) { $visual = 'icon'; }
     if ( 'photo' === $visual && ! empty( $a['imageId'] ) && wp_attachment_is_image( $a['imageId'] ) ) {
         $media = wp_get_attachment_image( $a['imageId'], 'large', false, array( 'alt' => $a['imageAlt'] ?? '', 'class' => 'bc-featured-photo' ) );
     }
     if ( ! $media && 'none' !== $visual ) {
-        $visual = 'photo' === $visual ? ( $a['fallback'] ?? 'graphic' ) : $visual;
-        if ( 'graphic' === $visual ) { $visual = 'icon'; }
+        $visual = 'photo' === $visual ? ( $a['fallback'] ?? 'icon' ) : $visual;
         if ( 'icon' === $visual ) { $media = bcgov_clarity_component_svg( $a['icon'] ?? 'document' ); }
     }
     $title = esc_html( html_entity_decode( wp_strip_all_tags( $a['title'] ?? '' ), ENT_QUOTES, 'UTF-8' ) ); $url = esc_url( $a['url'] ?? '' );
@@ -164,7 +161,7 @@ function bcgov_clarity_data_table_issues( $block ) {
 /** Parse each content source once, then walk its existing block tree. */
 function bcgov_clarity_validate_data_tables( $content, $seen = array() ) {
     $sources = array();
-    return array_values( array_unique( bcgov_clarity_data_table_tree_issues( parse_blocks( bcgov_clarity_normalize_identifiers( $content ) ), $seen, $sources ) ) );
+    return array_values( array_unique( bcgov_clarity_data_table_tree_issues( parse_blocks( $content ), $seen, $sources ) ) );
 }
 
 function bcgov_clarity_data_table_tree_issues( $blocks, $seen, &$sources ) {
@@ -185,7 +182,7 @@ function bcgov_clarity_data_table_tree_issues( $blocks, $seen, &$sources ) {
                 $registry = WP_Block_Patterns_Registry::get_instance();
                 if ( $registry->is_registered( $block['attrs']['slug'] ) ) { $pattern = $registry->get_registered( $block['attrs']['slug'] ); $source = $pattern['content']; }
             }
-            $sources[ $key ] = parse_blocks( bcgov_clarity_normalize_identifiers( $source ) );
+            $sources[ $key ] = parse_blocks( $source );
         }
         $issues = array_merge( $issues, bcgov_clarity_data_table_tree_issues( $sources[ $key ], array_merge( $seen, array( $key ) ), $sources ) );
     }

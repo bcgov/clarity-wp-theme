@@ -14,7 +14,7 @@ export async function patternPreviewChecks(check, w, wp, patterns) {
         assert.equal(emptyPreviewField('<a href="/destination">Real text</a>'), false);
         assert.equal(parses, 2);
     });
-    await check('All content-pattern text fields are empty prompts, including hidden layout variants', () => {
+    await check('All active content-pattern text fields are empty prompts', () => {
         let inspected = 0;
         for (const pattern of patterns) {
             const blocks = wp.blocks.parse(pattern.content);
@@ -29,7 +29,7 @@ export async function patternPreviewChecks(check, w, wp, patterns) {
                 if (['bcgov-clarity/resource-panel', 'bcgov-clarity/audience-panel'].includes(block.name)) assert.equal(String(block.attributes.title || ''), '', pattern.name);
             }
         }
-        assert.ok(inspected >= 45, 'Content catalogue audit lost coverage');
+        assert.equal(inspected, 43, 'Active content catalogue audit lost coverage');
     });
     await check('Preview samples fill static layouts and leave their original serialized source unchanged', () => {
         for (const name of ['heading-and-paragraph', 'before-you-start', 'icon-and-checklist', 'icon-and-text', 'icon-information-list', 'three-column-lists', 'text-columns', 'image-card-grid', 'tabbed-resource-cards', 'audience-tabs', 'navigation-panels', 'numbered-step-cards', 'reference-table']) {

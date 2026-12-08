@@ -536,7 +536,7 @@ try {
         assert.equal(preview.props.attributes.previewStyle, 'rows');
         assert.equal(preview.props.attributes.previewGuide, 'no');
         assert.equal(preview.props.attributes.previewColumns, 3);
-        meta = { _bc_navigation_cards: 'panels', _bc_guide_start: true, _bc_navigation_columns: 2 };
+        meta = { _bc_navigation_cards: 'icons', _bc_guide_start: true, _bc_navigation_columns: 2 };
         const guide = NavigationCardsPreview({ attributes: block.attributes, context: { postId: 42 } });
         assert.equal(guide.props.attributes.previewStyle, 'icons');
         assert.equal(guide.props.attributes.previewGuide, 'yes');
@@ -604,7 +604,7 @@ try {
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
         let changed, columnChoice;
-        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'panels', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
+        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'icons', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
         assert.equal(panel.some(node => node.children?.includes('Restore navigation cards')), false);
         const choice = panel.find(node => node.props.label === 'Child-page links');

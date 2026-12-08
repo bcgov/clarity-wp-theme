@@ -10,7 +10,7 @@
             var editor = select('core/editor');
             if (!editor || Number(editor.getCurrentPostId()) !== Number(postId)) return { style: '', guide: '', columns: 0 };
             var meta = editor.getEditedPostAttribute('meta') || {}, style = meta._bc_navigation_cards || 'standard';
-            return { style: style === 'panels' ? 'icons' : style, guide: meta._bc_guide_start ? 'yes' : 'no', columns: Number(meta._bc_navigation_columns) === 2 ? 2 : 3 };
+            return { style: style, guide: meta._bc_guide_start ? 'yes' : 'no', columns: Number(meta._bc_navigation_columns) === 2 ? 2 : 3 };
         }, [postId]);
         // Keep pending preview responses attached to their original page and layout.
         return el(ServerSideRender, { key: (postId || 0) + ':' + state.style + ':' + state.guide + ':' + state.columns, block: 'bcgov-clarity/child-page-cards', attributes: Object.assign({}, props.attributes, { editorPreview: true, previewStyle: state.style, previewGuide: state.guide, previewColumns: state.columns }), urlQueryArgs: postId ? { post_id: postId } : {}, httpMethod: 'POST' });
@@ -25,7 +25,7 @@
             if (!id && String(template).split('//').pop() === 'front-page') { id = config.homeId; }
             var page = id ? select('core').getEntityRecord('postType', 'page', id) : null;
             var image = a.imageId ? select('core').getMedia(a.imageId) : null;
-            return { id: id, image: image, style: a.presentation || page && page.meta && page.meta._bc_title_style || page && (config.legacy || {})[page.template] || 'plain' };
+            return { id: id, image: image, style: a.presentation || page && page.meta && page.meta._bc_title_style || 'plain' };
         }, [props.context && props.context.postId, a.presentation, a.imageId]);
         var options = [{ label: 'Use page setting', value: '' }].concat(Object.keys(config.styles).filter(Boolean).map(function (value) { return { label: config.styles[value], value: value }; }));
         return el(wp.element.Fragment, {},

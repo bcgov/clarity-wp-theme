@@ -39,7 +39,7 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-steps > .bc-step > :first-child { margin-top: 0; }
 .bc-steps > .bc-step > :last-child { margin-bottom: 0; }
 .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.5; }
-.bc-step p, .bc-step ul, .bc-step ol { max-width: 72ch; }
+.bc-step p, .bc-step ul, .bc-step ol { max-width: var(--bc-component-reading-width, 72ch); }
 .bc-steps-cards > .bc-step { border: 1px solid var(--bcds-surface-color-primary-default); border-radius: 4px; padding: 1.5rem 1.5rem 1.5rem 4.5rem; margin-bottom: 1.5rem; }
 .bc-steps-cards > .bc-step::before { border-radius: 3px 0 4px 0; width: 3rem; height: 3rem; line-height: 3rem; }
 .bc-steps > .bc-step > ul { list-style: disc; }
@@ -50,7 +50,7 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-component-icon { color: var(--bcds-surface-color-primary-default); line-height: 0; }
 .bc-component-icon svg { width: 2.5rem; height: 2.5rem; }
 .bc-icon-text-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *), .bc-notice > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *), .bc-component-callout > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *), .bc-component-card > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *), .bc-component-support > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.4; margin-top: 0; }
-.bc-icon-text p, .bc-notice p, .bc-component-callout p { max-width: 72ch; }
+.bc-icon-text p, .bc-notice p, .bc-component-callout p { max-width: var(--bc-component-reading-width, 72ch); }
 .bc-icon-list { display: grid; gap: 2.5rem; }
 .wp-block-group.bc-icon-list > * { margin-block: 0; }
 .bc-notice { --bc-notice-fill: var(--bcds-support-surface-color-info); --bc-notice-border: var(--bcds-support-border-color-info); --bc-notice-icon: var(--bcds-icons-color-info); background: var(--bc-notice-fill); border: 1px solid var(--bc-notice-border); border-inline-start-width: 4px; border-radius: 4px; padding: 1.25rem; }
@@ -120,7 +120,7 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 /* Resource and introduction patterns share the theme's type, colour and spacing. */
 .bc-pattern-section { margin-block: 2.5rem; }
 .bc-pattern-section > h2 { margin-top: 0; }
-.bc-pattern-section > p { max-width: 72ch; }
+.bc-pattern-section > p { max-width: var(--bc-component-reading-width, 72ch); }
 .bc-image-card-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; align-items: stretch; }
 /* Keep resource card tracks the same width across tabs, with at most three columns. */
 .bc-resource-tabs .bc-image-card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, calc((100% - 3rem) / 3))), 1fr)); }
@@ -145,7 +145,7 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-text-column li + li { margin-top: .5rem; }
 .bc-topic-banner { background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-bottom: 4px solid var(--bcds-theme-primary-gold); border-radius: 4px; padding: clamp(1.5rem, 4vw, 3rem); margin-block: 2.5rem; }
 .bc-topic-banner > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { color: inherit; font-size: clamp(1.625rem, 3vw, 2rem); line-height: 1.3; margin-top: 0; }
-.bc-topic-banner > p { max-width: 72ch; }
+.bc-topic-banner > p { max-width: var(--bc-component-reading-width, 72ch); }
 .bc-topic-banner > :last-child { margin-bottom: 0; }
 .bc-topic-banner a { color: inherit; }
 .bc-topic-banner a:focus-visible { outline-color: var(--bcds-theme-primary-gold); }

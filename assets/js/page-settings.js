@@ -111,7 +111,7 @@
                 setError('Navigation cards could not be restored. Reload the editor and try again.');
             }
         }
-        var style = props.style === 'panels' ? 'icons' : props.style || 'standard';
+        var style = props.style || 'standard';
         return el(Panel, { name: 'bcgov-clarity-navigation-cards', title: 'Navigation cards', className: 'bc-page-sidebar-panel', initialOpen: true }, el('div', { className: 'bc-page-sidebar-fields' },
             props.guide ? el('p', { className: 'bc-page-sidebar-help' }, 'Guide chapters use compact icon rows in reading order.') : el(wp.components.SelectControl, {
                 label: 'Child-page links', value: style, options: Object.keys(props.styles || {}).map(function (value) { return { label: props.styles[value], value: value }; }),
@@ -275,10 +275,22 @@
                 document.querySelectorAll('[data-bc-duplicate-setting]').forEach(function (row) { row.removeAttribute('data-bc-duplicate-setting'); });
             };
         }, [data.type]);
+        // Core owns the canvas styles, including updates when page purpose changes.
+        var navigationWidth = (window.bcgovClarityPageLayouts || {})[data.template] === 'navigation' && !data.meta._bc_guide_start;
+        wp.element.useEffect(function () {
+            if (!navigationWidth || (window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) === -1) return;
+            var store = wp.data.select('core/editor'), actions = wp.data.dispatch('core/editor');
+            var styles = (store.getEditorSettings().styles || []).filter(function (style) { return !style.bcgovClarityNavigationWidth; });
+            styles.push({ bcgovClarityNavigationWidth: true, css: 'body { --bc-reading-width: var(--wp--style--global--content-size, 64rem); --bc-component-reading-width: 100%; }' });
+            actions.updateEditorSettings({ styles: styles });
+            return function () {
+                actions.updateEditorSettings({ styles: (store.getEditorSettings().styles || []).filter(function (style) { return !style.bcgovClarityNavigationWidth; }) });
+            };
+        }, [data.type, navigationWidth]);
         if ((window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) === -1) return null;
         var config = window.bcgovClarityPageSettings || {}, layouts = window.bcgovClarityPageLayouts || {};
         var layout = layouts[data.template] || '', managed = !!layout, overview = !!data.meta._bc_guide_start;
-        var standardAssignment = ['default', 'bc-topic-landing', 'bc-long-reference'].indexOf(data.template) !== -1;
+        var standardAssignment = ['default', 'bc-topic-landing'].indexOf(data.template) !== -1;
         var family = standardAssignment ? (overview || data.template === 'bc-topic-landing' ? 'navigation' : 'topic') : 'existing';
         var home = Number(data.id) === Number(config.homeId) && !!config.homeId;
         var chapter = managed && !overview && !!data.guide;
@@ -288,7 +300,7 @@
         var options = window.bcgovClarityNavigationOptions || {}, unavailable = !!window.bcgovClarityNavigationOptions && !options.ready;
         var parentMeta = data.parent && data.parent.meta || {};
         var parentImage = !parentMeta._bc_guide_start && parentMeta._bc_navigation_cards === 'image';
-        var titleStyle = data.meta._bc_title_style || (window.bcgovClarityLegacyTemplates || {})[data.template] || 'plain';
+        var titleStyle = data.meta._bc_title_style || 'plain';
         function edit(values) { wp.data.dispatch('core/editor').editPost(values); }
         function update(key, value) {
             var next = Object.assign({}, data.meta); next[key] = value; edit({ meta: next });

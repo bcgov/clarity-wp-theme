@@ -2,7 +2,7 @@
 /** Consistent presentation for the theme's standard page templates. */
 defined( 'ABSPATH' ) || exit;
 
-/** Empty layout preserves previously saved blocks and custom templates. */
+/** An empty layout lets custom templates control their presentation. */
 function bcgov_clarity_page_layout( $page, $layout = '' ) {
     if ( ! $page || ! in_array( $layout, array( 'topic', 'navigation' ), true ) ) {
         return '';
@@ -50,24 +50,6 @@ function bcgov_clarity_page_template_layout( $id ) {
     return $template ? bcgov_clarity_find_template_layout( parse_blocks( $template->content ) ) : '';
 }
 
-/** A legacy template alias keeps its earlier title and navigation behaviour. */
-function bcgov_clarity_legacy_layout_blocks( $blocks ) {
-    $result = array();
-    foreach ( $blocks as $block ) {
-        if ( 0 === strpos( $block['blockName'] ?? '', 'bcgov-clarity/' ) ) {
-            unset( $block['attrs']['layout'] );
-        }
-        if ( isset( $block['attrs']['className'] ) ) {
-            $block['attrs']['className'] = trim( str_replace( 'bc-layout-consistent', '', $block['attrs']['className'] ) );
-        }
-        $block['innerHTML'] = str_replace( ' bc-layout-consistent', '', $block['innerHTML'] );
-        $block['innerContent'] = array_map( function ( $part ) { return is_string( $part ) ? str_replace( ' bc-layout-consistent', '', $part ) : $part; }, $block['innerContent'] );
-        $block['innerBlocks'] = bcgov_clarity_legacy_layout_blocks( $block['innerBlocks'] );
-        $result[] = $block;
-    }
-    return $result;
-}
-
 add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-page-layouts', get_theme_file_uri( 'assets/css/page-layouts.css' ), array( 'bcgov-clarity-refinements' ), wp_get_theme()->get( 'Version' ) );
 }, 30 );
@@ -79,7 +61,7 @@ add_action( 'enqueue_block_editor_assets', function () {
         return;
     }
     $layouts = array();
-    foreach ( array( 'default' => 'page', 'bc-topic-landing' => 'bc-topic-landing', 'bc-long-reference' => 'bc-long-reference' ) as $key => $slug ) {
+    foreach ( array( 'default' => 'page', 'bc-topic-landing' => 'bc-topic-landing' ) as $key => $slug ) {
         $template = get_block_template( get_stylesheet() . '//' . $slug, 'wp_template' );
         $layouts[ $key ] = $template ? bcgov_clarity_find_template_layout( parse_blocks( $template->content ) ) : '';
     }

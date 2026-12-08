@@ -113,9 +113,8 @@ ul.bc-preparation-list { list-style-type: disc; padding-inline-start: 1.4rem; ma
 .bc-navigation-sublinks a, .bc-navigation-card .bc-grandchild-links a { position: relative; padding-inline-end: 1.5rem; }
 .bc-navigation-sublinks a::after, .bc-navigation-card .bc-grandchild-links a::after { content: ''; position: absolute; inset-inline-end: .25rem; top: calc(50% - .25rem); width: .4rem; height: .4rem; border-inline-end: 2px solid currentColor; border-block-start: 2px solid currentColor; transform: rotate(45deg); }
 .bc-navigation-style-image .bc-topic-card-summary, .bc-navigation-style-icons .bc-topic-card-summary { background: white; }
-:is(.bc-navigation-style-icons, .bc-navigation-style-panels, .bc-navigation-style-rows) .bc-topic-card-summary { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1rem; }
+:is(.bc-navigation-style-icons, .bc-navigation-style-rows) .bc-topic-card-summary { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1rem; }
 .bc-navigation-card-icon svg { width: 2.5rem; height: 2.5rem; color: var(--wp--preset--color--primary); }
-.bc-navigation-style-panels .bc-navigation-card { background: var(--wp--preset--color--pale-blue); border-block-start-width: 1px; }
 .bc-navigation-style-rows .bc-navigation-cards { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .bc-navigation-style-rows .bc-navigation-card { border-block-start-width: 1px; }
 .bc-navigation-style-rows .bc-topic-card-summary { padding: 1rem; background: white; }
