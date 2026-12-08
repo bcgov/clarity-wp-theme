@@ -15,7 +15,7 @@
 
     function Featured(props) {
         var a = props.attributes, preview = tools.usePreview(), media = wp.data.useSelect(function (select) { return a.imageId ? select('core').getMedia(a.imageId) : null; }, [a.imageId]);
-        var selectedVisual = a.visual === 'graphic' ? 'icon' : a.visual, fallback = a.fallback === 'graphic' ? 'icon' : a.fallback;
+        var selectedVisual = a.visual, fallback = a.fallback;
         var picture = media && media.source_url, visual = selectedVisual === 'photo' && picture ? 'photo' : (selectedVisual === 'photo' ? fallback : selectedVisual);
         var chosenIcon = (window.bcgovClarityIconOptions || []).find(function (option) { return option.value === a.icon; });
         var image = visual === 'icon' ? el(tools.IconGraphic, { icon: chosenIcon, size: 96 }) : visual === 'photo' ? el('img', { src: picture, alt: a.imageAlt }) : null;
@@ -43,7 +43,7 @@
     }
     wp.blocks.registerBlockType('bcgov-clarity/featured-update', {
         apiVersion: 3, title: 'Featured update', category: 'bcgov-clarity-components', icon: 'megaphone', description: "One linked update with an icon, photo, colour block or text. Included with this site's theme.",
-        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'graphic', 'icon'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'graphic', 'icon'], default: 'graphic' }, icon: { type: 'string', default: 'document' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
+        attributes: { headingLevel: { type: 'number', enum: [2, 3, 4, 5, 6], default: 3 }, title: { type: 'string', default: '' }, description: { type: 'string', default: '' }, url: { type: 'string', default: '' }, date: { type: 'string', default: '' }, showDate: { type: 'boolean', default: false }, visual: { type: 'string', enum: ['none', 'photo', 'solid', 'icon'], default: 'none' }, fallback: { type: 'string', enum: ['solid', 'icon'], default: 'icon' }, icon: { type: 'string', default: 'document' }, imageId: { type: 'number', default: 0 }, imageAlt: { type: 'string', default: '' } },
         example: { attributes: { title: 'New resources to help you get started', description: 'Find practical tools and guidance for your next task.', visual: 'icon', icon: 'document' } },
         supports: { html: false, anchor: true }, edit: Featured, save: function () { return null; }
     });

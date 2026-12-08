@@ -12,12 +12,12 @@ function page_presentation_checks() {
         same( $response->get_data()['code'], 'bcgov_clarity_introduction_too_long' );
     } );
     check( 'Existing long introductions remain intact until changed, without silent truncation', function () {
-        $legacy = str_repeat( 'Existing text. ', 30 );
-        $id = post( array( 'post_excerpt' => $legacy ) );
-        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Updated title', 'excerpt' => $legacy ) )->get_status(), 200 );
+        $existing = str_repeat( 'Existing text. ', 30 );
+        $id = post( array( 'post_excerpt' => $existing ) );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Updated title', 'excerpt' => $existing ) )->get_status(), 200 );
         same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Another title' ) )->get_status(), 200 );
-        same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => $legacy . 'Changed.' ) )->get_status(), 400 );
-        same( get_post( $id )->post_excerpt, $legacy );
+        same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => $existing . 'Changed.' ) )->get_status(), 400 );
+        same( get_post( $id )->post_excerpt, $existing );
         same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => 'A short introduction.' ) )->get_status(), 200 );
         same( get_post( $id )->post_excerpt, 'A short introduction.' );
     } );
@@ -31,7 +31,7 @@ function page_presentation_checks() {
             unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
             $html = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation', 'editorPreview' => true, 'previewStyle' => 'invalid' ), '', $block );
             expect( false !== strpos( $html, 'bc-navigation-style-' . $style ), $style );
-            same( false !== strpos( $html, 'data-fa-icon="heart"' ), in_array( $style, array( 'icons', 'panels', 'rows' ), true ) );
+            same( false !== strpos( $html, 'data-fa-icon="heart"' ), in_array( $style, array( 'icons', 'rows' ), true ) );
             expect( 1 === preg_match( '/<ul class="bc-grandchild-links">(.*?)<\/ul>/s', $html, $match ) );
             expect( false !== strpos( $match[1], 'Grandchild destination' ) );
             expect( false === strpos( $match[1], '<svg' ) );
@@ -69,14 +69,16 @@ function page_presentation_checks() {
         $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) && false === strpos( $html, 'bc-navigation-columns-' ) );
     } );
-    check( 'Retired icon panels map to Icon cards while legacy metadata remains saveable', function () {
+    check( 'Navigation preferences accept exactly the four current card styles', function () {
         $styles = bcgov_clarity_navigation_card_styles();
-        same( count( $styles ), 4 ); same( $styles['image'], 'Plain cards' );
-        expect( ! isset( $styles['panels'] ) );
-        $id = post( array( 'meta_input' => array( '_bc_navigation_cards' => 'panels' ) ) );
-        same( bcgov_clarity_navigation_card_style( $id ), 'icons' );
-        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Keep legacy preference', 'meta' => array( '_bc_navigation_cards' => 'panels' ) ) )->get_status(), 200 );
-        same( get_post_meta( $id, '_bc_navigation_cards', true ), 'panels' );
+        same( array_keys( $styles ), array( 'standard', 'image', 'icons', 'rows' ) );
+        same( $styles['image'], 'Plain cards' );
+        $id = post( array() );
+        foreach ( array_keys( $styles ) as $style ) {
+            same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_navigation_cards' => $style ) ) )->get_status(), 200 );
+            same( bcgov_clarity_navigation_card_style( $id ), $style );
+        }
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_navigation_cards' => 'panels' ) ) )->get_status(), 400 );
     } );
     check( 'Existing movable navigation becomes a guide and back without rewriting content or placement', function () {
         $content = '<!-- wp:paragraph --><p>Opening context</p><!-- /wp:paragraph --><!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /--><!-- wp:paragraph --><p>Closing context</p><!-- /wp:paragraph -->';

@@ -36,7 +36,7 @@ async function editor(page) {
     await page.addLocatorHandler(page.getByRole('dialog', { name: /Welcome/ }), async dialog => {
         await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     }, { noWaitAfter: true });
-    await page.goto(`/wp-admin/post.php?post=${fixtures.editor}&action=edit`);
+    await page.goto(`/wp-admin/post.php?post=${fixtures.editor}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
 }
 async function canvas(page) {
@@ -223,7 +223,7 @@ test('Page introduction saves and generated navigation links cannot leave the ed
     await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
     await page.getByRole('tab', { name: 'Page', exact: true }).click();
     await expect(await introduction(page)).toHaveValue('Introduction saved by a browser test.');
-    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
     await page.evaluate(() => wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('bcgov-clarity/child-page-cards', { automatic: false, layout: 'navigation' })]));
     const surface = await canvas(page);
@@ -431,7 +431,7 @@ test('Ordinary prose and heading patterns share the start edge with wider patter
 
 test('Navigation appearance switches live between card layouts and saves the choice', async ({ page }) => {
     await editor(page);
-    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
     await page.evaluate(() => {
         wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
@@ -502,7 +502,7 @@ test('Every navigation card layout matches heights within each row with uneven c
         await wp.apiFetch({ path: '/wp/v2/pages/' + ids.root, method: 'POST', data: { template: 'bc-topic-landing', meta: { _bc_guide_start: false, _bc_navigation_cards: 'standard' }, content: '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' } });
     }, fixtures);
     await page.setViewportSize({ width: 1800, height: 1000 });
-    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`);
+    await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
     await openPageSettings(page);
     const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
@@ -546,7 +546,7 @@ test('An established navigation page switches to a guide and back with the exist
         await create({ title: 'Nested chapter', parent: first.id });
         return { root: root.id, topic: first.id };
     });
-    await page.goto(`/wp-admin/post.php?post=${guidePages.root}&action=edit`);
+    await page.goto(`/wp-admin/post.php?post=${guidePages.root}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, guidePages.root);
     await openPageSettings(page);
     const setup = page.getByRole('button', { name: 'Page setup', exact: true });
@@ -589,7 +589,7 @@ test('Icon cards offer two or three columns with live previews, saved preference
         return parent.id;
     });
     await page.setViewportSize({ width: 1800, height: 1000 });
-    await page.goto(`/wp-admin/post.php?post=${root}&action=edit`);
+    await page.goto(`/wp-admin/post.php?post=${root}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, root);
     await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
     await openPageSettings(page);
@@ -627,4 +627,43 @@ test('Icon cards offer two or three columns with live previews, saved preference
     await openPageSettings(page);
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
     await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+});
+
+
+test('Navigation prose and callouts use the body width while Topic pages retain their reading measure', async ({ page }) => {
+    await editor(page);
+    const navigation = await page.evaluate(async () => {
+        const content = '<!-- wp:paragraph --><p>Use the available width for this navigation page introduction.</p><!-- /wp:paragraph --><!-- wp:group {"className":"bc-component-callout","layout":{"type":"default"}} --><div class="wp-block-group bc-component-callout"><!-- wp:paragraph --><p>Use the callout container width for this note.</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
+        const page = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Navigation width fixture', status: 'publish', template: 'bc-topic-landing', content } });
+        return page.id;
+    });
+    for (const width of [1400, 600]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/?page_id=${navigation}`);
+        const measurements = await page.locator('.bc-topic-content').evaluate(body => {
+            const paragraph = body.querySelector(':scope > p'), callout = body.querySelector('.bc-component-callout'), text = callout.querySelector('p');
+            const style = getComputedStyle(callout);
+            return { body: body.clientWidth, prose: paragraph.getBoundingClientRect().width, callout: callout.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), text: text.getBoundingClientRect().width, overflow: document.documentElement.scrollWidth - innerWidth };
+        });
+        expect(Math.abs(measurements.body - measurements.prose)).toBeLessThan(2);
+        expect(Math.abs(measurements.callout - measurements.text)).toBeLessThan(2);
+        expect(measurements.overflow).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await topic(page);
+    await expect(page.locator('.bc-detail-body > p').first()).toHaveCSS('max-width', '832px');
+    await editor(page);
+    const surface = await setPattern(page, 'callout-paragraph');
+    await page.evaluate(() => {
+        const p = wp.blocks.createBlock('core/paragraph', { content: 'Ordinary text across the available content width.' });
+        wp.data.dispatch('core/block-editor').insertBlocks(p, 0);
+        wp.data.dispatch('core/editor').editPost({ template: 'bc-topic-landing' });
+    });
+    const rootParagraph = surface.locator('.is-root-container > [data-type="core/paragraph"]').first();
+    await expect(rootParagraph).toHaveCSS('max-width', '1024px');
+    await expect(surface.locator('.bc-component-callout p').first()).toHaveCSS('max-width', '100%');
+    await page.evaluate(() => wp.data.dispatch('core/editor').editPost({ template: 'default' }));
+    await expect(rootParagraph).toHaveCSS('max-width', '832px');
+    expect(await surface.locator('.bc-component-callout').evaluate(node => getComputedStyle(node).getPropertyValue('--bc-component-reading-width').trim())).toBe('');
+    expect(await page.evaluate(() => wp.data.select('core/editor').getEditorSettings().styles.filter(style => style.bcgovClarityNavigationWidth).length)).toBe(0);
 });

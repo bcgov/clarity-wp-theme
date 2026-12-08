@@ -112,7 +112,7 @@
                 if (document.body.classList.contains('modal-open') || document.querySelector('.edit-post-welcome-guide, .editor-welcome-guide')) { setWelcomeTick(function (value) { return value + 1; }); return; }
                 decided.current = true;
                 if (props.data.type !== 'page' || props.data.status !== 'auto-draft' || !props.data.empty || props.data.title.trim() || props.data.excerpt.trim() || window.bcPageWorkflow) return;
-                if (['default', 'bc-topic-landing', 'bc-long-reference'].indexOf(props.data.template) === -1 || Number(props.data.id) === Number(settings.homeId)) return;
+                if (['default', 'bc-topic-landing'].indexOf(props.data.template) === -1 || Number(props.data.id) === Number(settings.homeId)) return;
                 var selected = {};
                 (config.taxonomies || []).forEach(function (taxonomy) { selected[taxonomy.name] = (wp.data.select('core/editor').getEditedPostAttribute(taxonomy.restBase) || []).slice(); });
                 initial.current = Number(props.data.id);

@@ -373,13 +373,6 @@
       "postTypes": [
         "page"
       ]
-    },
-    {
-      "name": "bc-long-reference",
-      "title": "Topic page (existing guide and reference)",
-      "postTypes": [
-        "page"
-      ]
     }
   ]
 }

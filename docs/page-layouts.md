@@ -5,7 +5,7 @@ The standard templates provide two page families, Navigation and Topic, with a g
 | Page role | Existing template or setting | Presentation |
 | --- | --- | --- |
 | Navigation hub or subsection | Navigation page | Full-width blue title band; a choice of child-page cards or compact icon rows, with text grandchild links |
-| Topic | Topic page in Page setup; existing `page` or `bc-long-reference` assignment | Blue title on white with a yellow rule; the same reading width on both templates |
+| Topic | Topic page in Page setup; default `page` template | Blue title on white with a yellow rule; 52rem reading width |
 | Guide overview | Enable **This page starts a guide** on one of those templates | Plain blue title with a yellow underline, introduction and compact icon rows in the guide's existing chapter order |
 | Guide chapter | A page inside a marked guide | Topic title, guide contents and Previous/Next links |
 
@@ -57,7 +57,7 @@ Child links use published pages. Password-protected pages do not expose their ex
 
 The updated file-based templates opt into these treatments through their template-block attributes. Existing saved Site Editor templates retain their own markup until deliberately updated or reset. Existing legacy title-template aliases keep their earlier rendering. Stored title and card preferences remain available to layouts that use them; rendering does not rewrite page records.
 
-The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Guide and reference remains supported for existing assignments and appears as an existing Topic template in advanced template listings. Per-page title selectors remain hidden for standard templates. Navigation cards exposes the supported card-style choices on Navigation pages and eligible custom or earlier layouts. Their stored values and existing rendering remain intact. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
+The Page setup panel offers Topic page and Navigation page, with a guide switch for Navigation pages. Per-page title selectors remain hidden for standard templates. Navigation cards exposes the supported card-style choices on Navigation pages and eligible custom layouts. Their stored values and existing rendering remain intact. Choosing a purpose changes the template through the normal editor without rewriting the page body or hierarchy.
 
 Headers, footers, existing page addresses, page content, related pages and publishing permissions are preserved. Page path is a normal visible setting in Page setup; an explicitly edited path is saved through WordPress. The existing publishing workflow remains in use. Navigation layouts retain bottom padding before feedback, including pages with only automatic cards and no body content.
 
@@ -106,11 +106,11 @@ Public comments, pingbacks and trackbacks are closed, public post types lose the
 
 ## Runtime work
 
-Front-end enhancement scripts are registered once and enqueued from rendered block output. This covers shared template parts, synced patterns, saved HTML and legacy layouts. The reading-navigation script retains its page-navigation dependency for shared sticky offsets. Audience-tab assets retain native block-based loading. Navigation-owned Details disclosures do not load accordion code; content Details retain fragment-opening behaviour.
+Front-end enhancement scripts are registered once and enqueued from rendered block output. This covers shared template parts, synced patterns, saved HTML. The reading-navigation script retains its page-navigation dependency for shared sticky offsets. Audience-tab assets retain native block-based loading. Navigation-owned Details disclosures do not load accordion code; content Details retain fragment-opening behaviour.
 
-Section-page retrieval and tree construction run only when a section menu is enabled. The existing request-local reading-data cache and native page/query caches remain in use. Fixed SVG paths are reused during a request; translated icon labels and their ordering remain dynamic. The earlier-template admin notice requests at most one matching page ID; the Theme setup screen and explicit migration operations retain full page records.
+Section-page retrieval and tree construction run only when a section menu is enabled. The existing request-local reading-data cache and native page/query caches remain in use. Fixed SVG paths are reused during a request; translated icon labels and their ordering remain dynamic.
 
-The standard page families retain their title treatment, menu choices, card descriptions, guide traversal and page-end spacing. Desktop/mobile checks cover top-level hubs, subsections with and without a navigator, guide overviews, chapters and Topic pages with and without reading menus. Existing legacy layouts retain their own presentation. No page records, saved templates, content patterns, fonts or design tokens are removed by these optimizations.
+The standard page families retain their title treatment, menu choices, card descriptions, guide traversal and page-end spacing. Desktop/mobile checks cover top-level hubs, subsections with and without a navigator, guide overviews, chapters and Topic pages with and without reading menus. No page records, saved templates, content patterns, fonts or design tokens are removed by these optimizations.
 
 ## Guided page creation
 
@@ -149,10 +149,14 @@ Ordinary editor paragraphs, headings, lists, quotations and Heading and paragrap
 
 Switching the guide setting off restores the prior card style and ordinary child/grandchild navigation. The Navigation cards panel remains available for guides, with a description of its fixed chapter-row layout and a Restore action if the block is missing. Select navigation cards and the separate Navigation appearance panel have been removed.
 
-The retired Icon panels choice is no longer offered. Its saved metadata remains accepted for compatibility and renders as Icon cards. Plain cards retains the saved `image` identifier; renaming the label does not remove existing images.
+The retired Icon panels choice and its `panels` metadata value are no longer supported; use Icon cards (`icons`). Plain cards retains the saved `image` identifier; renaming the label does not remove existing images.
 
 ## Icon card columns
 
 Choose **Navigation cards → Child-page links → Icon cards**, then set **Columns on wide screens** to **2 columns** or **3 columns**. The existing default is 3. The choice updates the editor preview immediately and is saved per page.
 
 Three-column layouts reduce to two columns at medium widths; both choices stack on narrow screens. Card heights continue to match within each row. Standard and Plain cards retain two columns on wide screens, while Compact icon rows and guide chapters remain single-column. The icon column preference remains stored when switching styles or guide mode.
+
+## Navigation text width
+
+Navigation pages use the available body width for ordinary headings, paragraphs, lists and callout text, matching their other components. Topic pages keep their 52rem reading measure. Navigation-page editor previews follow the same choice when switching page purpose; individual cards and columns remain bounded by their own containers.

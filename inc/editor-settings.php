@@ -6,7 +6,7 @@ function bcgov_clarity_template_label( $template ) {
     if ( ! $template || ! empty( $template->wp_id ) || ! in_array( $template->theme ?? '', array( get_stylesheet(), get_template() ), true ) ) {
         return $template;
     }
-    $labels = array( 'page' => __( 'Topic page', 'bcgov-clarity' ), 'bc-topic-landing' => __( 'Navigation page', 'bcgov-clarity' ), 'bc-long-reference' => __( 'Topic page (existing guide and reference)', 'bcgov-clarity' ) );
+    $labels = array( 'page' => __( 'Topic page', 'bcgov-clarity' ), 'bc-topic-landing' => __( 'Navigation page', 'bcgov-clarity' ) );
     if ( isset( $labels[ $template->slug ] ) ) {
         $template = clone $template;
         $template->title = $labels[ $template->slug ];

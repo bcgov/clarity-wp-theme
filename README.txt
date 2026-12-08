@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.24
+Version 2.15.25
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -16,7 +16,7 @@ Page layouts
 - Navigation page: help readers find pages within a section, using automatic child-page cards; place a protected Navigation cards block between other content
 - Guide overview: turn on This page starts a guide for a Navigation page to connect chapters in reading order
 
-The Page setup panel offers Topic page and Navigation page. Existing Guide and reference assignments keep their identifiers and remain supported. Existing saved Site Editor templates keep their markup and titles.
+The Page setup panel offers Topic page and Navigation page. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
 Short introduction appears first and supplies text beneath the title and in navigation cards. Page setup contains purpose, guide settings, Parent page, Position in this section, Page path and a full-address preview. Authors who can edit the page also see Visibility in the site menu in Page setup. Reading navigation and page images appear when relevant. Page icon remains available for incoming icon cards. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
@@ -68,7 +68,7 @@ Outlined text card provides a neutral bordered container with padding and a tran
 
 New Icon summaries starts with two items; existing inserted summaries retain their content. Checklist: before you start uses ordinary bullets. Notice symbols follow the notice type: information, success, warning or error. Other icon blocks keep the complete shared collection.
 
-The full categorized list, descriptions, registered identifiers and compatibility entries are in docs/pattern-catalogue.md. Editing controls and heading choices are described in docs/pattern-editing.md.
+The full categorized list, descriptions, registered identifiers are in docs/pattern-catalogue.md. Editing controls and heading choices are described in docs/pattern-editing.md.
 
 Template patterns
 Template and template-part editing includes the shared content patterns and seven additional structural patterns. These are grouped under Header and site navigation, Page and section navigation, and Page information.
@@ -113,11 +113,11 @@ Theme details
 
 Bundled fonts, design tokens and other assets retain their upstream licences supplied with the theme.
 
-Identifier changes
-Clarity uses bcgov-clarity for its technical identifiers. Administrators can open Appearance > Clarity update to scan saved content, review affected records and convert earlier identifiers without terminal or database access. The tool saves private restore copies and skips conflicting edits. Compatibility handling supports old content during the transition. See docs/identifiers.md for the workflow, scope and rollback. Page-setting keys, audience taxonomies, template slugs and the page-feedback integration remain stable.
+Current identifiers
+Clarity uses bcgov-clarity for its technical identifiers. Version 2.15.25 removes old-name conversion, retired pattern/template aliases and migration tools. Sites with earlier names must update affected content before adopting this release. See docs/identifiers.md for the current identifiers and removed support. Existing database content and saved customizations are not rewritten by this release.
 
 Asset loading
-Interactive scripts load when rendered blocks need them, including components in shared templates and synced patterns. Plain pages do not load accordion, tab or reading-menu scripts. Shared styles and local BC Sans font definitions remain available in the editor and on the site. Hidden compatibility patterns and earlier template support remain registered for existing content.
+Interactive scripts load when rendered blocks need them, including components in shared templates and synced patterns. Plain pages do not load accordion, tab or reading-menu scripts. Shared styles and local BC Sans font definitions remain available in the editor and on the site.
 
 Icon library
 The shared icon collection uses Font Awesome Free 7.3.1 (Classic Solid). All 44 original saved icon identifiers remain valid. Bank / pension now displays as Government. The artwork appears in content and navigation automatically. SVGs are bundled locally, with one shared editor catalogue and no Font Awesome icon font, CDN kit or runtime JavaScript library. The collection includes 58 choices. Search accepts descriptive keywords, categories, theme names and Font Awesome names, including multi-word searches. Icon previews render locally in the editor when inserting patterns or changing choices. The mapping, keywords and update details are in docs/icon-library.md; licence attribution is in THIRD-PARTY-NOTICES.txt.

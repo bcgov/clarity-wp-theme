@@ -3,7 +3,7 @@
 .bc-layout-title h1 { margin: 0; font-size: 2.25rem; line-height: 1.25; color: var(--bcds-surface-color-primary-default); overflow-wrap: anywhere; }
 .bc-layout-title .bc-page-introduction { max-width: var(--bc-reading-width, 52rem); overflow-wrap: anywhere; color: var(--bcds-typography-color-primary); font-size: 1.125rem; line-height: 1.6; }
 .bc-layout-title .bc-page-introduction p { margin-block: .75rem 0; }
-/* Navigation introductions use their header; prose follows the reading measure. */
+/* Navigation pages use their available content width for introductions and prose. */
 .bc-layout-title-navigation .bc-page-introduction { max-width: none; }
 .bc-layout-consistent :is(.bc-detail-body, .bc-topic-content) > :is(p, h2, h3, h4, h5, h6, ul, ol, blockquote),
 .bc-layout-consistent :is(.bc-detail-body, .bc-topic-content) > .bc-pattern:has(> .bc-heading-paragraph),
@@ -39,8 +39,9 @@
 .bc-layout-title-navigation .bc-layout-title-header a { color: inherit; }
 .bc-layout-title .bc-page-information { color: var(--bcds-typography-color-primary); }
 .bc-layout-title-navigation .bc-page-information { color: var(--bcds-typography-color-primary-invert); }
-/* Both Topic templates use the same reading measure, with or without menus. */
+/* Topic pages keep their reading measure, with or without menus. */
 .bc-layout-consistent.bc-template-reading { --bc-reading-width: 52rem; }
+.bc-layout-consistent:has(.bc-layout-title-navigation) { --bc-reading-width: 100%; --bc-component-reading-width: 100%; }
 .bc-layout-consistent:has(.bc-layout-title-guide) { background: white; }
 .bc-layout-consistent:has(.bc-layout-title-guide) .bc-reading-layout:not(:has([data-bc-reading-navigation]:not([hidden]))) { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
 .bc-layout-consistent:has(.bc-layout-title-guide) :is(.bc-reading-title, .bc-reading-body) { max-width: none; }
@@ -69,7 +70,7 @@
 .bc-template-reading .bc-reading-body:has(.bc-comparison-cards) > :not(.wp-block-post-content),
 .bc-template-reading .bc-reading-body:has(.bc-comparison-cards) .bc-pattern:has(.bc-comparison-cards) > :not(.bc-comparison-cards) { max-width: var(--bc-reading-width, 52rem); }
 
-/* Older saved title blocks receive the same metadata-row navigation. */
+/* Custom title appearances share metadata-row navigation. */
 .bc-title-with-navigation.bc-page-hero { padding-block: 0; border-block-end: 0; }
 .bc-title-with-navigation > .bc-layout-title-header { padding-block-end: 1.75rem; border-block-end: 2px solid var(--bcds-theme-primary-gold); }
 .bc-title-with-navigation [hidden] { display: none !important; }

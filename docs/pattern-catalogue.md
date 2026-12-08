@@ -12,7 +12,7 @@ Clarity: BC Public Service Web Theme. Pattern and custom block names describe th
 | Template parts | 46, including the 39 shared patterns |
 | Navigation page setup | One separate starter action on an empty Navigation page |
 
-There are 67 registered pattern identifiers: 46 general inserter choices and 21 hidden entries. The hidden entries include the setup-only Navigation page starter and 20 compatibility entries. Category appearances are not additional patterns.
+There are 47 registered pattern identifiers: 46 general inserter choices and 1 hidden entry. The hidden entry is the setup-only Navigation page starter. Category appearances are not additional patterns.
 
 The tables below group each selectable pattern by its primary category. The last column records its secondary categories. All 39 page patterns are also available when developing templates.
 
@@ -160,7 +160,7 @@ Search by the visible feature, such as card, tab, icon or column. Clarity remain
 - **Comparison cards** provides one configurable comparison layout with a **Show icons** option in **Pattern layout**
 - **Outlined text card** provides a neutral bordered container with padding and a transparent background; headings, paragraphs, lists and optional links remain ordinary editable content
 
-Column counts and icon visibility are settings within these patterns. Existing instances of the earlier summary and comparison patterns remain compatible.
+Column counts and icon visibility are settings within these patterns. Use the current Text columns and Comparison cards patterns for new content.
 
 ## Headings and section spacing
 
@@ -172,33 +172,9 @@ The line is 2rem wide and 3px high, with a .75rem gap below it. Section spacing 
 
 The existing section wrappers, unboxed native Group blocks and editor root determine the section treatment. Enclosing navigation, cards, panels, and Group blocks with background or border colours suppress it. Native text alignment aligns the line; forced-colour mode uses the system foreground. Individually saved styles and Global Styles may still override theme defaults.
 
-## Hidden and compatibility entries
+## Setup-only starter
 
-These identifiers remain registered. They are not general inserter choices. Their saved bodies and include targets are retained so earlier content can continue to resolve.
-
-| Registered identifier | Pattern label | Current role or replacement |
-| --- | --- | --- |
-| `bcgov-clarity/automatic-topic-landing` | Automatic topic landing page | Compatibility alias for the Navigation page starter |
-| `bcgov-clarity/banner-image-compact` | Banner: image, compact | Retired promotional banner; page-title appearances remain separate settings |
-| `bcgov-clarity/banner-image-tall` | Banner: image, tall | Retired promotional banner; page-title appearances remain separate settings |
-| `bcgov-clarity/banner-solid-compact` | Banner: solid colour, compact | Retired promotional banner; page-title appearances remain separate settings |
-| `bcgov-clarity/banner-solid-tall` | Banner: solid colour, tall | Retired promotional banner; page-title appearances remain separate settings |
-| `bcgov-clarity/browse-topic` | Browse this topic | Legacy generated-navigation pattern; use page navigation settings and template blocks |
-| `bcgov-clarity/comparison-icons` | Comparison: with icons | Superseded by Comparison cards; use Show icons as needed |
-| `bcgov-clarity/comparison-options` | Comparison: two options | Superseded by Comparison cards; use Show icons as needed |
-| `bcgov-clarity/detailed-content` | Detailed content page | Compatibility alias for the retired standard-content starter |
-| `bcgov-clarity/long-reference` | Long reference page | Compatibility alias for the retired guide/reference starter |
-| `bcgov-clarity/page-guide` | Page starter: guide and reference | Retired guide/reference starter; retained for earlier references |
-| `bcgov-clarity/page-home` | Page starter: home | Retired Home starter; retained for earlier references |
-| `bcgov-clarity/page-standard` | Page starter: standard content | Retired standard-content starter; retained for earlier references |
-| `bcgov-clarity/page-topic` | Navigation page starter | Setup-only Navigation page starter; available through page settings |
-| `bcgov-clarity/practice-page` | Practice page | Compatibility alias for the retired Home starter |
-| `bcgov-clarity/related-topic-card` | Related topic card | Legacy individual link card; Cards: text links provides the current grouped pattern |
-| `bcgov-clarity/text-summaries-two` | Text summaries: two columns | Superseded by Text columns; choose the column count and separators in Pattern layout |
-| `bcgov-clarity/three-column-text` | Text summaries: three columns | Superseded by Text columns; choose the column count and separators in Pattern layout |
-| `bcgov-clarity/topic-banner` | Topic banner | Legacy topic banner; no new general inserter entry |
-| `bcgov-clarity/topic-landing` | Topic landing page | Compatibility alias for the Navigation page starter |
-| `bcgov-clarity/topic-navigation` | Topic navigation | Legacy generated-navigation pattern; use page navigation settings and template blocks |
+The `bcgov-clarity/page-topic` Navigation page starter is hidden from the general inserter and available through page settings. Retired patterns and aliases are no longer registered.
 
 ## Registered identifiers
 

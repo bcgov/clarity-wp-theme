@@ -82,10 +82,9 @@ function run() {
     check( 'Missing references do not prevent saving unrelated content', function () {
         same( bcgov_clarity_validate_data_tables( '<!-- wp:block {"ref":999999} /--><!-- wp:pattern {"slug":"clarity-tests/missing"} /-->' ), array() );
     } );
-    check( 'Legacy block identifiers normalize without changing prose', function () use ( $bad, $missing_title ) {
-        $content = '<!-- wp:bc-practice/icon {"icon":"contact"} /--><p>Read about benefits and leave.</p>' . $bad;
+    check( 'Current block identifiers retain table validation', function () use ( $bad, $missing_title ) {
+        $content = '<!-- wp:bcgov-clarity/icon {"icon":"contact"} /--><p>Read about benefits and leave.</p>' . $bad;
         same( bcgov_clarity_validate_data_tables( $content ), $missing_title );
-        expect( false !== strpos( bcgov_clarity_normalize_identifiers( $content ), '<p>Read about benefits and leave.</p>' ) );
     } );
 
     add_filter( 'block_parser_class', function () { return __NAMESPACE__ . '\\Counting_Parser'; } );
@@ -285,6 +284,13 @@ function run() {
 
     $registry = \WP_Block_Patterns_Registry::get_instance();
     $patterns = array_values( array_filter( $registry->get_all_registered(), function ( $pattern ) { return 0 === strpos( $pattern['name'], 'bcgov-clarity/' ); } ) );
+    check( 'Only the active Navigation starter is hidden; migration endpoints are absent', function () use ( $patterns ) {
+        $hidden = array_values( array_filter( $patterns, function ( $pattern ) { return false === ( $pattern['inserter'] ?? true ); } ) );
+        same( wp_list_pluck( $hidden, 'name' ), array( 'bcgov-clarity/page-topic' ) );
+        same( has_action( 'wp_ajax_bcgov_clarity_identifiers' ), false );
+        same( has_action( 'admin_post_bcgov_clarity_template_update' ), false );
+        same( get_block_template( get_stylesheet() . '//bc-detail-content', 'wp_template' ), null );
+    } );
     check( 'Common patterns retain their purpose categories', function () use ( $patterns ) {
         $expected = array( 'outlined-text-card', 'icon-information-list', 'callout-box', 'information-notice', 'warning-notice', 'before-you-start', 'numbered-step-cards', 'quick-access-links', 'accordion-group', 'reference-table' );
         $actual = array();
@@ -307,7 +313,7 @@ function run() {
                 same( (int) $readme[1], count( $available ) );
             }
         }
-        expect( 1 === preg_match( '/There are (\d+) registered pattern identifiers: (\d+) general inserter choices and (\d+) hidden entries/', $catalogue, $counts ) );
+        expect( 1 === preg_match( '/There are (\d+) registered pattern identifiers: (\d+) general inserter choices and (\d+) hidden entr(?:y|ies)/', $catalogue, $counts ) );
         same( (int) $counts[1], count( $patterns ) ); same( (int) $counts[2], count( $selectable ) ); same( (int) $counts[3], count( $patterns ) - count( $selectable ) );
     } );
 
