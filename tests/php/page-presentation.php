@@ -94,10 +94,11 @@ function page_presentation_checks() {
         $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) && false === strpos( $html, 'bc-navigation-columns-' ) );
     } );
-    check( 'Navigation preferences accept exactly the four current card styles', function () {
+    check( 'Navigation preferences accept the five distinct card styles', function () {
         $styles = bcgov_clarity_navigation_card_styles();
-        same( array_keys( $styles ), array( 'standard', 'image', 'icons', 'rows' ) );
-        same( $styles['image'], 'Plain cards' );
+        same( array_keys( $styles ), array( 'standard', 'plain', 'image', 'icons', 'rows' ) );
+        same( $styles['plain'], 'Plain cards' );
+        same( $styles['image'], 'Image cards' );
         $id = post( array() );
         foreach ( array_keys( $styles ) as $style ) {
             same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_navigation_cards' => $style ) ) )->get_status(), 200 );

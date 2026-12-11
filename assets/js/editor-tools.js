@@ -31,6 +31,15 @@
         if (!icon || !icon.paths) return null;
         return el('svg', { viewBox: icon.viewBox || '0 0 24 24', width: props.size || 32, height: props.size || 32, fill: icon.fill || 'none', stroke: icon.stroke || 'currentColor', overflow: 'visible', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false', 'data-fa-icon': icon.name, dangerouslySetInnerHTML: { __html: icon.paths } });
     }
+    function iconIndex(options) {
+        return (options || []).map(function (option) { return { option: option, words: iconSearchText([option.label, option.value, option.name, option.group, option.keywords].join(' ')).split(' ') }; });
+    }
+    function iconWordsMatch(words, terms) {
+        return terms.every(function (term) {
+            var whole = term === 'it' || term === 'in' || term === 'to';
+            return words.some(function (word) { return whole ? word === term : word.indexOf(term) === 0; });
+        });
+    }
     function IconPicker(props) {
         var state = wp.element.useState(''), search = state[0], setSearch = state[1];
         var host = wp.element.useRef(null);
@@ -53,16 +62,11 @@
             syncControls(); return function () { observer.disconnect(); };
         }, []);
         var indexed = wp.element.useMemo(function () {
-            return (props.options || []).map(function (option) { return { option: option, words: iconSearchText([option.label, option.value, option.name, option.group, option.keywords].join(' ')).split(' ') }; });
+            return iconIndex(props.options);
         }, [props.options]);
         var terms = iconSearchText(search).split(' ').filter(Boolean);
         var options = indexed.filter(function (entry) {
-            var words = entry.words;
-            return terms.every(function (term) {
-                // Keep IT, sign in, in person and go to from matching word fragments.
-                var whole = term === 'it' || term === 'in' || term === 'to';
-                return words.some(function (word) { return whole ? word === term : word.indexOf(term) === 0; });
-            });
+            return iconWordsMatch(entry.words, terms);
         }).map(function (entry) {
             var option = entry.option;
             // Core filters labels again. Supply the matched term internally while
@@ -91,6 +95,40 @@
             },
             help: props.help || __('Type to search the shared icon library.', 'bcgov-clarity')
         }));
+    }
+    function PageIconPicker(props) {
+        var dialog = wp.element.useState(false), open = dialog[0], setOpen = dialog[1];
+        var filter = wp.element.useState(''), search = filter[0], setSearch = filter[1];
+        var field = wp.element.useRef(null);
+        var selected = (props.options || []).find(function (icon) { return icon.value === props.value; });
+        var indexed = wp.element.useMemo(function () {
+            return iconIndex(props.options);
+        }, [props.options]);
+        var terms = iconSearchText(search).split(' ').filter(Boolean);
+        var choices = indexed.filter(function (item) {
+            return iconWordsMatch(item.words, terms);
+        });
+        wp.element.useEffect(function () { if (open && field.current) { var input = field.current.querySelector('input'); if (input) input.focus(); } }, [open]);
+        function show() { setSearch(''); setOpen(true); }
+        return el('div', { className: 'bc-page-icon-control', role: 'group', 'aria-label': props.label || 'Page icon' },
+            el('p', { className: 'bc-page-icon-label' }, props.label || 'Page icon'),
+            el(wp.components.Button, { variant: 'secondary', className: 'bc-page-icon-trigger', disabled: !!props.disabled, onClick: show },
+                selected && el(IconGraphic, { icon: selected, size: 24 }), selected ? 'Change page icon: ' + selected.label : 'Choose page icon'
+            ),
+            props.help && el('p', { className: 'bc-page-sidebar-help' }, props.help),
+            open && el(wp.components.Modal, { title: 'Choose a page icon', className: 'bc-page-icon-modal', onRequestClose: function (event) { if (event) setOpen(false); } },
+                el('div', { ref: field }, el(wp.components.TextControl, { label: 'Search icons', placeholder: 'Search by appearance or topic', value: search, onChange: setSearch, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true })),
+                el('p', { role: 'status', className: 'bc-page-sidebar-help' }, choices.length + ' icons'),
+                el('div', { className: 'bc-page-icon-grid' }, choices.map(function (item) {
+                    var icon = item.option, current = icon.value === props.value;
+                    return el(wp.components.Button, { key: icon.value, className: 'bc-page-icon-choice', 'aria-pressed': current, onClick: function () { props.onChange(icon.value); setOpen(false); } },
+                        el(IconGraphic, { icon: icon, size: 32 }), el('span', {}, icon.label), current && el('small', {}, 'Selected')
+                    );
+                })),
+                !choices.length && el('p', {}, 'No icons match. Try another word.'),
+                el(wp.components.Button, { variant: 'tertiary', onClick: function () { setOpen(false); } }, 'Cancel')
+            )
+        );
     }
     function usePreview() {
         return wp.data.useSelect(function (select) {
@@ -620,5 +658,5 @@
             return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props), el(CollectionItemToolbar, props));
         };
     }, 99);
-    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, IntroductionControl: IntroductionControl, pageUsesCardImages: pageUsesCardImages, pageUsesCardIcons: pageUsesCardIcons, introductionLength: introductionLength, introductionLimit: introductionLimit, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
+    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, PageIconPicker: PageIconPicker, IconGraphic: IconGraphic, IntroductionControl: IntroductionControl, pageUsesCardImages: pageUsesCardImages, pageUsesCardIcons: pageUsesCardIcons, introductionLength: introductionLength, introductionLimit: introductionLimit, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);

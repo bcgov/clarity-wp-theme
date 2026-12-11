@@ -217,7 +217,7 @@
             if (busy) return;
             if (!valid(1)) { setStep(1); setShowErrors(true); return; }
             if (!valid(2)) { setStep(2); setShowErrors(true); return; }
-            if (!valid(3)) { setStep(3); setShowErrors(true); var input = fields.current && fields.current.querySelector('.bc-page-creation-icon-field input'); if (input) input.focus(); return; }
+            if (!valid(3)) { setStep(3); setShowErrors(true); var input = fields.current && fields.current.querySelector('.bc-page-creation-icon-field button'); if (input) input.focus(); return; }
             started.current = false; setError('');
             var editor = wp.data.select('core/editor'), meta = Object.assign({}, editor.getEditedPostAttribute('meta'));
             if (draft.family === 'navigation') { meta._bc_navigation_cards = draft.cardStyle; meta._bc_navigation_columns = draft.columns; }
@@ -237,7 +237,7 @@
         var overview = draft.family === 'navigation' && draft.guide, chapter = !!context.guide && !overview;
         var nested = draft.family === 'navigation' && !overview && parent && parent !== Number(settings.homeId);
         var sectionOption = !overview && !chapter && (draft.family === 'topic' || nested);
-        var icons = window.bcgovClarityIconOptions || [], selectedIcon = icons.find(function (icon) { return icon.value === draft.icon; });
+        var icons = window.bcgovClarityIconOptions || [];
         function selectedTerms(name) {
             var selected = draft.terms[name] || [];
             return (terms.lists[name] || []).filter(function (term) { return selected.indexOf(term.id) !== -1; }).map(function (term) { return text(term.name); }).join(', ');
@@ -280,12 +280,11 @@
             !settings.pagePath && el('p', {}, __('WordPress assigns the full address when the draft is saved.'))
         ) : el('div', { className: 'bc-page-creation-grid' },
             el('div', { className: 'bc-page-creation-fields' },
-                el('div', { className: 'bc-page-creation-field bc-page-creation-icon-field' }, el(window.bcgovClarityEditorTools.IconPicker, { label: __('Page icon (required)'), help: __('Choose an icon for this page. It appears in icon navigation and guide contents.'), value: draft.icon, options: icons, onChange: function (value) { change({ icon: value }); } }),
-                    el('div', { className: 'bc-page-creation-icon' }, el(window.bcgovClarityEditorTools.IconGraphic, { icon: selectedIcon }), el('span', {}, selectedIcon ? selectedIcon.label : __('Choose a page icon')))
+                el('div', { className: 'bc-page-creation-field bc-page-creation-icon-field' }, el(window.bcgovClarityEditorTools.PageIconPicker, { label: __('Page icon (required)'), help: __('Choose an icon for this page. It appears in icon navigation and guide contents.'), value: draft.icon, options: icons, onChange: function (value) { change({ icon: value }); } })
                 ),
                 showErrors && !valid(3) && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a page icon.')),
                 el('div', { className: 'bc-page-creation-field' }, el('h3', {}, optional(__('Page image'))),
-                    el('p', { className: 'bc-page-sidebar-help' }, __('Used when a parent links to this page with Plain cards. This image is optional.')),
+                    el('p', { className: 'bc-page-sidebar-help' }, __('Used when a parent links to this page with Image cards. This image is optional.')),
                     draft.imageUrl && el('img', { src: draft.imageUrl, alt: '', className: 'bc-page-image-preview', style: { maxWidth: '100%', height: 'auto' } }),
                     el(wp.blockEditor.MediaUploadCheck, {}, el(wp.blockEditor.MediaUpload, { allowedTypes: ['image'], value: draft.media, onSelect: function (image) { change({ media: image.id, imageUrl: image.url }); }, render: function (upload) { return el(wp.components.Button, { variant: 'secondary', onClick: upload.open }, draft.media ? __('Change image') : __('Choose image')); } })),
                     !!draft.media && el(wp.components.Button, { variant: 'tertiary', onClick: function () { change({ media: 0, imageUrl: '' }); } }, __('Remove image'))

@@ -448,10 +448,10 @@ test('Navigation appearance switches live between card layouts and saves the cho
     await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
     const choice = page.getByLabel('Card layout', { exact: true });
     const surface = await canvas(page);
-    await expect(choice.locator('option')).toHaveCount(4);
+    await expect(choice.locator('option')).toHaveCount(5);
     await expect(choice.locator('option', { hasText: 'Icon panels' })).toHaveCount(0);
-    await expect(choice.locator('option[value="image"]')).toHaveText('Plain cards');
-    for (const style of ['rows', 'icons', 'image', 'standard', 'rows']) {
+    await expect(choice.locator('option[value="image"]')).toHaveText('Image cards');
+    for (const style of ['rows', 'icons', 'plain', 'image', 'standard', 'rows']) {
         await choice.selectOption(style);
         await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
         expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
@@ -512,7 +512,7 @@ test('Every navigation card layout matches heights within each row with uneven c
     const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
     const surface = await canvas(page), choice = page.getByLabel('Card layout', { exact: true });
-    for (const style of ['standard', 'image', 'icons', 'rows']) {
+    for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) {
         await choice.selectOption(style);
         const cards = surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
         await expect(cards).toHaveCount(3);
@@ -718,8 +718,23 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
     await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
     await expect(setup.getByText('Choose a page icon.', { exact: true })).toBeVisible();
-    await setup.getByRole('combobox', { name: 'Page icon (required)', exact: true }).fill('Document');
-    await setup.getByRole('option', { name: 'Document', exact: true }).click();
+    await setup.getByRole('button', { name: 'Choose page icon', exact: true }).click();
+    const icons = page.getByRole('dialog', { name: 'Choose a page icon', exact: true });
+    await expect(icons.getByLabel('Search icons', { exact: true })).toBeFocused();
+    expect(await icons.locator('.bc-page-icon-choice').count()).toBeGreaterThan(30);
+    expect(await icons.locator('.bc-page-icon-choice').first().evaluate(node => getComputedStyle(node.parentElement).gridTemplateColumns.split(/\s+/).length)).toBeGreaterThan(2);
+    await page.screenshot({ path: path.join(directory, 'page-icon-catalogue.png') });
+    await assertAxe(page, 'page-icon-grid', '.bc-page-icon-modal');
+    await icons.getByLabel('Search icons', { exact: true }).fill('payroll');
+    const moneyLabel = await page.evaluate(() => bcgovClarityIconOptions.find(icon => icon.value === 'wallet').label);
+    await expect(icons.getByRole('button', { name: moneyLabel, exact: true })).toBeVisible();
+    await icons.getByLabel('Search icons', { exact: true }).fill('Document');
+    await icons.getByRole('button', { name: 'Document', exact: true }).click();
+    await expect(icons).toHaveCount(0);
+    await expect(setup.getByRole('button', { name: 'Change page icon: Document', exact: true })).toBeFocused();
+    await setup.getByRole('button', { name: 'Change page icon: Document', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(setup).toBeVisible();
     for (const size of [{ width: 1280, height: 720 }, { width: 640, height: 450 }]) {
         await page.setViewportSize(size);
         for (const open of [false, true]) {
@@ -735,7 +750,7 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await setup.locator('.bc-page-creation-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
     await setup.getByRole('button', { name: '3. Finish setup', exact: true }).click();
     await expect.poll(() => setup.locator('.bc-page-creation-body').evaluate(node => node.scrollTop)).toBe(0);
-    await expect(setup.getByRole('combobox', { name: 'Page icon (required)', exact: true })).toBeVisible();
+    await expect(setup.getByRole('button', { name: 'Change page icon: Document', exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(directory, 'setup-short-screen.png') });
     await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -801,7 +816,7 @@ test('Related-page management lists every selection, enforces six and works at o
     await editFixture(page, fixture.id);
     await expandPanel(page, 'Related pages (6)');
     await expect(page.locator('.bc-related-preview > li')).toHaveCount(6);
-    await expect(page.getByRole('button', { name: 'Add a related page', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Add a related page', exact: true })).toHaveCount(0);
     const manage = page.getByRole('button', { name: 'Manage related pages', exact: true });
     await manage.click();
     const modal = page.getByRole('dialog', { name: 'Manage related pages', exact: true });
@@ -833,12 +848,35 @@ test('Related-page management lists every selection, enforces six and works at o
     for (const number of [2, 3, 4, 5, 6]) await modal.getByRole('button', { name: 'Remove link: Related fixture ' + number, exact: true }).click();
     await modal.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.locator('.bc-related-preview > li')).toHaveCount(1);
-    await manage.click();
-    await modal.getByRole('button', { name: 'Remove link: Related fixture 7', exact: true }).click();
-    await expect(modal.getByRole('button', { name: 'Add a related page', exact: true })).toBeFocused();
-    await modal.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.locator('.bc-page-related-panel').getByRole('button', { name: 'Remove link: Related fixture 7', exact: true }).click();
     await expect(manage).toBeFocused();
     await manage.click();
     await expect(modal.getByText('No related pages selected.', { exact: true })).toBeVisible();
     await page.keyboard.press('Escape'); await expect(manage).toBeFocused();
+});
+
+test('Plain cards omit stored images and Image cards stay short in responsive three-column navigation', async ({ page }) => {
+    await editor(page);
+    const parent = await page.evaluate(async image => {
+        const parent = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Image layout fixture', status: 'publish', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'plain' } } });
+        for (let i = 1; i <= 3; i++) await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Image destination ' + i, status: 'publish', parent: parent.id, featured_media: image, excerpt: 'A short description.' } });
+        return parent.id;
+    }, fixtures.image);
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await page.goto(`/?page_id=${parent}`);
+    await expect(page.locator('.bc-navigation-style-plain .bc-navigation-card')).toHaveCount(3);
+    await expect(page.locator('.bc-navigation-card-image')).toHaveCount(0);
+    await editFixture(page, parent);
+    await page.evaluate(async id => { await wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { meta: { _bc_navigation_cards: 'image' } } }); }, parent);
+    await page.goto(`/?page_id=${parent}`);
+    await expect(page.locator('.bc-navigation-style-image .bc-navigation-card-image')).toHaveCount(3);
+    for (const [width, columns] of [[1800, 3], [1000, 2], [600, 1]]) {
+        await page.setViewportSize({ width, height: 1000 });
+        const grid = page.locator('.bc-navigation-style-image .bc-navigation-cards');
+        await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(/\s+/).length)).toBe(columns);
+        const heights = await page.locator('.bc-navigation-card-image').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+        for (const height of heights) expect(height).toBeLessThanOrEqual(145);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await assertAxe(page, 'image-navigation', '.bc-navigation-cards-frame');
 });

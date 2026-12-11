@@ -310,7 +310,7 @@ try {
         const settingsWindow = {
             wp: { element: { createElement: element, Fragment: 'Fragment', useState: value => [value, () => {}], useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }) }, editor: { PluginDocumentSettingPanel: 'Panel' }, editPost: {},
                 data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, blockEditor: { MediaUploadCheck: 'MediaCheck', MediaUpload: 'MediaUpload' }, components: {}, richText: rich },
-            bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
+            bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker', PageIconPicker: 'PageIconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
         };
         evaluate('page-settings', settingsWindow);
         component();
@@ -604,12 +604,12 @@ try {
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
         let changed, columnChoice;
-        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'icons', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
+        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'icons', styles: { standard: 'Standard cards', plain: 'Plain cards', image: 'Image cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
         assert.equal(panel.some(node => node.children?.includes('Add navigation cards')), false);
         const choice = panel.find(node => node.props.label === 'Card layout');
         assert.equal(choice.props.value, 'icons');
-        assert.equal(choice.props.options.length, 4);
+        assert.equal(choice.props.options.length, 5);
         assert.ok(choice.props.options.some(option => option.label === 'Plain cards'));
         choice.props.onChange('image'); assert.equal(changed, 'image');
         const columns = panel.find(node => node.props.label === 'Columns on wide screens');
@@ -721,7 +721,7 @@ async function observerChecks() {
                 getCurrentPostId: () => 4, getCurrentPostType: () => 'page', isSavingPost: () => false, isPostSavingLocked: () => false,
             } : name === 'core/block-editor' ? { getClientIdsWithDescendants: () => [], getBlockName: () => '' } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
         };
-        const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
+        const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker', PageIconPicker: 'PageIconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
             bcgovClarityPageSettings: { homeId: 9 }, bcgovClarityUsePageOrder: () => ({}), bcgovClarityPageLayouts: {},
             requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w) };
         evaluate('page-settings', mock, [], { document: w.document, MutationObserver: w.MutationObserver });

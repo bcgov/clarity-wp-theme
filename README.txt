@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.27
+Version 2.15.28
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -37,7 +37,7 @@ Guide overviews use a plain blue heading with a yellow underline and compact cha
 
 Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action.
 
-Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Move up, Move down and Remove link manage the selected list. Every related page is listed, with Manage related pages opening the editing window at any count. Up to six links can be selected; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
+Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Open Manage related pages to add or reorder links. The sidebar lists every selection with a quick Remove link X. Every related page is listed, with Manage related pages opening the editing window at any count. Up to six links can be selected; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
 
 The standard templates set title and card presentation consistently. Per-page appearance selectors are hidden; saved appearance preferences remain stored and custom or earlier layouts can still render them. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
 
@@ -132,3 +132,9 @@ Development tests
 Install Node.js 24.18 or later in the 24.x series, with npm 11.16 or later, run npm ci once in the repository folder, then npm test. The suite runs in disposable WordPress/PHP installations and needs no local database or development-site login. See docs/testing.md for coverage, profiles, reports and contribution instructions. GitHub Actions runs the same checks for pull requests. Keep node_modules and test-results out of theme deployment ZIPs; WordPress needs no Node dependencies to serve the theme.
 
 Install/upgrade and extension guidance: docs/upgrades-and-extensions.md. Browser, accessibility and package checks: docs/testing.md.
+
+Page icon selection
+Page icons use Choose page icon or Change page icon, opening a labelled, searchable visual grid. Search matches visual descriptions and topic keywords. Select a tile to apply it; Escape or Cancel retains the current choice.
+
+Navigation card styles
+Standard cards retain the pale-blue summary. Plain cards use a white summary without images. Image cards retain optional child-page images, cropped to 144px high, with three columns on wide screens and responsive two/one-column layouts. Existing image selections remain images and are labelled Image cards; choose Plain cards for an image-free layout. Icon cards and Compact icon rows remain available.

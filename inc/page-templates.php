@@ -239,7 +239,7 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
     if ( $editor && ! empty( $attributes['editorPreview'] ) && 'guide' !== $layout && isset( bcgov_clarity_navigation_card_styles()[ $attributes['previewStyle'] ?? '' ] ) ) {
         $presentation = $attributes['previewStyle'];
     }
-    if ( 'standard' !== $presentation ) { update_meta_cache( 'post', $child_ids ); }
+    if ( in_array( $presentation, array( 'image', 'icons', 'rows' ), true ) ) { update_meta_cache( 'post', $child_ids ); }
     $cards = '';
     foreach ( $children as $child ) {
         $heading_id = wp_unique_id( 'bc-child-page-' . $child->ID . '-' );
