@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import { evaluate, element, walk } from './runtime.mjs';
 
 export async function pagePresentationChecks(check, w, wp) {
+    await check('Parent card settings agree on image and icon eligibility, with guide rows taking precedence', () => {
+        const { pageUsesCardImages, pageUsesCardIcons } = evaluate('editor-tools', { wp: { ...wp, hooks: { addFilter() {} } } }, ['pageUsesCardImages', 'pageUsesCardIcons']);
+        for (const [style, image, icon] of [['standard', false, false], ['image', true, false], ['icons', false, true], ['rows', false, true]]) {
+            const parent = { meta: { _bc_navigation_cards: style } };
+            assert.equal(pageUsesCardImages(parent), image);
+            assert.equal(pageUsesCardIcons(parent), icon);
+            parent.meta._bc_guide_start = true;
+            assert.equal(pageUsesCardImages(parent), false);
+            assert.equal(pageUsesCardIcons(parent), true);
+        }
+        assert.equal(pageUsesCardImages(null), false);
+        assert.equal(pageUsesCardIcons(null), false);
+    });
     await check('Introduction counter counts Unicode characters, preserves pasted text and flags overlong values', () => {
         const { IntroductionControl, introductionLength } = evaluate('editor-tools', { wp: { ...wp, hooks: { addFilter() {} }, element: { ...wp.element, createElement: element } }, bcgovClarityIntroductionLimit: 300 }, ['IntroductionControl', 'introductionLength']);
         const text = 'é'.repeat(150) + '😀'.repeat(150);

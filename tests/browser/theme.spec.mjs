@@ -38,6 +38,9 @@ async function editor(page) {
     }, { noWaitAfter: true });
     await page.goto(`/wp-admin/post.php?post=${fixtures.editor}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    const surface = await canvas(page);
+    await expect(surface.locator('.is-root-container')).toBeVisible();
 }
 async function canvas(page) {
     await expect.poll(async () => await page.locator('iframe[name="editor-canvas"], .block-editor-block-list__layout').count()).toBeGreaterThan(0);
@@ -413,6 +416,7 @@ test('Ordinary prose and heading patterns share the start edge with wider patter
     await editor(page);
     const ids = await page.evaluate(({ smallContent, wideContent }) => {
         wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false);
+        wp.data.dispatch('core/editor').editPost({ template: '' });
         const prose = [wp.blocks.createBlock('core/heading', { content: 'Ordinary heading' }), wp.blocks.createBlock('core/paragraph', { content: 'Ordinary paragraph' })];
         const small = wp.blocks.parse(smallContent);
         const wide = wp.blocks.parse(wideContent);
@@ -425,7 +429,7 @@ test('Ordinary prose and heading patterns share the start edge with wider patter
         const boxes = [];
         for (const id of ids) boxes.push(await surface.locator(`[data-block="${id}"]`).boundingBox());
         for (const box of boxes) expect(Math.abs(box.x - boxes.at(-1).x)).toBeLessThanOrEqual(1);
-        for (const box of boxes.slice(0, 3)) expect(box.width).toBeLessThanOrEqual(833);
+        for (const id of ids.slice(0, 3)) await expect.poll(async () => (await surface.locator(`[data-block="${id}"]`).boundingBox()).width).toBeLessThanOrEqual(833);
     }
 });
 
@@ -442,7 +446,7 @@ test('Navigation appearance switches live between card layouts and saves the cho
     if (await cardsPanel.getAttribute('aria-expanded') !== 'true') await cardsPanel.click();
     await expect(page.getByRole('button', { name: 'Navigation appearance', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
-    const choice = page.getByLabel('Child-page links', { exact: true });
+    const choice = page.getByLabel('Card layout', { exact: true });
     const surface = await canvas(page);
     await expect(choice.locator('option')).toHaveCount(4);
     await expect(choice.locator('option', { hasText: 'Icon panels' })).toHaveCount(0);
@@ -507,7 +511,7 @@ test('Every navigation card layout matches heights within each row with uneven c
     await openPageSettings(page);
     const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
-    const surface = await canvas(page), choice = page.getByLabel('Child-page links', { exact: true });
+    const surface = await canvas(page), choice = page.getByLabel('Card layout', { exact: true });
     for (const style of ['standard', 'image', 'icons', 'rows']) {
         await choice.selectOption(style);
         const cards = surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
@@ -558,7 +562,7 @@ test('An established navigation page switches to a guide and back with the exist
     await expect(surface.locator('.bc-navigation-style-rows .bc-navigation-card')).toHaveCount(4);
     await expect(surface.locator('.bc-grandchild-links')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Navigation cards', exact: true })).toBeVisible();
-    await expect(page.getByLabel('Child-page links', { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     const publicPage = await page.context().newPage();
@@ -571,7 +575,7 @@ test('An established navigation page switches to a guide and back with the exist
     } finally { await publicPage.close(); }
     await toggle.uncheck();
     await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
-    await expect(page.getByLabel('Child-page links', { exact: true })).toHaveValue('image');
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('image');
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.reload();
@@ -666,4 +670,143 @@ test('Navigation prose and callouts use the body width while Topic pages retain 
     await expect(rootParagraph).toHaveCSS('max-width', '832px');
     expect(await surface.locator('.bc-component-callout').evaluate(node => getComputedStyle(node).getPropertyValue('--bc-component-reading-width').trim())).toBe('');
     expect(await page.evaluate(() => wp.data.select('core/editor').getEditorSettings().styles.filter(style => style.bcgovClarityNavigationWidth).length)).toBe(0);
+});
+
+async function expandPanel(page, name) {
+    const button = page.getByRole('button', { name, exact: true });
+    await expect(button).toBeVisible();
+    if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
+    return button;
+}
+async function editFixture(page, id) {
+    await page.goto(`/wp-admin/post.php?post=${id}&action=edit`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, id);
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    await openPageSettings(page);
+}
+
+test('Setup keeps actions visible on short screens and agrees with the sidebar about Plain card images', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    await openPageSettings(page);
+    const parent = await page.evaluate(async () => (await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Plain cards setup fixture', status: 'publish', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'image' } } })).id);
+    await page.goto('/wp-admin/post-new.php?post_type=page', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
+    await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('Setup image child');
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await setup.getByRole('button', { name: 'Choose parent page', exact: true }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose parent page', exact: true });
+    await picker.getByLabel('Search pages', { exact: true }).fill('Plain cards setup fixture');
+    await picker.locator('.bc-location-choice').filter({ hasText: 'Plain cards setup fixture' }).click();
+    const next = setup.getByRole('button', { name: 'Next: finish setup', exact: true });
+    await expect(next).toBeEnabled(); await next.click();
+    await expect(setup.getByRole('heading', { name: 'Finish setup', exact: true })).toBeFocused();
+    const optional = setup.locator('.bc-page-creation-optional');
+    await expect(optional).not.toHaveAttribute('open', '');
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).not.toBeVisible();
+    for (const size of [{ width: 1280, height: 720 }, { width: 640, height: 450 }]) {
+        await page.setViewportSize(size);
+        for (const open of [false, true]) {
+            if (await optional.evaluate(node => node.open) !== open) await optional.locator('summary').click();
+            const button = setup.getByRole('button', { name: 'Create draft', exact: true });
+            await expect(button).toBeInViewport({ ratio: 1 });
+            expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+        }
+    }
+    await setup.getByRole('button', { name: 'Choose image', exact: true }).scrollIntoViewIfNeeded();
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(setup.getByRole('button', { name: 'Create draft', exact: true })).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: path.join(directory, 'setup-short-screen.png') });
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
+    await expect(setup).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('parent'))).toBe(parent);
+    await openPageSettings(page);
+    await expandPanel(page, 'Page image (optional)');
+    await expect(page.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+});
+
+test('Page controls stay in place and Navigation cards settings work in both editor tabs', async ({ page }) => {
+    await editor(page);
+    const id = await page.evaluate(async () => (await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Settings workflow fixture', status: 'publish', template: 'bc-topic-landing', content: '<!-- wp:paragraph --><p>Keep this content.</p><!-- /wp:paragraph -->' } })).id);
+    await editFixture(page, id);
+    const setup = await expandPanel(page, 'Page setup');
+    await expect(page.getByLabel('Page path', { exact: true })).not.toBeVisible();
+    await page.getByText('Change address', { exact: true }).click();
+    await page.getByLabel('Page path', { exact: true }).fill('settings-workflow-renamed');
+    await expect(page.locator('.bc-page-sidebar-panel .components-notice__content').filter({ hasText: 'Changing this address may require a redirect.' })).toBeVisible();
+    const visibleParents = () => page.locator('.editor-post-panel__row').filter({ has: page.locator('.editor-post-panel__row-label', { hasText: /^Parent$/ }) }).evaluateAll(rows => rows.filter(row => getComputedStyle(row).display !== 'none').length);
+    expect(await visibleParents()).toBe(0);
+    await setup.click(); expect(await visibleParents()).toBe(0);
+    await expandPanel(page, 'Page navigation');
+    await expect(page.getByLabel('Browse topics', { exact: true })).toBeVisible();
+    await expect(page.getByText('This changes Browse topics only. Pages stay published and accessible through other links.', { exact: true })).toBeVisible();
+    await expandPanel(page, 'Navigation cards');
+    await page.getByRole('button', { name: 'Add navigation cards', exact: true }).click();
+    await expect(page.getByRole('tab', { name: 'Page', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('status').filter({ hasText: 'Navigation cards added at the end of this page.' })).toBeVisible();
+    await expandPanel(page, 'Page setup');
+    await page.getByLabel('Page type', { exact: true }).selectOption('topic');
+    await expect(page.getByLabel('Card layout', { exact: true })).toBeVisible();
+    await page.evaluate(() => { const e = wp.data.select('core/block-editor'); wp.data.dispatch('core/block-editor').selectBlock(e.getBlocks().find(b => b.name === 'bcgov-clarity/child-page-cards').clientId); });
+    await page.getByRole('tab', { name: 'Block', exact: true }).click();
+    await page.getByLabel('Card layout', { exact: true }).selectOption('icons');
+    await page.getByLabel('Columns on wide screens', { exact: true }).selectOption('2');
+    await openPageSettings(page);
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons');
+    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].attributes.content)).toBe('Keep this content.');
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, id);
+    await openPageSettings(page); await expandPanel(page, 'Navigation cards');
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons');
+    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+});
+
+test('Long related-page lists have a compact sidebar and preserve ordering, focus, nested picking and saved changes', async ({ page }) => {
+    await editor(page);
+    const fixture = await page.evaluate(async () => {
+        const related = [];
+        for (let i = 1; i <= 12; i++) related.push((await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related fixture ' + i, status: 'publish' } })).id);
+        const page = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related management fixture', status: 'publish', meta: { _bc_related_pages: related } } });
+        return { id: page.id, related };
+    });
+    await editFixture(page, fixture.id);
+    await expandPanel(page, 'Related pages (12)');
+    await expect(page.locator('.bc-related-preview > li')).toHaveCount(3);
+    await expect(page.locator('.bc-page-related-panel .bc-related-remove')).toHaveCount(0);
+    const manage = page.getByRole('button', { name: 'Manage related pages', exact: true });
+    await manage.click();
+    const modal = page.getByRole('dialog', { name: 'Manage related pages', exact: true });
+    await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(12);
+    await page.screenshot({ path: path.join(directory, 'related-page-manager.png') });
+    await assertAxe(page, 'related-manager', '.bc-related-manager');
+    await expect(modal.getByRole('button', { name: 'Move up: Related fixture 1', exact: true })).toBeDisabled();
+    await modal.getByRole('button', { name: 'Move down: Related fixture 1', exact: true }).click();
+    await expect(modal.getByRole('status')).toHaveText('Page moved to position 2.');
+    await expect(modal.locator('.bc-editor-related-list > li').first()).toContainText('Related fixture 2');
+    await modal.getByRole('button', { name: 'Remove link: Related fixture 1', exact: true }).click();
+    await expect(modal.getByRole('button', { name: 'Remove link: Related fixture 3', exact: true })).toBeFocused();
+    await modal.getByRole('button', { name: 'Add a related page', exact: true }).click();
+    const picker = page.getByRole('dialog', { name: 'Add a related page', exact: true });
+    await expect(picker.getByText('Only published pages without password protection can be added. Pages already linked are omitted.', { exact: true })).toBeVisible();
+    await picker.getByLabel('Search pages', { exact: true }).fill('zzzz-no-page-matches');
+    await expect(picker.getByText('No eligible published pages match your search.', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(picker).toHaveCount(0); await expect(modal).toBeVisible();
+    await expect(modal.getByRole('button', { name: 'Add a related page', exact: true })).toBeFocused();
+    for (let i = 12; i >= 5; i--) await modal.getByRole('button', { name: 'Remove link: Related fixture ' + i, exact: true }).click();
+    await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(3);
+    await modal.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Add a related page', exact: true })).toBeFocused();
+    await expect(page.locator('.bc-page-related-panel .bc-editor-related-list > li')).toHaveCount(3);
+    await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
+    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).meta._bc_related_pages, fixture.id)).toEqual([fixture.related[1], fixture.related[2], fixture.related[3]]);
+    for (const number of [2, 3, 4]) await page.getByRole('button', { name: 'Remove link: Related fixture ' + number, exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Add a related page', exact: true })).toBeFocused();
+    await expect(page.getByText('No related pages selected.', { exact: true })).toBeVisible();
 });

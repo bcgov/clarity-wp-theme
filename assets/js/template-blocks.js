@@ -41,9 +41,10 @@
                 el(wp.components.ToggleControl, { label: 'Show Last updated', checked: !!a.showUpdated, __nextHasNoMarginBottom: true, onChange: function (value) { props.setAttributes({ showUpdated: value }); } }),
                 el(wp.components.ToggleControl, { label: 'Show audience and applicability', checked: a.showAudience !== false, __nextHasNoMarginBottom: true, onChange: function (value) { props.setAttributes({ showAudience: value }); } })
             )),
-            el('div', wp.blockEditor.useBlockProps(), el(ServerSideRender, { block: 'bcgov-clarity/page-title', attributes: a, urlQueryArgs: data.id ? { post_id: data.id } : {}, httpMethod: 'POST' }),
-                props.isSelected && el('p', { className: 'bc-editor-source' }, a.layout ? 'The template supplies the title treatment. Edit the title and introduction on the page.' : 'Uses the page title and introduction. Presentation can inherit the page setting; a selected title image overrides its featured image.')
-            )
+            el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: 'About this block', initialOpen: false },
+                el('p', {}, a.layout ? 'The template supplies the title treatment. Edit the title and Short introduction on the page.' : 'Uses the page title and Short introduction. Presentation can inherit the page setting; a selected title image overrides its Page image.')
+            )),
+            el('div', wp.blockEditor.useBlockProps(), el(ServerSideRender, { block: 'bcgov-clarity/page-title', attributes: a, urlQueryArgs: data.id ? { post_id: data.id } : {}, httpMethod: 'POST' }))
         );
     }
     Object.keys(window.bcgovClarityTemplateBlocks || {}).forEach(function (slug) {
@@ -118,20 +119,26 @@
                     );
                 }
                 var sources = {
-                    'child-page-cards': 'Links are inactive in this editor preview. Move this block to place content above or below the navigation. Removal is locked by default to prevent accidental deletion. Generated from published child pages. Edit each child page’s title and Page introduction (excerpt); use Parent and Order to change the cards. Grandchild links come from those pages’ children.',
-                    'page-title': props.attributes.layout ? 'The template supplies a consistent title treatment. Edit the page title, introduction and optional guide image on the page itself.' : 'Generated from the page title, Page introduction (excerpt), Featured image and Page presentation and navigation settings. Edit these on the page itself.',
-                    'page-introduction': 'Edit Page introduction (excerpt) in the page’s Page presentation and navigation settings.',
-                    'last-updated': 'Uses the page’s last saved modification date. Saving the page updates this field automatically.',
-                    'page-information': 'Uses this page’s selected audience and applicability terms, with its saved modification date when enabled.',
-                    'page-contents': 'Generated from this page’s H2 headings. Edit the headings in the page content to change this list.',
-                    'topic-navigation': 'Generated from published pages and their Parent and Order settings.',
-                    'guide-contents': 'Generated from published pages under the closest page marked This page starts a guide. Use Parent and Order on those pages to change this list.',
-                    'reading-navigation': 'On this page is generated from the current page’s H2 headings. Section pages and Guide contents appear separately in the title area.',
-                    'section-menu': 'Fallback for templates without the standard page title. Standard templates show Section pages or Guide contents in the title area.',
-                    'guide-navigation': 'Generated from the published page order inside a section marked This page starts a guide.',
-                    'breadcrumbs': 'Generated from this page’s title and published parent pages.',
-                    'footer-feedback': 'Uses the B.C. page feedback plugin settings and the page currently being viewed.'
+                    'child-page-cards': 'Generated from child pages. Edit their titles and Short introduction on those pages.',
+                    'page-introduction': 'Edit Short introduction in the page settings.',
+                    'last-updated': 'Uses this page’s last saved modification date.',
+                    'page-information': 'Uses Written for and Applies to terms from this page.',
+                    'page-contents': 'Generated from this page’s Heading 2 sections.',
+                    'topic-navigation': 'Generated from published pages and their Page setup settings.',
+                    'guide-contents': 'Generated from chapters. Use Parent page and Position in this section to arrange them.',
+                    'reading-navigation': 'Uses this page’s Heading 2 sections. Section pages and Guide contents appear by the page title.',
+                    'section-menu': 'Section pages or Guide contents for the current page.',
+                    'guide-navigation': 'Previous and next links follow the guide’s chapter order.',
+                    'breadcrumbs': 'Uses this page’s title and published parent pages.',
+                    'footer-feedback': 'Uses the page feedback plugin settings.'
                 };
+                if (slug === 'child-page-cards' && window.bcgovClarityNavigationCardInspector) {
+                    controls = el(window.bcgovClarityNavigationCardInspector, props);
+                } else if (sources[slug]) {
+                    controls = el(wp.element.Fragment, {}, controls, el(wp.blockEditor.InspectorControls, {},
+                        el(wp.components.PanelBody, { title: 'About this block', initialOpen: false }, el('p', {}, sources[slug]))
+                    ));
+                }
                 var preview;
                 if (slug === 'icon') {
                     var options = settings.iconOptions || [];
@@ -148,7 +155,7 @@
                     });
                 }
                 return el(wp.element.Fragment, {}, controls,
-                    el('div', wp.blockEditor.useBlockProps(), preview, props.isSelected && sources[slug] && el('p', { className: 'bc-editor-source' }, sources[slug]))
+                    el('div', wp.blockEditor.useBlockProps(), preview)
                 );
             },
             save: function () { return null; }

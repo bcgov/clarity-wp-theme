@@ -9,7 +9,7 @@
 /* Theme page settings use native admin controls and a consistent rhythm. */
 .bc-page-sidebar-panel { font-size: 13px; line-height: 1.5; }
 .bc-page-sidebar-panel > .components-panel__body-title .components-button { font-size: 13px; line-height: 1.4; }
-.bc-page-sidebar-fields { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.bc-page-sidebar-fields { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .bc-page-sidebar-panel .components-base-control,
 .bc-page-sidebar-panel .components-base-control__field { margin: 0; }
 .wp-admin .bc-page-sidebar-panel label.components-base-control__label,
@@ -111,3 +111,29 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-table-edit-actions .bc-table-edit-command:not(:disabled):hover { color: #1e1e1e; background: #f0f0f0; }
 .bc-table-edit-command svg { flex: none; }
 .bc-table-selection { margin-block: .5rem 0; font-size: 12px; color: #50575e; }
+
+/* Supporting information stays readable without competing with field labels. */
+.bc-page-sidebar-panel .bc-page-sidebar-help,
+.bc-page-sidebar-panel .components-base-control__help { color: #50575e; }
+.bc-introduction-control textarea { field-sizing: content; min-height: 3.5em; max-height: 18em; overflow-y: auto; }
+.bc-page-address-settings { border-block-start: 1px solid #ddd; padding-block-start: 12px; }
+.bc-page-address-settings > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #172b3a; }
+.bc-page-address-settings[open] > .components-base-control { margin-block-start: 12px; }
+.bc-page-address-settings > summary:focus-visible { outline: 2px solid #3856c7; outline-offset: 3px; }
+.bc-page-sidebar-panel .bc-page-address { font-size: 13px; color: #50575e; }
+.bc-page-image-preview { max-height: 160px; object-fit: contain; }
+
+/* Long related-page lists use one wider editing surface. */
+.bc-related-preview { margin: 12px 0; padding-inline-start: 20px; font-size: 14px; overflow-wrap: anywhere; }
+.bc-related-preview > li + li { margin-block-start: 6px; }
+.bc-related-manager.components-modal__frame { width: min(56rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
+.bc-related-manager .bc-page-sidebar-help { font-size: 14px; line-height: 1.5; color: #50575e; }
+.bc-related-manager .bc-editor-related-list { margin-block: 16px; }
+.bc-related-manager .bc-editor-related-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.bc-related-copy { min-width: 0; overflow-wrap: anywhere; }
+.bc-related-manager .bc-editor-related-actions { flex-wrap: nowrap; }
+.bc-related-manager-actions { position: sticky; bottom: -24px; display: flex; justify-content: flex-end; padding-block: 12px; background: white; border-block-start: 1px solid #ddd; z-index: 1; }
+@media (max-width: 600px) {
+    .bc-related-manager .bc-editor-related-list > li { grid-template-columns: 1fr; }
+    .bc-related-manager .bc-editor-related-actions { flex-wrap: wrap; }
+}

@@ -148,7 +148,7 @@ Select the **Navigation page** template on an empty page. In the page settings s
 
 The starter adds one protected **Navigation cards** block followed by optional related-link content. The cards still come from published child pages. Move the block to place other content above or below it; its removal lock remains enabled after saving. The action respects insertion permissions and block locks, rechecks the current page before inserting, and becomes unavailable once content exists. It does not replace an existing page body.
 
-On existing Navigation pages, open **Navigation cards** in the page settings and choose **Restore navigation cards** to add the movable block after the current content. Once present, **Select navigation cards** selects it in the editor. The template copy is suppressed when the page contains its own cards block. If the block is missing, the standard template supplies automatic cards after the content. Saved custom templates keep their existing fallback placement until reset in the Site Editor.
+On existing Navigation pages, open **Navigation cards** in the page settings and choose **Add navigation cards** to add the movable block after the current content. Select the block in the canvas or List View to edit the same layout controls in the Block sidebar. The template copy is suppressed when the page contains its own cards block. If the block is missing, the standard template supplies automatic cards after the content. Saved custom templates keep their existing fallback placement until reset in the Site Editor.
 
 This starter is separate from the general pattern picker. The retired Home, standard-content and guide/reference starters are not setup options.
 

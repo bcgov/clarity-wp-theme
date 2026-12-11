@@ -306,11 +306,11 @@ try {
         const attributes = { parent: 2, featured_media: 0, template: '', meta: {}, excerpt: 'Introduction', slug: 'page', title: 'Page', status: 'publish', link: '/page/' };
         const editor = { getEditedPostAttribute: key => attributes[key], getCurrentPostAttribute: key => attributes[key], getCurrentPostId: () => 10, getCurrentPostType: () => 'page', isSavingPost: () => false, isAutosavingPost: () => false, isPostSavingLocked: () => false };
         const core = { getEntityRecord: (type, name, id) => records[id], hasResolutionFailed: () => false, canUser: () => true };
-        const selectors = name => name === 'core/editor' ? editor : name === 'core' ? core : { getBlocks: () => { blockReads++; return []; } };
+        const selectors = name => name === 'core/editor' ? editor : name === 'core' ? core : { getBlocks: () => { blockReads++; return []; }, getClientIdsWithDescendants: () => [], getBlockName: () => '' };
         const settingsWindow = {
             wp: { element: { createElement: element, Fragment: 'Fragment', useState: value => [value, () => {}], useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }) }, editor: { PluginDocumentSettingPanel: 'Panel' }, editPost: {},
                 data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, components: {}, richText: rich },
-            bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker' }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
+            bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
         };
         evaluate('page-settings', settingsWindow);
         component();
@@ -589,13 +589,13 @@ try {
         const paragraph = wp.blocks.createBlock('core/paragraph', { content: 'Keep this introduction' });
         actions.resetBlocks([paragraph]);
         actions.updateSettings({ allowedBlockTypes: false });
-        const blocked = walk(NavigationCardsSetup()).find(node => node.children?.includes('Restore navigation cards'));
+        const blocked = walk(NavigationCardsSetup()).find(node => node.children?.includes('Add navigation cards'));
         assert.equal(blocked.props.disabled, true);
         await blocked.props.onClick();
         assert.equal(editor.getBlocks().length, 1);
         actions.updateSettings({ allowedBlockTypes: true });
         const tree = NavigationCardsSetup();
-        const restore = walk(tree).find(node => node.children?.includes('Restore navigation cards'));
+        const restore = walk(tree).find(node => node.children?.includes('Add navigation cards'));
         assert.ok(restore && !restore.props.disabled);
         await restore.props.onClick();
         await restore.props.onClick(); // Stale clicks must not duplicate the block.
@@ -606,8 +606,8 @@ try {
         let changed, columnChoice;
         const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'icons', styles: { standard: 'Standard cards', image: 'Plain cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
-        assert.equal(panel.some(node => node.children?.includes('Restore navigation cards')), false);
-        const choice = panel.find(node => node.props.label === 'Child-page links');
+        assert.equal(panel.some(node => node.children?.includes('Add navigation cards')), false);
+        const choice = panel.find(node => node.props.label === 'Card layout');
         assert.equal(choice.props.value, 'icons');
         assert.equal(choice.props.options.length, 4);
         assert.ok(choice.props.options.some(option => option.label === 'Plain cards'));
@@ -618,7 +618,7 @@ try {
         assert.equal(walk(NavigationCardsSetup({ style: 'icons', columns: 2 })).find(node => node.props.label === 'Columns on wide screens').props.value, 2);
         for (const style of ['standard', 'image', 'rows']) assert.equal(walk(NavigationCardsSetup({ style })).some(node => node.props.label === 'Columns on wide screens'), false);
         assert.equal(walk(NavigationCardsSetup({ guide: true, style: 'icons' })).some(node => node.props.label === 'Columns on wide screens'), false);
-        assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Child-page links'), false);
+        assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Card layout'), false);
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
     });
 
@@ -719,9 +719,9 @@ async function observerChecks() {
             data: { useSelect: fn => fn(name => name === 'core/editor' ? {
                 getEditedPostAttribute: key => ({ template: '', meta: {}, parent: 0 }[key]), getCurrentPostAttribute: key => ({ status: 'publish', meta: {} }[key]),
                 getCurrentPostId: () => 4, getCurrentPostType: () => 'page', isSavingPost: () => false, isPostSavingLocked: () => false,
-            } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
+            } : name === 'core/block-editor' ? { getClientIdsWithDescendants: () => [], getBlockName: () => '' } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
         };
-        const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker' }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
+        const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
             bcgovClarityPageSettings: { homeId: 9 }, bcgovClarityUsePageOrder: () => ({}), bcgovClarityPageLayouts: {},
             requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w) };
         evaluate('page-settings', mock, [], { document: w.document, MutationObserver: w.MutationObserver });
@@ -744,7 +744,8 @@ async function observerChecks() {
             await frames(w);
             assert.equal(scans, 1);
             w.document.querySelector('.bc-page-location').remove();
-            await waitFor(() => !w.document.getElementById('parent-row').hasAttribute('data-bc-duplicate-setting'), 'Native parent control was not restored');
+            await frames(w);
+            assert.ok(w.document.getElementById('parent-row').hasAttribute('data-bc-duplicate-setting'), 'Closing Page setup must not reveal a duplicate Parent control');
         } finally {
             cleanup?.();
             w.document.querySelectorAll = queryAll;

@@ -101,11 +101,19 @@
     function hasClass(block, name) { return (' ' + ((block.attributes || {}).className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
     function introductionLimit() { return window.bcgovClarityIntroductionLimit || 300; }
     function introductionLength(value) { return Array.from(String(value || '')).length; }
+    function pageUsesCardImages(page) {
+        var meta = page && page.meta || {};
+        return !meta._bc_guide_start && meta._bc_navigation_cards === 'image';
+    }
+    function pageUsesCardIcons(page) {
+        var meta = page && page.meta || {};
+        return !!meta._bc_guide_start || ['icons', 'rows'].indexOf(meta._bc_navigation_cards) !== -1;
+    }
     function IntroductionControl(props) {
         var count = introductionLength(props.value), limit = introductionLimit();
         var help = wp.i18n.sprintf(__('%1$d / %2$d characters. Shown below the title and in navigation cards.', 'bcgov-clarity'), count, limit);
         if (count > limit) help += ' ' + __('Shorten this introduction before saving changes to it. Your text has been kept.', 'bcgov-clarity');
-        return el(wp.components.TextareaControl, Object.assign({}, props, { rows: 4, help: help, 'aria-invalid': count > limit || undefined, __nextHasNoMarginBottom: true }));
+        return el(wp.components.TextareaControl, Object.assign({}, props, { rows: 2, className: ((props.className || '') + ' bc-introduction-control').trim(), help: help, 'aria-invalid': count > limit || undefined, __nextHasNoMarginBottom: true }));
     }
     // Sample values are render-only props in native read-only previews. No store writes.
     function emptyPreviewField(value) {
@@ -612,5 +620,5 @@
             return el(wp.element.Fragment, {}, el(BlockEdit, props), el(ComponentShortcut, props), el(CollectionItemToolbar, props));
         };
     }, 99);
-    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, IntroductionControl: IntroductionControl, introductionLength: introductionLength, introductionLimit: introductionLimit, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
+    window.bcgovClarityEditorTools = { componentTargets: componentTargets, selectComponent: selectComponent, IconPicker: IconPicker, IconGraphic: IconGraphic, IntroductionControl: IntroductionControl, pageUsesCardImages: pageUsesCardImages, pageUsesCardIcons: pageUsesCardIcons, introductionLength: introductionLength, introductionLimit: introductionLimit, Appender: Appender, ItemActions: ItemActions, step: step, resource: resource, usePreview: usePreview, headingLevel: headingLevel, HeadingLevelControl: HeadingLevelControl, HeadingControls: HeadingControls, noticeIcon: noticeIcon };
 })(window.wp);
