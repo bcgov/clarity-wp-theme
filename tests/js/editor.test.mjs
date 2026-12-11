@@ -309,7 +309,7 @@ try {
         const selectors = name => name === 'core/editor' ? editor : name === 'core' ? core : { getBlocks: () => { blockReads++; return []; }, getClientIdsWithDescendants: () => [], getBlockName: () => '' };
         const settingsWindow = {
             wp: { element: { createElement: element, Fragment: 'Fragment', useState: value => [value, () => {}], useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }) }, editor: { PluginDocumentSettingPanel: 'Panel' }, editPost: {},
-                data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, components: {}, richText: rich },
+                data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, blockEditor: { MediaUploadCheck: 'MediaCheck', MediaUpload: 'MediaUpload' }, components: {}, richText: rich },
             bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
         };
         evaluate('page-settings', settingsWindow);

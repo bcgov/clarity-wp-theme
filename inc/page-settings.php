@@ -7,6 +7,18 @@ function bcgov_clarity_page_meta( $id, $key ) {
 }
 
 function bcgov_clarity_introduction_limit() { return 300; }
+function bcgov_clarity_related_pages_limit() { return 6; }
+
+/** Reject additional links above the limit without silently dropping saved selections. */
+function bcgov_clarity_validate_related_pages( $prepared, $request ) {
+    $meta = $request->get_param( 'meta' );
+    if ( is_wp_error( $prepared ) || ! is_array( $meta ) || ! isset( $meta['_bc_related_pages'] ) || ! is_array( $meta['_bc_related_pages'] ) ) return $prepared;
+    $ids = array_values( array_unique( array_filter( array_map( 'absint', $meta['_bc_related_pages'] ) ) ) );
+    if ( count( $ids ) <= bcgov_clarity_related_pages_limit() ) return $prepared;
+    $existing = (array) get_post_meta( (int) $request->get_param( 'id' ), '_bc_related_pages', true );
+    if ( count( $ids ) <= count( $existing ) && ! array_diff( $ids, $existing ) ) return $prepared;
+    return new WP_Error( 'bcgov_clarity_related_pages_limit', __( 'Choose up to 6 related pages. Remove a link before adding another.', 'bcgov-clarity' ), array( 'status' => 400 ) );
+}
 
 /** Keep existing text intact; reject only a newly supplied or changed overlong introduction. */
 function bcgov_clarity_validate_introduction( $prepared, $request ) {
@@ -24,6 +36,7 @@ function bcgov_clarity_validate_introduction( $prepared, $request ) {
 add_action( 'init', function () {
     foreach ( apply_filters( 'bcgov_clarity_page_editor_types', array( 'page' ) ) as $type ) {
         add_filter( 'rest_pre_insert_' . $type, 'bcgov_clarity_validate_introduction', 10, 2 );
+        add_filter( 'rest_pre_insert_' . $type, 'bcgov_clarity_validate_related_pages', 10, 2 );
     }
 } );
 

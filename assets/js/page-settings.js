@@ -7,11 +7,11 @@
         return page ? wp.richText.getTextContent(wp.richText.create({ html: String(page.title.rendered || page.title.raw || 'Untitled page') })) : 'Page ' + id + ' (unavailable)';
     }
     function RelatedPages(props) {
-        var ids = props.meta._bc_related_pages || [];
+        var ids = props.meta._bc_related_pages || [], limit = (window.bcgovClarityPageSettings || {}).relatedLimit || 6;
         var picker = wp.element.useState(false), picking = picker[0], setPicking = picker[1];
         var manager = wp.element.useState(false), managing = manager[0], setManaging = manager[1];
         var announcement = wp.element.useState(''), message = announcement[0], setMessage = announcement[1];
-        var list = wp.element.useRef(null), addButton = wp.element.useRef(null), managerAdd = wp.element.useRef(null), focusAfterRemoval = wp.element.useRef(null), returnToAdd = wp.element.useRef(false);
+        var list = wp.element.useRef(null), addButton = wp.element.useRef(null), managerAdd = wp.element.useRef(null), focusAfterRemoval = wp.element.useRef(null);
         var data = wp.data.useSelect(function (select) {
             var core = select('core');
             function record(id) { return core.getEntityRecord('postType', 'page', id, { context: 'edit', _fields: 'id,parent,title,status,slug,password' }); }
@@ -36,17 +36,7 @@
             if (button) button.focus();
             focusAfterRemoval.current = null;
         }, [ids.join(','), managing]);
-        wp.element.useEffect(function () {
-            if (!managing && returnToAdd.current) {
-                returnToAdd.current = false;
-                if (addButton.current) addButton.current.focus();
-            }
-        }, [managing]);
-        function closeManager() {
-            // The Manage button disappears when the list shrinks to three items.
-            returnToAdd.current = ids.length <= 3;
-            setManaging(false);
-        }
+        function closeManager() { setManaging(false); }
         function move(index, offset) {
             var next = ids.slice(), other = index + offset;
             if (other < 0 || other >= next.length) return;
@@ -84,23 +74,27 @@
         function status() { return el('div', { role: 'status', className: 'screen-reader-text' }, message); }
         var hidden = data.filter(function (value) { return value.page && (value.page.status !== 'publish' || value.page.password); }).length;
         return el(Panel, { name: 'bcgov-clarity-related-pages', title: 'Related pages' + (ids.length ? ' (' + ids.length + ')' : ''), className: 'bc-page-sidebar-panel bc-page-related-panel' },
-            el(wp.components.Button, { ref: addButton, variant: 'secondary', onClick: function () { setPicking(true); } }, 'Add a related page'),
+            el(wp.components.Button, { ref: addButton, variant: 'secondary', disabled: ids.length >= limit, onClick: function () { setPicking(true); } }, 'Add a related page'),
             !managing && status(),
-            !managing && (ids.length <= 3 ? editableList() : el(wp.element.Fragment, {},
-                el('ol', { className: 'bc-related-preview' }, ids.slice(0, 3).map(function (id, index) { return el('li', { key: id }, entry(index).title); })),
-                el('p', { className: 'bc-page-sidebar-help' }, 'Showing 3 of ' + ids.length + ' related pages.'),
-                hidden > 0 && el('p', { className: 'bc-page-sidebar-help' }, hidden + ' selected ' + (hidden === 1 ? 'page is' : 'pages are') + ' hidden from visitors.'),
-                el(wp.components.Button, { variant: 'secondary', onClick: function () { setManaging(true); } }, 'Manage related pages')
-            )),
+            !ids.length ? el('p', {}, 'No related pages selected.') : el('ol', { className: 'bc-related-preview' }, ids.map(function (id, index) {
+                var item = entry(index);
+                return el('li', { key: id }, item.title,
+                    item.page && (item.page.status !== 'publish' || item.page.password) && el('span', { className: 'bc-related-path' }, ' — Hidden from visitors')
+                );
+            })),
+            el('p', { className: 'bc-page-sidebar-help' }, ids.length + ' / ' + limit + ' related pages.'),
+            ids.length >= limit && el('p', { className: 'bc-page-sidebar-help' }, ids.length > limit ? 'Existing links have been kept. Remove links until fewer than six remain before adding another.' : 'Remove a link before adding another.'),
+            hidden > 0 && el('p', { className: 'bc-page-sidebar-help' }, hidden + ' selected ' + (hidden === 1 ? 'page is' : 'pages are') + ' hidden from visitors.'),
+            el(wp.components.Button, { variant: 'secondary', onClick: function () { setManaging(true); } }, 'Manage related pages'),
             managing && el(wp.components.Modal, { title: 'Manage related pages', className: 'bc-related-manager', onRequestClose: function (event) { if (event && !picking) closeManager(); } },
                 el('p', { className: 'bc-page-sidebar-help' }, 'Move or remove links. Save the page to keep these changes.'),
-                el(wp.components.Button, { ref: managerAdd, variant: 'secondary', onClick: function () { setPicking(true); } }, 'Add a related page'),
+                el(wp.components.Button, { ref: managerAdd, variant: 'secondary', disabled: ids.length >= limit, onClick: function () { setPicking(true); } }, 'Add a related page'),
                 status(), editableList(),
                 el('div', { className: 'bc-related-manager-actions' }, el(wp.components.Button, { variant: 'primary', onClick: closeManager }, 'Done'))
             ),
             picking && el(window.bcgovClarityPagePicker, { mode: 'related', id: Number(props.id), selectedIds: ids,
-                onClose: function () { setPicking(false); }, onSelect: function (id) {
-                    if (id !== Number(props.id) && ids.indexOf(id) === -1) { props.update('_bc_related_pages', ids.concat(id)); setMessage('Related page added.'); }
+                onClose: function (event) { if (event) setPicking(false); }, onSelect: function (id) {
+                    if (ids.length < limit && id !== Number(props.id) && ids.indexOf(id) === -1) { props.update('_bc_related_pages', ids.concat(id)); setMessage('Related page added.'); }
                     setPicking(false);
                 }
             })
@@ -412,11 +406,11 @@
                 unavailable && showReading && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'The active workflow integration does not support these settings.'),
                 showReading && !overview && (!managed || family === 'topic') && el(wp.components.ToggleControl, { label: 'Show On this page', help: 'Appears when the page has at least two Heading 2 sections.', __nextHasNoMarginBottom: true, checked: ['both', 'page'].indexOf(mode) !== -1, disabled: unavailable, onChange: pageIndex }),
                 showReading && (data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : !chapter && el(wp.components.ToggleControl, { label: 'Show Section pages', __nextHasNoMarginBottom: true, checked: hubNavigator ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: hubNavigator ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex })),
-                data.canManage && select({ label: 'Browse topics', help: 'This changes Browse topics only. Pages stay published and accessible through other links.', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
+                data.canManage && select({ label: 'Site menu', help: 'This changes the site menu only. Pages stay published and accessible through other links.', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
             ));
         }
-        var showImage = (home || !managed) && titleStyle.indexOf('image-') === 0 || parentImage;
-        var media = showImage && panel('bcgov-clarity-page-image', 'Page image (optional)', el(wp.element.Fragment, {},
+        var media = panel('bcgov-clarity-page-image', 'Page image (optional)', el(wp.element.Fragment, {},
+            help(parentImage ? 'Used in the parent’s Plain cards linking to this page.' : 'Optional image for Plain cards or an image title treatment. It stays saved when another layout is used.'),
             data.media && el('img', { className: 'bc-page-image-preview', src: data.media.source_url, alt: '' }),
             el(wp.blockEditor.MediaUploadCheck, {}, el(wp.blockEditor.MediaUpload, { allowedTypes: ['image'], value: data.mediaId, onSelect: function (image) { edit({ featured_media: image.id }); }, render: function (control) { return el(wp.components.Button, { variant: 'secondary', onClick: control.open }, data.mediaId ? 'Change image' : 'Choose image'); } })),
             !!data.mediaId && el(wp.components.Button, { variant: 'tertiary', onClick: function () { edit({ featured_media: 0 }); } }, 'Remove image')
@@ -446,15 +440,16 @@
                 )
             ), true),
             family === 'navigation' && !overview && !home && el(NavigationStarter),
-            !home && (family === 'navigation' || !managed || data.hasNavigationCards) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, columns: data.meta._bc_navigation_columns, styles: options.styles, unavailable: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); }, onColumnsChange: function (value) { update('_bc_navigation_columns', value); } }),
+            !home && (family === 'navigation' || family === 'existing' || data.hasNavigationCards) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, columns: data.meta._bc_navigation_columns, styles: options.styles, unavailable: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); }, onColumnsChange: function (value) { update('_bc_navigation_columns', value); } }),
             reading,
             (home || !managed) && panel('bcgov-clarity-title-presentation', 'Page title', select({ label: 'Presentation', value: titleStyle, options: Object.keys(window.bcgovClarityTitleSettings.styles).filter(Boolean).map(function (value) { return { label: window.bcgovClarityTitleSettings.styles[value], value: value }; }), onChange: function (value) { update('_bc_title_style', value); } })),
             media,
-            !home && (relevantIcon || data.meta._bc_page_icon && data.meta._bc_page_icon !== 'document') && panel('bcgov-clarity-page-icon', 'Page icon (optional)', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', help: relevantIcon ? 'Used when this page appears in icon navigation or a guide.' : 'Saved for future use. The current parent layout does not show page icons.', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
+            !home && panel('bcgov-clarity-page-icon', 'Page icon', el(window.bcgovClarityEditorTools.IconPicker, { label: 'Page icon', help: relevantIcon ? 'Used when this page appears in icon navigation or a guide.' : 'Saved for icon navigation and guide contents. The current parent layout does not show page icons.', value: data.meta._bc_page_icon || 'document', options: options.icons || [], disabled: unavailable, onChange: function (value) { update('_bc_page_icon', value); } })),
             el(RelatedPages, { id: data.id, meta: data.meta, update: update }),
             window.bcgovClarityPageCreation && el(window.bcgovClarityPageCreation, { data: data, ordering: ordering, markPath: function () { explicitPaths.add(data.id); setSlugEditedId(data.id); } })
         );
     }
+    window.bcgovClarityNavigationCardFields = navigationCardFields;
     window.bcgovClarityNavigationCardInspector = NavigationCardInspector;
     wp.plugins.registerPlugin('bcgov-clarity-page-settings', { render: PageSettings, icon: 'admin-page' });
 })(window.wp);

@@ -2,6 +2,31 @@
 namespace ClarityThemeTests;
 
 function page_presentation_checks() {
+    check( 'Related pages accept six unique links and reject a seventh without partially saving', function () {
+        $links = array();
+        for ( $i = 0; $i < 7; $i++ ) $links[] = post( array( 'post_title' => 'Related boundary ' . $i ) );
+        $id = post( array( 'post_title' => 'Keep this title' ) );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $links, 0, 6 ) ) ) )->get_status(), 200 );
+        $response = request( '/wp/v2/pages/' . $id, array( 'title' => 'Should not save', 'meta' => array( '_bc_related_pages' => $links ) ) );
+        same( $response->get_status(), 400 );
+        same( $response->get_data()['code'], 'bcgov_clarity_related_pages_limit' );
+        same( get_post( $id )->post_title, 'Keep this title' );
+        same( get_post_meta( $id, '_bc_related_pages', true ), array_slice( $links, 0, 6 ) );
+    } );
+    check( 'Existing longer related lists stay intact and can be reordered or reduced without adding above six', function () {
+        $links = range( 9001, 9008 );
+        $id = post( array() );
+        update_post_meta( $id, '_bc_related_pages', $links );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Unrelated edit' ) )->get_status(), 200 );
+        same( get_post_meta( $id, '_bc_related_pages', true ), $links );
+        $reversed = array_reverse( $links );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => $reversed ) ) )->get_status(), 200 );
+        $changed = $reversed; $changed[0] = 9999;
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => $changed ) ) )->get_status(), 400 );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $reversed, 0, 7 ) ) ) )->get_status(), 200 );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $reversed, 0, 6 ) ) ) )->get_status(), 200 );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $reversed, 0, 7 ) ) ) )->get_status(), 400 );
+    } );
     check( 'Short introductions accept 300 Unicode characters and reject longer new text', function () {
         $text = str_repeat( 'é', 150 ) . str_repeat( '😀', 150 );
         $response = request( '/wp/v2/pages', array( 'title' => 'Introduction boundary', 'excerpt' => $text, 'status' => 'draft' ) );

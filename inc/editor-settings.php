@@ -71,5 +71,5 @@ add_action( 'enqueue_block_editor_assets', function () {
     if ( current_user_can( 'read_private_pages' ) ) { $statuses[] = 'private'; }
     $status_labels = array();
     foreach ( $statuses as $status ) { $status_labels[ $status ] = get_post_status_object( $status )->label; }
-    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageSettings = ' . wp_json_encode( array( 'homeId' => $id, 'siteUrl' => home_url( '/' ), 'pagePath' => $page_path, 'locationStatuses' => $statuses, 'locationStatusLabels' => $status_labels ) ) . ';', 'before' );
+    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageSettings = ' . wp_json_encode( array( 'homeId' => $id, 'relatedLimit' => bcgov_clarity_related_pages_limit(), 'siteUrl' => home_url( '/' ), 'pagePath' => $page_path, 'locationStatuses' => $statuses, 'locationStatusLabels' => $status_labels ) ) . ';', 'before' );
 }, 35 );
