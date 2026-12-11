@@ -453,12 +453,14 @@ test('Navigation appearance switches live between card layouts and saves the cho
     await expect(choice.locator('option[value="image"]')).toHaveText('Image cards');
     for (const style of ['rows', 'icons', 'plain', 'image', 'standard', 'rows']) {
         await choice.selectOption(style);
+        await expect(page.locator('.bc-card-layout-art--' + style)).toHaveCount(1);
+        if (style === 'icons') await page.locator('.bc-card-layout-preview').screenshot({ path: path.join(directory, 'card-layout-example.png') });
         await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
         expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
         if (['rows', 'icons'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
     }
     const serialized = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
-    expect(serialized).not.toContain('previewStyle'); expect(serialized).not.toContain('editorPreview');
+    expect(serialized).not.toContain('previewStyle'); expect(serialized).not.toContain('editorPreview'); expect(serialized).not.toContain('bc-card-preview');
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.goto(`/?page_id=${fixtures.root}`);
     await expect(page.locator('.bc-navigation-style-rows .bc-navigation-card-icon svg').first()).toBeVisible();
@@ -488,9 +490,14 @@ test('Introduction controls keep overlong pasted text and enforce 300 characters
     await setup.getByLabel('Page title (required)', { exact: true }).fill('New page');
     const short = setup.getByLabel('Short introduction (optional)', { exact: true });
     await short.fill('B'.repeat(301));
+    await expect(setup.locator('.bc-introduction-control .components-base-control__help')).toHaveCSS('color', 'rgb(179, 45, 46)');
+    await expect(short).toHaveCSS('border-color', 'rgb(179, 45, 46)');
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await expect(short).toBeFocused();
+    await expect(setup.locator('.bc-introduction-control .components-base-control__help')).toContainText('to continue');
     await expect(short).toBeVisible(); await expect(short).toHaveValue('B'.repeat(301));
     await short.fill('B'.repeat(300));
+    await expect(setup.locator('.bc-introduction-control .components-base-control__help')).not.toHaveCSS('color', 'rgb(179, 45, 46)');
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
     await expect(setup.getByRole('button', { name: 'Choose parent page', exact: true })).toBeVisible();
 });
@@ -561,7 +568,7 @@ test('An established navigation page switches to a guide and back with the exist
     await toggle.check();
     await expect(surface.locator('.bc-navigation-style-rows .bc-navigation-card')).toHaveCount(4);
     await expect(surface.locator('.bc-grandchild-links')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Navigation cards', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Navigation cards', exact: true })).toHaveCount(0);
     await expect(page.getByLabel('Card layout', { exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
@@ -700,6 +707,8 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await setup.getByLabel('Columns on wide screens', { exact: true }).selectOption('2');
     await setup.getByLabel('This page starts a guide', { exact: true }).check();
     await expect(setup.getByLabel('Card layout', { exact: true })).toHaveCount(0);
+    await expect(setup.getByRole('heading', { name: 'Navigation cards', exact: true })).toHaveCount(0);
+    await expect(setup.locator('.bc-card-layout-preview')).toHaveCount(0);
     await setup.getByLabel('This page starts a guide', { exact: true }).uncheck();
     await expect(setup.getByLabel('Card layout', { exact: true })).toHaveValue('icons');
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
@@ -715,7 +724,8 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await expect(setup.getByRole('heading', { name: 'Finish setup', exact: true })).toBeFocused();
     const optional = setup.locator('.bc-page-creation-optional');
     await expect(optional).not.toHaveAttribute('open', '');
-    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).not.toBeVisible();
+    await expect(optional.getByRole('button', { name: 'Choose image', exact: true, includeHidden: true })).toHaveCount(1);
     await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
     await expect(setup.getByText('Choose a page icon.', { exact: true })).toBeVisible();
     await setup.getByRole('button', { name: 'Choose page icon', exact: true }).click();
@@ -731,8 +741,17 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await icons.getByLabel('Search icons', { exact: true }).fill('Document');
     await icons.getByRole('button', { name: 'Document', exact: true }).click();
     await expect(icons).toHaveCount(0);
-    await expect(setup.getByRole('button', { name: 'Change page icon: Document', exact: true })).toBeFocused();
-    await setup.getByRole('button', { name: 'Change page icon: Document', exact: true }).click();
+    await expect(setup.getByRole('button', { name: 'Page icon: Document', exact: true })).toBeFocused();
+    await setup.getByRole('button', { name: 'Page icon: Document', exact: true }).click();
+    const selectedIcon = icons.getByRole('button', { name: 'Document Selected', exact: true });
+    await selectedIcon.hover();
+    await expect(selectedIcon).toHaveCSS('background-color', 'rgb(237, 245, 252)');
+    await expect(selectedIcon).toHaveCSS('color', 'rgb(0, 51, 102)');
+    await selectedIcon.focus();
+    await expect(selectedIcon).toHaveCSS('background-color', 'rgb(237, 245, 252)');
+    await expect(selectedIcon).toHaveCSS('color', 'rgb(0, 51, 102)');
+    await assertAxe(page, 'selected-page-icon', '.bc-page-icon-modal');
+    await page.screenshot({ path: path.join(directory, 'selected-page-icon.png') });
     await page.keyboard.press('Escape');
     await expect(setup).toBeVisible();
     for (const size of [{ width: 1280, height: 720 }, { width: 640, height: 450 }]) {
@@ -750,7 +769,7 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await setup.locator('.bc-page-creation-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
     await setup.getByRole('button', { name: '3. Finish setup', exact: true }).click();
     await expect.poll(() => setup.locator('.bc-page-creation-body').evaluate(node => node.scrollTop)).toBe(0);
-    await expect(setup.getByRole('button', { name: 'Change page icon: Document', exact: true })).toBeVisible();
+    await expect(setup.getByRole('button', { name: 'Page icon: Document', exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(directory, 'setup-short-screen.png') });
     await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -816,6 +835,7 @@ test('Related-page management lists every selection, enforces six and works at o
     await editFixture(page, fixture.id);
     await expandPanel(page, 'Related pages (6)');
     await expect(page.locator('.bc-related-preview > li')).toHaveCount(6);
+    await expect(page.getByText('6 / 6 related pages.', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Add a related page', exact: true })).toHaveCount(0);
     const manage = page.getByRole('button', { name: 'Manage related pages', exact: true });
     await manage.click();

@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.28
+Version 2.15.29
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -42,7 +42,7 @@ Add a related page opens a searchable page tree with expandable sections. Search
 The standard templates set title and card presentation consistently. Per-page appearance selectors are hidden; saved appearance preferences remain stored and custom or earlier layouts can still render them. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
 
 Guided page creation
-Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Finish setup keeps Create draft visible while fields scroll. Finish setup requires a page icon and shows the optional Page image control. Optional page settings contains Written for, Applies to and Site menu/navigation choices. Navigation pages choose their card layout and icon-card columns in Page basics. Audience terms come from the existing controlled lists; an icon must be selected before creating the draft.
+Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Finish setup keeps Create draft visible while fields scroll. Finish setup requires a page icon. Optional page settings contains Page image, Written for, Applies to and Site menu/navigation choices. Navigation pages choose their card layout and icon-card columns in Page basics. Audience terms come from the existing controlled lists; an icon must be selected before creating the draft.
 
 Create draft saves the current new-page record through WordPress and opens the normal editor. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
 
@@ -134,7 +134,10 @@ Install Node.js 24.18 or later in the 24.x series, with npm 11.16 or later, run 
 Install/upgrade and extension guidance: docs/upgrades-and-extensions.md. Browser, accessibility and package checks: docs/testing.md.
 
 Page icon selection
-Page icons use Choose page icon or Change page icon, opening a labelled, searchable visual grid. Search matches visual descriptions and topic keywords. Select a tile to apply it; Escape or Cancel retains the current choice.
+Page icons use Choose page icon or Page icon, opening a labelled, searchable visual grid. Search matches visual descriptions and topic keywords. Select a tile to apply it; Escape or Cancel retains the current choice.
 
 Navigation card styles
 Standard cards retain the pale-blue summary. Plain cards use a white summary without images. Image cards retain optional child-page images, cropped to 144px high, with three columns on wide screens and responsive two/one-column layouts. Existing image selections remain images and are labelled Image cards; choose Plain cards for an image-free layout. Icon cards and Compact icon rows remain available.
+
+Setup feedback
+Overlong introductions show a red counter/help message and border. Trying to continue focuses the invalid field and retains the text. Navigation-card controls and example previews are hidden for guide overviews; other Navigation pages show a representative preview for the selected layout. Show section navigation controls the existing section menu preference. Related pages has no capacity counter; its actual selected count remains in the panel title.

@@ -27,6 +27,10 @@ export async function pagePresentationChecks(check, w, wp) {
         assert.equal(overlong.props['aria-invalid'], true);
         assert.equal(overlong.props.value, text + '\n');
         assert.equal(overlong.props.maxLength, undefined, 'Pasted text would be silently truncated');
+        assert.match(overlong.props.className, /is-over-limit/);
+        const setup = IntroductionControl({ value: text + 'x', forSetup: true });
+        assert.match(setup.props.help, /to continue/);
+        assert.equal(setup.props.forSetup, undefined);
     });
     await check('Icon search finds new choices through visual features and practical HR topics', () => {
         let query = '';

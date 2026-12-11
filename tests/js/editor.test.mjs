@@ -581,6 +581,7 @@ try {
         const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} },
             element: { ...wp.element, createElement: element, useState: value => [value, () => {}] },
             data: { ...wp.data, useSelect: fn => fn(wp.data.select) } } };
+        mock.bcgovClarityEditorTools = { IconGraphic: 'IconGraphic' };
         const { navigationStarterBlocks, NavigationCardsSetup } = evaluate('page-settings', mock, ['navigationStarterBlocks', 'NavigationCardsSetup']);
         const starter = navigationStarterBlocks(wp.blocks.parse(patterns.find(item => item.name === 'bcgov-clarity/page-topic').content));
         const cards = descendants(starter).filter(block => block.name === 'bcgov-clarity/child-page-cards');

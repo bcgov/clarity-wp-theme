@@ -113,7 +113,7 @@
         return el('div', { className: 'bc-page-icon-control', role: 'group', 'aria-label': props.label || 'Page icon' },
             el('p', { className: 'bc-page-icon-label' }, props.label || 'Page icon'),
             el(wp.components.Button, { variant: 'secondary', className: 'bc-page-icon-trigger', disabled: !!props.disabled, onClick: show },
-                selected && el(IconGraphic, { icon: selected, size: 24 }), selected ? 'Change page icon: ' + selected.label : 'Choose page icon'
+                selected && el(IconGraphic, { icon: selected, size: 24 }), selected ? 'Page icon: ' + selected.label : 'Choose page icon'
             ),
             props.help && el('p', { className: 'bc-page-sidebar-help' }, props.help),
             open && el(wp.components.Modal, { title: 'Choose a page icon', className: 'bc-page-icon-modal', onRequestClose: function (event) { if (event) setOpen(false); } },
@@ -150,8 +150,9 @@
     function IntroductionControl(props) {
         var count = introductionLength(props.value), limit = introductionLimit();
         var help = wp.i18n.sprintf(__('%1$d / %2$d characters. Shown below the title and in navigation cards.', 'bcgov-clarity'), count, limit);
-        if (count > limit) help += ' ' + __('Shorten this introduction before saving changes to it. Your text has been kept.', 'bcgov-clarity');
-        return el(wp.components.TextareaControl, Object.assign({}, props, { rows: 2, className: ((props.className || '') + ' bc-introduction-control').trim(), help: help, 'aria-invalid': count > limit || undefined, __nextHasNoMarginBottom: true }));
+        if (count > limit) help += ' ' + (props.forSetup ? __('Shorten this introduction to continue. Your text has been kept.', 'bcgov-clarity') : __('Shorten this introduction before saving changes to it. Your text has been kept.', 'bcgov-clarity'));
+        var attributes = Object.assign({}, props); delete attributes.forSetup;
+        return el(wp.components.TextareaControl, Object.assign(attributes, { rows: 2, className: ((props.className || '') + ' bc-introduction-control' + (count > limit ? ' is-over-limit' : '')).trim(), help: help, 'aria-invalid': count > limit || undefined, __nextHasNoMarginBottom: true }));
     }
     // Sample values are render-only props in native read-only previews. No store writes.
     function emptyPreviewField(value) {

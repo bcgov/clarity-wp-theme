@@ -202,7 +202,12 @@
         }
         function go(number) {
             if (busy) return;
-            if (number > step && !valid(step)) { setShowErrors(true); return; }
+            if (number > step && !valid(step)) {
+                setShowErrors(true);
+                var input = fields.current && fields.current.querySelector(step === 1 && !draft.title.trim() ? 'input' : '[aria-invalid="true"]');
+                if (input) input.focus();
+                return;
+            }
             if (number === 3 && !valid(2)) { setStep(2); setShowErrors(true); return; }
             if (scrollBody.current) scrollBody.current.scrollTop = 0;
             setStep(number); setShowErrors(false); setError('');
@@ -260,10 +265,10 @@
             el('div', { className: 'bc-page-creation-fields' },
                 control(wp.components.TextControl, { label: __('Page title (required)'), value: draft.title, onChange: function (value) { change(Object.assign({ title: value }, draft.slugManual ? {} : { slug: clean(value) })); }, 'aria-invalid': showErrors && !draft.title.trim() }),
                 showErrors && !draft.title.trim() && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Enter a page title.')),
-                el(window.bcgovClarityEditorTools.IntroductionControl, { label: __('Short introduction (optional)'), value: draft.excerpt, onChange: function (value) { change({ excerpt: value }); } }),
+                el(window.bcgovClarityEditorTools.IntroductionControl, { label: __('Short introduction (optional)'), value: draft.excerpt, forSetup: true, onChange: function (value) { change({ excerpt: value }); } }),
                 control(wp.components.SelectControl, { label: __('Page type (required)'), value: draft.family, options: [{ label: __('Topic page'), value: 'topic' }, { label: __('Navigation page'), value: 'navigation' }], onChange: function (value) { change({ family: value }); } }),
                 draft.family === 'navigation' && control(wp.components.CheckboxControl, { label: __('This page starts a guide'), help: __('Its child pages are chapters in one connected guide.'), checked: draft.guide, onChange: function (value) { change({ guide: value }); } }),
-                draft.family === 'navigation' && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Navigation cards')), window.bcgovClarityNavigationCardFields({ style: draft.cardStyle, columns: draft.columns, guide: draft.guide, styles: (window.bcgovClarityNavigationOptions || {}).styles, onChange: function (value) { change({ cardStyle: value }); }, onColumnsChange: function (value) { change({ columns: value }); } }))
+                draft.family === 'navigation' && !draft.guide && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Navigation cards')), window.bcgovClarityNavigationCardFields({ style: draft.cardStyle, columns: draft.columns, guide: draft.guide, styles: (window.bcgovClarityNavigationOptions || {}).styles, onChange: function (value) { change({ cardStyle: value }); }, onColumnsChange: function (value) { change({ columns: value }); } }))
             ), headingPreview()
         ) : step === 2 ? el('div', { className: 'bc-page-creation-fields' },
             el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Parent page (required)')), el('div', {}, parentName),
@@ -280,25 +285,25 @@
             !settings.pagePath && el('p', {}, __('WordPress assigns the full address when the draft is saved.'))
         ) : el('div', { className: 'bc-page-creation-grid' },
             el('div', { className: 'bc-page-creation-fields' },
-                el('div', { className: 'bc-page-creation-field bc-page-creation-icon-field' }, el(window.bcgovClarityEditorTools.PageIconPicker, { label: __('Page icon (required)'), help: __('Choose an icon for this page. It appears in icon navigation and guide contents.'), value: draft.icon, options: icons, onChange: function (value) { change({ icon: value }); } })
+                el('div', { className: 'bc-page-creation-field bc-page-creation-icon-field' }, el(window.bcgovClarityEditorTools.PageIconPicker, { label: __('Page icon (required)'), help: __('Used in icon navigation and guide contents.'), value: draft.icon, options: icons, onChange: function (value) { change({ icon: value }); } })
                 ),
                 showErrors && !valid(3) && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a page icon.')),
-                el('div', { className: 'bc-page-creation-field' }, el('h3', {}, optional(__('Page image'))),
-                    el('p', { className: 'bc-page-sidebar-help' }, __('Used when a parent links to this page with Image cards. This image is optional.')),
-                    draft.imageUrl && el('img', { src: draft.imageUrl, alt: '', className: 'bc-page-image-preview', style: { maxWidth: '100%', height: 'auto' } }),
-                    el(wp.blockEditor.MediaUploadCheck, {}, el(wp.blockEditor.MediaUpload, { allowedTypes: ['image'], value: draft.media, onSelect: function (image) { change({ media: image.id, imageUrl: image.url }); }, render: function (upload) { return el(wp.components.Button, { variant: 'secondary', onClick: upload.open }, draft.media ? __('Change image') : __('Choose image')); } })),
-                    !!draft.media && el(wp.components.Button, { variant: 'tertiary', onClick: function () { change({ media: 0, imageUrl: '' }); } }, __('Remove image'))
-                ),
                 el('details', { className: 'bc-page-creation-optional' },
                     el('summary', {}, __('Optional page settings')),
                     el('div', { className: 'bc-page-creation-fields' },
+                        el('div', { className: 'bc-page-creation-field' }, el('h3', {}, optional(__('Page image'))),
+                            el('p', { className: 'bc-page-sidebar-help' }, __('Used when a parent links to this page with Image cards. This image is optional.')),
+                            draft.imageUrl && el('img', { src: draft.imageUrl, alt: '', className: 'bc-page-image-preview', style: { maxWidth: '100%', height: 'auto' } }),
+                            el(wp.blockEditor.MediaUploadCheck, {}, el(wp.blockEditor.MediaUpload, { allowedTypes: ['image'], value: draft.media, onSelect: function (image) { change({ media: image.id, imageUrl: image.url }); }, render: function (upload) { return el(wp.components.Button, { variant: 'secondary', onClick: upload.open }, draft.media ? __('Change image') : __('Choose image')); } })),
+                            !!draft.media && el(wp.components.Button, { variant: 'tertiary', onClick: function () { change({ media: 0, imageUrl: '' }); } }, __('Remove image'))
+                        ),
                         terms.status === 'loading' && el('p', { role: 'status' }, __('Loading audience options\u2026')),
                         terms.status === 'error' && notice(__('Audience options could not be loaded.'), el(wp.components.Button, { variant: 'secondary', onClick: terms.retry }, __('Try again'))),
                         (config.taxonomies || []).map(function (taxonomy) { return (terms.lists[taxonomy.name] || []).length ? el(Terms, { key: taxonomy.name, label: taxonomy.label, terms: terms.lists[taxonomy.name], value: draft.terms[taxonomy.name] || [], onChange: function (ids) { var next = Object.assign({}, draft.terms); next[taxonomy.name] = ids; change({ terms: next }); } }) : null; }),
                         props.data.canManage && control(wp.components.SelectControl, { label: __('Site menu'), help: __('This changes the site menu only. Pages stay published and accessible through other links.'), value: draft.menu, options: [{ label: __('Show page and subpages'), value: 'branch' }, { label: __('Show page only'), value: 'page' }, { label: __('Hide page and subpages'), value: 'hidden' }], onChange: function (value) { change({ menu: value }); } }),
                         (draft.family === 'topic' || sectionOption) && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, optional(__('Page navigation'))),
                             draft.family === 'topic' && control(wp.components.CheckboxControl, { label: __('Show On this page'), checked: ['both', 'page'].indexOf(draft.mode) !== -1, onChange: function (value) { var section = ['both', 'section'].indexOf(draft.mode) !== -1; change({ mode: value ? section ? 'both' : 'page' : section ? 'section' : 'none' }); } }),
-                            sectionOption && control(wp.components.CheckboxControl, { label: __('Show Section pages'), checked: draft.family === 'navigation' ? draft.hubSection : ['both', 'section'].indexOf(draft.mode) !== -1, onChange: function (value) { if (draft.family === 'navigation') change({ hubSection: value }); else { var page = ['both', 'page'].indexOf(draft.mode) !== -1; change({ mode: value ? page ? 'both' : 'section' : page ? 'page' : 'none' }); } } })
+                            sectionOption && control(wp.components.CheckboxControl, { label: __('Show section navigation'), checked: draft.family === 'navigation' ? draft.hubSection : ['both', 'section'].indexOf(draft.mode) !== -1, onChange: function (value) { if (draft.family === 'navigation') change({ hubSection: value }); else { var page = ['both', 'page'].indexOf(draft.mode) !== -1; change({ mode: value ? page ? 'both' : 'section' : page ? 'page' : 'none' }); } } })
                         )
                     )
                 )
