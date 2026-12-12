@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.30
+Version 2.15.31
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -42,7 +42,7 @@ Add a related page opens a searchable page tree with expandable sections. Search
 The standard templates set title and card presentation consistently. Per-page appearance selectors are hidden; saved appearance preferences remain stored and custom or earlier layouts can still render them. Public comments, pingbacks and trackbacks are closed while Clarity is active, and Discussion controls are removed. WordPress editorial Notes remain available on versions that support them. Page feedback is a separate integration.
 
 Guided page creation
-Clicking + New in the toolbar opens Add page when the user has permission to create pages. The other dropdown choices remain available. Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Finish setup keeps Create draft visible while fields scroll. Finish setup requires a page icon. Optional page settings contains Page image, Written for, Applies to and Site menu/navigation choices. Navigation pages choose their card layout and icon-card columns in Page basics, with the layout preview in the right-hand column on wide screens. Audience terms come from the existing controlled lists; an icon must be selected before creating the draft.
+Clicking + New in the toolbar opens Add page when the user has permission to create pages. The other dropdown choices remain available. Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Finish setup keeps Create draft visible while fields scroll. Finish setup requires a page icon. Optional page settings contains Page image, Written for, Applies to and Site menu/navigation choices. Page basics retains the heading/intro preview for every page type. Navigation pages choose their card layout in a separate Navigation cards row, with its preview alongside on wide screens. Icon cards (2 columns) and Icon cards (3 columns) are explicit layout choices; no extra column selector appears. Audience terms come from the existing controlled lists; an icon must be selected before creating the draft.
 
 Create draft saves the current new-page record through WordPress and opens the normal editor. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
 

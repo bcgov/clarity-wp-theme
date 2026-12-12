@@ -261,16 +261,17 @@
                 )
             );
         }
-        var contents = step === 1 ? el('div', { className: 'bc-page-creation-grid' },
-            el('div', { className: 'bc-page-creation-fields' },
+        var contents = step === 1 ? el('div', { className: 'bc-page-creation-fields' },
+            el('div', { className: 'bc-page-creation-grid' }, el('div', { className: 'bc-page-creation-fields' },
                 control(wp.components.TextControl, { label: __('Page title (required)'), value: draft.title, onChange: function (value) { change(Object.assign({ title: value }, draft.slugManual ? {} : { slug: clean(value) })); }, 'aria-invalid': showErrors && !draft.title.trim() }),
                 showErrors && !draft.title.trim() && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Enter a page title.')),
                 el(window.bcgovClarityEditorTools.IntroductionControl, { label: __('Short introduction (optional)'), value: draft.excerpt, forSetup: true, onChange: function (value) { change({ excerpt: value }); } }),
                 control(wp.components.SelectControl, { label: __('Page type (required)'), value: draft.family, options: [{ label: __('Topic page'), value: 'topic' }, { label: __('Navigation page'), value: 'navigation' }], onChange: function (value) { change({ family: value }); } }),
-                draft.family === 'navigation' && control(wp.components.CheckboxControl, { label: __('This page starts a guide'), help: __('Its child pages are chapters in one connected guide.'), checked: draft.guide, onChange: function (value) { change({ guide: value }); } }),
-                draft.family === 'navigation' && !draft.guide && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Navigation cards')), window.bcgovClarityNavigationCardFields({ style: draft.cardStyle, columns: draft.columns, hidePreview: true, styles: (window.bcgovClarityNavigationOptions || {}).styles, onChange: function (value) { change({ cardStyle: value }); }, onColumnsChange: function (value) { change({ columns: value }); } }))
-            ), el('div', { className: 'bc-page-creation-previews' },
-                draft.family === 'navigation' && !draft.guide ? el(window.bcgovClarityNavigationCardPreview, { style: draft.cardStyle, columns: draft.columns, label: ((window.bcgovClarityNavigationOptions || {}).styles || {})[draft.cardStyle] || draft.cardStyle }) : headingPreview()
+                draft.family === 'navigation' && control(wp.components.CheckboxControl, { label: __('This page starts a guide'), help: __('Its child pages are chapters in one connected guide.'), checked: draft.guide, onChange: function (value) { change({ guide: value }); } })
+            ), headingPreview()),
+            draft.family === 'navigation' && !draft.guide && el('section', { className: 'bc-page-creation-grid bc-page-creation-navigation', 'aria-label': __('Navigation cards') },
+                el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Navigation cards')), window.bcgovClarityNavigationCardFields({ style: draft.cardStyle, columns: draft.columns, hidePreview: true, styles: (window.bcgovClarityNavigationOptions || {}).styles, onChange: function (value, columns) { change(Object.assign({ cardStyle: value }, columns ? { columns: columns } : {})); } })),
+                el('div', { className: 'bc-page-creation-card-preview' }, el(window.bcgovClarityNavigationCardPreview, { style: draft.cardStyle, columns: draft.columns, label: ((window.bcgovClarityNavigationOptions || {}).styles || {})[draft.cardStyle] || draft.cardStyle }))
             )
         ) : step === 2 ? el('div', { className: 'bc-page-creation-fields' },
             el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Parent page (required)')), el('div', {}, parentName),

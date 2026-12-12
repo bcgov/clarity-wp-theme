@@ -605,22 +605,34 @@ try {
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
         let changed, columnChoice;
-        const panel = walk(NavigationCardsSetup({ onColumnsChange: value => { columnChoice = value; }, style: 'icons', styles: { standard: 'Standard cards', plain: 'Plain cards', image: 'Image cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: value => { changed = value; } }));
+        const panel = walk(NavigationCardsSetup({ style: 'icons', styles: { standard: 'Standard cards', plain: 'Plain cards', image: 'Image cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: (value, columns) => { changed = value; columnChoice = columns; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
         assert.equal(panel.some(node => node.children?.includes('Add navigation cards')), false);
         const choice = panel.find(node => node.props.label === 'Card layout');
-        assert.equal(choice.props.value, 'icons');
-        assert.equal(choice.props.options.length, 5);
+        assert.equal(choice.props.value, 'icons-3');
+        assert.equal(choice.props.options.length, 6);
         assert.ok(choice.props.options.some(option => option.label === 'Plain cards'));
         choice.props.onChange('image'); assert.equal(changed, 'image');
-        const columns = panel.find(node => node.props.label === 'Columns on wide screens');
-        assert.equal(columns.props.value, 3);
-        columns.props.onChange('2'); assert.equal(columnChoice, 2);
-        assert.equal(walk(NavigationCardsSetup({ style: 'icons', columns: 2 })).find(node => node.props.label === 'Columns on wide screens').props.value, 2);
-        for (const style of ['standard', 'image', 'rows']) assert.equal(walk(NavigationCardsSetup({ style })).some(node => node.props.label === 'Columns on wide screens'), false);
-        assert.equal(walk(NavigationCardsSetup({ guide: true, style: 'icons' })).some(node => node.props.label === 'Columns on wide screens'), false);
+        choice.props.onChange('icons-2'); assert.equal(changed, 'icons'); assert.equal(columnChoice, 2);
+        choice.props.onChange('icons-3'); assert.equal(changed, 'icons'); assert.equal(columnChoice, 3);
+        assert.equal(walk(NavigationCardsSetup({ style: 'icons', columns: 2 })).find(node => node.props.label === 'Card layout').props.value, 'icons-2');
+        for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) assert.equal(walk(NavigationCardsSetup({ style })).some(node => node.props.label === 'Columns on wide screens'), false);
         assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Card layout'), false);
         assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
+    });
+
+    await check('A card layout choice saves style and columns together and preserves other page settings', () => {
+        let meta = { _bc_navigation_cards: 'plain', _bc_navigation_columns: 3, _bc_page_icon: 'heart', _bc_related_pages: [7, 8] }, writes = 0;
+        const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} }, data: {
+            select: () => ({ getEditedPostAttribute: () => meta }),
+            dispatch: () => ({ editPost: values => { meta = values.meta; writes++; } })
+        } } };
+        const { updateNavigationCardLayout } = evaluate('page-settings', mock, ['updateNavigationCardLayout']);
+        updateNavigationCardLayout('icons', 2);
+        assert.equal(writes, 1);
+        assert.deepEqual(JSON.parse(JSON.stringify(meta)), { _bc_navigation_cards: 'icons', _bc_navigation_columns: 2, _bc_page_icon: 'heart', _bc_related_pages: [7, 8] });
+        updateNavigationCardLayout('image');
+        assert.equal(writes, 2); assert.equal(meta._bc_navigation_columns, 2); assert.equal(meta._bc_navigation_cards, 'image');
     });
 
     await check('Starter eligibility protects existing text, attributes and nested content', () => {

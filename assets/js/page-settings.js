@@ -145,22 +145,29 @@
         );
     }
     function navigationCardFields(props) {
-        var style = props.style || 'standard';
+        var style = props.style || 'standard', options = [];
+        Object.keys(props.styles || {}).forEach(function (value) {
+            if (value === 'icons') {
+                [2, 3].forEach(function (columns) { options.push({ label: props.styles[value] + ' (' + columns + ' columns)', value: 'icons-' + columns }); });
+            } else options.push({ label: props.styles[value], value: value });
+        });
         return el(wp.element.Fragment, {},
             props.guide ? el('p', { className: 'bc-page-sidebar-help' }, 'Guide chapters use compact icon rows in reading order.') : el(wp.components.SelectControl, {
-                label: 'Card layout', value: style, options: Object.keys(props.styles || {}).map(function (value) { return { label: props.styles[value], value: value }; }),
-                disabled: !!props.unavailable, onChange: props.onChange, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
-            }),
-            !props.guide && style === 'icons' && el(wp.components.SelectControl, {
-                label: 'Columns on wide screens', value: Number(props.columns) === 2 ? 2 : 3,
-                options: [{ label: '2 columns', value: 2 }, { label: '3 columns', value: 3 }], disabled: !!props.unavailable,
-                help: 'Cards stack on narrow screens.', onChange: function (value) { props.onColumnsChange(Number(value)); }, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
+                label: 'Card layout', value: style === 'icons' ? 'icons-' + (Number(props.columns) === 2 ? 2 : 3) : style, options: options,
+                help: 'Column counts apply on wide screens. Cards stack on narrow screens.', disabled: !!props.unavailable,
+                onChange: function (value) { var icon = /^icons-([23])$/.exec(value); props.onChange(icon ? 'icons' : value, icon ? Number(icon[1]) : undefined); },
+                __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
             }),
             !props.guide && !props.hidePreview && navigationCardPreview({ style: style, columns: props.columns, label: (props.styles || {})[style] || style }),
             el('p', { className: 'bc-page-sidebar-help' }, 'Titles and Short introduction come from each child page.'),
             !props.guide && (style === 'icons' || style === 'rows') && el('p', { className: 'bc-page-sidebar-help' }, 'Icons come from each child page’s Page icon.'),
             !props.guide && style === 'image' && el('p', { className: 'bc-page-sidebar-help' }, 'Images come from each child page’s optional Page image.')
         );
+    }
+    function updateNavigationCardLayout(style, columns) {
+        var meta = Object.assign({}, wp.data.select('core/editor').getEditedPostAttribute('meta'), { _bc_navigation_cards: style });
+        if (columns) meta._bc_navigation_columns = columns;
+        wp.data.dispatch('core/editor').editPost({ meta: meta });
     }
     function NavigationCardsSetup(props) {
         props = props || {};
@@ -199,14 +206,10 @@
         }, [props.context && props.context.postId]);
         if (!values || values._bc_guide_start) return null;
         var options = window.bcgovClarityNavigationOptions || {};
-        function update(key, value) {
-            var meta = Object.assign({}, wp.data.select('core/editor').getEditedPostAttribute('meta')); meta[key] = value;
-            wp.data.dispatch('core/editor').editPost({ meta: meta });
-        }
         return el(wp.blockEditor.InspectorControls, {}, el(wp.components.PanelBody, { title: 'Navigation cards', initialOpen: true }, el('div', { className: 'bc-page-sidebar-fields' }, navigationCardFields({
             style: values._bc_navigation_cards, columns: values._bc_navigation_columns, guide: !!values._bc_guide_start,
             styles: options.styles, unavailable: !!window.bcgovClarityNavigationOptions && !options.ready,
-            onChange: function (value) { update('_bc_navigation_cards', value); }, onColumnsChange: function (value) { update('_bc_navigation_columns', value); }
+            onChange: updateNavigationCardLayout
         }))));
     }
     function invalidNavigationStarter(blocks, allowed) {
@@ -464,7 +467,7 @@
                 )
             ), true),
             family === 'navigation' && !overview && !home && el(NavigationStarter),
-            !home && !overview && (family === 'navigation' || family === 'existing' || data.hasNavigationCards) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, columns: data.meta._bc_navigation_columns, styles: options.styles, unavailable: unavailable, onChange: function (value) { update('_bc_navigation_cards', value); }, onColumnsChange: function (value) { update('_bc_navigation_columns', value); } }),
+            !home && !overview && (family === 'navigation' || family === 'existing' || data.hasNavigationCards) && el(NavigationCardsSetup, { guide: overview, style: data.meta._bc_navigation_cards, columns: data.meta._bc_navigation_columns, styles: options.styles, unavailable: unavailable, onChange: updateNavigationCardLayout }),
             reading,
             (home || !managed) && panel('bcgov-clarity-title-presentation', 'Page title', select({ label: 'Presentation', value: titleStyle, options: Object.keys(window.bcgovClarityTitleSettings.styles).filter(Boolean).map(function (value) { return { label: window.bcgovClarityTitleSettings.styles[value], value: value }; }), onChange: function (value) { update('_bc_title_style', value); } })),
             media,

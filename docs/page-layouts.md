@@ -153,7 +153,7 @@ The retired Icon panels choice and its `panels` metadata value are no longer sup
 
 ## Icon card columns
 
-Choose **Navigation cards → Card layout → Icon cards**, then set **Columns on wide screens** to **2 columns** or **3 columns**. The existing default is 3. The choice updates the editor preview immediately and is saved per page.
+Choose **Navigation cards → Card layout → Icon cards (2 columns)** or **Icon cards (3 columns)**. The column count is part of the layout choice in setup and both editor sidebars; it does not reveal an extra control. The existing default is 3. The choice updates the editor preview immediately and is saved per page.
 
 Three-column layouts reduce to two columns at medium widths; both choices stack on narrow screens. Card heights continue to match within each row. Standard and Plain cards retain two columns on wide screens, while Compact icon rows and guide chapters remain single-column. The icon column preference remains stored when switching styles or guide mode.
 
@@ -169,10 +169,10 @@ Related pages lists every selected title and offers Manage related pages for zer
 
 Generated blocks keep their explanatory help in the Block sidebar. Navigation cards uses the shared layout controls there; other generated blocks use About this block. These backend controls do not alter saved block identifiers or frontend rendering.
 
-Navigation pages choose Card layout and, for Icon cards, two or three columns during Page basics. A guide uses its fixed chapter rows; turning the guide switch off restores the chosen card layout. Every setup-step change, including selecting the current step tab again, returns the scrolling form to its start.
+Navigation pages choose Card layout, including two- or three-column Icon cards, during Page basics. A guide uses its fixed chapter rows; turning the guide switch off restores the chosen card layout. Every setup-step change, including selecting the current step tab again, returns the scrolling form to its start.
 
 Page icon controls use a full-width Choose page icon / Page icon button. The visual catalogue searches the shared icon labels, visual descriptions and topic keywords. Its tiles apply immediately; Escape and Cancel retain the current value and return focus to the trigger. The page sidebar lists every related page with a labelled Remove link X; Add remains inside Manage related pages. The three-link limit and normal Save/Update behaviour are retained.
 
 Overlong introduction text is retained and flagged with red help and a red border. In setup, the help explains that shortening is needed to continue; attempting to proceed focuses the invalid field. Valid text clears the visual error. Card-layout examples appear in setup and the Page/Block controls for ordinary navigation. These examples are UI-only and never enter saved page content. Selected page icons use an explicit pale background and dark text/icon colours, including hover and focus states. Related pages omits the capacity fraction; its add-limit guidance appears in the management window.
 
-The toolbar’s + New shortcut follows its existing Page destination when the user can create pages. Other creation choices remain in the dropdown; users without a Page entry retain the native shortcut. Page basics uses the right preview column for the selected navigation-card example. Topic pages and guide overviews show their heading preview there; Finish setup retains the heading preview for every page type. Controls remain on the left, previews follow them on narrow screens, and the editor sidebar keeps its compact inline example.
+The toolbar’s + New shortcut follows its existing Page destination when the user can create pages. Other creation choices remain in the dropdown; users without a Page entry retain the native shortcut. Page basics keeps the heading/intro preview beside the basic fields for every page type. Ordinary navigation pages have a separate Navigation cards row below, with controls on the left and their own preview aligned on the right. Each preview follows its own fields on narrow screens. Guide overviews hide the card row while retaining the heading preview. The editor sidebar keeps its compact inline example.

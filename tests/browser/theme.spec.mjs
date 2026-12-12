@@ -448,11 +448,11 @@ test('Navigation appearance switches live between card layouts and saves the cho
     await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
     const choice = page.getByLabel('Card layout', { exact: true });
     const surface = await canvas(page);
-    await expect(choice.locator('option')).toHaveCount(5);
+    await expect(choice.locator('option')).toHaveCount(6);
     await expect(choice.locator('option', { hasText: 'Icon panels' })).toHaveCount(0);
     await expect(choice.locator('option[value="image"]')).toHaveText('Image cards');
     for (const style of ['rows', 'icons', 'plain', 'image', 'standard', 'rows']) {
-        await choice.selectOption(style);
+        await choice.selectOption(style === 'icons' ? 'icons-3' : style);
         await expect(page.locator('.bc-card-layout-art--' + style)).toHaveCount(1);
         if (style === 'icons') await page.locator('.bc-card-layout-preview').screenshot({ path: path.join(directory, 'card-layout-example.png') });
         await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
@@ -479,42 +479,62 @@ test('Toolbar New opens page setup from the dashboard and the front end', async 
     }
 });
 
-test('Navigation setup places a live card preview beside the controls and stacks it on narrow screens', async ({ page }) => {
+test('Navigation setup keeps the heading preview and aligns its card preview with explicit column choices', async ({ page }) => {
     await editor(page);
     await page.goto('/wp-admin/post-new.php?post_type=page');
     const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
-    await setup.getByLabel('Page title (required)', { exact: true }).fill('Navigation page with a descriptive section title');
-    await setup.getByLabel('Short introduction (optional)', { exact: true }).fill('A'.repeat(250));
+    const title = 'Navigation page with a descriptive section title', intro = 'A'.repeat(250);
+    await setup.getByLabel('Page title (required)', { exact: true }).fill(title);
+    await setup.getByLabel('Short introduction (optional)', { exact: true }).fill(intro);
+    const heading = setup.getByRole('complementary', { name: 'Heading preview', exact: true });
+    const original = await heading.elementHandle();
     await setup.getByLabel('Page type (required)', { exact: true }).selectOption('navigation');
-    const layout = setup.getByLabel('Card layout', { exact: true });
-    const previews = setup.locator('.bc-page-creation-previews');
-    for (const size of [{ width: 1440, height: 900 }, { width: 1024, height: 720 }]) {
+    expect(await original.evaluate(node => node.isConnected)).toBe(true);
+    await expect(heading.locator('.bc-page-creation-preview-title')).toHaveText(title);
+    await expect(heading.locator('.bc-page-creation-preview > p')).toHaveText(intro);
+    await expect(heading).toHaveCount(1);
+    const section = setup.getByRole('region', { name: 'Navigation cards', exact: true });
+    const layout = section.getByLabel('Card layout', { exact: true }), preview = section.locator('.bc-card-layout-preview');
+    await expect(layout.locator('option')).toHaveCount(6);
+    for (const columns of [2, 3]) await expect(layout.locator('option[value="icons-' + columns + '"]')).toHaveText('Icon cards (' + columns + ' columns)');
+    await expect(setup.getByLabel('Columns on wide screens', { exact: true })).toHaveCount(0);
+    for (const size of [{ width: 1440, height: 900 }, { width: 1024, height: 720 }, { width: 1280, height: 600 }]) {
         await page.setViewportSize(size);
-        for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) {
-            await layout.selectOption(style);
-            await layout.scrollIntoViewIfNeeded();
-            const preview = previews.locator('.bc-card-layout-preview');
+        for (const value of ['standard', 'plain', 'image', 'icons-2', 'icons-3', 'rows']) {
+            await section.scrollIntoViewIfNeeded(); await layout.focus(); await layout.selectOption(value);
+            await expect(layout).toBeFocused();
+            const style = value.startsWith('icons-') ? 'icons' : value;
             await expect(setup.locator('.bc-card-layout-preview')).toHaveCount(1);
             await expect(preview.locator('.bc-card-layout-art--' + style)).toBeVisible();
+            if (style === 'icons') await expect(preview.locator('.bc-card-preview-item')).toHaveCount(Number(value.slice(-1)));
             const controlBox = await layout.boundingBox(), previewBox = await preview.boundingBox();
             expect(previewBox.x).toBeGreaterThan(controlBox.x + controlBox.width);
-            await expect(layout).toBeInViewport({ ratio: 1 });
-            await expect(preview).toBeInViewport({ ratio: 1 });
+            await expect(layout).toBeInViewport({ ratio: 1 }); await expect(preview).toBeInViewport({ ratio: 1 });
             await expect(setup.getByRole('button', { name: 'Next: location and path', exact: true })).toBeInViewport({ ratio: 1 });
             expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+            await expect(heading.locator('.bc-page-creation-preview-title')).toHaveText(title);
+            await expect(heading.locator('.bc-page-creation-preview > p')).toHaveText(intro);
         }
-        await layout.selectOption('icons');
-        await setup.getByLabel('Columns on wide screens', { exact: true }).selectOption('2');
-        await expect(previews.locator('.bc-card-layout-art > .bc-card-preview-item')).toHaveCount(2);
     }
-    await assertAxe(page, 'setup-side-preview', '.bc-page-creation');
-    await page.screenshot({ path: path.join(directory, 'setup-side-preview.png') });
+    await layout.selectOption('icons-2');
+    await setup.getByLabel('This page starts a guide', { exact: true }).check();
+    await expect(section).toHaveCount(0); await expect(heading).toHaveCount(1);
+    await setup.getByLabel('This page starts a guide', { exact: true }).uncheck();
+    await expect(layout).toHaveValue('icons-2');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await section.scrollIntoViewIfNeeded();
+    const sectionBox = await section.boundingBox(), previewBox = await preview.boundingBox();
+    expect(Math.abs(sectionBox.y - previewBox.y)).toBeLessThanOrEqual(5);
+    await page.screenshot({ path: path.join(directory, 'setup-navigation-settings.png') });
+    await assertAxe(page, 'setup-heading-and-navigation', '.bc-page-creation');
+    await setup.locator('.bc-page-creation-body').evaluate(node => { node.scrollTop = 0; });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: path.join(directory, 'setup-heading-preserved.png') });
     await page.setViewportSize({ width: 640, height: 450 });
     await layout.scrollIntoViewIfNeeded();
-    const controlBox = await layout.boundingBox(), previewBox = await previews.boundingBox();
-    expect(previewBox.y).toBeGreaterThan(controlBox.y + controlBox.height);
-    await previews.locator('.bc-card-layout-preview').scrollIntoViewIfNeeded();
-    await expect(previews.locator('.bc-card-layout-preview')).toBeInViewport({ ratio: 1 });
+    const controlBox = await layout.boundingBox(), narrowBox = await preview.boundingBox();
+    expect(narrowBox.y).toBeGreaterThan(controlBox.y + controlBox.height);
+    await preview.scrollIntoViewIfNeeded(); await expect(preview).toBeInViewport({ ratio: 1 });
     expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
     await expect(setup.getByRole('button', { name: 'Next: location and path', exact: true })).toBeInViewport({ ratio: 1 });
 });
@@ -572,7 +592,7 @@ test('Every navigation card layout matches heights within each row with uneven c
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
     const surface = await canvas(page), choice = page.getByLabel('Card layout', { exact: true });
     for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) {
-        await choice.selectOption(style);
+        await choice.selectOption(style === 'icons' ? 'icons-3' : style);
         const cards = surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`);
         await expect(cards).toHaveCount(3);
         const boxes = await cards.evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { top: Math.round(r.top), height: r.height }; }));
@@ -658,10 +678,10 @@ test('Icon cards offer two or three columns with live previews, saved preference
     await openPageSettings(page);
     const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
-    const choice = page.getByLabel('Columns on wide screens', { exact: true }), surface = await canvas(page);
-    await expect(choice).toHaveValue('3');
+    const choice = page.getByLabel('Card layout', { exact: true }), surface = await canvas(page);
+    await expect(choice).toHaveValue('icons-3');
     for (const columns of [3, 2]) {
-        await choice.selectOption(String(columns));
+        await choice.selectOption('icons-' + columns);
         const grid = surface.locator(`.bc-navigation-columns-${columns} .bc-navigation-cards`);
         await expect(grid.locator('.bc-navigation-card')).toHaveCount(4);
         expect(await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(/\s+/).length)).toBe(columns);
@@ -689,7 +709,7 @@ test('Icon cards offer two or three columns with live previews, saved preference
     await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
     await openPageSettings(page);
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
-    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
 });
 
 
@@ -755,14 +775,13 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
     await setup.getByLabel('Page title (required)', { exact: true }).fill('Setup image child');
     await setup.getByLabel('Page type (required)', { exact: true }).selectOption('navigation');
-    await setup.getByLabel('Card layout', { exact: true }).selectOption('icons');
-    await setup.getByLabel('Columns on wide screens', { exact: true }).selectOption('2');
+    await setup.getByLabel('Card layout', { exact: true }).selectOption('icons-2');
     await setup.getByLabel('This page starts a guide', { exact: true }).check();
     await expect(setup.getByLabel('Card layout', { exact: true })).toHaveCount(0);
     await expect(setup.getByRole('heading', { name: 'Navigation cards', exact: true })).toHaveCount(0);
     await expect(setup.locator('.bc-card-layout-preview')).toHaveCount(0);
     await setup.getByLabel('This page starts a guide', { exact: true }).uncheck();
-    await expect(setup.getByLabel('Card layout', { exact: true })).toHaveValue('icons');
+    await expect(setup.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
     await setup.getByRole('button', { name: 'Choose parent page', exact: true }).click();
     const picker = page.getByRole('dialog', { name: 'Choose parent page', exact: true });
@@ -862,18 +881,17 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     await expect(page.getByLabel('Card layout', { exact: true })).toBeVisible();
     await page.evaluate(() => { const e = wp.data.select('core/block-editor'); wp.data.dispatch('core/block-editor').selectBlock(e.getBlocks().find(b => b.name === 'bcgov-clarity/child-page-cards').clientId); });
     await page.getByRole('tab', { name: 'Block', exact: true }).click();
-    await page.getByLabel('Card layout', { exact: true }).selectOption('icons');
-    await page.getByLabel('Columns on wide screens', { exact: true }).selectOption('2');
+    await page.getByLabel('Card layout', { exact: true }).selectOption('icons-2');
     await openPageSettings(page);
-    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons');
-    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
+    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].attributes.content)).toBe('Keep this content.');
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, id);
     await openPageSettings(page); await expandPanel(page, 'Navigation cards');
-    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons');
-    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
+    await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
+    await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveCount(0);
 });
 
 test('Related-page management lists every selection, enforces three and works at one or zero links', async ({ page }) => {
