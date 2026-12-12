@@ -137,7 +137,7 @@
         }, []);
     }
     function hasClass(block, name) { return (' ' + ((block.attributes || {}).className || '') + ' ').indexOf(' ' + name + ' ') !== -1; }
-    function introductionLimit() { return window.bcgovClarityIntroductionLimit || 300; }
+    function introductionLimit() { return window.bcgovClarityIntroductionLimit || 250; }
     function introductionLength(value) { return Array.from(String(value || '')).length; }
     function pageUsesCardImages(page) {
         var meta = page && page.meta || {};

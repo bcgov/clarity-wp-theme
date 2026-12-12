@@ -7,7 +7,7 @@
         return page ? wp.richText.getTextContent(wp.richText.create({ html: String(page.title.rendered || page.title.raw || 'Untitled page') })) : 'Page ' + id + ' (unavailable)';
     }
     function RelatedPages(props) {
-        var ids = props.meta._bc_related_pages || [], limit = (window.bcgovClarityPageSettings || {}).relatedLimit || 6;
+        var ids = props.meta._bc_related_pages || [], limit = (window.bcgovClarityPageSettings || {}).relatedLimit || 3;
         var picker = wp.element.useState(false), picking = picker[0], setPicking = picker[1];
         var manager = wp.element.useState(false), managing = manager[0], setManaging = manager[1];
         var announcement = wp.element.useState(''), message = announcement[0], setMessage = announcement[1];
@@ -84,7 +84,7 @@
                     item.page && (item.page.status !== 'publish' || item.page.password) && el('span', { className: 'bc-related-path' }, ' — Hidden from visitors')
                 );
             })),
-            ids.length > limit && el('p', { className: 'bc-page-sidebar-help' }, 'Existing links have been kept. Remove links until fewer than six remain before adding another.'),
+            ids.length > limit && el('p', { className: 'bc-page-sidebar-help' }, 'Existing links have been kept. Remove links until fewer than ' + limit + ' remain before adding another.'),
             hidden > 0 && el('p', { className: 'bc-page-sidebar-help' }, hidden + ' selected ' + (hidden === 1 ? 'page is' : 'pages are') + ' hidden from visitors.'),
             el(wp.components.Button, { ref: managerButton, variant: 'secondary', onClick: function () { setManaging(true); } }, 'Manage related pages'),
             managing && el(wp.components.Modal, { title: 'Manage related pages', className: 'bc-related-manager', onRequestClose: function (event) { if (event && !picking) closeManager(); } },
@@ -156,7 +156,7 @@
                 options: [{ label: '2 columns', value: 2 }, { label: '3 columns', value: 3 }], disabled: !!props.unavailable,
                 help: 'Cards stack on narrow screens.', onChange: function (value) { props.onColumnsChange(Number(value)); }, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
             }),
-            !props.guide && navigationCardPreview({ style: style, columns: props.columns, label: (props.styles || {})[style] || style }),
+            !props.guide && !props.hidePreview && navigationCardPreview({ style: style, columns: props.columns, label: (props.styles || {})[style] || style }),
             el('p', { className: 'bc-page-sidebar-help' }, 'Titles and Short introduction come from each child page.'),
             !props.guide && (style === 'icons' || style === 'rows') && el('p', { className: 'bc-page-sidebar-help' }, 'Icons come from each child page’s Page icon.'),
             !props.guide && style === 'image' && el('p', { className: 'bc-page-sidebar-help' }, 'Images come from each child page’s optional Page image.')
@@ -474,6 +474,7 @@
         );
     }
     window.bcgovClarityNavigationCardFields = navigationCardFields;
+    window.bcgovClarityNavigationCardPreview = navigationCardPreview;
     window.bcgovClarityNavigationCardInspector = NavigationCardInspector;
     wp.plugins.registerPlugin('bcgov-clarity-page-settings', { render: PageSettings, icon: 'admin-page' });
 })(window.wp);

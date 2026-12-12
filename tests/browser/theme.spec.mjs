@@ -467,36 +467,88 @@ test('Navigation appearance switches live between card layouts and saves the cho
     await assertAxe(page, 'icon-navigation', '.bc-navigation-cards-frame');
 });
 
-test('Introduction controls keep overlong pasted text and enforce 300 characters in setup and saving', async ({ page }) => {
+test('Toolbar New opens page setup from the dashboard and the front end', async ({ page }) => {
+    await editor(page);
+    for (const url of ['/wp-admin/', topicURL]) {
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        const shortcut = page.locator('#wp-admin-bar-new-content > .ab-item');
+        await expect(shortcut).toHaveAttribute('href', /post-new\.php\?post_type=page$/);
+        await expect(page.locator('#wp-admin-bar-new-post > .ab-item')).toHaveAttribute('href', /post-new\.php$/);
+        await shortcut.click();
+        await expect(page.getByRole('dialog', { name: 'Create a page', exact: true })).toBeVisible();
+    }
+});
+
+test('Navigation setup places a live card preview beside the controls and stacks it on narrow screens', async ({ page }) => {
+    await editor(page);
+    await page.goto('/wp-admin/post-new.php?post_type=page');
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('Navigation page with a descriptive section title');
+    await setup.getByLabel('Short introduction (optional)', { exact: true }).fill('A'.repeat(250));
+    await setup.getByLabel('Page type (required)', { exact: true }).selectOption('navigation');
+    const layout = setup.getByLabel('Card layout', { exact: true });
+    const previews = setup.locator('.bc-page-creation-previews');
+    for (const size of [{ width: 1440, height: 900 }, { width: 1024, height: 720 }]) {
+        await page.setViewportSize(size);
+        for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) {
+            await layout.selectOption(style);
+            await layout.scrollIntoViewIfNeeded();
+            const preview = previews.locator('.bc-card-layout-preview');
+            await expect(setup.locator('.bc-card-layout-preview')).toHaveCount(1);
+            await expect(preview.locator('.bc-card-layout-art--' + style)).toBeVisible();
+            const controlBox = await layout.boundingBox(), previewBox = await preview.boundingBox();
+            expect(previewBox.x).toBeGreaterThan(controlBox.x + controlBox.width);
+            await expect(layout).toBeInViewport({ ratio: 1 });
+            await expect(preview).toBeInViewport({ ratio: 1 });
+            await expect(setup.getByRole('button', { name: 'Next: location and path', exact: true })).toBeInViewport({ ratio: 1 });
+            expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+        }
+        await layout.selectOption('icons');
+        await setup.getByLabel('Columns on wide screens', { exact: true }).selectOption('2');
+        await expect(previews.locator('.bc-card-layout-art > .bc-card-preview-item')).toHaveCount(2);
+    }
+    await assertAxe(page, 'setup-side-preview', '.bc-page-creation');
+    await page.screenshot({ path: path.join(directory, 'setup-side-preview.png') });
+    await page.setViewportSize({ width: 640, height: 450 });
+    await layout.scrollIntoViewIfNeeded();
+    const controlBox = await layout.boundingBox(), previewBox = await previews.boundingBox();
+    expect(previewBox.y).toBeGreaterThan(controlBox.y + controlBox.height);
+    await previews.locator('.bc-card-layout-preview').scrollIntoViewIfNeeded();
+    await expect(previews.locator('.bc-card-layout-preview')).toBeInViewport({ ratio: 1 });
+    expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+    await expect(setup.getByRole('button', { name: 'Next: location and path', exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test('Introduction controls keep overlong pasted text and enforce 250 characters in setup and saving', async ({ page }) => {
     await editor(page);
     await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
     await openPageSettings(page);
     const intro = await introduction(page);
-    await intro.fill('A'.repeat(301));
+    await intro.fill('A'.repeat(251));
     await expect(intro).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByText(/301 \/ 300 characters/)).toBeVisible();
+    await expect(page.getByText(/251 \/ 250 characters/)).toBeVisible();
     const error = await page.evaluate(async id => {
-        try { await wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { excerpt: 'A'.repeat(301) } }); }
+        try { await wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { excerpt: 'A'.repeat(251) } }); }
         catch (error) { return error.code; }
     }, fixtures.editor);
     expect(error).toBe('bcgov_clarity_introduction_too_long');
-    await expect(intro).toHaveValue('A'.repeat(301));
-    await intro.fill('A'.repeat(300));
+    await expect(intro).toHaveValue('A'.repeat(251));
+    await intro.fill('A'.repeat(250));
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
-    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).excerpt.raw, fixtures.editor)).toBe('A'.repeat(300));
+    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).excerpt.raw, fixtures.editor)).toBe('A'.repeat(250));
     await page.goto('/wp-admin/post-new.php?post_type=page');
     const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
     await expect(setup).toBeVisible();
     await setup.getByLabel('Page title (required)', { exact: true }).fill('New page');
     const short = setup.getByLabel('Short introduction (optional)', { exact: true });
-    await short.fill('B'.repeat(301));
+    await short.fill('B'.repeat(251));
     await expect(setup.locator('.bc-introduction-control .components-base-control__help')).toHaveCSS('color', 'rgb(179, 45, 46)');
     await expect(short).toHaveCSS('border-color', 'rgb(179, 45, 46)');
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
     await expect(short).toBeFocused();
     await expect(setup.locator('.bc-introduction-control .components-base-control__help')).toContainText('to continue');
-    await expect(short).toBeVisible(); await expect(short).toHaveValue('B'.repeat(301));
-    await short.fill('B'.repeat(300));
+    await expect(short).toBeVisible(); await expect(short).toHaveValue('B'.repeat(251));
+    await short.fill('B'.repeat(250));
     await expect(setup.locator('.bc-introduction-control .components-base-control__help')).not.toHaveCSS('color', 'rgb(179, 45, 46)');
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
     await expect(setup.getByRole('button', { name: 'Choose parent page', exact: true })).toBeVisible();
@@ -824,23 +876,23 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveValue('2');
 });
 
-test('Related-page management lists every selection, enforces six and works at one or zero links', async ({ page }) => {
+test('Related-page management lists every selection, enforces three and works at one or zero links', async ({ page }) => {
     await editor(page);
     const fixture = await page.evaluate(async () => {
         const related = [];
-        for (let i = 1; i <= 7; i++) related.push((await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related fixture ' + i, status: 'publish' } })).id);
-        const page = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related management fixture', status: 'publish', meta: { _bc_related_pages: related.slice(0, 6) } } });
+        for (let i = 1; i <= 4; i++) related.push((await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related fixture ' + i, status: 'publish' } })).id);
+        const page = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related management fixture', status: 'publish', meta: { _bc_related_pages: related.slice(0, 3) } } });
         return { id: page.id, related };
     });
     await editFixture(page, fixture.id);
-    await expandPanel(page, 'Related pages (6)');
-    await expect(page.locator('.bc-related-preview > li')).toHaveCount(6);
-    await expect(page.getByText('6 / 6 related pages.', { exact: true })).toHaveCount(0);
+    await expandPanel(page, 'Related pages (3)');
+    await expect(page.locator('.bc-related-preview > li')).toHaveCount(3);
+    await expect(page.getByText('3 / 3 related pages.', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Add a related page', exact: true })).toHaveCount(0);
     const manage = page.getByRole('button', { name: 'Manage related pages', exact: true });
     await manage.click();
     const modal = page.getByRole('dialog', { name: 'Manage related pages', exact: true });
-    await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(6);
+    await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(3);
     await expect(modal.getByRole('button', { name: 'Add a related page', exact: true })).toBeDisabled();
     await assertAxe(page, 'related-manager', '.bc-related-manager');
     await expect(modal.getByRole('button', { name: 'Move up: Related fixture 1', exact: true })).toBeDisabled();
@@ -855,20 +907,20 @@ test('Related-page management lists every selection, enforces six and works at o
     await expect(picker).toHaveCount(0); await expect(modal).toBeVisible();
     await expect(modal.getByRole('button', { name: 'Add a related page', exact: true })).toBeFocused();
     await modal.getByRole('button', { name: 'Add a related page', exact: true }).click();
-    await picker.getByLabel('Search pages', { exact: true }).fill('Related fixture 7');
-    await picker.locator('.bc-location-choice').filter({ hasText: 'Related fixture 7' }).click();
-    await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(6);
+    await picker.getByLabel('Search pages', { exact: true }).fill('Related fixture 4');
+    await picker.locator('.bc-location-choice').filter({ hasText: 'Related fixture 4' }).click();
+    await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(3);
     await expect(modal.getByRole('button', { name: 'Add a related page', exact: true })).toBeDisabled();
     await modal.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(manage).toBeFocused();
-    await expect(page.locator('.bc-related-preview > li')).toHaveCount(6);
+    await expect(page.locator('.bc-related-preview > li')).toHaveCount(3);
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
-    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).meta._bc_related_pages, fixture.id)).toEqual([fixture.related[1], fixture.related[2], fixture.related[3], fixture.related[4], fixture.related[5], fixture.related[6]]);
+    expect(await page.evaluate(async id => (await wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' })).meta._bc_related_pages, fixture.id)).toEqual([fixture.related[1], fixture.related[2], fixture.related[3]]);
     await manage.click();
-    for (const number of [2, 3, 4, 5, 6]) await modal.getByRole('button', { name: 'Remove link: Related fixture ' + number, exact: true }).click();
+    for (const number of [2, 3]) await modal.getByRole('button', { name: 'Remove link: Related fixture ' + number, exact: true }).click();
     await modal.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.locator('.bc-related-preview > li')).toHaveCount(1);
-    await page.locator('.bc-page-related-panel').getByRole('button', { name: 'Remove link: Related fixture 7', exact: true }).click();
+    await page.locator('.bc-page-related-panel').getByRole('button', { name: 'Remove link: Related fixture 4', exact: true }).click();
     await expect(manage).toBeFocused();
     await manage.click();
     await expect(modal.getByText('No related pages selected.', { exact: true })).toBeVisible();

@@ -268,8 +268,10 @@
                 el(window.bcgovClarityEditorTools.IntroductionControl, { label: __('Short introduction (optional)'), value: draft.excerpt, forSetup: true, onChange: function (value) { change({ excerpt: value }); } }),
                 control(wp.components.SelectControl, { label: __('Page type (required)'), value: draft.family, options: [{ label: __('Topic page'), value: 'topic' }, { label: __('Navigation page'), value: 'navigation' }], onChange: function (value) { change({ family: value }); } }),
                 draft.family === 'navigation' && control(wp.components.CheckboxControl, { label: __('This page starts a guide'), help: __('Its child pages are chapters in one connected guide.'), checked: draft.guide, onChange: function (value) { change({ guide: value }); } }),
-                draft.family === 'navigation' && !draft.guide && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Navigation cards')), window.bcgovClarityNavigationCardFields({ style: draft.cardStyle, columns: draft.columns, guide: draft.guide, styles: (window.bcgovClarityNavigationOptions || {}).styles, onChange: function (value) { change({ cardStyle: value }); }, onColumnsChange: function (value) { change({ columns: value }); } }))
-            ), headingPreview()
+                draft.family === 'navigation' && !draft.guide && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Navigation cards')), window.bcgovClarityNavigationCardFields({ style: draft.cardStyle, columns: draft.columns, hidePreview: true, styles: (window.bcgovClarityNavigationOptions || {}).styles, onChange: function (value) { change({ cardStyle: value }); }, onColumnsChange: function (value) { change({ columns: value }); } }))
+            ), el('div', { className: 'bc-page-creation-previews' },
+                draft.family === 'navigation' && !draft.guide ? el(window.bcgovClarityNavigationCardPreview, { style: draft.cardStyle, columns: draft.columns, label: ((window.bcgovClarityNavigationOptions || {}).styles || {})[draft.cardStyle] || draft.cardStyle }) : headingPreview()
+            )
         ) : step === 2 ? el('div', { className: 'bc-page-creation-fields' },
             el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Parent page (required)')), el('div', {}, parentName),
                 context.loading && el('p', { role: 'status' }, __('Loading parent information\u2026')),
