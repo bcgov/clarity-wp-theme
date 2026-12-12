@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.31
+Version 2.15.32
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -35,7 +35,7 @@ Component settings in the selected block toolbar uses a sliders icon, selects th
 
 Guide overviews use a plain blue heading with a yellow underline and compact chapter rows. Navigation layouts retain space below their content before the feedback area. Featured images already assigned to guides remain stored for other supported uses.
 
-Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action.
+Use 1–4 descriptive words for the final name in the address where possible. WordPress confirms the final address on save. Published address changes may require a redirect. Page settings use the normal WordPress Save/Update action. View page reuses the current page’s preview tab; explicit modifier-key clicks retain their normal browser behaviour.
 
 Add a related page opens a searchable page tree with expandable sections. Search matches page names, containing sections and page-path segments. Results and selected pages show their containing section; matching names within the same section also show their path segment. Click a page name to add it. Open Manage related pages to add or reorder links. The sidebar lists every selection with a quick Remove link X. Every related page is listed, with Manage related pages opening the editing window at any count. Up to three links can be selected; changes take effect with the normal Save/Update action. New choices are published pages without a password, excluding the current page and pages already added. Existing unpublished, unavailable or password-protected selections remain editable; their cards stay hidden from visitors.
 
@@ -44,7 +44,7 @@ The standard templates set title and card presentation consistently. Per-page ap
 Guided page creation
 Clicking + New in the toolbar opens Add page when the user has permission to create pages. The other dropdown choices remain available. Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Finish setup keeps Create draft visible while fields scroll. Finish setup requires a page icon. Optional page settings contains Page image, Written for, Applies to and Site menu/navigation choices. Page basics retains the heading/intro preview for every page type. Navigation pages choose their card layout in a separate Navigation cards row, with its preview alongside on wide screens. Icon cards (2 columns) and Icon cards (3 columns) are explicit layout choices; no extra column selector appears. Audience terms come from the existing controlled lists; an icon must be selected before creating the draft.
 
-Create draft saves the current new-page record through WordPress and opens the normal editor. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
+Create draft inserts a protected, movable Navigation cards block at the start of a new Navigation page or guide overview, then saves the page and opens the normal editor. Content added after that block appears below the cards; move the block to change its position. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
 
 Content patterns
 Pages and posts have 39 content patterns. The categories are:

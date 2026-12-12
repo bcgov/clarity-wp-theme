@@ -846,12 +846,59 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await page.setViewportSize({ width: 1280, height: 720 });
     await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
     await expect(setup).toHaveCount(0);
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].name)).toBe('bcgov-clarity/child-page-cards');
+    const created = await page.evaluate(async () => {
+        const editor = wp.data.select('core/editor'), id = editor.getCurrentPostId(), actions = wp.data.dispatch('core/block-editor');
+        await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Generated child destination', parent: id, status: 'publish' } });
+        await actions.insertBlocks(wp.blocks.createBlock('core/paragraph', { content: 'Before the movable cards.' }), 0);
+        await actions.insertBlocks(wp.blocks.createBlock('core/paragraph', { content: 'After the movable cards.' }), wp.data.select('core/block-editor').getBlockOrder().length);
+        wp.data.dispatch('core/editor').editPost({ status: 'publish' });
+        await wp.data.dispatch('core/editor').savePost();
+        return id;
+    });
+    const published = await page.context().newPage();
+    try {
+        await published.goto('/?page_id=' + created);
+        await expect(published.locator('.bc-navigation-cards-frame')).toHaveCount(1);
+        await expect(published.locator('.bc-navigation-card').getByRole('link', { name: 'Generated child destination', exact: true })).toBeVisible();
+        const order = await published.locator('main').evaluate(node => {
+            const before = Array.from(node.querySelectorAll('p')).find(p => p.textContent === 'Before the movable cards.');
+            const after = Array.from(node.querySelectorAll('p')).find(p => p.textContent === 'After the movable cards.');
+            const cards = node.querySelector('.bc-navigation-cards-frame');
+            return !!(before.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(cards.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING);
+        });
+        expect(order).toBe(true);
+    } finally { await published.close(); }
     expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_cards)).toBe('icons');
     expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_columns)).toBe(2);
     await expect.poll(() => page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('parent'))).toBe(parent);
     await openPageSettings(page);
     await expandPanel(page, 'Page image (optional)');
     await expect(page.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+});
+
+test('View page reuses the page preview tab across clicks and an editor reload', async ({ page, context }) => {
+    await editor(page);
+    await editFixture(page, fixtures.topic);
+    const view = page.getByRole('link', { name: /^View page(?:\s*\(opens in a new tab\))?$/i }).first();
+    if (!await view.count()) throw new Error('View links: ' + JSON.stringify(await page.locator('a[href]').evaluateAll(nodes => nodes.map(n => ({ text: n.textContent, label: n.getAttribute('aria-label'), href: n.getAttribute('href') })).filter(n => /view|preview/i.test(n.text + n.label)))));
+    const opened = context.waitForEvent('page');
+    await view.click();
+    const preview = await opened;
+    await preview.waitForLoadState('domcontentloaded');
+    expect(await preview.evaluate(() => window.name)).toBe('wp-preview-' + fixtures.topic);
+    const count = context.pages().length;
+    for (const reload of [false, true]) {
+        if (reload) { await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => wp?.data?.select('core/editor')?.getCurrentPostId()); }
+        const loaded = preview.waitForEvent('domcontentloaded');
+        await view.click(); await loaded;
+        expect(context.pages().length).toBe(count);
+    }
+    await preview.close();
+    const reopened = context.waitForEvent('page'); await view.click();
+    const replacement = await reopened; await replacement.waitForLoadState('domcontentloaded');
+    expect(await replacement.evaluate(() => window.name)).toBe('wp-preview-' + fixtures.topic);
+    await replacement.close();
 });
 
 test('Page controls stay in place and Navigation cards settings work in both editor tabs', async ({ page }) => {
@@ -873,9 +920,8 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     await expect(page.getByLabel('Site menu', { exact: true })).toBeVisible();
     await expect(page.getByText('This changes the site menu only. Pages stay published and accessible through other links.', { exact: true })).toBeVisible();
     await expandPanel(page, 'Navigation cards');
-    await page.getByRole('button', { name: 'Add navigation cards', exact: true }).click();
-    await expect(page.getByRole('tab', { name: 'Page', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('status').filter({ hasText: 'Navigation cards added at the end of this page.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add navigation cards', exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].name)).toBe('bcgov-clarity/child-page-cards');
     await expandPanel(page, 'Page setup');
     await page.getByLabel('Page type', { exact: true }).selectOption('topic');
     await expect(page.getByLabel('Card layout', { exact: true })).toBeVisible();
@@ -885,7 +931,7 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     await openPageSettings(page);
     await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
     await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveCount(0);
-    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].attributes.content)).toBe('Keep this content.');
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks().find(block => block.name === 'core/paragraph').attributes.content)).toBe('Keep this content.');
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, id);

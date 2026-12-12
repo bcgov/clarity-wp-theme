@@ -123,9 +123,31 @@
     function navigationCardId(editor) {
         return editor.getClientIdsWithDescendants().find(function (id) { return editor.getBlockName(id) === 'bcgov-clarity/child-page-cards'; });
     }
+    function reusePageView(event) {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        var link = event.target.closest && event.target.closest('a[href]'), editor = wp.data.select('core/editor');
+        if (!link || !editor || !editor.getCurrentPostId()) return;
+        var saved = editor.getCurrentPostAttribute('link');
+        if (!saved) return;
+        var destination = new URL(link.href, window.location.href), current = new URL(saved, window.location.href);
+        destination.hash = ''; current.hash = '';
+        if (destination.origin !== window.location.origin || destination.href !== current.href) return;
+        // Match WordPress's native preview target so repeated views reuse that tab.
+        link.target = 'wp-preview-' + editor.getCurrentPostId();
+        link.rel = link.rel.split(/\s+/).filter(function (value) { return value && value !== 'noopener' && value !== 'noreferrer'; }).join(' ');
+    }
+    async function ensureNavigationCards() {
+        var blocks = wp.data.select('core/block-editor'), existing = navigationCardId(blocks);
+        if (existing) return existing;
+        if (!blocks.canInsertBlockType('bcgov-clarity/child-page-cards')) throw new Error('Your editing permissions or block locks prevent adding navigation cards.');
+        await wp.data.dispatch('core/block-editor').insertBlocks(wp.blocks.createBlock('bcgov-clarity/child-page-cards', { lock: { remove: true } }), 0, undefined, false);
+        var id = navigationCardId(wp.data.select('core/block-editor'));
+        if (!id) throw new Error('Navigation cards could not be added. Check the page’s block locks.');
+        return id;
+    }
     function navigationCardPreview(props) {
         var style = props.style, columns = style === 'rows' ? 1 : style === 'image' ? 3 : style === 'icons' ? (Number(props.columns) === 2 ? 2 : 3) : 2;
-        var descriptions = { standard: 'Pale-blue summaries with text links.', plain: 'White cards without images.', image: 'Short images above cards. Three columns on wide screens.', icons: 'Page icons beside each summary.', rows: 'Stacked rows with page icons.' };
+        var descriptions = { standard: 'Pale-blue cards with text links.', plain: 'Cards without images.', image: 'Short images; three columns on wide screens.', icons: 'Page icons beside summaries.', rows: 'Stacked links with page icons.' };
         var icon = (window.bcgovClarityIconOptions || []).find(function (item) { return item.value === 'document'; });
         return el('figure', { className: 'bc-card-layout-preview' },
             el('figcaption', {}, 'Layout preview'),
@@ -159,9 +181,7 @@
                 __next40pxDefaultSize: true, __nextHasNoMarginBottom: true
             }),
             !props.guide && !props.hidePreview && navigationCardPreview({ style: style, columns: props.columns, label: (props.styles || {})[style] || style }),
-            el('p', { className: 'bc-page-sidebar-help' }, 'Titles and Short introduction come from each child page.'),
-            !props.guide && (style === 'icons' || style === 'rows') && el('p', { className: 'bc-page-sidebar-help' }, 'Icons come from each child page’s Page icon.'),
-            !props.guide && style === 'image' && el('p', { className: 'bc-page-sidebar-help' }, 'Images come from each child page’s optional Page image.')
+            el('p', { className: 'bc-page-sidebar-help' }, 'Uses titles' + (!props.guide && style === 'image' ? ', introductions and Page images' : !props.guide && (style === 'icons' || style === 'rows') ? ', introductions and Page icons' : ' and introductions') + ' from child pages.')
         );
     }
     function updateNavigationCardLayout(style, columns) {
@@ -172,7 +192,6 @@
     function NavigationCardsSetup(props) {
         props = props || {};
         var message = wp.element.useState(''), error = message[0], setError = message[1];
-        var feedback = wp.element.useState(''), added = feedback[0], setAdded = feedback[1];
         var data = wp.data.useSelect(function (select) {
             var blocks = select('core/block-editor');
             return { id: navigationCardId(blocks), canInsert: blocks.canInsertBlockType('bcgov-clarity/child-page-cards') };
@@ -182,16 +201,14 @@
             if (navigationCardId(blocks) || !blocks.canInsertBlockType('bcgov-clarity/child-page-cards')) return;
             setError('');
             try {
-                await wp.data.dispatch('core/block-editor').insertBlocks(wp.blocks.createBlock('bcgov-clarity/child-page-cards', { lock: { remove: true } }), blocks.getBlockOrder().length, undefined, false);
-                if (!navigationCardId(wp.data.select('core/block-editor'))) throw new Error('Insertion was blocked.');
-                setAdded('Navigation cards added at the end of this page.');
-            } catch (failure) { setError('Navigation cards could not be added. Reload the editor and try again.'); }
+                await ensureNavigationCards();
+                wp.data.dispatch('core/notices').createSuccessNotice('Navigation cards added.', { type: 'snackbar' });
+            } catch (failure) { setError(failure.message); }
         }
         return el(Panel, { name: 'bcgov-clarity-navigation-cards', title: 'Navigation cards', className: 'bc-page-sidebar-panel', initialOpen: true }, el('div', { className: 'bc-page-sidebar-fields' },
             navigationCardFields(props),
-            data.id && el('p', { className: 'bc-page-sidebar-help' }, 'Move Navigation cards in the page to change their position.'),
+            data.id && el('p', { className: 'bc-page-sidebar-help' }, 'Move the block to position it.'),
             error && el(wp.components.Notice, { status: 'error', isDismissible: false }, error),
-            added && el('p', { role: 'status', className: 'bc-page-sidebar-help' }, added),
             !data.id && !data.canInsert && el('p', { className: 'bc-page-sidebar-help' }, 'Your editing permissions or block locks prevent adding navigation cards.'),
             !data.id && el(wp.components.Button, { variant: 'secondary', disabled: !data.canInsert, onClick: addCards }, 'Add navigation cards')
         ));
@@ -305,6 +322,11 @@
                 canManage: core.canUser('update', 'pages', editor.getCurrentPostId())
             };
         }, [parentPaths]);
+        wp.element.useEffect(function () {
+            if ((window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) === -1) return;
+            document.addEventListener('click', reusePageView, true);
+            return function () { document.removeEventListener('click', reusePageView, true); };
+        }, [data.type]);
         var ordering = window.bcgovClarityUsePageOrder({
             enabled: data.type === 'page' && Number(data.id) !== Number((window.bcgovClarityPageSettings || {}).homeId),
             id: Number(data.id), parent: data.parentId, savedParent: data.savedParent, status: data.status, position: data.position, saving: data.saving
@@ -398,12 +420,14 @@
             var next = Object.assign({}, data.meta);
             if (value === 'topic') next._bc_guide_start = false;
             edit({ template: value === 'navigation' ? 'bc-topic-landing' : '', meta: next });
+            if (value === 'navigation') ensureNavigationCards().catch(function (failure) { wp.data.dispatch('core/notices').createErrorNotice(failure.message, { type: 'snackbar' }); });
         }
         function guide(value) {
             var next = Object.assign({}, data.meta); next._bc_guide_start = value;
             var values = { meta: next };
             if (standardAssignment) values.template = 'bc-topic-landing';
             edit(values);
+            if (value) ensureNavigationCards().catch(function (failure) { wp.data.dispatch('core/notices').createErrorNotice(failure.message, { type: 'snackbar' }); });
         }
         function pageIndex(value) {
             var section = ['both', 'section'].indexOf(mode) !== -1;
@@ -477,6 +501,7 @@
         );
     }
     window.bcgovClarityNavigationCardFields = navigationCardFields;
+    window.bcgovClarityEnsureNavigationCards = ensureNavigationCards;
     window.bcgovClarityNavigationCardPreview = navigationCardPreview;
     window.bcgovClarityNavigationCardInspector = NavigationCardInspector;
     wp.plugins.registerPlugin('bcgov-clarity-page-settings', { render: PageSettings, icon: 'admin-page' });

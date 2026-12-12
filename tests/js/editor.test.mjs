@@ -601,9 +601,9 @@ try {
         await restore.props.onClick();
         await restore.props.onClick(); // Stale clicks must not duplicate the block.
         assert.equal(editor.getBlocks().length, 2);
-        assert.equal(editor.getBlocks()[0].clientId, paragraph.clientId);
-        assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
-        assert.equal(editor.getBlocks()[1].attributes.lock.remove, true);
+        assert.equal(editor.getBlocks()[1].clientId, paragraph.clientId);
+        assert.equal(editor.getBlocks()[1].attributes.content.toString(), 'Keep this introduction');
+        assert.equal(editor.getBlocks()[0].attributes.lock.remove, true);
         let changed, columnChoice;
         const panel = walk(NavigationCardsSetup({ style: 'icons', styles: { standard: 'Standard cards', plain: 'Plain cards', image: 'Image cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: (value, columns) => { changed = value; columnChoice = columns; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
@@ -618,7 +618,7 @@ try {
         assert.equal(walk(NavigationCardsSetup({ style: 'icons', columns: 2 })).find(node => node.props.label === 'Card layout').props.value, 'icons-2');
         for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) assert.equal(walk(NavigationCardsSetup({ style })).some(node => node.props.label === 'Columns on wide screens'), false);
         assert.equal(walk(NavigationCardsSetup({ guide: true })).some(node => node.props.label === 'Card layout'), false);
-        assert.equal(editor.getBlocks()[0].attributes.content.toString(), 'Keep this introduction');
+        assert.equal(editor.getBlocks().find(block => block.name === 'core/paragraph').attributes.content.toString(), 'Keep this introduction');
     });
 
     await check('A card layout choice saves style and columns together and preserves other page settings', () => {
@@ -633,6 +633,25 @@ try {
         assert.deepEqual(JSON.parse(JSON.stringify(meta)), { _bc_navigation_cards: 'icons', _bc_navigation_columns: 2, _bc_page_icon: 'heart', _bc_related_pages: [7, 8] });
         updateNavigationCardLayout('image');
         assert.equal(writes, 2); assert.equal(meta._bc_navigation_columns, 2); assert.equal(meta._bc_navigation_cards, 'image');
+    });
+
+    await check('Page views reuse only the current saved page target and preserve explicit new-tab clicks', () => {
+        const url = w.location.origin + '/?page_id=42';
+        const mock = { location: w.location, wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} }, data: {
+            select: () => ({ getCurrentPostId: () => 42, getCurrentPostAttribute: () => url })
+        } } };
+        const { reusePageView } = evaluate('page-settings', mock, ['reusePageView'], { URL: w.URL });
+        function link(href) { const node = w.document.createElement('a'); node.href = href; node.target = '_blank'; node.rel = 'noopener noreferrer nofollow'; return node; }
+        const current = link(url);
+        reusePageView({ target: current, button: 0 });
+        assert.equal(current.target, 'wp-preview-42'); assert.equal(current.rel, 'nofollow');
+        for (const modifier of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
+            const node = link(url); reusePageView({ target: node, button: 0, [modifier]: true }); assert.equal(node.target, '_blank');
+        }
+        for (const href of [url + '&preview=true', w.location.origin + '/?page_id=43', 'https://other.example/']) {
+            const node = link(href); reusePageView({ target: node, button: 0 }); assert.equal(node.target, '_blank'); assert.equal(node.rel, 'noopener noreferrer nofollow');
+        }
+        const middle = link(url); reusePageView({ target: middle, button: 1 }); assert.equal(middle.target, '_blank');
     });
 
     await check('Starter eligibility protects existing text, attributes and nested content', () => {

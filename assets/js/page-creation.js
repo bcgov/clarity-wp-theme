@@ -167,6 +167,7 @@
             started.current = true; setPhase('saving');
             (async function () {
                 try {
+                    if (draft.family === 'navigation') await window.bcgovClarityEnsureNavigationCards();
                     await wp.data.dispatch('core/editor').savePost();
                     if (!wp.data.select('core/editor').didPostSaveRequestSucceed()) {
                         var failure = wp.data.select('core').getLastEntitySaveError('postType', 'page', initial.current);
