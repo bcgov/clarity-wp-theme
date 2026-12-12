@@ -5,7 +5,7 @@ function bcgov_clarity_navigation_panels( $id ) {
     $mode = bcgov_clarity_page_meta( $id, '_bc_navigation_panels' ) ?: 'both';
     return array( 'page' => in_array( $mode, array( 'both', 'page' ), true ), 'section' => in_array( $mode, array( 'both', 'section' ), true ) );
 }
-function bcgov_clarity_navigation_card_styles() { return array( 'standard' => 'Standard cards', 'image' => 'Plain cards', 'icons' => 'Icon cards', 'rows' => 'Compact icon rows' ); }
+function bcgov_clarity_navigation_card_styles() { return array( 'standard' => 'Standard cards', 'plain' => 'Plain cards', 'image' => 'Image cards', 'icons' => 'Icon cards', 'rows' => 'Compact icon rows' ); }
 function bcgov_clarity_navigation_card_style( $id ) {
     $style = bcgov_clarity_page_meta( $id, '_bc_navigation_cards' );
     return isset( bcgov_clarity_navigation_card_styles()[ $style ] ) ? $style : 'standard';

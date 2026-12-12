@@ -2,8 +2,61 @@
 namespace ClarityThemeTests;
 
 function page_presentation_checks() {
-    check( 'Short introductions accept 300 Unicode characters and reject longer new text', function () {
-        $text = str_repeat( 'é', 150 ) . str_repeat( '😀', 150 );
+    check( 'Toolbar New follows Page permissions while retaining other creation links', function () {
+        require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
+        $original_user = get_current_user_id();
+        try {
+            foreach ( array( 'administrator', 'editor', 'author', 'subscriber' ) as $role ) {
+                $id = wp_insert_user( array( 'user_login' => 'toolbar-' . $role, 'user_pass' => wp_generate_password(), 'role' => $role ) );
+                expect( ! is_wp_error( $id ) );
+                wp_set_current_user( $id );
+                $bar = new \WP_Admin_Bar();
+                $bar->initialize();
+                $bar->add_menus();
+                do_action( 'admin_bar_menu', $bar );
+                $root = $bar->get_node( 'new-content' );
+                $page = $bar->get_node( 'new-page' );
+                if ( in_array( $role, array( 'administrator', 'editor' ), true ) ) {
+                    expect( (bool) $page );
+                    same( $root->href, $page->href );
+                    same( $page->href, admin_url( 'post-new.php?post_type=page' ) );
+                    same( $bar->get_node( 'new-post' )->href, admin_url( 'post-new.php' ) );
+                    expect( (bool) $bar->get_node( 'new-media' ) );
+                } else {
+                    same( $page, null );
+                    if ( 'author' === $role ) same( $root->href, admin_url( 'post-new.php' ) );
+                    else same( $root, null );
+                }
+            }
+        } finally { wp_set_current_user( $original_user ); }
+    } );
+    check( 'Related pages accept three unique links and reject a fourth without partially saving', function () {
+        $links = array();
+        for ( $i = 0; $i < 4; $i++ ) $links[] = post( array( 'post_title' => 'Related boundary ' . $i ) );
+        $id = post( array( 'post_title' => 'Keep this title' ) );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $links, 0, 3 ) ) ) )->get_status(), 200 );
+        $response = request( '/wp/v2/pages/' . $id, array( 'title' => 'Should not save', 'meta' => array( '_bc_related_pages' => $links ) ) );
+        same( $response->get_status(), 400 );
+        same( $response->get_data()['code'], 'bcgov_clarity_related_pages_limit' );
+        same( get_post( $id )->post_title, 'Keep this title' );
+        same( get_post_meta( $id, '_bc_related_pages', true ), array_slice( $links, 0, 3 ) );
+    } );
+    check( 'Existing longer related lists stay intact and can be reordered or reduced without adding above three', function () {
+        $links = range( 9001, 9006 );
+        $id = post( array() );
+        update_post_meta( $id, '_bc_related_pages', $links );
+        same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Unrelated edit' ) )->get_status(), 200 );
+        same( get_post_meta( $id, '_bc_related_pages', true ), $links );
+        $reversed = array_reverse( $links );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => $reversed ) ) )->get_status(), 200 );
+        $changed = $reversed; $changed[0] = 9999;
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => $changed ) ) )->get_status(), 400 );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $reversed, 0, 4 ) ) ) )->get_status(), 200 );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $reversed, 0, 3 ) ) ) )->get_status(), 200 );
+        same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_related_pages' => array_slice( $reversed, 0, 4 ) ) ) )->get_status(), 400 );
+    } );
+    check( 'Short introductions accept 250 Unicode characters and reject longer new text', function () {
+        $text = str_repeat( 'é', 125 ) . str_repeat( '😀', 125 );
         $response = request( '/wp/v2/pages', array( 'title' => 'Introduction boundary', 'excerpt' => $text, 'status' => 'draft' ) );
         same( $response->get_status(), 201 );
         same( get_post( $response->get_data()['id'] )->post_excerpt, $text );
@@ -12,7 +65,7 @@ function page_presentation_checks() {
         same( $response->get_data()['code'], 'bcgov_clarity_introduction_too_long' );
     } );
     check( 'Existing long introductions remain intact until changed, without silent truncation', function () {
-        $existing = str_repeat( 'Existing text. ', 30 );
+        $existing = str_repeat( 'x', 275 );
         $id = post( array( 'post_excerpt' => $existing ) );
         same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Updated title', 'excerpt' => $existing ) )->get_status(), 200 );
         same( request( '/wp/v2/pages/' . $id, array( 'title' => 'Another title' ) )->get_status(), 200 );
@@ -20,6 +73,40 @@ function page_presentation_checks() {
         same( get_post( $id )->post_excerpt, $existing );
         same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => 'A short introduction.' ) )->get_status(), 200 );
         same( get_post( $id )->post_excerpt, 'A short introduction.' );
+    } );
+    check( 'Single-link card eligibility covers card families without swallowing other controls', function () {
+        foreach ( array( 'bc-image-card', 'bc-quick-tile', 'bc-navigation-manual-card', 'bc-link-row', 'bc-component-card' ) as $class ) {
+            $block = array( 'attrs' => array( 'className' => $class ) );
+            $body = '<h3><a href="/destination/">Destination</a></h3><p>Description</p>';
+            $html = '<div class="' . $class . '">' . $body . '</div>';
+            expect( false !== strpos( bcgov_clarity_card_link_area( $html, $block ), 'bc-single-link-card' ), $class );
+            foreach ( array( '<a href="/other/">Other</a>', '<button>Action</button>', '<input>', '<details><summary>Details</summary>Text</details>', '<span tabindex="0">Focusable</span>', '<span role="button">Action</span>' ) as $extra ) {
+                $html = '<div class="' . $class . ' bc-single-link-card">' . $body . $extra . '</div>';
+                expect( false === strpos( bcgov_clarity_card_link_area( $html, $block ), 'bc-single-link-card' ), $class . ': ' . $extra );
+            }
+            expect( false === strpos( bcgov_clarity_card_link_area( str_replace( '/destination/', '#', '<div class="' . $class . '">' . $body . '</div>' ), $block ), 'bc-single-link-card' ) );
+        }
+        $box = '<div class="bc-component-card bc-outlined-text-card"><h3><a href="/destination/">Link</a></h3><p>Ordinary boxed content.</p></div>';
+        expect( false === strpos( bcgov_clarity_card_link_area( $box, array( 'attrs' => array( 'className' => 'bc-component-card bc-outlined-text-card' ) ) ), 'bc-single-link-card' ) );
+    } );
+    check( 'Generated cards stretch one destination in every layout while preserving grandchild links', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
+        $single = post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        $multiple = post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $multiple ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        foreach ( array_keys( bcgov_clarity_navigation_card_styles() ) as $style ) {
+            update_post_meta( $parent, '_bc_navigation_cards', $style );
+            $tags = new \WP_HTML_Tag_Processor( bcgov_clarity_render_child_page_cards( array(), '', $block ) );
+            $count = 0;
+            while ( $tags->next_tag( 'SECTION' ) ) {
+                if ( ! $tags->has_class( 'bc-navigation-card' ) ) continue;
+                $single_card = 0 === strpos( (string) $tags->get_attribute( 'aria-labelledby' ), 'bc-child-page-' . $single . '-' );
+                same( $tags->has_class( 'bc-single-link-card' ), $single_card );
+                $count++;
+            }
+            same( $count, 2 );
+        }
     } );
     check( 'Navigation pages honour each card layout and keep grandchild links free of icons', function () {
         $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
@@ -69,10 +156,11 @@ function page_presentation_checks() {
         $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) && false === strpos( $html, 'bc-navigation-columns-' ) );
     } );
-    check( 'Navigation preferences accept exactly the four current card styles', function () {
+    check( 'Navigation preferences accept the five distinct card styles', function () {
         $styles = bcgov_clarity_navigation_card_styles();
-        same( array_keys( $styles ), array( 'standard', 'image', 'icons', 'rows' ) );
-        same( $styles['image'], 'Plain cards' );
+        same( array_keys( $styles ), array( 'standard', 'plain', 'image', 'icons', 'rows' ) );
+        same( $styles['plain'], 'Plain cards' );
+        same( $styles['image'], 'Image cards' );
         $id = post( array() );
         foreach ( array_keys( $styles ) as $style ) {
             same( request( '/wp/v2/pages/' . $id, array( 'meta' => array( '_bc_navigation_cards' => $style ) ) )->get_status(), 200 );

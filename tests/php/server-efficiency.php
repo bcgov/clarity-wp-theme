@@ -41,12 +41,12 @@ function server_efficiency_checks( &$measurements ) {
         add_action( 'pre_get_posts', $counter );
         try { $html = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation' ), '', (object) array( 'context' => array( 'postId' => $root ) ) ); }
         finally { remove_action( 'pre_get_posts', $counter ); }
-        same( $queries, 0 ); same( substr_count( $html, 'class="bc-topic-card bc-navigation-card"' ), 3 );
+        same( $queries, 0 ); same( substr_count( $html, 'class="bc-topic-card bc-navigation-card' ), 3 );
         expect( strpos( $html, 'First guide chapter' ) < strpos( $html, 'Nested guide chapter' ) );
         expect( strpos( $html, 'Nested guide chapter' ) < strpos( $html, 'Last guide chapter' ) );
         delete_post_meta( $root, '_bc_guide_start' );
         $ordinary = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation' ), '', (object) array( 'context' => array( 'postId' => $root ) ) );
-        same( substr_count( $ordinary, 'class="bc-topic-card bc-navigation-card"' ), 2 );
+        same( substr_count( $ordinary, 'class="bc-topic-card bc-navigation-card' ), 2 );
         expect( false !== strpos( $ordinary, 'bc-grandchild-links' ) );
     } );
 

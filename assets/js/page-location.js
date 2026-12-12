@@ -149,6 +149,7 @@
                     label: __('Search pages'), value: query, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
                     onChange: function (value) { setQuery(value); setShown(50); }
                 })),
+                related && el('p', { className: 'bc-page-sidebar-help' }, __('Only published pages without password protection can be added. Pages already linked are omitted.')),
                 !related && el(wp.components.Button, { className: 'bc-location-choice bc-location-top', 'aria-pressed': props.parentId === 0, onClick: function () { choose(0); } }, el('span', { className: 'bc-location-labels' }, __('Top-level page')), props.parentId === 0 && el('span', { className: 'bc-location-selected' }, __('Selected'))),
                 data.state === 'loading' && el('p', { role: 'status' }, __('Loading pages\u2026')),
                 data.state === 'error' && el(wp.components.Notice, { status: 'error', isDismissible: false },
@@ -167,7 +168,7 @@
                                 className: 'bc-location-choice', 'aria-pressed': page.id === props.parentId,
                                 onClick: function () { choose(page.id); }
                             }, pageLabels(page, config.locationStatusLabels || {}, true), page.id === props.parentId && el('span', { className: 'bc-location-selected' }, __('Selected'))));
-                        })) : el('p', {}, __('No pages match your search.')),
+                        })) : el('p', {}, related ? __('No eligible published pages match your search.') : __('No pages match your search.')),
                         shown < matches.length && el(wp.components.Button, { variant: 'secondary', onClick: function () { setShown(shown + 50); } }, __('Show more pages'))
                     ) : eligible.length ? el(LocationList, { parent: 0, depth: 0, groups: groups, selected: props.parentId, choose: choose, statusLabels: config.locationStatusLabels || {} }) : el('p', {}, __('No other pages are available.'))
                 )

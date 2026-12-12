@@ -17,6 +17,14 @@ add_filter( 'get_block_template', 'bcgov_clarity_template_label', 20 );
 add_filter( 'get_block_templates', function ( $templates ) { return array_map( 'bcgov_clarity_template_label', $templates ); } );
 add_filter( 'default_page_template_title', function () { return __( 'Topic page', 'bcgov-clarity' ); } );
 
+/** The toolbar shortcut follows the existing, permission-checked Add Page entry. */
+add_action( 'admin_bar_menu', function ( $bar ) {
+    $page = $bar->get_node( 'new-page' );
+    if ( $page && $bar->get_node( 'new-content' ) ) {
+        $bar->add_node( array( 'id' => 'new-content', 'href' => $page->href ) );
+    }
+}, 90 );
+
 add_action( 'init', function () {
     register_post_meta( 'page', '_bc_hub_section_menu', array(
         'type' => 'boolean', 'single' => true, 'default' => false, 'show_in_rest' => true, 'revisions_enabled' => true,
@@ -71,5 +79,5 @@ add_action( 'enqueue_block_editor_assets', function () {
     if ( current_user_can( 'read_private_pages' ) ) { $statuses[] = 'private'; }
     $status_labels = array();
     foreach ( $statuses as $status ) { $status_labels[ $status ] = get_post_status_object( $status )->label; }
-    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageSettings = ' . wp_json_encode( array( 'homeId' => $id, 'siteUrl' => home_url( '/' ), 'pagePath' => $page_path, 'locationStatuses' => $statuses, 'locationStatusLabels' => $status_labels ) ) . ';', 'before' );
+    wp_add_inline_script( 'bcgov-clarity-page-settings', 'window.bcgovClarityPageSettings = ' . wp_json_encode( array( 'homeId' => $id, 'relatedLimit' => bcgov_clarity_related_pages_limit(), 'siteUrl' => home_url( '/' ), 'pagePath' => $page_path, 'locationStatuses' => $statuses, 'locationStatusLabels' => $status_labels ) ) . ';', 'before' );
 }, 35 );

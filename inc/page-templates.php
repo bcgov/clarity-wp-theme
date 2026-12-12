@@ -9,7 +9,7 @@ add_action( 'after_setup_theme', function () {
 function bcgov_clarity_template_blocks( $include_icon_options = true ) {
     $blocks = array_merge( array(
         'breadcrumbs' => array( 'title' => 'Page breadcrumbs', 'icon' => 'admin-links', 'description' => 'Shows this page and its parent pages.' ),
-        'page-introduction' => array( 'title' => 'Page introduction', 'icon' => 'editor-paragraph', 'description' => 'Shows the introduction entered in the page Excerpt field.' ),
+        'page-introduction' => array( 'title' => 'Page introduction', 'icon' => 'editor-paragraph', 'description' => 'Shows the text entered in Short introduction.' ),
         'topic-navigation' => array( 'title' => 'Topic navigation', 'icon' => 'menu', 'description' => 'Shows the page hierarchy for this topic.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'sidebar', 'disclosure' ), 'default' => 'sidebar' ) ) ),
         'page-contents' => array( 'title' => 'On this page', 'icon' => 'editor-ul', 'description' => 'Links to the level-two headings in this page.', 'attributes' => array( 'presentation' => array( 'type' => 'string', 'enum' => array( 'inline', 'sticky' ), 'default' => 'inline' ) ) ),
         'child-page-cards' => array( 'title' => 'Navigation cards', 'supports' => array( 'html' => false, 'multiple' => false, 'lock' => current_user_can( 'edit_theme_options' ) ), 'icon' => 'index-card', 'description' => 'Creates linked cards from published child pages, their explicit excerpts and grandchild links.', 'attributes' => array( 'automatic' => array( 'type' => 'boolean', 'default' => false ), 'layout' => array( 'type' => 'string', 'enum' => array( '', 'navigation' ), 'default' => '' ), 'guideOnly' => array( 'type' => 'boolean', 'default' => false ), 'editorPreview' => array( 'type' => 'boolean', 'default' => false ), 'previewStyle' => array( 'type' => 'string', 'enum' => array_merge( array( '' ), array_keys( bcgov_clarity_navigation_card_styles() ) ), 'default' => '' ), 'previewGuide' => array( 'type' => 'string', 'enum' => array( '', 'yes', 'no' ), 'default' => '' ), 'previewColumns' => array( 'type' => 'integer', 'enum' => array( 0, 2, 3 ), 'default' => 0 ), 'lock' => array( 'type' => 'object', 'default' => array( 'remove' => true ) ) ) ),
@@ -239,7 +239,7 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
     if ( $editor && ! empty( $attributes['editorPreview'] ) && 'guide' !== $layout && isset( bcgov_clarity_navigation_card_styles()[ $attributes['previewStyle'] ?? '' ] ) ) {
         $presentation = $attributes['previewStyle'];
     }
-    if ( 'standard' !== $presentation ) { update_meta_cache( 'post', $child_ids ); }
+    if ( in_array( $presentation, array( 'image', 'icons', 'rows' ), true ) ) { update_meta_cache( 'post', $child_ids ); }
     $cards = '';
     foreach ( $children as $child ) {
         $heading_id = wp_unique_id( 'bc-child-page-' . $child->ID . '-' );
@@ -247,20 +247,21 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
         $visual = '';
         if ( 'image' === $presentation && empty( $child->post_password ) ) { $visual = get_the_post_thumbnail( $child, 'large', array( 'alt' => '', 'class' => 'bc-navigation-card-image' ) ); }
         if ( in_array( $presentation, array( 'icons', 'rows' ), true ) ) { $visual = '<div class="bc-navigation-card-icon">' . bcgov_clarity_component_svg( bcgov_clarity_page_meta( $child->ID, '_bc_page_icon' ) ?: 'document' ) . '</div>'; }
-        $cards .= '<section class="bc-topic-card bc-navigation-card" aria-labelledby="' . esc_attr( $heading_id ) . '">' . ( 'image' === $presentation ? $visual : '' ) . '<div class="bc-topic-card-summary">' . ( 'image' !== $presentation ? $visual : '' ) . '<div class="bc-topic-card-copy"><h2 id="' . esc_attr( $heading_id ) . '"><a class="bc-auto-topic-heading" href="' . esc_url( get_permalink( $child ) ) . '"><span>' . esc_html( bcgov_clarity_card_title( $child ) ) . '</span>' . $arrow . '</a></h2>';
+        $card_html = '<section class="bc-topic-card bc-navigation-card" aria-labelledby="' . esc_attr( $heading_id ) . '">' . ( 'image' === $presentation ? $visual : '' ) . '<div class="bc-topic-card-summary">' . ( 'image' !== $presentation ? $visual : '' ) . '<div class="bc-topic-card-copy"><h2 id="' . esc_attr( $heading_id ) . '"><a class="bc-auto-topic-heading" href="' . esc_url( get_permalink( $child ) ) . '"><span>' . esc_html( bcgov_clarity_card_title( $child ) ) . '</span>' . $arrow . '</a></h2>';
         $excerpt = empty( $child->post_password ) ? trim( wp_strip_all_tags( $child->post_excerpt, true ) ) : '';
         if ( '' !== $excerpt ) {
-            $cards .= '<p class="bc-topic-card-excerpt">' . esc_html( $excerpt ) . '</p>';
+            $card_html .= '<p class="bc-topic-card-excerpt">' . esc_html( $excerpt ) . '</p>';
         }
-        $cards .= '</div></div>';
+        $card_html .= '</div></div>';
         if ( 'guide' !== $layout && $groups[ $child->ID ] ) {
-            $cards .= '<ul class="bc-grandchild-links">';
+            $card_html .= '<ul class="bc-grandchild-links">';
             foreach ( $groups[ $child->ID ] as $grandchild ) {
-                $cards .= '<li><a href="' . esc_url( get_permalink( $grandchild ) ) . '">' . esc_html( bcgov_clarity_card_title( $grandchild ) ) . '</a></li>';
+                $card_html .= '<li><a href="' . esc_url( get_permalink( $grandchild ) ) . '">' . esc_html( bcgov_clarity_card_title( $grandchild ) ) . '</a></li>';
             }
-            $cards .= '</ul>';
+            $card_html .= '</ul>';
         }
-        $cards .= '</section>';
+        $card_html .= '</section>';
+        $cards .= bcgov_clarity_card_link_area( $card_html, array( 'attrs' => array( 'className' => 'bc-navigation-card' ) ) );
     }
     $columns = bcgov_clarity_navigation_columns( $page->ID );
     if ( $editor && ! empty( $attributes['editorPreview'] ) && in_array( $attributes['previewColumns'] ?? 0, array( 2, 3 ), true ) ) $columns = $attributes['previewColumns'];
