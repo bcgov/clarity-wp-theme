@@ -7,17 +7,17 @@ function bcgov_clarity_card_link_area( $html, $block ) {
     if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
         return $html;
     }
-    $classes = ' ' . ( $block['attrs']['className'] ?? '' ) . ' ';
-    if ( false === strpos( $classes, ' bc-image-card ' ) && false === strpos( $classes, ' bc-quick-tile ' ) ) {
+    $card_classes = array( 'bc-image-card', 'bc-quick-tile', 'bc-navigation-card', 'bc-navigation-manual-card', 'bc-link-row', 'bc-component-card' );
+    if ( ! array_intersect( $card_classes, preg_split( '/\s+/', $block['attrs']['className'] ?? '' ) ) ) {
         return $html;
     }
     $tags = new WP_HTML_Tag_Processor( $html );
-    if ( ! $tags->next_tag() || ( ! $tags->has_class( 'bc-image-card' ) && ! $tags->has_class( 'bc-quick-tile' ) ) ) {
+    if ( ! $tags->next_tag() || ! array_intersect( $card_classes, preg_split( '/\s+/', (string) $tags->get_attribute( 'class' ) ) ) ) {
         return $html;
     }
     $tags->set_bookmark( 'card' );
     $links = 0;
-    $eligible = true;
+    $eligible = ! $tags->has_class( 'bc-outlined-text-card' );
     do {
         $tag = $tags->get_tag();
         if ( 'A' === $tag && null !== $tags->get_attribute( 'href' ) ) {

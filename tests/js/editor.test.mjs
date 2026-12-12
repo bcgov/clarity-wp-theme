@@ -576,6 +576,28 @@ try {
         actions.resetBlocks([]);
         assert.equal(editor.canInsertBlockType('bcgov-clarity/child-page-cards'), true, 'Hidden inserter support prevents restoration');
     });
+    await check('Topic conversion removes only navigation cards, preserves surrounding content and respects template locks', async () => {
+        const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
+        const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} } } };
+        const { removeNavigationCards } = evaluate('page-settings', mock, ['removeNavigationCards']);
+        const before = wp.blocks.createBlock('core/paragraph', { content: 'Keep before' }), after = wp.blocks.createBlock('core/paragraph', { content: 'Keep after' });
+        const card = wp.blocks.createBlock('bcgov-clarity/child-page-cards');
+        actions.updateSettings({ allowedBlockTypes: true, templateLock: false });
+        actions.resetBlocks([before, wp.blocks.createBlock('core/group', {}, [card, after])]);
+        assert.equal(editor.canRemoveBlock(card.clientId), false);
+        await removeNavigationCards();
+        assert.equal(editor.getBlock(card.clientId), null);
+        assert.equal(editor.getBlock(before.clientId).attributes.content.toString(), 'Keep before');
+        assert.equal(editor.getBlock(after.clientId).attributes.content.toString(), 'Keep after');
+        assert.equal(editor.getBlocks()[1].name, 'core/group');
+        await removeNavigationCards();
+        const locked = wp.blocks.createBlock('bcgov-clarity/child-page-cards');
+        actions.resetBlocks([locked]); actions.updateSettings({ templateLock: 'all' });
+        await assert.rejects(removeNavigationCards(), /template.*block locks/);
+        assert.ok(editor.getBlock(locked.clientId)); assert.equal(editor.getBlock(locked.clientId).attributes.lock.remove, true);
+        actions.updateSettings({ templateLock: false }); actions.resetBlocks([]);
+    });
+
     await check('Navigation starter keeps one protected cards block and recovery preserves existing content', async () => {
         const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
         const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} },

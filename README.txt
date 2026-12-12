@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.32
+Version 2.15.33
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -44,7 +44,7 @@ The standard templates set title and card presentation consistently. Per-page ap
 Guided page creation
 Clicking + New in the toolbar opens Add page when the user has permission to create pages. The other dropdown choices remain available. Add page opens a three-step setup for a new, empty page: Page basics, Location and path, and Finish setup. Set the title and page type, preview the introduction beneath the heading, choose a parent or Top-level page, and confirm the position and page path. Finish setup keeps Create draft visible while fields scroll. Finish setup requires a page icon. Optional page settings contains Page image, Written for, Applies to and Site menu/navigation choices. Page basics retains the heading/intro preview for every page type. Navigation pages choose their card layout in a separate Navigation cards row, with its preview alongside on wide screens. Icon cards (2 columns) and Icon cards (3 columns) are explicit layout choices; no extra column selector appears. Audience terms come from the existing controlled lists; an icon must be selected before creating the draft.
 
-Create draft inserts a protected, movable Navigation cards block at the start of a new Navigation page or guide overview, then saves the page and opens the normal editor. Content added after that block appears below the cards; move the block to change its position. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
+Create draft inserts a protected, movable Navigation cards block at the start of a new Navigation page or guide overview, then saves the page and opens the normal editor. Content added after that block appears below the cards; move the block to change its position. Switching Page type to Topic page removes the generated cards while keeping ordinary text and child pages. Existing Topic pages with cards offer Remove navigation cards in Page setup. Back retains choices; Cancel returns to Pages without applying setup choices. Failed saves retain the setup for correction and retry. Existing drafts and published pages open directly in the editor. All chosen values remain editable in Page settings. The guided setup is inactive when the B.C. page workflow integration is active.
 
 Content patterns
 Pages and posts have 39 content patterns. The categories are:
@@ -85,7 +85,7 @@ Ordinary content uses H2 at 2rem, H3 at 1.75rem and H4 at 1.5rem, including head
 
 Navigation labels, feedback prompts, individual cards, callouts and framed introductions use their component typography without a heading line. H3 and lower headings have no yellow heading accent. Choose heading levels to reflect the content structure.
 
-Editable component titles retain their visual size when their heading level changes. Audience tabs, Resource groups and Featured update provide an H2–H6 Heading level setting; Event dates offer H2–H5 so session headings can sit one level below. Existing component headings default to H3. New sessions follow their date heading, while existing session headings keep their authored levels. Further headings within each component keep their own hierarchy. Single-link icon and image cards expand the destination into the surrounding card space while keeping descriptions selectable. Cards containing several links or other controls retain individual targets.
+Editable component titles retain their visual size when their heading level changes. Audience tabs, Resource groups and Featured update provide an H2–H6 Heading level setting; Event dates offer H2–H5 so session headings can sit one level below. Existing component headings default to H3. New sessions follow their date heading, while existing session headings keep their authored levels. Further headings within each component keep their own hierarchy. Link cards and icon rows with one link make the entire surface clickable, including the description. Cards containing several links or other controls retain individual targets.
 
 Section spacing is 4rem, reduced to 3rem at viewport widths up to 600px. The larger gap sits outside the pattern; its first section heading has no additional top margin. Component padding and ordinary pattern spacing retain their own rhythm.
 

@@ -100,12 +100,10 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-quick-tile .bc-component-icon svg { width: 1.5rem; height: 1.5rem; }
 .wp-block-group.bc-quick-tile > p { margin: .6rem 0 0; line-height: 1.45; }
 .bc-quick-tile a { text-decoration: none; }
-.bc-quick-tile.bc-single-link-card > p:first-of-type > a[href]:only-child::after { content: ''; position: absolute; inset: 0; border-radius: 8px; }
 .bc-quick-tile.bc-single-link-card:hover, .bc-quick-tile:has(a[href]:hover) { border-color: var(--bcds-typography-color-link); background: #f7fbff; }
 .bc-quick-tile:focus-within { outline: 3px solid var(--bcds-surface-color-border-active); outline-offset: 2px; }
 .bc-quick-tile a:focus-visible { outline: 3px solid var(--bcds-surface-color-border-active); outline-offset: 2px; }
 /* Text above the hit area stays selectable; only empty card space expands the link. */
-.bc-quick-tile.bc-single-link-card > :not(.bc-component-icon):not(p:first-of-type) { position: relative; z-index: 1; }
 .editor-styles-wrapper .bc-quick-tile a::after { display: none; }
 .bc-quick-links-panel { padding: 1.5rem; border: 1px solid var(--bcds-surface-color-border-default); border-radius: 12px; background: white; box-shadow: 0 2px 4px rgb(0 0 0 / 8%); }
 .bc-quick-links-panel > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin-top: 0; padding-bottom: .75rem; border-bottom: 1px solid #eef2f6; font-size: 1.5rem; line-height: 1.35; }
@@ -133,11 +131,8 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-image-card-body > :last-child { margin-bottom: 0; }
 .bc-image-card-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.4; }
 .bc-image-card-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) a { text-decoration: underline; }
-.bc-image-card.bc-single-link-card > .bc-image-card-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) > a[href]:only-child::after { content: ''; position: absolute; inset: 0; }
 .bc-image-card.bc-single-link-card:hover, .bc-image-card:has(a[href]:hover) { border-color: var(--bcds-typography-color-link); }
 .bc-image-card:focus-within { outline: 3px solid var(--bcds-surface-color-border-active); outline-offset: 3px; }
-.editor-styles-wrapper .bc-image-card a::after { display: none; }
-.bc-image-card.bc-single-link-card > .bc-image-card-body > :not(:is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *)) { position: relative; z-index: 1; }
 .bc-three-column-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem 2rem; }
 .wp-block-group.bc-three-column-grid > * { margin-block: 0; min-width: 0; }
 .bc-text-column > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin-top: 0; }
@@ -204,3 +199,10 @@ ol.bc-steps-roadmap { display: grid; grid-template-columns: repeat(auto-fit, min
 /* New callout main points use emphasized body text without a heading level. */
 .bc-component-callout > .bc-callout-main-point { margin-block-start: 0; }
 .bc-component-callout > .bc-callout-main-point + p { margin-block-start: .75rem; }
+
+/* One real link covers a card only after the server checks for competing controls. */
+.bc-single-link-card { position: relative; isolation: isolate; }
+.bc-single-link-card a[href] { position: static; }
+.bc-single-link-card a[href]::before { content: ''; position: absolute; inset: 0; z-index: 2; }
+.bc-single-link-card:focus-within { outline: 3px solid var(--bcds-surface-color-border-active); outline-offset: 3px; }
+.editor-styles-wrapper .bc-single-link-card a[href]::before { display: none; }

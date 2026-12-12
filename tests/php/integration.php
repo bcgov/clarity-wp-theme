@@ -184,7 +184,7 @@ function run() {
                 unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
                 $html = '';
                 foreach ( $sequence as $item ) { $html .= ( new \WP_Block( $item, $context ) )->render(); }
-                expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card"' ), 'Card count mismatch: ' . $html );
+                expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card' ), 'Card count mismatch: ' . $html );
                 expect( strpos( $html, 'Opening context' ) < strpos( $html, 'Destination introduction' ) );
                 expect( strpos( $html, 'Destination introduction' ) < strpos( $html, 'Supporting context' ) );
                 expect( false !== strpos( $html, esc_url( get_permalink( $child ) ) ) );
@@ -193,7 +193,7 @@ function run() {
             wp_update_post( array( 'ID' => $parent, 'post_content' => $before . $after ) );
             unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
             $html = ( new \WP_Block( $fallback, $context ) )->render();
-            expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card"' ), 'Card count mismatch: ' . $html );
+            expect( 1 === substr_count( $html, 'class="bc-topic-card bc-navigation-card' ), 'Card count mismatch: ' . $html );
         } finally { $GLOBALS['post'] = $old_post; if ( $old_post ) { setup_postdata( $old_post ); } }
     } );
     check( 'Navigation preview links are inactive while published cards keep their destinations', function () {

@@ -653,6 +653,7 @@ test('An established navigation page switches to a guide and back with the exist
         await expect(publicPage.locator('.bc-guide-position')).toContainText('Chapter 1 of 4');
     } finally { await publicPage.close(); }
     await toggle.uncheck();
+    await expandPanel(page, 'Navigation cards');
     await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
     await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('image');
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
@@ -924,6 +925,9 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].name)).toBe('bcgov-clarity/child-page-cards');
     await expandPanel(page, 'Page setup');
     await page.getByLabel('Page type', { exact: true }).selectOption('topic');
+    await expect.poll(() => page.evaluate(() => wp.data.select('core/block-editor').getBlocks().filter(block => block.name === 'bcgov-clarity/child-page-cards').length)).toBe(0);
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].attributes.content)).toBe('Keep this content.');
+    await page.getByLabel('Page type', { exact: true }).selectOption('navigation');
     await expect(page.getByLabel('Card layout', { exact: true })).toBeVisible();
     await page.evaluate(() => { const e = wp.data.select('core/block-editor'); wp.data.dispatch('core/block-editor').selectBlock(e.getBlocks().find(b => b.name === 'bcgov-clarity/child-page-cards').clientId); });
     await page.getByRole('tab', { name: 'Block', exact: true }).click();
@@ -1015,4 +1019,95 @@ test('Plain cards omit stored images and Image cards stay short in responsive th
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
     await assertAxe(page, 'image-navigation', '.bc-navigation-cards-frame');
+});
+
+test('Single-link cards and icon rows expose their whole surface without capturing other destinations', async ({ page, context }) => {
+    test.setTimeout(90000);
+    await editor(page);
+    const ids = await page.evaluate(async imageId => {
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const parent = await create({ title: 'Card surface fixture', template: 'bc-topic-landing', content: '<!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' });
+        const single = await create({ title: 'Single card destination', parent: parent.id, featured_media: imageId, excerpt: 'Click this description or the surrounding card.' });
+        const multi = await create({ title: 'Card with another destination', parent: parent.id, excerpt: 'Multiple destinations remain separate.' });
+        const grandchild = await create({ title: 'Separate grandchild destination', parent: multi.id });
+        const group = (className, innerBlocks) => wp.blocks.createBlock('core/group', { className }, innerBlocks);
+        const heading = text => wp.blocks.createBlock('core/heading', { level: 3, content: '<a href="' + single.link + '">' + text + '</a>' });
+        const paragraph = text => wp.blocks.createBlock('core/paragraph', { content: text });
+        const icon = () => wp.blocks.createBlock('bcgov-clarity/icon', { icon: 'document' });
+        const media = await wp.apiFetch({ path: '/wp/v2/media/' + imageId });
+        const row = group('bc-link-row', [icon(), group('bc-link-row-body', [heading('Single row destination'), paragraph('A clickable row description.')])]);
+        const mixed = group('bc-link-row', [icon(), group('bc-link-row-body', [heading('Multiple row destinations'), paragraph('<a href="' + grandchild.link + '">A separate row link</a>')])]);
+        const controlled = group('bc-link-row', [icon(), group('bc-link-row-body', [heading('Row with a control'), wp.blocks.createBlock('core/details', { summary: 'Independent action' }, [paragraph('Control content')])])]);
+        const tile = group('bc-quick-tile', [icon(), paragraph('<a href="' + single.link + '">Single tile destination</a>'), paragraph('A clickable tile description.')]);
+        const image = group('bc-image-card', [wp.blocks.createBlock('core/image', { id: imageId, url: media.source_url, alt: '' }), group('bc-image-card-body', [heading('Single image destination'), paragraph('A clickable image-card description.')])]);
+        const manual = group('bc-navigation-manual-card', [icon(), group('bc-navigation-manual-body', [heading('Single manual destination'), paragraph('A clickable manual-card description.')])]);
+        const textCard = group('bc-component-card', [heading('Single text-card destination'), paragraph('A clickable text-card description.')]);
+        const contentBox = group('bc-component-card bc-outlined-text-card', [heading('Boxed content link'), paragraph('Ordinary boxed content.')]);
+        const manualPage = await create({ title: 'Manual card surfaces', content: wp.blocks.serialize([group('bc-link-rows', [row, mixed, controlled]), tile, image, group('bc-navigation-manual bc-navigation-icons-grid', [manual]), textCard, contentBox]) });
+        return { parent: parent.id, parentLink: parent.link, single: single.id, singleLink: single.link, multi: multi.id, grandchild: grandchild.id, grandchildLink: grandchild.link, manual: manualPage.id, manualLink: manualPage.link };
+    }, fixtures.image);
+    const live = await context.newPage();
+    async function checkSurface(card) {
+        await card.scrollIntoViewIfNeeded();
+        const hits = await card.evaluate(node => {
+            const r = node.getBoundingClientRect(), points = [[r.left + 10, r.top + 10], [r.right - 10, r.bottom - 10]];
+            for (const child of node.querySelectorAll('p, img, .bc-component-icon, .bc-navigation-card-icon')) {
+                const box = child.getBoundingClientRect();
+                if (box.width && box.height) points.push([box.left + box.width / 2, box.top + box.height / 2]);
+            }
+            return points.map(([x, y]) => document.elementFromPoint(x, y)?.closest('a[href]')?.href || null);
+        });
+        expect(hits.length).toBeGreaterThan(2); expect(hits.every(href => href === ids.singleLink)).toBe(true);
+        await expect(card.locator('a[href]')).toHaveCount(1);
+    }
+    try {
+        for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) {
+            await page.evaluate(async ({ id, style }) => wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { meta: { _bc_navigation_cards: style } } }), { id: ids.parent, style });
+            await live.goto('/?page_id=' + ids.parent);
+            const single = live.locator('.bc-navigation-card').filter({ has: live.getByRole('link', { name: 'Single card destination', exact: true }) });
+            await expect(single).toHaveClass(/bc-single-link-card/); await checkSurface(single);
+            const box = await single.boundingBox();
+            await single.click({ position: { x: box.width - 10, y: box.height - 10 } });
+            await expect(live).toHaveURL(ids.singleLink);
+            await live.goto('/?page_id=' + ids.parent);
+            const multi = live.locator('.bc-navigation-card').filter({ has: live.getByRole('link', { name: 'Card with another destination', exact: true }) });
+            await expect(multi).not.toHaveClass(/bc-single-link-card/);
+            await multi.click({ position: { x: 5, y: 8 } }); await expect(live).toHaveURL(ids.parentLink);
+            await multi.getByRole('link', { name: 'Separate grandchild destination', exact: true }).click();
+            await expect(live).toHaveURL(ids.grandchildLink);
+        }
+        await live.goto('/?page_id=' + ids.manual);
+        for (const title of ['Single row destination', 'Single tile destination', 'Single image destination', 'Single manual destination', 'Single text-card destination']) {
+            const card = live.locator('.bc-single-link-card').filter({ has: live.getByRole('link', { name: title, exact: true }) });
+            await checkSurface(card);
+            await card.locator('a[href]').focus(); await live.keyboard.press('Enter');
+            await expect(live).toHaveURL(ids.singleLink);
+            await live.goto('/?page_id=' + ids.manual);
+        }
+        await expect(live.locator('.bc-link-row').filter({ hasText: 'Multiple row destinations' })).not.toHaveClass(/bc-single-link-card/);
+        await expect(live.locator('.bc-outlined-text-card')).not.toHaveClass(/bc-single-link-card/);
+        const controlled = live.locator('.bc-link-row').filter({ hasText: 'Row with a control' });
+        await expect(controlled).not.toHaveClass(/bc-single-link-card/);
+        await controlled.locator('summary').click(); await expect(controlled.locator('details')).toHaveAttribute('open', ''); await expect(live).toHaveURL(ids.manualLink);
+        await assertAxe(live, 'single-link-surfaces', 'main');
+    } finally { await live.close(); }
+});
+
+test('Topic pages can remove older locked navigation cards without losing text or child pages', async ({ page }) => {
+    await editor(page);
+    const ids = await page.evaluate(async () => {
+        const parent = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Older Topic with cards', status: 'publish', content: '<!-- wp:paragraph --><p>Keep this authored text.</p><!-- /wp:paragraph --><!-- wp:bcgov-clarity/child-page-cards {"lock":{"remove":true}} /-->' } });
+        const child = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Keep this child page', status: 'publish', parent: parent.id } });
+        return { parent: parent.id, child: child.id };
+    });
+    await editFixture(page, ids.parent); await expandPanel(page, 'Page setup');
+    await page.getByRole('button', { name: 'Remove navigation cards', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => wp.data.select('core/block-editor').getBlocks().length)).toBe(1);
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].attributes.content)).toBe('Keep this authored text.');
+    await page.evaluate(async () => wp.data.dispatch('core/editor').savePost());
+    const record = await page.evaluate(async id => wp.apiFetch({ path: '/wp/v2/pages/' + id }), ids.child);
+    expect(record.status).toBe('publish'); expect(record.parent).toBe(ids.parent);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(id => wp?.data?.select('core/editor')?.getCurrentPostId() === id, ids.parent);
+    expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks().some(b => b.name === 'bcgov-clarity/child-page-cards'))).toBe(false);
 });

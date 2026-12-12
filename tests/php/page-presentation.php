@@ -74,6 +74,40 @@ function page_presentation_checks() {
         same( request( '/wp/v2/pages/' . $id, array( 'excerpt' => 'A short introduction.' ) )->get_status(), 200 );
         same( get_post( $id )->post_excerpt, 'A short introduction.' );
     } );
+    check( 'Single-link card eligibility covers card families without swallowing other controls', function () {
+        foreach ( array( 'bc-image-card', 'bc-quick-tile', 'bc-navigation-manual-card', 'bc-link-row', 'bc-component-card' ) as $class ) {
+            $block = array( 'attrs' => array( 'className' => $class ) );
+            $body = '<h3><a href="/destination/">Destination</a></h3><p>Description</p>';
+            $html = '<div class="' . $class . '">' . $body . '</div>';
+            expect( false !== strpos( bcgov_clarity_card_link_area( $html, $block ), 'bc-single-link-card' ), $class );
+            foreach ( array( '<a href="/other/">Other</a>', '<button>Action</button>', '<input>', '<details><summary>Details</summary>Text</details>', '<span tabindex="0">Focusable</span>', '<span role="button">Action</span>' ) as $extra ) {
+                $html = '<div class="' . $class . ' bc-single-link-card">' . $body . $extra . '</div>';
+                expect( false === strpos( bcgov_clarity_card_link_area( $html, $block ), 'bc-single-link-card' ), $class . ': ' . $extra );
+            }
+            expect( false === strpos( bcgov_clarity_card_link_area( str_replace( '/destination/', '#', '<div class="' . $class . '">' . $body . '</div>' ), $block ), 'bc-single-link-card' ) );
+        }
+        $box = '<div class="bc-component-card bc-outlined-text-card"><h3><a href="/destination/">Link</a></h3><p>Ordinary boxed content.</p></div>';
+        expect( false === strpos( bcgov_clarity_card_link_area( $box, array( 'attrs' => array( 'className' => 'bc-component-card bc-outlined-text-card' ) ) ), 'bc-single-link-card' ) );
+    } );
+    check( 'Generated cards stretch one destination in every layout while preserving grandchild links', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
+        $single = post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        $multiple = post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $multiple ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        foreach ( array_keys( bcgov_clarity_navigation_card_styles() ) as $style ) {
+            update_post_meta( $parent, '_bc_navigation_cards', $style );
+            $tags = new \WP_HTML_Tag_Processor( bcgov_clarity_render_child_page_cards( array(), '', $block ) );
+            $count = 0;
+            while ( $tags->next_tag( 'SECTION' ) ) {
+                if ( ! $tags->has_class( 'bc-navigation-card' ) ) continue;
+                $single_card = 0 === strpos( (string) $tags->get_attribute( 'aria-labelledby' ), 'bc-child-page-' . $single . '-' );
+                same( $tags->has_class( 'bc-single-link-card' ), $single_card );
+                $count++;
+            }
+            same( $count, 2 );
+        }
+    } );
     check( 'Navigation pages honour each card layout and keep grandchild links free of icons', function () {
         $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing' ) ) );
         $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_title' => 'Child destination', 'meta_input' => array( '_bc_page_icon' => 'heart' ) ) );

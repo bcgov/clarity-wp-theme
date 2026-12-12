@@ -145,6 +145,20 @@
         if (!id) throw new Error('Navigation cards could not be added. Check the page’s block locks.');
         return id;
     }
+    async function removeNavigationCards() {
+        var blocks = wp.data.select('core/block-editor'), actions = wp.data.dispatch('core/block-editor');
+        var ids = blocks.getClientIdsWithDescendants().filter(function (id) { return blocks.getBlockName(id) === 'bcgov-clarity/child-page-cards'; });
+        for (var id of ids) {
+            var block = blocks.getBlock(id);
+            if (!block) continue;
+            if (blocks.getTemplateLock(blocks.getBlockRootClientId(id)) || blocks.getBlockEditingMode(id) !== 'default') continue;
+            var lock = block.attributes.lock || {};
+            actions.updateBlockAttributes(id, { lock: Object.assign({}, lock, { remove: false }) });
+            if (blocks.canRemoveBlock(id)) await actions.removeBlocks([id], false);
+            else actions.updateBlockAttributes(id, { lock: lock });
+        }
+        if (ids.some(function (id) { return !!blocks.getBlock(id); })) throw new Error('The template’s block locks prevent removing navigation cards.');
+    }
     function navigationCardPreview(props) {
         var style = props.style, columns = style === 'rows' ? 1 : style === 'image' ? 3 : style === 'icons' ? (Number(props.columns) === 2 ? 2 : 3) : 2;
         var descriptions = { standard: 'Pale-blue cards with text links.', plain: 'Cards without images.', image: 'Short images; three columns on wide screens.', icons: 'Page icons beside summaries.', rows: 'Stacked links with page icons.' };
@@ -415,12 +429,16 @@
         }
         function select(props) { return el(wp.components.SelectControl, Object.assign({ __next40pxDefaultSize: true, __nextHasNoMarginBottom: true }, props)); }
         function help(text) { return el('p', { className: 'bc-page-sidebar-help' }, text); }
+        function removeCards() {
+            removeNavigationCards().catch(function (failure) { wp.data.dispatch('core/notices').createErrorNotice(failure.message, { type: 'snackbar' }); });
+        }
         function purpose(value) {
             if (value === 'existing') return;
             var next = Object.assign({}, data.meta);
             if (value === 'topic') next._bc_guide_start = false;
             edit({ template: value === 'navigation' ? 'bc-topic-landing' : '', meta: next });
             if (value === 'navigation') ensureNavigationCards().catch(function (failure) { wp.data.dispatch('core/notices').createErrorNotice(failure.message, { type: 'snackbar' }); });
+            if (value === 'topic') removeCards();
         }
         function guide(value) {
             var next = Object.assign({}, data.meta); next._bc_guide_start = value;
@@ -472,7 +490,7 @@
                 home ? el('div', {}, el('strong', {}, 'Page type'), el('div', {}, 'Home page')) : el(wp.element.Fragment, {},
                 select({ label: 'Page type', value: family, options: purposeOptions, onChange: purpose }),
                 (family === 'navigation' || !managed && overview) && el(wp.components.ToggleControl, { label: 'This page starts a guide', __nextHasNoMarginBottom: true, checked: overview, onChange: guide }),
-                family === 'topic' && data.hasNavigationCards && help('Navigation cards already placed in this page are kept.'),
+                family === 'topic' && data.hasNavigationCards && el(wp.components.Button, { variant: 'secondary', isDestructive: true, onClick: removeCards }, 'Remove navigation cards'),
                 data.savedGuide && !overview && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Saving this change ends the guide sequence. Existing chapter pages and content stay in place.'),
                 chapter && el('div', {}, el('strong', {}, 'Guide'), el('div', {}, pageTitle(data.guide, data.guide.id)))
                 ),
