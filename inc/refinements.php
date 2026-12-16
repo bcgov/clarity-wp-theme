@@ -18,7 +18,7 @@ add_action( 'init', function () {
         '_bc_navigation_panels' => array( 'both', array( 'both', 'page', 'section', 'none' ) ),
         '_bc_navigation_cards' => array( 'standard', array_keys( bcgov_clarity_navigation_card_styles() ) ),
         '_bc_navigation_columns' => array( 3, array( 2, 3 ) ),
-        '_bc_page_icon' => array( 'document', array_keys( bcgov_clarity_component_icons() ) ),
+        '_bc_page_icon' => array( 'document', array_keys( bcgov_clarity_icon_names() ) ),
     );
     foreach ( $fields as $key => $settings ) {
         $type = is_int( $settings[0] ) ? 'integer' : 'string';

@@ -58,8 +58,7 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
     if ( $panels['section'] && $root_page && 'publish' === $root_page->post_status ) {
         $overview_link = '<h2 class="bc-section-overview"><a href="' . esc_url( get_permalink( $root ) ) . '"' . ( (int) $root === (int) $page->ID ? ' aria-current="page"' : '' ) . '>' . esc_html( bcgov_clarity_card_title( $root_page ) ) . '</a></h2>';
         if ( $chapter ) {
-            // One traversal supplies overview cards, the dropdown and Previous/Next.
-            $chapters = bcgov_clarity_layout_chapters( $root );
+            $chapters = bcgov_clarity_chapter_sequence( $root, $page->ID );
             $items = '';
             $count = count( $chapters );
             foreach ( $chapters as $index => $item ) {

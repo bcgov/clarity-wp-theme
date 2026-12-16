@@ -147,16 +147,93 @@ function server_efficiency_checks( &$measurements ) {
         } finally { update_option( 'page_on_front', $previous ); }
     } );
 
+    check( 'Page index and section preferences work independently', function () {
+        $parent = post( array( 'post_status' => 'publish' ) );
+        $text = '<!-- wp:heading --><h2>One</h2><!-- /wp:heading --><!-- wp:heading --><h2>Two</h2><!-- /wp:heading -->';
+        foreach ( array( 'both', 'page', 'section', 'none' ) as $mode ) {
+            $id = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_content' => $text ) );
+            update_post_meta( $id, '_bc_navigation_panels', $mode );
+            $data = bcgov_clarity_reading_data( get_post( $id ), 'topic' );
+            same( count( $data['headings'] ), in_array( $mode, array( 'both', 'page' ), true ) ? 2 : 0 );
+            same( '' !== $data['section'], in_array( $mode, array( 'both', 'section' ), true ) );
+        }
+    } );
+
+    check( 'Guide menu and adjacent links share one walk in either order and respect edits', function () use ( &$measurements ) {
+        $root = post( array( 'post_status' => 'publish', 'post_title' => 'Overview', 'meta_input' => array( '_bc_guide_start' => true ) ) );
+        $first = post( array( 'post_status' => 'publish', 'post_parent' => $root, 'post_title' => 'Start', 'menu_order' => 10 ) );
+        $last = post( array( 'post_status' => 'publish', 'post_parent' => $root, 'post_title' => 'Finish', 'menu_order' => 20 ) );
+        $walks = 0;
+        $counter = function ( $pages, $args ) use ( &$walks, $root ) {
+            if ( (int) $args['child_of'] === $root ) { $walks++; }
+            return $pages;
+        };
+        $links = function ( $id ) {
+            return bcgov_clarity_render_guide_navigation( array( 'layout' => 'topic' ), '', (object) array( 'context' => array( 'postId' => $id ) ) );
+        };
+        add_filter( 'get_pages', $counter, 10, 2 );
+        try {
+            $data = bcgov_clarity_reading_data( get_post( $first ), 'topic' );
+            same( $data['position'], 1 ); same( $data['count'], 2 );
+            $html = $links( $first );
+            expect( false !== strpos( $html, 'Overview' ) && false !== strpos( $html, 'Finish' ) );
+            same( $walks, 1 );
+            $measurements['chapter menu and adjacent links'] = array( 'walks' => $walks );
+            $html = $links( $last );
+            expect( false !== strpos( $html, 'Start' ) && false === strpos( $html, 'rel="next"' ) );
+            $data = bcgov_clarity_reading_data( get_post( $last ), 'topic' );
+            same( $data['position'], 2 ); same( $walks, 2 );
+            update_post_meta( $first, '_bc_guide_start', true );
+            expect( false !== strpos( $links( $last ), 'Overview' ) );
+            delete_post_meta( $first, '_bc_guide_start' );
+            expect( false !== strpos( $links( $last ), 'Start' ) );
+            wp_update_post( array( 'ID' => $first, 'menu_order' => 30 ) );
+            expect( false !== strpos( $links( $last ), 'rel="next"' ) );
+        } finally { remove_filter( 'get_pages', $counter, 10 ); }
+    } );
+
+    check( 'Direct menu links skip hierarchy retrieval and only branches prepare introductions', function () use ( &$measurements ) {
+        $root = post( array( 'post_status' => 'publish', 'post_excerpt' => 'About programs' ) );
+        $parent = post( array( 'post_status' => 'publish', 'post_parent' => $root, 'post_excerpt' => 'About services' ) );
+        $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent, 'post_excerpt' => 'About eligibility' ) );
+        post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_excerpt' => 'Unused introduction' ) );
+        $loads = 0; $summaries = array();
+        $counter = function ( $pages ) use ( &$loads ) { $loads++; return $pages; };
+        $trim = function ( $text ) use ( &$summaries ) { $summaries[] = $text; return $text; };
+        $link = array( 'type' => 'link', 'label' => 'Contact', 'url' => '/contact/' );
+        add_filter( 'get_pages', $counter ); add_filter( 'wp_trim_words', $trim );
+        try {
+            $direct = bcgov_clarity_mega_sections( array( 'sections' => array( $link ) ) );
+            same( $direct[0]['url'], '/contact/' ); same( $loads, 0 );
+            $measurements['direct menu'] = array( 'hierarchy_requests' => $loads );
+            $mixed = bcgov_clarity_mega_sections( array( 'sections' => array( $link, array( 'rootId' => $root ) ) ) );
+            same( $loads, 1 ); same( $mixed[0], $direct[0] );
+            $branch = $mixed[1]['children'][0];
+            same( $branch['summary'], 'About services' );
+            same( $branch['children'][0]['summary'], 'About eligibility' );
+            same( $branch['children'][0]['children'][0]['summary'], '' );
+            expect( ! in_array( 'Unused introduction', $summaries, true ) );
+        } finally { remove_filter( 'get_pages', $counter ); remove_filter( 'wp_trim_words', $trim ); }
+    } );
+
     check( 'Server block schemas skip unused icon options while the editor keeps the complete catalogue', function () {
         $builds = 0;
         $counter = function ( $translation, $text ) use ( &$builds ) { if ( 'status, information notice, about, details, note' === $text ) { $builds++; } return $translation; };
         add_filter( 'gettext_bcgov-clarity', $counter, 10, 2 );
-        try { $lean = bcgov_clarity_template_blocks( false ); }
+        try {
+            $lean = bcgov_clarity_template_blocks( false );
+            expect( false !== strpos( bcgov_clarity_component_svg( 'document' ), 'data-fa-icon="file-lines"' ) );
+        }
         finally { remove_filter( 'gettext_bcgov-clarity', $counter, 10 ); }
-        same( $builds, 1 ); expect( ! isset( $lean['icon']['iconOptions'] ) );
+        same( $builds, 0 ); expect( ! isset( $lean['icon']['iconOptions'] ) );
         $full = bcgov_clarity_template_blocks(); $options = $full['icon']['iconOptions'];
         unset( $full['icon']['iconOptions'] ); same( $lean, $full );
         same( $options, bcgov_clarity_icon_options() );
-        same( array_keys( bcgov_clarity_component_icons() ), $lean['icon']['attributes']['icon']['enum'] );
+        $ids = $lean['icon']['attributes']['icon']['enum'];
+        $translated = array_keys( bcgov_clarity_component_icons() );
+        sort( $ids ); sort( $translated ); same( $ids, $translated );
+        foreach ( $options as $option ) {
+            same( $option['name'], bcgov_clarity_icon_names()[ $option['value'] ] );
+        }
     } );
 }

@@ -49,3 +49,21 @@ The before/after fixtures ran in a disposable WordPress 7.1.3/PHP 8.3 installati
 These are isolated counts rather than complete HTTP request timings. A guide already warmed by the mega menu or a persistent object cache may already avoid those database reads. Heading generation, link generation and WordPress's own rendering still run. No persistent output cache, database schema change, dependency upgrade or visual change is introduced by this pass.
 
 Further hosting work should follow measurements from the deployed site: distinguish public cached responses, authenticated previews and editor REST/save requests, and inspect database queries, PHP CPU/memory, PHP opcode caching and cache hit rates. Server configuration and companion plugins were outside this source-code review; deployment-wide speed gains have not been measured.
+
+## Navigation and icon work (2.15.39)
+
+These counts compare 2.15.38 and 2.15.39 in disposable WordPress and Chromium fixtures. They measure work per operation. They do not predict production load times.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Translated icon catalogue builds during initialization | 4 | 0 |
+| Additional catalogue builds when rendering the first icon | 1 | 0 |
+| Guide traversals for a chapter menu and Previous/Next links on the same page | 2 | 1 |
+| Page hierarchy requests for a menu containing only direct links | 1 | 0 |
+| Heading position reads with a closed mobile index | 3,000 | 0 |
+| Heading style reads with a closed mobile index | 3,000 | 0 |
+| Desktop bounding rectangle reads outside the headings | 360 | 120 |
+
+The scroll fixture dispatched one scroll event per frame for 60 frames with 50 headings. Desktop tracking still checks all 50 headings each frame. Layout measurements run on initial display and changes such as resizing, font loading or toggling the section menu. Opening the mobile index refreshes its highlight.
+
+The editor still receives all 89 icon options, with the same labels, search terms and artwork. The chapter order is shared only within the request and refreshed after post or metadata changes. Only expandable menu entries need introductions. The current three-level limit brings the earlier 20-level menu fixture to five visibility reads.

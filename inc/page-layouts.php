@@ -22,6 +22,24 @@ function bcgov_clarity_layout_chapters( $root ) {
     return $ordered;
 }
 
+/** Share one chapter sequence between the menu and Previous/Next, in either render order.
+ * Keep only the last sequence in this request. Cards and standalone guide queries stay live.
+ */
+function bcgov_clarity_chapter_sequence( $root, $page_id ) {
+    static $last_key = null, $chapters = array();
+    // Changing a nested guide boundary can change the order without editing a post.
+    $key = array(
+        get_current_blog_id(), get_current_user_id(), get_locale(), (int) $root, (int) $page_id,
+        wp_cache_get_last_changed( 'posts' ), did_action( 'added_post_meta' ),
+        did_action( 'updated_post_meta' ), did_action( 'deleted_post_meta' ),
+    );
+    if ( $key !== $last_key ) {
+        $chapters = bcgov_clarity_layout_chapters( $root );
+        $last_key = $key;
+    }
+    return $chapters;
+}
+
 function bcgov_clarity_render_layout_title( $page, $layout, $copy, $information ) {
     $classes = 'bc-page-title bc-layout-title bc-layout-title-' . $layout;
     $navigation = bcgov_clarity_title_navigation( $page, $layout );

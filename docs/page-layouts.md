@@ -4,8 +4,8 @@ The standard templates provide two page families, Navigation and Topic, with a g
 
 | Page role | Existing template or setting | Presentation |
 | --- | --- | --- |
-| Navigation hub or subsection | Navigation page | Full-width blue title band; a choice of child-page cards or compact icon rows, with text grandchild links |
-| Topic | Topic page in Page setup; default `page` template | Blue title on white with a yellow rule; 52rem reading width |
+| Navigation hub or subsection | Navigation page | Blue title band above child-page cards or compact icon rows, with text grandchild links |
+| Topic | Topic page in Page setup; default `page` template | Blue title on white, a thin divider below the introduction and the update date at the end |
 | Guide overview | Enable **This page starts a guide** on one of those templates | Plain blue title with a yellow underline, introduction and compact icon rows in the guide's existing chapter order |
 | Guide chapter | A page inside a marked guide | Topic title, guide contents and Previous/Next links |
 
@@ -15,7 +15,7 @@ Use a guide for chapters that form one connected reading sequence. A normal Navi
 
 Navigation pages can contain a **Navigation cards** block in their page content. Use the normal move controls or List View to place paragraphs and patterns before or after it. The cards remain generated from published child pages, excerpts, Parent and Order settings.
 
-The Navigation page starter includes one cards block. On an existing page, use **Navigation cards → Add navigation cards** in the page settings to add it after the current content. Adding preserves the current page body and respects insertion permissions and container locks. Opening a page does not migrate or rewrite its content.
+The Navigation page starter includes one cards block. On an existing page, use **Navigation cards → Add navigation cards** in the page settings to add it at the start of the current content. Adding preserves the current page body and respects insertion permissions and container locks. Opening a page does not migrate or rewrite its content.
 
 Removal is locked; movement remains available. Users with `edit_theme_options` (normally administrators) can deliberately change this block's lock. Other users do not receive its lock/unlock control. These are native editor safeguards. Deleting a containing Group can still remove its children; the automatic fallback and Add navigation cards action cover that case. Existing content cannot lose its navigation simply because the explicit block is missing: the template fallback remains available. In the updated Navigation template, that fallback follows the page content. Saved customized templates retain their existing fallback placement until deliberately reset in the Site Editor.
 
@@ -27,17 +27,13 @@ An explicit cards block suppresses the template copy, including when an older sa
 
 ## Titles and reading menus
 
-On this page indexes the article's H2 headings and keeps its own desktop rail. Section pages is an optional title-area control, right-aligned beside Written for, Applies to and Last updated, above the divider. Its published page tree expands in document flow below the divider. Long parent titles appear inside the panel. The control wraps below the metadata in narrow spaces; it never covers the page index. Existing Topic and subsection menu preferences remain stored and continue to apply.
+On wide screens, the section menu sits to the left of the title and body. Collapsing the menu gives the article more space. The menu, divider and toggle scroll away together. On smaller screens, the reading menus open below the introduction.
 
-Guide chapters use Guide contents in the same position, with Chapter N of M when the current page is in the published sequence. The overview link and numbered chapter list use the same traversal as overview cards and Previous/Next, including nested chapters and separate-guide boundaries. Guide overviews list their chapters once and omit the duplicate dropdown, H2 contents list and Previous/Next links. The first chapter links back to the overview. The earlier overview-menu preference remains stored for compatibility but has no effect in the standard overview layout.
+When enabled, **On this page** lists at least two eligible H2 headings. On wide screens it stays on the right and highlights the current heading in bold against a pale blue background. On mobile, heading tracking pauses while the list is closed and resumes when it opens.
 
-The title renderer owns its disclosure, so saved templates containing the dynamic title receive the new position without a template reset, including older title blocks without the layout attribute. The existing Section menu block remains as an inline fallback for customized templates without that title. Without JavaScript, a native disclosure summary remains available below the divider; with JavaScript, its trigger sits beside the metadata. Escape closes the disclosure and returns focus to its trigger. Opening the list leaves the page index available.
+A Navigation hub uses the available width for its blue title band and introduction. A subsection can show a section menu alongside the band when a sibling of the page or one of its ancestors offers another destination. Child pages already listed as cards stay out of that menu. Navigation pages omit **On this page**.
 
-Navigation-page introductions use the available header content width. Topic and guide introductions use the reading measure (52rem by default), rather than a separate character-count cap. Ordinary article text and Heading and paragraph follow that measure too. Cards and other components can retain their wider layout areas. These are shared presentation changes; saved introductions and page content stay in place.
-
-Navigation-page blue and gold title backgrounds extend to the screen edges; the title and introduction retain the shared inner content margins. The feedback strip uses a full-width neutral background above Related pages. Body content retains its reading measure.
-
-Both Topic templates use a 52rem maximum reading width for ordinary content. Comparison groups may use a wider area when space permits. Titles and articles stay aligned at desktop sizes. Layouts stack on smaller screens. Unboxed section H2s retain their existing 2rem type and yellow accent; card and menu headings keep their component styles.
+Guide overviews list their chapters once. Chapters have a guide menu with a link to the overview and an ordered list of chapters. The menu and Previous/Next links share the same chapter order, including nested pages and separate guide boundaries. The first chapter links back to the overview.
 
 ## Home title and template choices
 
@@ -159,7 +155,7 @@ Three-column layouts reduce to two columns at medium widths; both choices stack 
 
 ## Navigation text width
 
-Navigation pages use the available body width for ordinary headings, paragraphs, lists and callout text, matching their other components. Topic pages keep their 52rem reading measure. Navigation-page editor previews follow the same choice when switching page purpose; individual cards and columns remain bounded by their own containers.
+Navigation pages use the available body width for ordinary headings, paragraphs, lists and callout text, matching their other components. On Topic pages, the reading area adjusts to the available space and the open menus. Navigation-page editor previews follow the same choice when switching page purpose; individual cards and columns remain bounded by their own containers.
 
 ## Compact backend controls
 

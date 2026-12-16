@@ -40,6 +40,7 @@ function fixture_snapshot( $ids ) {
 function verify_state( $label ) {
     $fixture = get_option( 'clarity_package_fixture' );
     same( fixture_snapshot( $fixture['ids'] ), $fixture['expected'] );
+    same( bcgov_clarity_navigation_panels( $fixture['ids']['page'] ), array( 'page' => false, 'section' => true ) );
     $template = get_block_template( 'bcgov-clarity//page', 'wp_template' );
     expect( $template && false !== strpos( $template->content, 'Preserved custom page template' ), $label . ': saved page template missing' );
     $header = get_block_template( 'bcgov-clarity//header', 'wp_template_part' );
@@ -63,7 +64,7 @@ check( $stage, function () use ( $stage, $versions, $upgrader, $slug ) {
         $parent = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Previous release parent' ) );
         $shared = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Reusable information', 'post_content' => '<!-- wp:paragraph --><p>Shared content survives.</p><!-- /wp:paragraph -->' ) );
         $page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Existing page', 'post_parent' => $parent, 'menu_order' => 7, 'post_excerpt' => 'Existing introduction', 'post_content' => '<!-- wp:heading --><h2 class="wp-block-heading">Existing section</h2><!-- /wp:heading --><!-- wp:block {"ref":' . $shared . '} /-->' ) );
-        update_post_meta( $page, '_bc_navigation_mode', 'both' );
+        update_post_meta( $page, '_bc_navigation_panels', 'section' );
         update_post_meta( $page, '_bc_page_icon', 'document' );
         update_post_meta( $page, 'extension_owned_value', 'Keep this too' );
         wp_set_object_terms( $page, 'Existing audience', 'bc_audience' );

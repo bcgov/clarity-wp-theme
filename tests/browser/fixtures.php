@@ -20,7 +20,7 @@ $content .= '<!-- wp:heading {"level":4} --><h4 class="wp-block-heading">Shared 
 $root = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Community programs', 'post_content' => $paragraph, 'post_excerpt' => 'Find local programs and activities.' ) );
 update_post_meta( $root, '_wp_page_template', 'bc-topic-landing' );
 $topic = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Community gardens', 'post_parent' => $root, 'post_content' => $content, 'post_excerpt' => 'Read about visiting a community garden.' ) );
-update_post_meta( $topic, '_bc_navigation_mode', 'both' );
+update_post_meta( $topic, '_bc_navigation_panels', 'both' );
 $other = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Local workshops', 'post_parent' => $root, 'post_content' => $paragraph, 'post_excerpt' => 'Learn a new skill at a local workshop.' ) );
 $upload = wp_upload_bits( 'navigation-image.png', null, base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a9sAAAAASUVORK5CYII=' ) );
 if ( $upload['error'] ) throw new \RuntimeException( $upload['error'] );
@@ -34,7 +34,7 @@ update_post_meta( $hub, '_wp_page_template', 'bc-topic-landing' );
 update_post_meta( $hub, '_bc_hub_section_menu', '1' );
 $deep = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Markets', 'post_parent' => $hub, 'post_content' => $content ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Winter market', 'post_parent' => $deep ) );
-update_post_meta( $deep, '_bc_navigation_mode', 'both' );
+update_post_meta( $deep, '_bc_navigation_panels', 'both' );
 $guide = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Planting guide', 'post_parent' => $section ) );
 update_post_meta( $guide, '_bc_guide_start', '1' );
 update_post_meta( $guide, '_wp_page_template', 'bc-topic-landing' );

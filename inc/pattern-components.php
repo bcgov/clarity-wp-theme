@@ -65,7 +65,7 @@ add_action( 'init', function () {
             'url' => array( 'type' => 'string', 'default' => '' ), 'date' => array( 'type' => 'string', 'default' => '' ),
             'showDate' => array( 'type' => 'boolean', 'default' => false ), 'visual' => array( 'type' => 'string', 'enum' => array( 'none', 'photo', 'solid', 'icon' ), 'default' => 'none' ),
             'fallback' => array( 'type' => 'string', 'enum' => array( 'solid', 'icon' ), 'default' => 'icon' ),
-            'icon' => array( 'type' => 'string', 'default' => 'document', 'enum' => array_keys( bcgov_clarity_component_icons() ) ),
+            'icon' => array( 'type' => 'string', 'default' => 'document', 'enum' => array_keys( bcgov_clarity_icon_names() ) ),
             'imageId' => array( 'type' => 'number', 'default' => 0 ), 'imageAlt' => array( 'type' => 'string', 'default' => '' ),
         ),
         'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-pattern-components',

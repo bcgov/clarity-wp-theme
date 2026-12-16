@@ -87,12 +87,14 @@ function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0
             if ( 'branch' === $mode ) { $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth, true ) ); }
             continue;
         }
+        $children = 'page' === $mode ? array() : bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true );
         $nodes[] = array(
             'id' => (int) $page->ID,
             'title' => bcgov_clarity_mega_plain_text( bcgov_clarity_card_title( $page ) ),
             'url' => esc_url_raw( get_permalink( $page ) ),
-            'summary' => bcgov_clarity_mega_summary( $page ),
-            'children' => 'page' === $mode ? array() : bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true ),
+            // Only an expandable entry can supply the next column's heading and introduction.
+            'summary' => $children ? bcgov_clarity_mega_summary( $page ) : '',
+            'children' => $children,
         );
     }
     return $nodes;
@@ -101,11 +103,7 @@ function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0
 /** Treat saved block attributes as data, including blocks edited as code. */
 function bcgov_clarity_mega_sections( $attributes ) {
     $by_id = array();
-    $groups = array();
-    foreach ( bcgov_clarity_mega_pages() as $page ) {
-        $by_id[ $page->ID ] = $page;
-        $groups[ $page->post_parent ][] = $page;
-    }
+    $groups = null;
     $settings = $attributes['sections'] ?? bcgov_clarity_mega_attributes()['sections']['default'];
     $settings = is_array( $settings ) ? array_slice( $settings, 0, 20 ) : array();
     $separate_roots = array();
@@ -127,6 +125,14 @@ function bcgov_clarity_mega_sections( $attributes ) {
             }
             continue;
         }
+        // Direct links work without retrieving the site's published pages and metadata.
+        if ( null === $groups ) {
+            $groups = array();
+            foreach ( bcgov_clarity_mega_pages() as $page ) {
+                $by_id[ $page->ID ] = $page;
+                $groups[ $page->post_parent ][] = $page;
+            }
+        }
         $root_id = isset( $setting['rootId'] ) && is_scalar( $setting['rootId'] ) ? absint( $setting['rootId'] ) : 0;
         if ( $root_id && ( ! isset( $by_id[ $root_id ] ) || ! bcgov_clarity_in_mega_menu( $root_id ) ) ) {
             continue; // A removed, draft or private root never falls back to the entire site.
@@ -144,7 +150,7 @@ function bcgov_clarity_mega_sections( $attributes ) {
         $sections[] = array(
             'label' => $label ?: $title, 'title' => $title, 'id' => $root_id,
             'url' => $root ? esc_url_raw( get_permalink( $root ) ) : '',
-            'summary' => $root ? bcgov_clarity_mega_summary( $root ) : '', 'children' => $children,
+            'summary' => $root && $children ? bcgov_clarity_mega_summary( $root ) : '', 'children' => $children,
         );
     }
     return $sections;

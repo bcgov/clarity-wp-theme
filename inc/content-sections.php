@@ -27,7 +27,7 @@ add_action( 'init', function () {
         'attributes' => array(
             'anchor' => array( 'type' => 'string', 'default' => '' ),
             'title' => array( 'type' => 'string', 'default' => '' ), 'headingLevel' => bcgov_clarity_heading_level_attribute(),
-            'icon' => array( 'type' => 'string', 'default' => 'info', 'enum' => array_keys( bcgov_clarity_component_icons() ) ),
+            'icon' => array( 'type' => 'string', 'default' => 'info', 'enum' => array_keys( bcgov_clarity_icon_names() ) ),
             'titleAnchor' => array( 'type' => 'string', 'default' => '' ), 'open' => array( 'type' => 'boolean', 'default' => false ),
         ),
         'supports' => array( 'html' => false, 'anchor' => true, 'reusable' => false ), 'editor_script' => 'bcgov-clarity-content-sections',

@@ -1351,3 +1351,29 @@ for (const dataForm of [false, true]) {
         await expect(sidebar.locator('.editor-template-actions-panel__action:visible')).toHaveCount(0);
     });
 }
+
+test('A closed mobile page index skips heading reads and refreshes when reopened', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await topic(page);
+    const index = page.locator('.bc-reading-page-disclosure');
+    await expect(index).toHaveJSProperty('open', false);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('.bc-returning-header')).toHaveClass(/is-header-hidden/);
+    const reads = await page.evaluate(async () => {
+        const heading = document.getElementById('section-1');
+        const rect = heading.getBoundingClientRect;
+        let count = 0;
+        heading.getBoundingClientRect = function () { count++; return rect.call(this); };
+        try {
+            window.dispatchEvent(new Event('scroll'));
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            return count;
+        } finally { delete heading.getBoundingClientRect; }
+    });
+    expect(reads).toBe(0);
+    await index.evaluate(node => { node.open = true; });
+    await expect(index.locator('a[aria-current="location"]')).toHaveAttribute('href', '#section-10');
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await expect(page.locator('.bc-reading-navigation')).toHaveClass(/is-desktop-navigation/);
+    await expect.poll(() => page.locator('.bc-reading-navigation').evaluate(node => node.style.getPropertyValue('--bc-reading-content-height'))).toMatch(/^\d+px$/);
+});

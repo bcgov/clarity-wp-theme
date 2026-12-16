@@ -172,7 +172,7 @@ function bcgov_clarity_render_guide_navigation( $attributes, $content, $block ) 
     if ( ! $root ) {
         return '';
     }
-    $ordered = array_merge( array( get_post( $root ) ), bcgov_clarity_layout_chapters( $root ) );
+    $ordered = array_merge( array( get_post( $root ) ), bcgov_clarity_chapter_sequence( $root, $page->ID ) );
     $position = array_search( (int) $page->ID, array_map( 'intval', wp_list_pluck( $ordered, 'ID' ) ), true );
     if ( false === $position || count( $ordered ) < 2 ) {
         return '';
