@@ -413,8 +413,8 @@
         var family = standardAssignment ? (overview || data.template === 'bc-topic-landing' ? 'navigation' : 'topic') : 'existing';
         var home = Number(data.id) === Number(config.homeId) && !!config.homeId;
         var chapter = managed && !overview && !!data.guide;
-        var nestedHub = managed && family === 'navigation' && !overview && data.parentId && data.parentId !== Number(config.homeId);
-        var hubNavigator = managed && nestedHub;
+        var navigation = managed && !home && family === 'navigation' && !overview && !chapter;
+        var hubNavigator = navigation && data.parentId > 0 && data.parentId !== Number(config.homeId);
         var mode = data.meta._bc_navigation_panels || 'both';
         var options = window.bcgovClarityNavigationOptions || {}, unavailable = !!window.bcgovClarityNavigationOptions && !options.ready;
         var parentImage = window.bcgovClarityEditorTools.pageUsesCardImages(data.parent);
@@ -469,14 +469,15 @@
         var purposeOptions = [{ label: 'Topic page', value: 'topic' }, { label: 'Navigation page', value: 'navigation' }];
         if (!standardAssignment) purposeOptions.unshift({ label: 'Keep existing layout', value: 'existing' });
         var reading = null;
-        var showReading = !home && !(managed && overview) && (!managed || family === 'topic' || nestedHub || chapter);
-        if (showReading || data.canManage) {
+        var showReading = !home && !(managed && overview) && (!managed || family === 'topic' || hubNavigator || chapter);
+        if (showReading || navigation || data.canManage) {
             reading = panel('bcgov-clarity-reading-navigation', 'Page navigation', el(wp.element.Fragment, {},
+                navigation && !hubNavigator && help('Top-level navigation pages use cards only. Choose a parent other than Home to show section navigation.'),
                 unavailable && showReading && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'The active workflow integration does not support these settings.'),
                 showReading && !overview && (!managed || family === 'topic') && el(wp.components.ToggleControl, { label: 'Show On this page', help: 'Appears when the page has at least two Heading 2 sections.', __nextHasNoMarginBottom: true, checked: ['both', 'page'].indexOf(mode) !== -1, disabled: unavailable, onChange: pageIndex }),
-                showReading && (data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : !chapter && el(wp.components.ToggleControl, { label: 'Show section navigation', __nextHasNoMarginBottom: true, checked: hubNavigator ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: hubNavigator ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex })),
+                showReading && (data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : !chapter && el(wp.components.ToggleControl, { label: 'Show section navigation', help: hubNavigator ? 'Links to other pages in this section appear beside the cards on wide screens.' : undefined, __nextHasNoMarginBottom: true, checked: hubNavigator ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: hubNavigator ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex })),
                 data.canManage && select({ label: 'Site menu', help: 'This changes the site menu only. Pages stay published and accessible through other links.', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
-            ));
+            ), hubNavigator);
         }
         var media = panel('bcgov-clarity-page-image', 'Page image (optional)', el(wp.element.Fragment, {},
             help(parentImage ? 'Used in the parent’s Image cards linking to this page.' : 'Optional image for Image cards or an image title treatment. It stays saved when another layout is used.'),

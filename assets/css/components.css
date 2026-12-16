@@ -41,6 +41,10 @@ ol.bc-steps { list-style: none; padding: 0; margin-block: 1.5rem 2rem; counter-r
 .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.5; }
 .bc-step p, .bc-step ul, .bc-step ol { max-width: var(--bc-component-reading-width, 72ch); }
 .bc-steps-cards > .bc-step { border: 1px solid var(--bcds-surface-color-primary-default); border-radius: 4px; padding: 1.5rem 1.5rem 1.5rem 4.5rem; margin-bottom: 1.5rem; }
+/* Align the first heading line with the number when they sit side by side. */
+@media (min-width: 601px) {
+    .bc-steps-cards:not(.bc-steps-icons) > .bc-step:has(> :is(h2, h3, h4, h5, h6):first-child) { padding-block-start: .5625rem; }
+}
 .bc-steps-cards > .bc-step::before { border-radius: 3px 0 4px 0; width: 3rem; height: 3rem; line-height: 3rem; }
 .bc-steps > .bc-step > ul { list-style: disc; }
 .bc-steps > .bc-step > ol { list-style: decimal; }

@@ -120,7 +120,7 @@
                 welcomeCompleted.current = welcomeSeen.current;
                 setDraft({ title: '', excerpt: '', family: props.data.template === 'bc-topic-landing' ? 'navigation' : 'topic', guide: false, parent: null, after: null,
                     slug: '', slugManual: false, icon: '', cardStyle: props.data.meta._bc_navigation_cards || 'standard', columns: Number(props.data.meta._bc_navigation_columns) === 2 ? 2 : 3, mode: props.data.meta._bc_navigation_panels || 'both',
-                    hubSection: !!props.data.meta._bc_hub_section_menu, menu: props.data.meta._bc_menu_visibility || 'branch', media: props.data.mediaId || 0, imageUrl: '', terms: selected });
+                    hubSection: true, menu: props.data.meta._bc_menu_visibility || 'branch', media: props.data.mediaId || 0, imageUrl: '', terms: selected });
                 setOpen(true);
             }, 100);
             return function () { window.clearTimeout(timer); };
@@ -228,7 +228,8 @@
             var editor = wp.data.select('core/editor'), meta = Object.assign({}, editor.getEditedPostAttribute('meta'));
             if (draft.family === 'navigation') { meta._bc_navigation_cards = draft.cardStyle; meta._bc_navigation_columns = draft.columns; }
             meta._bc_page_icon = draft.icon; meta._bc_guide_start = draft.family === 'navigation' && draft.guide;
-            meta._bc_navigation_panels = draft.mode; meta._bc_hub_section_menu = draft.hubSection;
+            meta._bc_navigation_panels = draft.mode;
+            if (nested) { meta._bc_hub_section_menu = draft.hubSection; }
             if (props.data.canManage) meta._bc_menu_visibility = draft.menu;
             var values = { title: draft.title.trim(), excerpt: draft.excerpt, template: draft.family === 'navigation' ? 'bc-topic-landing' : '', parent: parent,
                 slug: clean(draft.slug), status: 'draft', meta: meta, featured_media: draft.media, bcgov_clarity_position: { parent: parent, after: draft.after } };
@@ -241,23 +242,22 @@
         var parentName = parent === null ? __('Not selected') : context.names.length ? context.names.join(' \u203a ') : __('Top-level page');
         var address = parent !== null && !context.failed && !context.loading && context.path.every(Boolean) && clean(draft.slug) && settings.pagePath ? settings.pagePath.replace('%pagename%', context.path.concat(clean(draft.slug)).join('/')) : '';
         var overview = draft.family === 'navigation' && draft.guide, chapter = !!context.guide && !overview;
-        var nested = draft.family === 'navigation' && !overview && parent && parent !== Number(settings.homeId);
-        var sectionOption = !overview && !chapter && (draft.family === 'topic' || nested);
+        var navigation = draft.family === 'navigation' && !overview && !chapter;
+        var nested = navigation && parent > 0 && parent !== Number(settings.homeId);
         var icons = window.bcgovClarityIconOptions || [];
         function selectedTerms(name) {
             var selected = draft.terms[name] || [];
             return (terms.lists[name] || []).filter(function (term) { return selected.indexOf(term.id) !== -1; }).map(function (term) { return text(term.name); }).join(', ');
         }
         function headingPreview() {
-            var audience = draft.family === 'topic' ? selectedTerms('bc_audience') : '', applies = selectedTerms('bc_applicability');
+            var applies = selectedTerms('bc_applicability');
             return el('aside', { className: 'bc-page-creation-field', 'aria-label': __('Heading preview') },
                 el('h3', {}, __('Heading preview')),
                 el('div', { className: 'bc-page-creation-preview' + (draft.family === 'navigation' && !overview ? ' bc-page-creation-preview-navigation' : '') },
                     el('div', { className: 'bc-page-creation-preview-title' }, draft.title.trim() || __('Page title')),
                     draft.excerpt.trim() && el('p', {}, draft.excerpt),
-                    (audience || applies) && el('dl', { className: 'bc-page-creation-preview-labels' },
-                        audience && el('div', {}, el('dt', {}, __('Written for')), el('dd', {}, audience)),
-                        applies && el('div', {}, el('dt', {}, __('Applies to')), el('dd', {}, applies))
+                    applies && el('dl', { className: 'bc-page-creation-preview-labels' },
+                        el('div', {}, el('dt', {}, __('Applies to')), el('dd', {}, applies))
                     )
                 )
             );
@@ -292,6 +292,11 @@
                 el('div', { className: 'bc-page-creation-field bc-page-creation-icon-field' }, el(window.bcgovClarityEditorTools.PageIconPicker, { label: __('Page icon (required)'), help: __('Used in icon navigation and guide contents.'), value: draft.icon, options: icons, onChange: function (value) { change({ icon: value }); } })
                 ),
                 showErrors && !valid(3) && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a page icon.')),
+                navigation && (nested ? control(wp.components.CheckboxControl, {
+                    label: __('Show section navigation'),
+                    help: __('Links to other pages in this section appear beside the cards on wide screens.'),
+                    checked: draft.hubSection, onChange: function (value) { change({ hubSection: value }); }
+                }) : el('p', { className: 'bc-page-sidebar-help' }, __('Top-level navigation pages use cards only. Choose a parent other than Home to show section navigation.'))),
                 el('details', { className: 'bc-page-creation-optional' },
                     el('summary', {}, __('Optional page settings')),
                     el('div', { className: 'bc-page-creation-fields' },
@@ -305,9 +310,9 @@
                         terms.status === 'error' && notice(__('Audience options could not be loaded.'), el(wp.components.Button, { variant: 'secondary', onClick: terms.retry }, __('Try again'))),
                         (config.taxonomies || []).map(function (taxonomy) { return (terms.lists[taxonomy.name] || []).length ? el(Terms, { key: taxonomy.name, label: taxonomy.label, terms: terms.lists[taxonomy.name], value: draft.terms[taxonomy.name] || [], onChange: function (ids) { var next = Object.assign({}, draft.terms); next[taxonomy.name] = ids; change({ terms: next }); } }) : null; }),
                         props.data.canManage && control(wp.components.SelectControl, { label: __('Site menu'), help: __('This changes the site menu only. Pages stay published and accessible through other links.'), value: draft.menu, options: [{ label: __('Show page and subpages'), value: 'branch' }, { label: __('Show page only'), value: 'page' }, { label: __('Hide page and subpages'), value: 'hidden' }], onChange: function (value) { change({ menu: value }); } }),
-                        (draft.family === 'topic' || sectionOption) && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, optional(__('Page navigation'))),
-                            draft.family === 'topic' && control(wp.components.CheckboxControl, { label: __('Show On this page'), checked: ['both', 'page'].indexOf(draft.mode) !== -1, onChange: function (value) { var section = ['both', 'section'].indexOf(draft.mode) !== -1; change({ mode: value ? section ? 'both' : 'page' : section ? 'section' : 'none' }); } }),
-                            sectionOption && control(wp.components.CheckboxControl, { label: __('Show section navigation'), checked: draft.family === 'navigation' ? draft.hubSection : ['both', 'section'].indexOf(draft.mode) !== -1, onChange: function (value) { if (draft.family === 'navigation') change({ hubSection: value }); else { var page = ['both', 'page'].indexOf(draft.mode) !== -1; change({ mode: value ? page ? 'both' : 'section' : page ? 'page' : 'none' }); } } })
+                        draft.family === 'topic' && el('div', { className: 'bc-page-creation-field' }, el('h3', {}, optional(__('Page navigation'))),
+                            control(wp.components.CheckboxControl, { label: __('Show On this page'), checked: ['both', 'page'].indexOf(draft.mode) !== -1, onChange: function (value) { var section = ['both', 'section'].indexOf(draft.mode) !== -1; change({ mode: value ? section ? 'both' : 'page' : section ? 'section' : 'none' }); } }),
+                            !chapter && control(wp.components.CheckboxControl, { label: __('Show section navigation'), checked: ['both', 'section'].indexOf(draft.mode) !== -1, onChange: function (value) { var page = ['both', 'page'].indexOf(draft.mode) !== -1; change({ mode: value ? page ? 'both' : 'section' : page ? 'page' : 'none' }); } })
                         )
                     )
                 )

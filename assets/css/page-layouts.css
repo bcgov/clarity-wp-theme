@@ -182,7 +182,6 @@
     }
     .bc-layout-consistent .bc-layout-title-navigation > .bc-layout-title-header::before,
     .bc-layout-consistent .bc-layout-title-navigation > .bc-layout-title-header::after { content: none; }
-    .bc-layout-title-navigation .bc-layout-title-header .bc-page-introduction { max-width: 65ch; }
     .bc-layout-consistent .bc-reading-layout { row-gap: 2rem; --bc-section-gap: 2.75rem; }
     .bc-layout-consistent .bc-breadcrumbs { padding-block-end: .5rem; }
     .bc-layout-consistent .bc-breadcrumbs + :is(.bc-reading-layout, .bc-layout-title) { margin-block-start: .75rem; }

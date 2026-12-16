@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.35
+Version 2.15.36
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,17 +19,17 @@ Page layouts
 The Page setup panel offers Topic page and Navigation page. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. New or changed introductions have a 250-character maximum. Page setup contains Page type, guide settings, Parent page, Position in this section and a full-address preview. Open Change address to edit Page path. Page navigation groups On this page, Section pages and Site menu settings. Page icon and optional Page image remain available for navigation and future layout changes. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
+Short introduction appears first and supplies text beneath the title and in navigation cards. New or changed introductions have a 250-character maximum. Page setup contains Page type, guide settings, Parent page, Position in this section and a full-address preview. Open Change address to edit Page path. Page navigation groups On this page, Show section navigation and Site menu settings. Page icon and optional Page image remain available for navigation and future layout changes. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
 
 Choose parent page opens a searchable page tree. The selected page has a separate Selected badge. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 
-Top-level Navigation pages and guide overviews show their cards without side menus. Subsection Navigation pages can enable Show section pages. Their menu sits beside the blue title and omits the pages already listed as cards. Topic pages can show a section tree on the left and a sticky On this page list of H2 headings on the right. Guide chapters use an ordered chapter menu and Previous/Next links. On narrow screens the menus collapse below the introduction.
+Top-level Navigation pages and guide overviews show their cards without side menus. Create a page selects Show section navigation by default for new subsection Navigation pages. Change it in Finish setup or in the Page navigation panel. Existing pages keep their saved choices. Their menu sits beside the blue title and omits the pages already listed as cards. Topic pages can show a section tree on the left and a sticky On this page list of H2 headings on the right. Guide chapters use an ordered chapter menu and Previous/Next links. On narrow screens the menus collapse below the introduction.
 
 On wide screens the section menu, its divider and its collapse button scroll away together. When collapsed, the expand button stays in reach. The right side follows the current heading. Browse topics shows up to three levels per menu section. Pages at level three link directly to their destination. Deeper pages remain available through local menus and cards.
 
-The navigation banner fills the available content column. Collapsing the section menu widens that column. The homepage title/image area and feedback background span the screen. Standard article layouts show the optional update date after the content and omit Written for. Saved audience data is retained.
+The navigation banner, including its short introduction, fills the available content column. Collapsing the section menu widens that column. The homepage title/image area and feedback background span the screen. Standard article layouts show the optional update date after the content and omit Written for. Saved audience data is retained.
 
 On the static homepage, Page title → Presentation and Page image control the title area. In the Home template, select Page title and introduction to inherit those page choices or choose a template presentation and title image.
 

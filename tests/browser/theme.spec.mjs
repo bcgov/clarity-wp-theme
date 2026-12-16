@@ -796,6 +796,7 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await next.click();
     await expect.poll(() => setup.locator('.bc-page-creation-body').evaluate(node => node.scrollTop)).toBe(0);
     await expect(setup.getByRole('heading', { name: 'Finish setup', exact: true })).toBeFocused();
+    await expect(setup.getByRole('checkbox', { name: 'Show section navigation', exact: true })).toBeChecked();
     const optional = setup.locator('.bc-page-creation-optional');
     await expect(optional).not.toHaveAttribute('open', '');
     await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).not.toBeVisible();
@@ -863,6 +864,7 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     try {
         await published.goto('/?page_id=' + created);
         await expect(published.locator('.bc-navigation-cards-frame')).toHaveCount(1);
+        await expect(published.locator('.bc-section-rail')).toBeVisible();
         await expect(published.locator('.bc-navigation-card').getByRole('link', { name: 'Generated child destination', exact: true })).toBeVisible();
         const order = await published.locator('main').evaluate(node => {
             const before = Array.from(node.querySelectorAll('p')).find(p => p.textContent === 'Before the movable cards.');
@@ -1199,4 +1201,108 @@ test('Browse topics ends at three levels and local navigation still reaches leve
     await expect(menu.locator('.bc-mega-description').filter({ hasText: 'Find local events.' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Markets', exact: true })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Markets' })).toHaveCount(0);
+});
+
+test('Navigation introductions fill the banner with and without section navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 1650, height: 900 });
+    for (const id of [fixtures.root, fixtures.hub]) {
+        await page.goto('/?page_id=' + id);
+        const intro = page.locator('.bc-layout-title-navigation .bc-page-introduction');
+        const gap = await intro.evaluate(node => {
+            const header = node.parentElement, style = getComputedStyle(header);
+            return header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - node.querySelector('p').getBoundingClientRect().width;
+        });
+        expect(Math.abs(gap)).toBeLessThan(2);
+    }
+});
+
+test('Navigation setup explains top-level pages and remembers a nested sidebar opt-out', async ({ page }) => {
+    await editor(page);
+    await page.goto('/wp-admin/post-new.php?post_type=page');
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('Navigation choices');
+    await setup.getByLabel('Page type (required)', { exact: true }).selectOption('navigation');
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    const pick = setup.getByRole('button', { name: 'Choose parent page', exact: true });
+    await pick.click();
+    const picker = page.getByRole('dialog', { name: 'Choose parent page', exact: true });
+    await picker.locator('.bc-location-top').click();
+    const next = setup.getByRole('button', { name: 'Next: finish setup', exact: true });
+    await next.click();
+    const back = setup.getByRole('button', { name: '2. Location and path' });
+    const sidebar = setup.getByRole('checkbox', { name: 'Show section navigation', exact: true });
+    await expect(setup.getByText(/Top-level navigation pages use cards only/)).toBeVisible();
+    await expect(sidebar).toHaveCount(0);
+    await setup.locator('.bc-page-creation-optional summary').click();
+    expect(await setup.evaluate(root => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) if (walker.currentNode.textContent.trim() === '0') return true;
+        return false;
+    })).toBe(false);
+    await back.click();
+    await pick.click();
+    await picker.getByLabel('Search pages', { exact: true }).fill('Community programs');
+    await picker.locator('.bc-location-choice').filter({ hasText: 'Community programs' }).first().click();
+    await next.click();
+    await expect(sidebar).toBeChecked();
+    await sidebar.uncheck();
+    await back.click();
+    await next.click();
+    await expect(sidebar).not.toBeChecked();
+    await setup.getByRole('button', { name: 'Choose page icon', exact: true }).click();
+    const icons = page.getByRole('dialog', { name: 'Choose a page icon', exact: true });
+    await icons.getByLabel('Search icons', { exact: true }).fill('Document');
+    await icons.getByRole('button', { name: 'Document', exact: true }).click();
+    await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
+    await expect(setup).toHaveCount(0);
+    const id = await page.evaluate(() => wp.data.select('core/editor').getCurrentPostId());
+    await editFixture(page, id);
+    await expandPanel(page, 'Page navigation');
+    await expect(page.getByLabel('Show section navigation', { exact: true })).not.toBeChecked();
+});
+
+test('Heading preview keeps applicability and omits the selected audience', async ({ page }) => {
+    await editor(page);
+    await page.evaluate(async () => {
+        for (const [name, term] of [['bc_audience', 'Sample readers'], ['bc_applicability', 'Sample group']]) {
+            await wp.apiFetch({ path: '/wp/v2/' + name, method: 'POST', data: { name: term } });
+        }
+    });
+    await page.goto('/wp-admin/post-new.php?post_type=page');
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('Test audience preview');
+    await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
+    await setup.getByRole('button', { name: 'Choose parent page', exact: true }).click();
+    await page.locator('.bc-location-top').click();
+    await setup.getByRole('button', { name: 'Next: finish setup', exact: true }).click();
+    await setup.locator('.bc-page-creation-optional summary').click();
+    for (const [label, term] of [['Written for', 'Sample readers'], ['Applies to', 'Sample group']]) {
+        const field = setup.locator('.bc-page-creation-terms').filter({ hasText: label });
+        await field.locator('input').click();
+        await field.getByText(term, { exact: true }).first().click();
+        await expect(field.locator('.components-form-token-field__token-text')).toContainText(term);
+    }
+    const preview = setup.locator('.bc-page-creation-preview');
+    await expect(preview).toContainText('Sample group');
+    await expect(preview).not.toContainText('Written for');
+    await expect(preview).not.toContainText('Sample readers');
+});
+
+test('Numbered step headings line up with numbers on desktop and clear them on mobile', async ({ page }) => {
+    await topic(page);
+    const pattern = fixtures.patterns.find(entry => entry.slug === 'bcgov-clarity/numbered-step-cards');
+    await page.locator('.bc-detail-body').evaluate((body, content) => {
+        body.innerHTML = content;
+        body.querySelector('h3').textContent = 'Record your leave';
+    }, pattern.content);
+    const card = page.locator('.bc-steps-cards .bc-step').first();
+    const position = () => card.evaluate(node => {
+        const title = node.querySelector('h3').getBoundingClientRect();
+        return { start: title.top - node.getBoundingClientRect().top, height: title.height, marker: parseFloat(getComputedStyle(node, '::before').height) };
+    });
+    const wide = await position();
+    expect(Math.abs(wide.start + wide.height / 2 - wide.marker / 2)).toBeLessThan(3);
+    await page.setViewportSize({ width: 390, height: 800 });
+    const mobile = await position();
+    expect(mobile.start).toBeGreaterThan(mobile.marker);
 });
