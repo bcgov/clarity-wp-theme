@@ -28,8 +28,15 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         $panels['section'] = true;
     }
     if ( ! $root ) {
-        $parent = $page->post_parent;
-        $root = $parent && 'publish' === get_post_status( $parent ) && (int) $parent !== (int) get_option( 'page_on_front' ) ? $parent : $page->ID;
+        // Keep the same section across siblings and deeper branches. Stop at the homepage.
+        $root = $page->ID;
+        $front = (int) get_option( 'page_on_front' );
+        foreach ( get_post_ancestors( $page ) as $ancestor ) {
+            if ( $front === (int) $ancestor || 'publish' !== get_post_status( $ancestor ) || post_password_required( $ancestor ) ) { break; }
+            $root = $ancestor;
+            if ( ! $layout ) { break; }
+        }
+        if ( $layout && (int) $root === (int) $page->ID ) { $panels['section'] = false; }
     }
     $root_page = get_post( $root );
     $section = '';
@@ -51,6 +58,8 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         } else {
             $groups = array();
             foreach ( get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) ) as $item ) { $groups[ $item->post_parent ][] = $item; }
+            // Current navigation pages already list these destinations as cards.
+            if ( 'navigation' === $layout ) { unset( $groups[ $page->ID ] ); }
             $items = bcgov_clarity_topic_items( $root, $groups, $page, array_map( 'intval', get_post_ancestors( $page ) ) );
             if ( $items ) { $section = $overview_link . '<ul>' . $items . '</ul>'; }
         }
@@ -68,7 +77,7 @@ function bcgov_clarity_reading_is_editor() {
 /** A native disclosure remains usable when JavaScript is unavailable. */
 function bcgov_clarity_section_disclosure( $data ) {
     $id = $data['id'];
-    $label = $data['guide'] ? __( 'Guide contents', 'bcgov-clarity' ) : __( 'Section pages', 'bcgov-clarity' );
+    $label = $data['guide'] ? __( 'Guide contents', 'bcgov-clarity' ) : __( 'Section menu', 'bcgov-clarity' );
     return '<details class="bc-section-menu" id="' . esc_attr( $id . '-section-pane' ) . '" data-reading-section-disclosure><summary id="' . esc_attr( $id . '-section-summary' ) . '"><span>' . esc_html( $label ) . '</span>' . bcgov_clarity_navigation_chevron() . '</summary><div class="bc-section-popup" id="' . esc_attr( $id . '-section-links' ) . '"><nav class="bc-reading-section-links" aria-label="' . esc_attr( $label ) . '">' . $data['section'] . '</nav></div></details>';
 }
 
@@ -80,9 +89,11 @@ function bcgov_clarity_title_navigation( $page, $layout ) {
     $data = bcgov_clarity_reading_data( $page, $layout );
     if ( ! $data['section'] || ( ! bcgov_clarity_reading_is_editor() && ! empty( $GLOBALS['bcgov_clarity_section_menu'][ $page->ID ] ) ) ) { return $empty; }
     if ( ! bcgov_clarity_reading_is_editor() ) { $GLOBALS['bcgov_clarity_section_menu'][ $page->ID ] = true; }
-    $label = $data['guide'] ? __( 'Guide contents', 'bcgov-clarity' ) : __( 'Section pages', 'bcgov-clarity' );
+    $label = $data['guide'] ? __( 'Guide contents', 'bcgov-clarity' ) : __( 'Section menu', 'bcgov-clarity' );
     $count = $data['position'] ? '<span class="bc-guide-position">' . esc_html( sprintf( __( 'Chapter %1$d of %2$d', 'bcgov-clarity' ), $data['position'], $data['count'] ) ) . '</span>' : '';
-    $trigger = '<div class="bc-title-navigation-control">' . $count . '<button type="button" class="bc-section-toggle" hidden data-reading-section-trigger="' . esc_attr( $data['id'] . '-section-pane' ) . '" aria-expanded="false" aria-controls="' . esc_attr( $data['id'] . '-section-links' ) . '">' . esc_html( $label ) . bcgov_clarity_navigation_chevron() . '</button></div>';
+    $hide = $data['guide'] ? __( 'Hide guide menu', 'bcgov-clarity' ) : __( 'Hide section menu', 'bcgov-clarity' );
+    $show = $data['guide'] ? __( 'Show guide menu', 'bcgov-clarity' ) : __( 'Show section menu', 'bcgov-clarity' );
+    $trigger = '<div class="bc-title-navigation-control">' . $count . '<button type="button" class="bc-section-toggle" hidden data-hide-label="' . esc_attr( $hide ) . '" data-show-label="' . esc_attr( $show ) . '" data-reading-section-trigger="' . esc_attr( $data['id'] . '-section-pane' ) . '" aria-expanded="false" aria-controls="' . esc_attr( $data['id'] . '-section-links' ) . '">' . esc_html( $label ) . bcgov_clarity_navigation_chevron() . '</button></div>';
     return array( 'trigger' => $trigger, 'panel' => '<div class="bc-title-navigation-panel">' . bcgov_clarity_section_disclosure( $data ) . '</div>' );
 }
 

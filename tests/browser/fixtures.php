@@ -28,4 +28,16 @@ $image = wp_insert_attachment( array( 'post_title' => 'Navigation image fixture'
 wp_update_attachment_metadata( $image, array( 'width' => 1, 'height' => 1, 'file' => _wp_relative_upload_path( $upload['file'] ) ) );
 $patterns = WP_Block_Patterns_Registry::get_instance()->get_all_registered();
 $editor = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Editor workflow fixture', 'post_content' => $paragraph ) );
-file_put_contents( '/test-results/fixtures.json', wp_json_encode( array( 'image' => $image, 'root' => $root, 'topic' => $topic, 'editor' => $editor, 'other' => $other, 'wordpress' => $GLOBALS['wp_version'], 'php' => PHP_VERSION, 'patterns' => $patterns ) ) );
+$section = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Garden resources' ) );
+$hub = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Local events', 'post_parent' => $section, 'post_excerpt' => 'Find local events.' ) );
+update_post_meta( $hub, '_wp_page_template', 'bc-topic-landing' );
+update_post_meta( $hub, '_bc_hub_section_menu', '1' );
+$deep = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Markets', 'post_parent' => $hub, 'post_content' => $content ) );
+update_post_meta( $deep, '_bc_navigation_mode', 'both' );
+$guide = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Planting guide', 'post_parent' => $section ) );
+update_post_meta( $guide, '_bc_guide_start', '1' );
+update_post_meta( $guide, '_wp_page_template', 'bc-topic-landing' );
+foreach ( array( 'Choose seeds', 'Prepare soil', 'Plant seeds' ) as $name ) {
+    $chapter = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $name, 'post_parent' => $guide, 'post_content' => $content ) );
+}
+file_put_contents( '/test-results/fixtures.json', wp_json_encode( array( 'hub' => $hub, 'deep' => $deep, 'guide' => $guide, 'chapter' => $chapter, 'image' => $image, 'root' => $root, 'topic' => $topic, 'editor' => $editor, 'other' => $other, 'wordpress' => $GLOBALS['wp_version'], 'php' => PHP_VERSION, 'patterns' => $patterns ) ) );

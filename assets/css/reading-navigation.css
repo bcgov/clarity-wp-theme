@@ -1,4 +1,4 @@
-/* On this page stays in its own rail. Other pages use an inline title disclosure. */
+/* On this page stays in its own rail. The inline section disclosure is enhanced in page-layouts.css. */
 .bc-template-reading { --bc-reading-width: 52rem; }
 .bc-template-reference.bc-template-reading { --bc-reading-width: 46rem; }
 .bc-reading-layout { display: grid; grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr); grid-template-areas: "rail title" "rail body"; grid-template-rows: auto 1fr; gap: 1.75rem clamp(2rem, 4vw, 3.5rem); align-items: start; padding-block: .25rem 4rem; }

@@ -144,6 +144,8 @@ test('Mobile menu, reduced motion, short screens and no-JavaScript fallback', as
     await expect(fallback.locator('.bc-returning-header')).toHaveCount(0);
     await fallback.locator('[data-bc-mega-fallback] summary').click();
     await expect(fallback.locator('[data-bc-mega-fallback] a').first()).toBeVisible();
+    await fallback.locator("[data-reading-section-disclosure] summary").click();
+    await expect(fallback.locator(".bc-section-overview")).toBeVisible();
     await plain.close();
 });
 
@@ -1110,4 +1112,52 @@ test('Topic pages can remove older locked navigation cards without losing text o
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => wp?.data?.select('core/editor')?.getCurrentPostId() === id, ids.parent);
     expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks().some(b => b.name === 'bcgov-clarity/child-page-cards'))).toBe(false);
+});
+
+test('Reading layout widens with a round toggle and moves menus below the intro on mobile', async ({ page }) => {
+    await topic(page);
+    const button = page.locator('.bc-section-rail .bc-section-toggle');
+    const paragraph = page.locator('.bc-detail-body > p').first();
+    const before = await paragraph.boundingBox();
+    await expect(page.locator('.bc-article-date time')).toHaveCount(1);
+    await expect(page.locator('.bc-reading-rail [aria-current="location"]')).toHaveCSS('font-weight', '700');
+    await button.click();
+    await expect(button).toHaveAccessibleName('Show section menu');
+    const box = await button.boundingBox(), after = await paragraph.boundingBox();
+    expect(box.width).toBe(box.height);
+    expect(after.x - box.x - box.width).toBeGreaterThanOrEqual(24);
+    expect(after.width).toBeGreaterThan(before.width);
+    await page.evaluate(() => scrollTo(0, 1800));
+    await expect(page.locator('.bc-returning-header')).toHaveClass(/is-header-hidden/);
+    await expect(button).toBeInViewport();
+    await button.click();
+    await expect(page.locator('.bc-section-overview')).toBeInViewport();
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    const intro = await page.locator('.bc-page-introduction').boundingBox();
+    expect((await button.boundingBox()).y).toBeGreaterThanOrEqual(intro.y + intro.height);
+    await page.locator('.bc-reading-page-disclosure > summary').click();
+    await page.locator('.bc-reading-page-pane a[href="#section-4"]').click();
+    await expect(page.locator('#section-4')).toBeFocused();
+    await expect(page.locator('.bc-reading-page-disclosure > summary')).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Reading layout keeps section context without duplicating cards and separates guide chapters', async ({ page }) => {
+    const side = page.locator('.bc-section-rail');
+    await page.goto('/?page_id=' + fixtures.hub);
+    await expect(side.locator('[aria-current="page"]')).toHaveText('Local events');
+    await expect(side.getByText('Markets')).toHaveCount(0);
+    await expect(page.locator('.bc-navigation-card')).toContainText('Markets');
+    const banner = await page.locator('.bc-layout-title-navigation').boundingBox();
+    expect(banner.x).toBeGreaterThan((await side.boundingBox()).x);
+    await page.goto('/?page_id=' + fixtures.deep);
+    await expect(side.locator('.bc-section-overview')).toHaveText('Garden resources');
+    await expect(side.locator('[aria-current="page"]')).toBeVisible();
+    await page.goto('/?page_id=' + fixtures.guide);
+    await expect(side).toHaveCount(0);
+    await page.goto('/?page_id=' + fixtures.chapter);
+    await expect(side.locator('ol a')).toHaveCount(3);
+    await expect(side.locator('ol [aria-current="page"]')).toHaveText('Plant seeds');
 });

@@ -34,7 +34,7 @@ function bcgov_clarity_updated_date( $post ) {
     return '<time datetime="' . esc_attr( $date->format( DATE_W3C ) ) . '">' . esc_html( wp_date( get_option( 'date_format' ) ?: 'F j, Y', $date->getTimestamp() ) ) . '</time>';
 }
 
-function bcgov_clarity_page_information( $page, $updated, $audience ) {
+function bcgov_clarity_page_information( $page, $updated, $audience, $hide_written_for = false ) {
     if ( ! $page || post_password_required( $page ) ) {
         return '';
     }
@@ -42,7 +42,7 @@ function bcgov_clarity_page_information( $page, $updated, $audience ) {
     $editor = defined( 'REST_REQUEST' ) && REST_REQUEST;
     if ( $audience && ( $editor || empty( $GLOBALS['bcgov_clarity_audience'][ $page->ID ] ) ) ) {
         foreach ( array( 'bc_audience' => 'Written for', 'bc_applicability' => 'Applies to' ) as $taxonomy => $label ) {
-            if ( 'bc_audience' === $taxonomy && 'bc-topic-landing' === bcgov_clarity_page_meta( $page->ID, '_wp_page_template' ) ) {
+            if ( 'bc_audience' === $taxonomy && ( $hide_written_for || 'bc-topic-landing' === bcgov_clarity_page_meta( $page->ID, '_wp_page_template' ) ) ) {
                 continue;
             }
             $terms = apply_filters( 'bcgov_clarity_page_terms', get_the_terms( $page, $taxonomy ), $page, $taxonomy );
@@ -79,8 +79,14 @@ function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
     if ( ! post_password_required( $page ) && '' !== trim( $page->post_excerpt ) ) {
         $copy .= '<div class="bc-page-introduction">' . wpautop( esc_html( $page->post_excerpt ), false ) . '</div>';
     }
-    $information = bcgov_clarity_page_information( $page, $attributes['showUpdated'] ?? true, $attributes['showAudience'] ?? true );
     $layout = bcgov_clarity_page_layout( $page, $attributes['layout'] ?? '' );
+    $updated = $attributes['showUpdated'] ?? true;
+    if ( $layout && $updated && ! bcgov_clarity_reading_is_editor() && is_page( $page->ID ) ) {
+        // Keep the block's visibility setting and the existing one-date-per-page guard.
+        $GLOBALS['bcgov_clarity_article_date'][ $page->ID ] = true;
+        $updated = false;
+    }
+    $information = bcgov_clarity_page_information( $page, $updated, $attributes['showAudience'] ?? true, (bool) $layout );
     if ( $layout ) {
         return bcgov_clarity_render_layout_title( $page, $layout, $copy, $information );
     }
@@ -267,3 +273,16 @@ add_filter( 'render_block_core/template-part', function ( $html, $block ) {
     }
     return $strip . $html;
 }, 10, 2 );
+
+
+// The standard templates already identify their article block, including saved copies.
+add_filter( 'render_block_core/post-content', function ( $html, $parsed, $block ) {
+    $id = (int) ( $block->context['postId'] ?? 0 );
+    if ( empty( $GLOBALS['bcgov_clarity_article_date'][ $id ] ) ||
+        ! preg_match( '/(?:^|\s)(bc-detail-body|bc-topic-content)(?:\s|$)/', $parsed['attrs']['className'] ?? '' ) ) {
+        return $html;
+    }
+    unset( $GLOBALS['bcgov_clarity_article_date'][ $id ] );
+    $date = bcgov_clarity_updated_date( get_post( $id ) );
+    return $date ? $html . '<p class="bc-article-date">' . esc_html__( 'Last updated:', 'bcgov-clarity' ) . ' ' . $date . '</p>' : $html;
+}, 10, 3 );

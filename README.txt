@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.33
+Version 2.15.34
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -25,9 +25,9 @@ Choose parent page opens a searchable page tree. The selected page has a separat
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 
-Top-level Navigation pages have no reading-menu controls. Subsection Navigation pages can enable Show section pages; their headings are not indexed. Topic pages can show an H2 contents list and optional Section pages. Section pages and automatic Guide contents sit beside page information above the title divider; their lists expand below it. On this page stays in its own rail. Guide overviews list chapters once, without a duplicate menu. Guide chapters receive Guide contents, a chapter count and Previous/Next automatically.
+Top-level Navigation pages and guide overviews show their cards without side menus. Subsection Navigation pages can enable Show section pages. Their menu sits beside the blue title and omits the pages already listed as cards. Topic pages can show a section tree on the left and a sticky On this page list of H2 headings on the right. Guide chapters use an ordered chapter menu and Previous/Next links. On narrow screens the menus collapse below the introduction.
 
-Navigation-page title backgrounds, the homepage title/image area and the feedback background span the screen, with their text aligned to the shared content margins. Article reading widths remain constrained.
+The navigation banner fills the available content column. Collapsing the section menu widens that column. The homepage title/image area and feedback background span the screen. Standard article layouts show the optional update date after the content and omit Written for. Saved audience data is retained.
 
 On the static homepage, Page title → Presentation and Page image control the title area. In the Home template, select Page title and introduction to inherit those page choices or choose a template presentation and title image.
 
