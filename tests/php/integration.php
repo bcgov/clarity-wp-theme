@@ -253,6 +253,7 @@ function run() {
         }
         same( (int) get_post( $root )->post_parent, 0 );
     } );
+    require __DIR__ . '/page-order.php';
     check( 'Placement saves change sibling order and release the parent lock', function () {
         $parent = post( array() );
         $first = post( array( 'post_parent' => $parent, 'menu_order' => 1024 ) );

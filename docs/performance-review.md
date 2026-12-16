@@ -99,3 +99,18 @@ The Create a page wizard and Page settings sidebar now share parent lookup, guid
 In a simulated wizard with two ancestors, an initial lookup and 50 unchanged updates decoded 102 titles in 2.15.42 and two in 2.15.43. Both versions read the 102 WordPress entity records so the editor can detect changes. These reads use the editor store and do not count HTTP requests. Replacing an ancestor record refreshes the path.
 
 Each sibling request belongs to the current page, parent and status selection. Switching parents, retrying or finishing a save starts a fresh lookup. A late response cannot supply a position for another parent.
+
+## Page placement (2.15.44)
+
+These counts show how many existing siblings changed menu_order when a draft was placed after page 25 of 50. Both disposable WordPress installations (6.6.12 and 7.1.3) produced the same results.
+
+| Starting positions | 2.15.43 | 2.15.44 |
+| --- | ---: | ---: |
+| Gaps of 100 | 0 | 0 |
+| Gaps of 100 except positions 2,500 and 2,501 | 50 | 1 |
+| Consecutive from 1 through 50 | 50 | 25 |
+| All set to 0 | 50 | 25 |
+
+The writer could read page 1 but could not edit it. In 2.15.43 the last three placements returned 403, so the counts for those rows come from retrying with permission. In 2.15.44 all four placements and an append succeeded with the original restriction. Every resulting sequence matched the requested order and all section locks were released. The new predecessor check reads its order directly without clearing its post cache.
+
+In a separate WordPress 7.1.3 test, inserting a draft after the sixth of 12 newly appended drafts changed 11 existing positions in 2.15.43 and none in 2.15.44. These tests count changes to stored positions. They do not measure production response time.

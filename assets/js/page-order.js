@@ -82,16 +82,16 @@
             el(wp.components.SelectControl, {
                 label: __('Position in this section'), value: model.after ? 'after' : 'first', disabled: !model.ready,
                 __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
-                options: [{ value: 'first', label: __('First in this section') }].concat(options.length ? [{ value: 'after', label: __('After another page') }] : []),
+                options: [{ value: 'first', label: __('First in this section') }].concat(options.length || model.after ? [{ value: 'after', label: __('After another page'), disabled: !options.length }] : []),
                 onChange: function (value) { model.change(value === 'first' ? 0 : model.siblings[model.siblings.length - 1].id); }
             }),
-            !!model.after && el(wp.components.ComboboxControl, {
+            !!model.after && !!options.length && el(wp.components.ComboboxControl, {
                 label: __('After'), value: model.valid ? String(model.after) : null, options: options,
                 disabled: !model.ready, allowReset: false, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,
                 onChange: function (value) { if (value) model.change(Number(value)); }
             }),
             !model.ready && !model.failed && el('p', { role: 'status' }, __('Loading page order\u2026')),
-            model.ready && !model.valid && el(wp.components.Notice, { status: 'error', isDismissible: false }, __('The selected page is no longer available. Choose another position.')),
+            model.ready && !model.valid && !model.error && el(wp.components.Notice, { status: 'error', isDismissible: false }, __('The selected page is no longer available. Choose another position.')),
             model.failed && el(wp.components.Notice, { status: 'error', isDismissible: false }, __('The page order could not be loaded.'), el(wp.components.Button, { variant: 'secondary', onClick: model.retry }, __('Try again')))
         );
     }

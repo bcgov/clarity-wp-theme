@@ -132,7 +132,10 @@
         wp.element.useEffect(function () {
             if (phase !== 'waiting' || started.current) return;
             if (props.ordering.failed) return;
-            if (props.ordering.ready && !props.ordering.valid) { siblings.retry(); setError(__('The selected position is no longer available. Choose another page.')); setPhase('error'); return; }
+            if (props.ordering.ready && !props.ordering.valid) {
+                siblings.retry(); setPhase('error'); setStep(2);
+                return;
+            }
             if (!draft || props.data.parentId !== draft.parent || !props.ordering.ready || props.data.saveLocked || props.data.saving) return;
             var pending = props.data.position;
             if (!pending || pending.parent !== draft.parent || pending.after !== draft.after) return;
@@ -143,7 +146,7 @@
                     await wp.data.dispatch('core/editor').savePost();
                     if (!wp.data.select('core/editor').didPostSaveRequestSucceed()) {
                         var failure = wp.data.select('core').getLastEntitySaveError('postType', 'page', initial.current);
-                        throw new Error(failure && failure.message || __('The draft could not be saved. Try again.'));
+                        throw failure || new Error(__('The draft could not be saved. Try again.'));
                     }
                     setOpen(false);
                     wp.data.dispatch('core/notices').createSuccessNotice(__('Draft created.'), { type: 'snackbar' });
@@ -152,7 +155,13 @@
                         var input = doc.querySelector('.editor-post-title__input'); if (input) input.focus();
                 if (scrollBody.current) scrollBody.current.scrollTop = 0;
                     }, 0);
-                } catch (failure) { setError(failure.message || __('The draft could not be saved. Try again.')); setPhase('error'); started.current = false; }
+                } catch (failure) {
+                    var conflict = failure && (failure.code === 'bcgov_clarity_order_changed' ||
+                        (failure.code === 'bcgov_clarity_page_position' && failure.data && failure.data.status === 409));
+                    setPhase('error'); started.current = false;
+                    setError(failure && failure.message || __('The draft could not be saved. Try again.'));
+                    if (conflict) { siblings.retry(); setStep(2); }
+                }
             })();
         }, [phase, props.ordering.ready, props.ordering.failed, props.ordering.valid, props.data.parentId, props.data.position, props.data.saveLocked, props.data.saving, draft]);
         wp.element.useEffect(function () {
@@ -254,7 +263,7 @@
                 showErrors && parent === null && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a parent page or Top-level page.'))
             ),
             parent !== null && el(window.bcgovClarityPageOrderControls, { model: { ready: siblings.ready, failed: siblings.failed, siblings: siblings.pages, after: draft.after || 0,
-                valid: siblings.validAfter(draft.after), retry: siblings.retry, change: function (id) { change({ after: id }); } } }),
+                valid: siblings.validAfter(draft.after), error: error, retry: siblings.retry, change: function (id) { change({ after: id }); } } }),
             control(wp.components.TextControl, { label: __('Page path (required)'), help: __('1–4 short words, joined with hyphens.'), value: draft.slug, onChange: function (value) { change({ slug: value, slugManual: true }); }, onBlur: function () { change({ slug: clean(draft.slug) }); }, 'aria-invalid': showErrors && !clean(draft.slug) }),
             showErrors && !clean(draft.slug) && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Enter a page path.')),
             address && el('div', { className: 'bc-page-creation-address', 'aria-label': __('Full address') }, el('strong', {}, __('Full address')), el('p', {}, address)),

@@ -1380,3 +1380,50 @@ test('A closed mobile page index skips heading reads and refreshes when reopened
     await expect(page.locator('.bc-reading-navigation')).toHaveClass(/is-desktop-navigation/);
     await expect.poll(() => page.locator('.bc-reading-navigation').evaluate(node => node.style.getPropertyValue('--bc-reading-content-height'))).toMatch(/^\d+px$/);
 });
+
+test('Page setup recovers when the only sibling disappears during save', async ({ page }) => {
+    await editor(page);
+    const fixture = await page.evaluate(async () => {
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const parent = await create({ title: 'Order recovery fixture' });
+        const sibling = await create({ title: 'Disappearing sibling', parent: parent.id });
+        return { parent: parent.id, sibling: sibling.id };
+    });
+    await page.goto('/wp-admin/post-new.php?post_type=page');
+    const setup = page.getByRole('dialog', { name: 'Create a page', exact: true });
+    await setup.getByLabel('Page title (required)', { exact: true }).fill('Retained draft');
+    await setup.getByRole('button', { name: 'Next: location and path' }).click();
+    await setup.getByRole('button', { name: 'Choose parent page' }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose parent page', exact: true });
+    await picker.getByLabel('Search pages', { exact: true }).fill('Order recovery fixture');
+    await picker.locator('.bc-location-choice').filter({ hasText: 'Order recovery fixture' }).first().click();
+    const next = setup.getByRole('button', { name: 'Next: finish setup' });
+    await next.click();
+    await setup.getByRole('button', { name: 'Choose page icon' }).click();
+    const icons = page.getByRole('dialog', { name: 'Choose a page icon', exact: true });
+    await icons.getByLabel('Search icons', { exact: true }).fill('Document');
+    await icons.getByRole('button', { name: 'Document', exact: true }).click();
+    // Remove the selected neighbour after the editor has loaded its own list.
+    await page.evaluate(id => {
+        let removed = false;
+        wp.apiFetch.use(async (options, proceed) => {
+            if (!removed && options.data?.bcgov_clarity_position?.after === id) {
+                removed = true;
+                await wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'DELETE' });
+            }
+            return proceed(options);
+        });
+    }, fixture.sibling);
+    await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
+    const position = setup.getByLabel('Position in this section', { exact: true });
+    await expect(position).toBeEnabled();
+    await expect(setup.getByText(/no longer available/)).toBeVisible();
+    await position.selectOption('first');
+    await next.click();
+    await setup.getByRole('button', { name: 'Try saving again', exact: true }).click();
+    await expect(setup).toHaveCount(0);
+    const saved = await page.evaluate(() => wp.apiFetch({ path: '/wp/v2/pages/' + wp.data.select('core/editor').getCurrentPostId() + '?context=edit' }));
+    expect(saved.parent).toBe(fixture.parent);
+    expect(saved.title.raw).toBe('Retained draft');
+    expect(saved.status).toBe('draft');
+});
