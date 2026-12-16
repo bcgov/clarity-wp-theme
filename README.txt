@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.36
+Version 2.15.38
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -16,7 +16,7 @@ Page layouts
 - Navigation page: help readers find pages within a section, using automatic child-page cards; place a protected Navigation cards block between other content
 - Guide overview: turn on This page starts a guide for a Navigation page to connect chapters in reading order
 
-The Page setup panel offers Topic page and Navigation page. Existing saved Site Editor templates keep their markup and titles.
+Choose Topic page or Navigation page in Page setup. Clarity hides the native template controls in the page editor. Administrators can still manage shared templates in Appearance → Editor. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
 Short introduction appears first and supplies text beneath the title and in navigation cards. New or changed introductions have a 250-character maximum. Page setup contains Page type, guide settings, Parent page, Position in this section and a full-address preview. Open Change address to edit Page path. Page navigation groups On this page, Show section navigation and Site menu settings. Page icon and optional Page image remain available for navigation and future layout changes. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
@@ -25,7 +25,7 @@ Choose parent page opens a searchable page tree. The selected page has a separat
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 
-Top-level Navigation pages and guide overviews show their cards without side menus. Create a page selects Show section navigation by default for new subsection Navigation pages. Change it in Finish setup or in the Page navigation panel. Existing pages keep their saved choices. Their menu sits beside the blue title and omits the pages already listed as cards. Topic pages can show a section tree on the left and a sticky On this page list of H2 headings on the right. Guide chapters use an ordered chapter menu and Previous/Next links. On narrow screens the menus collapse below the introduction.
+Top-level Navigation pages and guide overviews show their cards without side menus. Create a page selects Show section navigation by default for new subsection Navigation pages. Change it in Finish setup or in the Page navigation panel. Existing pages keep their saved choices. The menu appears beside the blue title when it offers a published destination beyond the breadcrumbs, current page and child cards. It returns automatically when another branch is published if section navigation is enabled. Topic pages can show a section tree on the left and a sticky On this page list of H2 headings on the right. Guide chapters use an ordered chapter menu and Previous/Next links. On narrow screens the menus collapse below the introduction.
 
 On wide screens the section menu, its divider and its collapse button scroll away together. When collapsed, the expand button stays in reach. The right side follows the current heading. Browse topics shows up to three levels per menu section. Pages at level three link directly to their destination. Deeper pages remain available through local menus and cards.
 

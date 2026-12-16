@@ -294,7 +294,7 @@
                 showErrors && !valid(3) && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a page icon.')),
                 navigation && (nested ? control(wp.components.CheckboxControl, {
                     label: __('Show section navigation'),
-                    help: __('Links to other pages in this section appear beside the cards on wide screens.'),
+                    help: __('The menu appears when it adds links beyond the breadcrumbs and cards.'),
                     checked: draft.hubSection, onChange: function (value) { change({ hubSection: value }); }
                 }) : el('p', { className: 'bc-page-sidebar-help' }, __('Top-level navigation pages use cards only. Choose a parent other than Home to show section navigation.'))),
                 el('details', { className: 'bc-page-creation-optional' },

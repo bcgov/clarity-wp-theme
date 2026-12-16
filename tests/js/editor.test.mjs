@@ -790,6 +790,17 @@ async function observerChecks() {
             assert.ok(effect, 'Sidebar observer effect not found');
             cleanup = effect();
             assert.ok(w.document.getElementById('parent-row').hasAttribute('data-bc-duplicate-setting'));
+            const inspector = w.document.createElement('div');
+            inspector.className = 'editor-sidebar__panel';
+            inspector.innerHTML = '<div role="tabpanel">' +
+                '<div class="editor-post-summary"><div class="dataforms-layouts-panel__field-dropdown-anchor"><span class="dataforms-layouts-panel__field-label">Template</span></div></div>' +
+                '<div class="components-panel__body" id="template-panel"><h2 class="components-panel__body-title"><button>Template: Navigation page</button></h2></div>' +
+                '<div class="components-panel__body" id="page-setup"><h2 class="components-panel__body-title"><button>Page setup</button></h2></div></div>';
+            w.document.body.append(inspector);
+            await frames(w);
+            assert.ok(inspector.querySelector('#template-panel').hasAttribute('data-bc-duplicate-setting'));
+            assert.ok(inspector.querySelector('.dataforms-layouts-panel__field-dropdown-anchor').hasAttribute('data-bc-duplicate-setting'));
+            assert.ok(!inspector.querySelector('#page-setup').hasAttribute('data-bc-duplicate-setting'));
             scans = 0;
             w.document.getElementById('unrelated').append(w.document.createElement('span'));
             await frames(w);

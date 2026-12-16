@@ -6,6 +6,19 @@ add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-reading-navigation', get_theme_file_uri( 'assets/css/reading-navigation.css' ), array( 'bcgov-clarity-framework' ), wp_get_theme()->get( 'Version' ) );
 } );
 
+/** A sibling of this page or one of its ancestors gives the menu another destination. */
+function bcgov_clarity_has_section_alternative( $root, $groups, $page_id, $ancestors ) {
+    $path_child = (int) $page_id;
+    foreach ( $ancestors as $parent ) {
+        foreach ( $groups[ $parent ] ?? array() as $item ) {
+            if ( (int) $item->ID !== $path_child ) { return true; }
+        }
+        if ( $parent === (int) $root ) { break; }
+        $path_child = $parent;
+    }
+    return false;
+}
+
 function bcgov_clarity_reading_data( $page, $layout = '' ) {
     static $cache = array();
     $key = $page->ID . ':' . $layout;
@@ -58,9 +71,13 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
         } else {
             $groups = array();
             foreach ( get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) ) as $item ) { $groups[ $item->post_parent ][] = $item; }
-            // Current navigation pages already list these destinations as cards.
-            if ( 'navigation' === $layout ) { unset( $groups[ $page->ID ] ); }
-            $items = bcgov_clarity_topic_items( $root, $groups, $page, array_map( 'intval', get_post_ancestors( $page ) ) );
+            $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
+            $items = '';
+            if ( 'navigation' !== $layout || bcgov_clarity_has_section_alternative( $root, $groups, $page->ID, $ancestors ) ) {
+                // Navigation pages already list their children as cards.
+                if ( 'navigation' === $layout ) { unset( $groups[ $page->ID ] ); }
+                $items = bcgov_clarity_topic_items( $root, $groups, $page, $ancestors );
+            }
             if ( $items ) { $section = $overview_link . '<ul>' . $items . '</ul>'; }
         }
     }

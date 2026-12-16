@@ -2,6 +2,31 @@
 namespace ClarityThemeTests;
 
 function page_presentation_checks() {
+    check( 'Navigation pages omit breadcrumb-only menus and keep other branches', function () {
+        foreach ( array( 'none', 'sibling', 'parent sibling', 'disabled' ) as $case ) {
+            $make = function ( $parent, $title ) {
+                return post( array( 'post_title' => $title, 'post_status' => 'publish', 'post_parent' => $parent ) );
+            };
+            $root = $make( 0, 'Programs' );
+            $parent = $make( $root, 'Community' );
+            $hub = $make( $parent, 'Activities' );
+            update_post_meta( $hub, '_wp_page_template', 'bc-topic-landing' );
+            update_post_meta( $hub, '_bc_hub_section_menu', 'disabled' === $case ? '0' : '1' );
+            $card = $make( $hub, 'Workshops' );
+            $make( $card, 'Registration' );
+            post( array( 'post_parent' => $parent, 'post_title' => 'Draft sibling' ) );
+            if ( 'none' !== $case ) { $make( 'parent sibling' === $case ? $root : $parent, 'Other programs' ); }
+            $data = bcgov_clarity_reading_data( get_post( $hub ), 'navigation' );
+            if ( 'none' === $case || 'disabled' === $case ) {
+                same( $data['section'], '' );
+                same( bcgov_clarity_title_navigation( get_post( $hub ), 'navigation' ), array( 'trigger' => '', 'panel' => '' ) );
+            } else {
+                expect( false !== strpos( $data['section'], 'Other programs' ) );
+                expect( false !== strpos( $data['section'], 'aria-current="page"' ) );
+                expect( false === strpos( $data['section'], 'Workshops' ) );
+            }
+        }
+    } );
     check( 'Toolbar New follows Page permissions while retaining other creation links', function () {
         require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
         $original_user = get_current_user_id();

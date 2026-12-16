@@ -102,6 +102,7 @@
     color: #505b65;
 }
 .bc-section-rail { min-width: 0; grid-area: section; }
+.bc-template-topic .bc-section-rail .bc-section-popup { background: transparent; }
 .bc-section-rail [hidden] { display: none !important; }
 .bc-layout-consistent .bc-section-rail .bc-title-navigation-panel:has(details) { margin: 0; }
 .bc-section-rail .bc-reading-section-links a { text-decoration: underline; text-underline-offset: .15em; }

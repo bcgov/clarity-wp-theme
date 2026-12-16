@@ -864,7 +864,9 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     try {
         await published.goto('/?page_id=' + created);
         await expect(published.locator('.bc-navigation-cards-frame')).toHaveCount(1);
-        await expect(published.locator('.bc-section-rail')).toBeVisible();
+        const menu = published.locator('.bc-section-rail, .bc-section-toggle, .bc-section-menu');
+        await expect(menu).toHaveCount(0);
+        await expect(published.locator('.bc-breadcrumbs').getByRole('link', { name: 'Plain cards setup fixture' })).toBeVisible();
         await expect(published.locator('.bc-navigation-card').getByRole('link', { name: 'Generated child destination', exact: true })).toBeVisible();
         const order = await published.locator('main').evaluate(node => {
             const before = Array.from(node.querySelectorAll('p')).find(p => p.textContent === 'Before the movable cards.');
@@ -873,6 +875,16 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
             return !!(before.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(cards.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING);
         });
         expect(order).toBe(true);
+        await published.setViewportSize({ width: 390, height: 844 });
+        await expect(menu).toHaveCount(0);
+        await page.evaluate(parent => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Another destination', parent, status: 'publish' } }), parent);
+        await published.reload();
+        const side = published.locator('.bc-section-rail');
+        await expect(side.locator('.bc-section-toggle')).toBeVisible();
+        await published.setViewportSize({ width: 1400, height: 900 });
+        await expect(side.getByRole('link', { name: 'Another destination' })).toBeVisible();
+        await expect(side.locator('[aria-current="page"]')).toHaveText('Setup image child');
+        await expect(side.getByText('Generated child destination')).toHaveCount(0);
     } finally { await published.close(); }
     expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_cards)).toBe('icons');
     expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_columns)).toBe(2);
@@ -1306,3 +1318,36 @@ test('Numbered step headings line up with numbers on desktop and clear them on m
     const mobile = await position();
     expect(mobile.start).toBeGreaterThan(mobile.marker);
 });
+
+test('Navigation sidebar blends into the page and retains the current page highlight', async ({ page }) => {
+    await page.goto('/?page_id=' + fixtures.hub);
+    const side = page.locator('.bc-section-rail');
+    await expect(side.locator('.bc-section-popup')).toBeVisible();
+    await expect(side.locator('.bc-section-popup')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(side.locator('[aria-current="page"]')).toHaveCSS('font-weight', '700');
+    expect(await side.locator('[aria-current="page"]').evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(page.locator('.bc-navigation-card').first()).toBeVisible();
+});
+
+for (const dataForm of [false, true]) {
+    test('Clarity page type replaces native template controls in ' + (dataForm ? 'DataForm' : 'classic') + ' inspector', async ({ page }) => {
+        test.skip(dataForm && parseInt(fixtures.wordpress, 10) < 7, 'DataForm inspector is unavailable on the minimum version.');
+        await login(page);
+        await page.addInitScript(enabled => {
+            Object.defineProperty(window, '__experimentalDataFormInspector', { configurable: true, get: () => enabled, set() {} });
+        }, dataForm);
+        await editFixture(page, fixtures.hub);
+        await expandPanel(page, 'Page setup');
+        await expect(page.getByLabel('Page type', { exact: true })).toHaveValue('navigation');
+        const sidebar = page.locator('.editor-sidebar');
+        if (dataForm) {
+            const title = sidebar.locator('.components-panel__body-title').filter({ hasText: /^Template:/ });
+            await expect(title).toHaveCount(1);
+            await expect(title).toBeHidden();
+            await expect(sidebar.locator('.dataforms-layouts-panel__field-label').filter({ hasText: /^Template$/ })).toBeHidden();
+        } else {
+            await expect(sidebar.locator('[aria-label="Template options"]')).toBeHidden();
+        }
+        await expect(sidebar.locator('.editor-template-actions-panel__action:visible')).toHaveCount(0);
+    });
+}

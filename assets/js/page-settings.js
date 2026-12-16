@@ -362,11 +362,31 @@
                 ['post-excerpt', 'featured-image', 'discussion-panel'].forEach(function (name) { actions.removeEditorPanel(name); });
             }
             var frame = null;
-            var watched = '.editor-post-panel__row, .bc-page-location, .bc-page-order';
+            // Core's DataForm inspector has a template field and a separate actions panel.
+            // The collapsed panel has no preview or action buttons to identify it by.
+            var panelTitle = '.components-panel__body-title';
+            var fieldLabel = '.dataforms-layouts-panel__field-label';
+            var settingsTargets = '.editor-post-panel__row, ' + panelTitle + ', ' + fieldLabel;
+            var watched = settingsTargets + ', .bc-page-location, .bc-page-order';
+            function markTemplateSettings() {
+                var label = wp.i18n.__('Template');
+                var parts = wp.i18n.__('Template: %s').split(/%(?:1\$)?s/);
+                document.querySelectorAll('.editor-post-summary ' + fieldLabel).forEach(function (field) {
+                    var row = field.closest('.dataforms-layouts-panel__field-dropdown-anchor');
+                    if (row && field.textContent.trim() === label) row.setAttribute('data-bc-duplicate-setting', 'true');
+                });
+                document.querySelectorAll('.editor-sidebar__panel [role="tabpanel"] > .components-panel__body > ' + panelTitle).forEach(function (title) {
+                    var text = title.textContent.trim();
+                    if (text === label || (parts.length === 2 && text.startsWith(parts[0]) && text.endsWith(parts[1]))) {
+                        title.parentElement.setAttribute('data-bc-duplicate-setting', 'true');
+                    }
+                });
+            }
             function markDuplicateRows() {
                 frame = null;
                 var templateLabel = wp.i18n.__('Template options');
                 var replacesLocation = data.type === 'page';
+                if (replacesLocation) markTemplateSettings();
                 document.querySelectorAll('.editor-post-panel__row').forEach(function (row) {
                     var duplicate = !!row.querySelector('.editor-post-url__panel-toggle');
                     var label = row.querySelector('.editor-post-panel__row-label');
@@ -381,7 +401,7 @@
             var observer = new MutationObserver(function (records) {
                 if (frame !== null) return;
                 var relevant = records.some(function (record) {
-                    if (record.target.nodeType === 1 && record.target.closest('.editor-post-panel__row')) return true;
+                    if (record.target.nodeType === 1 && record.target.closest(settingsTargets)) return true;
                     return Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(function (node) { return node.nodeType === 1 && (node.matches(watched) || node.querySelector(watched)); });
                 });
                 if (relevant) frame = window.requestAnimationFrame(markDuplicateRows);
@@ -475,7 +495,7 @@
                 navigation && !hubNavigator && help('Top-level navigation pages use cards only. Choose a parent other than Home to show section navigation.'),
                 unavailable && showReading && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'The active workflow integration does not support these settings.'),
                 showReading && !overview && (!managed || family === 'topic') && el(wp.components.ToggleControl, { label: 'Show On this page', help: 'Appears when the page has at least two Heading 2 sections.', __nextHasNoMarginBottom: true, checked: ['both', 'page'].indexOf(mode) !== -1, disabled: unavailable, onChange: pageIndex }),
-                showReading && (data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : !chapter && el(wp.components.ToggleControl, { label: 'Show section navigation', help: hubNavigator ? 'Links to other pages in this section appear beside the cards on wide screens.' : undefined, __nextHasNoMarginBottom: true, checked: hubNavigator ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: hubNavigator ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex })),
+                showReading && (data.contextLoading ? help('Loading section information…') : data.contextFailed ? help('Section information could not be loaded. Reload the editor to try again.') : !chapter && el(wp.components.ToggleControl, { label: 'Show section navigation', help: hubNavigator ? 'The menu appears when it adds links beyond the breadcrumbs and cards.' : undefined, __nextHasNoMarginBottom: true, checked: hubNavigator ? !!data.meta._bc_hub_section_menu : ['both', 'section'].indexOf(mode) !== -1, disabled: unavailable, onChange: hubNavigator ? function (value) { update('_bc_hub_section_menu', value); } : sectionIndex })),
                 data.canManage && select({ label: 'Site menu', help: 'This changes the site menu only. Pages stay published and accessible through other links.', value: data.meta._bc_menu_visibility || 'branch', options: [{ label: 'Show page and subpages', value: 'branch' }, { label: 'Show page only', value: 'page' }, { label: 'Hide page and subpages', value: 'hidden' }], onChange: function (value) { update('_bc_menu_visibility', value); } })
             ), hubNavigator);
         }
