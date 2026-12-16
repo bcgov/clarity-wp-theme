@@ -2,10 +2,42 @@
     'use strict';
     var el = wp.element.createElement;
     function __(text) { return wp.i18n.__(text, 'bcgov-clarity'); }
-    function title(page) {
-        var value = page.title && (page.title.raw || page.title.rendered) || __('Untitled page');
-        // Extract display text with the core parser; callers render it as text.
-        return wp.richText.getTextContent(wp.richText.create({ html: String(value) }));
+    function title(page, renderedFirst) {
+        var fields = page && page.title || {};
+        var value = renderedFirst ? fields.rendered || fields.raw : fields.raw || fields.rendered;
+        return value && wp.richText.getTextContent(wp.richText.create({ html: String(value) })) || __('Untitled page');
+    }
+
+    // Each editor surface keeps its own last path. Always read the current entity
+    // records so useSelect can subscribe to new ancestors after a move.
+    function parentResolver(renderedFirst) {
+        var previous = [], path = [], names = [];
+        return function (core, parentId) {
+            var current = Number(parentId || 0), records = [], seen = new Set(), guide = null, missing = null;
+            while (current && records.length < 20 && !seen.has(current)) {
+                seen.add(current);
+                var record = core.getEntityRecord('postType', 'page', current, window.bcgovClarityParentQuery);
+                if (!record) { missing = current; break; }
+                records.push(record);
+                if (!guide && record.meta && record.meta._bc_guide_start) guide = record;
+                current = Number(record.parent || 0);
+            }
+            if (previous.length !== records.length || records.some(function (record, i) { return record !== previous[i]; })) {
+                previous = records;
+                path = records.map(function (record) { return record.slug; }).reverse();
+                names = records.map(function (record) { return title(record, renderedFirst); }).reverse();
+            }
+            var loading = missing !== null && !core.hasResolutionFailed('getEntityRecord', ['postType', 'page', missing, window.bcgovClarityParentQuery]);
+            return {
+                parent: records[0] || null, guide: guide, path: path, names: names, missing: missing,
+                ready: current === 0, loading: loading, failed: current !== 0 && !loading
+            };
+        };
+    }
+
+    function address(pattern, path, slug) {
+        if (!pattern || !path || !path.every(Boolean) || !slug) return '';
+        return pattern.replace('%pagename%', path.concat(slug).join('/'));
     }
     // Share only matching, unfinished reads. Each panel can close independently.
     var pending = new Map();
@@ -213,6 +245,7 @@
             open && el(PagePicker, { id: props.id, parentId: props.parentId, onClose: function () { setOpen(false); }, onSelect: function (id) { props.onChange(id); setOpen(false); } })
         );
     }
+    window.bcgovClarityPagePaths = { title: title, parentResolver: parentResolver, address: address };
     window.bcgovClarityPageLocation = PageLocation;
     window.bcgovClarityPagePicker = PagePicker;
     window.bcgovClarityParentQuery = { context: 'edit', _fields: 'id,parent,title,slug,meta' };

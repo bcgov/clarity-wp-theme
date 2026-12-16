@@ -3,9 +3,7 @@
     var el = wp.element.createElement;
     var Panel = wp.editor.PluginDocumentSettingPanel || wp.editPost.PluginDocumentSettingPanel;
     var explicitPaths = new Set();
-    function pageTitle(page, id) {
-        return page ? wp.richText.getTextContent(wp.richText.create({ html: String(page.title.rendered || page.title.raw || 'Untitled page') })) : 'Page ' + id + ' (unavailable)';
-    }
+    function pageTitle(page) { return window.bcgovClarityPagePaths.title(page, true); }
     function RelatedPages(props) {
         var ids = props.meta._bc_related_pages || [], limit = (window.bcgovClarityPageSettings || {}).relatedLimit || 3;
         var picker = wp.element.useState(false), picking = picker[0], setPicking = picker[1];
@@ -26,7 +24,7 @@
                     seen[current] = true;
                     var parent = record(current, ancestorQuery);
                     if (!parent) return { page: page, path: failed(current, ancestorQuery) ? 'Parent page unavailable' : 'Loading location\u2026' };
-                    path.unshift(pageTitle(parent, parent.id)); current = Number(parent.parent || 0);
+                    path.unshift(pageTitle(parent)); current = Number(parent.parent || 0);
                 }
                 return { page: page, path: path.join(' \u203a ') || 'Top-level page' };
             });
@@ -53,12 +51,12 @@
         }
         function entry(index) {
             var value = data[index], page = value.page;
-            return { value: value, page: page, title: page ? pageTitle(page, ids[index]) : value.failed ? 'Unavailable page' : 'Loading page\u2026' };
+            return { value: value, page: page, title: page ? pageTitle(page) : value.failed ? 'Unavailable page' : 'Loading page\u2026' };
         }
         function editableList() {
             return ids.length ? el('ol', { ref: list, className: 'bc-editor-related-list' }, ids.map(function (id, index) {
                 var item = entry(index), value = item.value, page = item.page, title = item.title;
-                var ambiguous = page && data.some(function (other, otherIndex) { return otherIndex !== index && other.page && other.path === value.path && pageTitle(other.page, other.page.id) === title; });
+                var ambiguous = page && data.some(function (other, otherIndex) { return otherIndex !== index && other.page && other.path === value.path && pageTitle(other.page) === title; });
                 return el('li', { key: id, 'data-related-id': id },
                     el('div', { className: 'bc-related-copy' },
                         el('strong', {}, (index + 1) + '. ' + title),
@@ -293,33 +291,13 @@
         );
     }
 
-    // Native entity records are immutable; reuse derived paths while their sources match.
-    function memoParentPaths() {
-        var previous = null, paths = null;
-        return function (records) {
-            if (!previous || records.length !== previous.length || records.some(function (record, i) { return record !== previous[i]; })) {
-                previous = records.slice();
-                paths = { slugs: records.map(function (record) { return record.slug; }), names: records.map(function (record) { return pageTitle(record, record.id); }) };
-            }
-            return paths;
-        };
-    }
     function PageSettings() {
-        var parentPaths = wp.element.useMemo(memoParentPaths, []);
+        var resolveParent = wp.element.useMemo(function () { return window.bcgovClarityPagePaths.parentResolver(true); }, []);
         var slugEdit = wp.element.useState(null), slugEditedId = slugEdit[0], setSlugEditedId = slugEdit[1];
         var data = wp.data.useSelect(function (select) {
             var editor = select('core/editor'), core = select('core');
-            var parentId = Number(editor.getEditedPostAttribute('parent') || 0), parent = null, guide = null, seen = {}, current = parentId, parentRecords = [], contextLoading = false, contextFailed = false;
-            for (var depth = 0; current && depth < 20 && !seen[current]; depth++) {
-                seen[current] = true;
-                var record = core.getEntityRecord('postType', 'page', current, window.bcgovClarityParentQuery);
-                if (!record) { contextFailed = !!core.hasResolutionFailed('getEntityRecord', ['postType', 'page', current, window.bcgovClarityParentQuery]); contextLoading = !contextFailed; break; }
-                if (!parent) parent = record;
-                parentRecords.unshift(record);
-                if (!guide && record.meta && record.meta._bc_guide_start) guide = record;
-                current = Number(record.parent || 0);
-            }
-            var paths = parentPaths(parentRecords);
+            var parentId = Number(editor.getEditedPostAttribute('parent') || 0);
+            var context = resolveParent(core, parentId);
             var mediaId = Number(editor.getEditedPostAttribute('featured_media') || 0);
             return {
                 id: window.bcPageWorkflow && window.bcPageWorkflow.page ? window.bcPageWorkflow.page.source_id : editor.getCurrentPostId(),
@@ -330,13 +308,13 @@
                 position: editor.getEditedPostAttribute('bcgov_clarity_position') || null, saving: editor.isSavingPost() && !editor.isAutosavingPost(),
                 hasNavigationCards: !!navigationCardId(select('core/block-editor')),
                 empty: editor.getCurrentPostAttribute('status') === 'auto-draft' && editorIsEmpty(select('core/block-editor')), saveLocked: editor.isPostSavingLocked(),
-                parentPath: paths.slugs, parentNames: paths.names, pathReady: current === 0,
-                contextLoading: contextLoading, contextFailed: contextFailed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: parent, guide: guide,
+                parentPath: context.path, parentNames: context.names, pathReady: context.ready,
+                contextLoading: context.loading, contextFailed: context.failed, savedParent: Number(editor.getCurrentPostAttribute('parent') || 0), parentId: parentId, parent: context.parent, guide: context.guide,
                 status: editor.getCurrentPostAttribute('status'), savedGuide: !!(editor.getCurrentPostAttribute('meta') || {})._bc_guide_start,
                 mediaId: mediaId, media: mediaId ? core.getMedia(mediaId) : null,
                 canManage: core.canUser('update', 'pages', editor.getCurrentPostId())
             };
-        }, [parentPaths]);
+        }, [resolveParent]);
         wp.element.useEffect(function () {
             if ((window.bcgovClarityPageEditorTypes || ['page']).indexOf(data.type) === -1) return;
             document.addEventListener('click', reusePageView, true);
@@ -478,14 +456,7 @@
         }
         var proposedSlug = clean(pageName);
         var parentChanged = data.parentId !== data.savedParent;
-        var address = '';
-        if (config.pagePath && proposedSlug) {
-            if (data.pathReady && data.parentPath.every(Boolean)) {
-                address = config.pagePath.replace('%pagename%', data.parentPath.concat(proposedSlug).join('/'));
-            }
-        } else if (!config.pagePath) {
-            address = data.link;
-        }
+        var address = config.pagePath ? window.bcgovClarityPagePaths.address(config.pagePath, data.pathReady && data.parentPath, proposedSlug) : data.link;
         var addressChanged = !!config.pagePath && (parentChanged || data.slug !== data.savedSlug);
         var purposeOptions = [{ label: 'Topic page', value: 'topic' }, { label: 'Navigation page', value: 'navigation' }];
         if (!standardAssignment) purposeOptions.unshift({ label: 'Keep existing layout', value: 'existing' });
@@ -514,7 +485,7 @@
                 (family === 'navigation' || !managed && overview) && el(wp.components.ToggleControl, { label: 'This page starts a guide', __nextHasNoMarginBottom: true, checked: overview, onChange: guide }),
                 family === 'topic' && data.hasNavigationCards && el(wp.components.Button, { variant: 'secondary', isDestructive: true, onClick: removeCards }, 'Remove navigation cards'),
                 data.savedGuide && !overview && el(wp.components.Notice, { status: 'warning', isDismissible: false }, 'Saving this change ends the guide sequence. Existing chapter pages and content stay in place.'),
-                chapter && el('div', {}, el('strong', {}, 'Guide'), el('div', {}, pageTitle(data.guide, data.guide.id)))
+                chapter && el('div', {}, el('strong', {}, 'Guide'), el('div', {}, pageTitle(data.guide)))
                 ),
                 home ? el('div', { className: 'bc-page-address' }, config.siteUrl) : el(wp.element.Fragment, {},
                 data.type === 'page' && el(window.bcgovClarityPageLocation, { id: Number(data.id), parentId: data.parentId, path: data.contextFailed ? 'Parent page unavailable' : data.pathReady ? data.parentNames.join(' \u203a ') : '', onChange: function (id) {

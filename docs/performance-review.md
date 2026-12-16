@@ -91,3 +91,11 @@ In a WordPress 7.1.3 and PHP 8.3 test, a separate menu section contained a root,
 For a topic with 50 repeated H2 headings in nested groups, preparing the index and article together required one Clarity parse, down from two. Across the index and the full WordPress `the_content` filters, parser calls fell from six to five. The rendered article and all 50 heading targets matched. These counts measure work in the test installation. Production load time depends on the site and its plugins.
 
 The shortcut keeps one ordinary article for the current request. It requires identical input and the default block parser. Synced block and registered pattern references still go through expansion each time so edits and visibility changes take effect.
+
+## Page location and order (2.15.43)
+
+The Create a page wizard and Page settings sidebar now share parent lookup, guide detection, address formatting and sibling loading. The wizard keeps the selection in its draft. The sidebar manages editor changes, private page ordering and the save lock.
+
+In a simulated wizard with two ancestors, an initial lookup and 50 unchanged updates decoded 102 titles in 2.15.42 and two in 2.15.43. Both versions read the 102 WordPress entity records so the editor can detect changes. These reads use the editor store and do not count HTTP requests. Replacing an ancestor record refreshes the path.
+
+Each sibling request belongs to the current page, parent and status selection. Switching parents, retrying or finishing a save starts a fresh lookup. A late response cannot supply a position for another parent.

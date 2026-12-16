@@ -5,39 +5,9 @@
     function __(text) { return wp.i18n.__(text, 'bcgov-clarity'); }
     function clean(value) { return wp.url.cleanForSlug(String(value || '')); }
     function text(value) { return wp.richText.getTextContent(wp.richText.create({ html: String(value || '') })); }
-    function title(page) { return text(page && page.title && (page.title.raw || page.title.rendered)) || __('Untitled page'); }
     function control(Component, props) { return el(Component, Object.assign({ __next40pxDefaultSize: true, __nextHasNoMarginBottom: true }, props)); }
     function notice(message, action) {
         return el(wp.components.Notice, { status: 'error', isDismissible: false }, message, action);
-    }
-    function useParentContext(parent) {
-        return wp.data.useSelect(function (select) {
-            var core = select('core'), id = parent || 0, seen = {}, path = [], names = [], first = null, guide = null;
-            for (var depth = 0; id && depth < 20; depth++) {
-                if (seen[id]) return { failed: true, path: [], names: [] };
-                seen[id] = true;
-                var page = core.getEntityRecord('postType', 'page', id, window.bcgovClarityParentQuery);
-                if (!page) return { failed: core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id, window.bcgovClarityParentQuery]), loading: !core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id, window.bcgovClarityParentQuery]), missing: id, path: [], names: [] };
-                if (!first) first = page;
-                if (!guide && page.meta && page.meta._bc_guide_start) guide = page;
-                path.unshift(page.slug); names.unshift(title(page)); id = Number(page.parent || 0);
-            }
-            return { failed: !!id, loading: false, path: path, names: names, parent: first, guide: guide };
-        }, [parent]);
-    }
-    function useSiblings(enabled, parent, id) {
-        var state = wp.element.useState({ status: 'idle', parent: null, pages: [] }), data = state[0], setData = state[1];
-        var retry = wp.element.useState(0), attempt = retry[0], setAttempt = retry[1];
-        wp.element.useEffect(function () {
-            if (!enabled || parent === null) return;
-            var active = true, controller = new AbortController();
-            setData({ status: 'loading', parent: parent, pages: [] });
-            window.bcgovClarityLoadPages({ parent: parent, _fields: 'id,parent,title,status,slug,menu_order' }, controller.signal).then(function (pages) {
-                if (active) setData({ status: 'ready', parent: parent, pages: pages.filter(function (page) { return page.id !== id; }) });
-            }).catch(function () { if (active) setData({ status: 'error', parent: parent, pages: [] }); });
-            return function () { active = false; controller.abort(); };
-        }, [enabled, parent, id, attempt]);
-        return { ready: data.parent === parent && data.status === 'ready', failed: data.parent === parent && data.status === 'error', pages: data.parent === parent ? data.pages : [], retry: function () { setAttempt(attempt + 1); } };
     }
     function useTerms(open) {
         var state = wp.element.useState({ status: 'idle', lists: {} }), data = state[0], setData = state[1];
@@ -103,8 +73,10 @@
         var welcomeSeen = wp.element.useRef(false), welcomeCompleted = wp.element.useRef(false);
         if (welcome && !open) welcomeSeen.current = true;
         var transition = wp.element.useState(0), welcomeTick = transition[0], setWelcomeTick = transition[1];
-        var parent = draft ? draft.parent : null, context = useParentContext(parent);
-        var siblings = useSiblings(open, parent, Number(props.data.id)), terms = useTerms(open);
+        var parent = draft ? draft.parent : null, paths = window.bcgovClarityPagePaths;
+        var resolveParent = wp.element.useMemo(function () { return paths.parentResolver(false); }, []);
+        var context = wp.data.useSelect(function (select) { return resolveParent(select('core'), parent); }, [resolveParent, parent]);
+        var siblings = window.bcgovClarityUseSiblings({ enabled: open, parent: parent, id: Number(props.data.id) }), terms = useTerms(open);
         var settings = window.bcgovClarityPageSettings || {};
         wp.element.useEffect(function () {
             if (welcome || decided.current || !props.data.id || !props.data.status) return;
@@ -147,9 +119,9 @@
         }, [open, dirty]);
         wp.element.useEffect(function () {
             if (siblings.ready && draft && draft.after === null) setDraft(function (current) {
-                return current && current.parent === parent && current.after === null ? Object.assign({}, current, { after: siblings.pages.length ? siblings.pages[siblings.pages.length - 1].id : 0 }) : current;
+                return current && current.parent === parent && current.after === null ? Object.assign({}, current, { after: siblings.defaultAfter }) : current;
             });
-        }, [siblings.ready, parent, draft && draft.after]);
+        }, [siblings.ready, siblings.defaultAfter, parent, draft && draft.after]);
         wp.element.useEffect(function () {
             if (open && !chooseParent && fields.current && phase !== 'saving' && phase !== 'waiting') {
                 var input = step === 3 ? stepHeading.current : fields.current.querySelector('input,textarea,select,button');
@@ -198,7 +170,7 @@
         function optional(label) { return label + ' ' + __('(optional)'); }
         function valid(number) {
             if (number === 1) return !!draft.title.trim() && window.bcgovClarityEditorTools.introductionLength(draft.excerpt) <= window.bcgovClarityEditorTools.introductionLimit();
-            if (number === 2) return parent !== null && !!clean(draft.slug) && !context.loading && !context.failed && siblings.ready && draft.after !== null && (!draft.after || siblings.pages.some(function (page) { return page.id === draft.after; }));
+            if (number === 2) return parent !== null && !!clean(draft.slug) && context.ready && siblings.ready && draft.after !== null && siblings.validAfter(draft.after);
             return icons.some(function (icon) { return icon.value === draft.icon; });
         }
         function go(number) {
@@ -239,8 +211,8 @@
             if (phase === 'error') props.ordering.retry();
             wp.data.dispatch('core/editor').editPost(values); setPhase('waiting');
         }
-        var parentName = parent === null ? __('Not selected') : context.names.length ? context.names.join(' \u203a ') : __('Top-level page');
-        var address = parent !== null && !context.failed && !context.loading && context.path.every(Boolean) && clean(draft.slug) && settings.pagePath ? settings.pagePath.replace('%pagename%', context.path.concat(clean(draft.slug)).join('/')) : '';
+        var parentName = parent === null ? __('Not selected') : !context.ready ? '' : context.names.length ? context.names.join(' \u203a ') : __('Top-level page');
+        var address = paths.address(settings.pagePath, parent !== null && context.ready && context.path, clean(draft.slug));
         var overview = draft.family === 'navigation' && draft.guide, chapter = !!context.guide && !overview;
         var navigation = draft.family === 'navigation' && !overview && !chapter;
         var nested = navigation && parent > 0 && parent !== Number(settings.homeId);
@@ -282,7 +254,7 @@
                 showErrors && parent === null && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a parent page or Top-level page.'))
             ),
             parent !== null && el(window.bcgovClarityPageOrderControls, { model: { ready: siblings.ready, failed: siblings.failed, siblings: siblings.pages, after: draft.after || 0,
-                valid: draft.after === null || !draft.after || siblings.pages.some(function (page) { return page.id === draft.after; }), retry: siblings.retry, change: function (id) { change({ after: id }); } } }),
+                valid: siblings.validAfter(draft.after), retry: siblings.retry, change: function (id) { change({ after: id }); } } }),
             control(wp.components.TextControl, { label: __('Page path (required)'), help: __('1–4 short words, joined with hyphens.'), value: draft.slug, onChange: function (value) { change({ slug: value, slugManual: true }); }, onBlur: function () { change({ slug: clean(draft.slug) }); }, 'aria-invalid': showErrors && !clean(draft.slug) }),
             showErrors && !clean(draft.slug) && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Enter a page path.')),
             address && el('div', { className: 'bc-page-creation-address', 'aria-label': __('Full address') }, el('strong', {}, __('Full address')), el('p', {}, address)),
@@ -318,8 +290,8 @@
                 )
             ),
             el('div', { className: 'bc-page-creation-fields' }, headingPreview(),
-                chapter && el('p', { className: 'bc-page-sidebar-help' }, __('Part of guide:') + ' ' + title(context.guide)), el('aside', { className: 'bc-page-creation-summary' }, el('h3', {}, __('Check your page setup')),
-                el('dl', {}, [[__('Page type'), draft.family === 'topic' ? __('Topic page') : overview ? __('Navigation page — Guide overview') : __('Navigation page')], [__('Parent page'), parentName], [__('Position'), draft.after ? __('After') + ' ' + title(siblings.pages.find(function (page) { return page.id === draft.after; })) : __('First in this section')], [__('Full address'), address || __('Assigned when saved')]].map(function (entry) { return el('div', { key: entry[0] }, el('dt', {}, entry[0]), el('dd', {}, entry[1])); }))
+                chapter && el('p', { className: 'bc-page-sidebar-help' }, __('Part of guide:') + ' ' + paths.title(context.guide)), el('aside', { className: 'bc-page-creation-summary' }, el('h3', {}, __('Check your page setup')),
+                el('dl', {}, [[__('Page type'), draft.family === 'topic' ? __('Topic page') : overview ? __('Navigation page — Guide overview') : __('Navigation page')], [__('Parent page'), parentName], [__('Position'), draft.after ? __('After') + ' ' + paths.title(siblings.pages.find(function (page) { return page.id === draft.after; })) : __('First in this section')], [__('Full address'), address || __('Assigned when saved')]].map(function (entry) { return el('div', { key: entry[0] }, el('dt', {}, entry[0]), el('dd', {}, entry[1])); }))
             ))
         );
         return el(wp.components.Modal, { title: __('Create a page'), className: 'bc-page-creation', isDismissible: !busy, shouldCloseOnEsc: !busy, onRequestClose: function (event) {

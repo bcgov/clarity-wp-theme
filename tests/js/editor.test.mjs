@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { root, results } from '../paths.mjs';
 import { source, element, walk, plain, instrument, evaluate, runtime, waitFor, frames } from './runtime.mjs';
+import { pageLocationChecks } from './page-location.mjs';
 import { pagePresentationChecks } from './page-presentation.mjs';
 import { patternPreviewChecks } from './pattern-previews.mjs';
 import { starterPromptChecks } from './starter-prompts.mjs';
@@ -42,6 +43,7 @@ try {
     await starterPromptChecks(check, w, wp, patterns);
     await patternPreviewChecks(check, w, wp, patterns);
     await pagePresentationChecks(check, w, wp);
+    await pageLocationChecks(check, w, wp);
 
     await check('Every theme server block has an editor registration', () => {
         const themeBlocks = serverBlocks.filter(name => name.startsWith('bcgov-clarity/'));
@@ -372,6 +374,7 @@ try {
                 data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, blockEditor: { MediaUploadCheck: 'MediaCheck', MediaUpload: 'MediaUpload' }, components: {}, richText: rich },
             bcgovClarityPageSettings: { homeId: 999, siteUrl: 'https://clarity-tests.example/' }, bcgovClarityPageLayouts: {}, bcgovClarityUsePageOrder: () => ({}), bcgovClarityEditorTools: { IconPicker: 'IconPicker', PageIconPicker: 'PageIconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
         };
+        evaluate('page-location', settingsWindow);
         evaluate('page-settings', settingsWindow);
         component();
         const first = projection(selectors);
@@ -390,6 +393,7 @@ try {
         let parses = 0;
         const siblings = Array.from({ length: 1000 }, (_, index) => ({ id: index + 1, title: { raw: index < 2 ? 'Benefits' : 'Page ' + index }, slug: 'page-' + index, status: index === 1 ? 'draft' : 'publish' }));
         const mock = { wp: { ...wp, element: { ...wp.element, createElement: element, useMemo: fn => fn() }, richText: { ...rich, create: input => { parses++;return rich.create(input); } } }, bcgovClarityPageSettings: { locationStatusLabels: { draft: 'Draft' } } };
+        evaluate('page-location', mock);
         const { PageOrderControls } = evaluate('page-order', mock, ['PageOrderControls']);
         const tree = PageOrderControls({ model: { siblings, after: 2, valid: true, ready: true } });
         const options = walk(tree).find(node => node.props.label === 'After').props.options;
@@ -855,6 +859,7 @@ async function observerChecks() {
         const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker', PageIconPicker: 'PageIconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
             bcgovClarityPageSettings: { homeId: 9 }, bcgovClarityUsePageOrder: () => ({}), bcgovClarityPageLayouts: {},
             requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w) };
+        evaluate('page-location', mock);
         evaluate('page-settings', mock, [], { document: w.document, MutationObserver: w.MutationObserver });
         component();
         w.document.body.innerHTML = '<div class="bc-page-location"></div><div class="bc-page-order"></div><div class="editor-post-panel__row" id="parent-row"><span class="editor-post-panel__row-label">Parent</span></div><div class="editor-post-panel__row"><button class="editor-post-url__panel-toggle">URL</button></div><div id="unrelated"></div>';
