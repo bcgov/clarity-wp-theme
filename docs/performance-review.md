@@ -83,3 +83,11 @@ The 17 files in `assets/css` total 184,837 bytes, down from 187,468 in 2.15.40. 
 The icon row, featured update and simple step rules now live together with their components in `pattern-components.css`. Keep the fallback layout for saved icon rows without the WordPress Group class. The editor canvas and the settings sidebar load styles in separate documents, so shared controls can need rules in both.
 
 In Chromium, the main content matched pixel for pixel across five public examples at 390, 900 and 1,400 pixels wide. These covered a topic, a navigation page, a guide overview, a chapter and a page of patterns. A separate comparison of 70 elements at five screen widths and one print width found no changes in computed styles.
+
+## Mega menu and article preparation (2.15.42)
+
+In a WordPress 7.1.3 and PHP 8.3 test, a separate menu section contained a root, five children and 25 grandchildren. Clarity previously built the branch for All topics and discarded it before building the separate section. Calls to the WordPress `page_link` filter for that branch fell from 62 to 31. The menu data matched after making local URLs relative. The hierarchy query and the number of links shown to readers stayed the same.
+
+For a topic with 50 repeated H2 headings in nested groups, preparing the index and article together required one Clarity parse, down from two. Across the index and the full WordPress `the_content` filters, parser calls fell from six to five. The rendered article and all 50 heading targets matched. These counts measure work in the test installation. Production load time depends on the site and its plugins.
+
+The shortcut keeps one ordinary article for the current request. It requires identical input and the default block parser. Synced block and registered pattern references still go through expansion each time so edits and visibility changes take effect.

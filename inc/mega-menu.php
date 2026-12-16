@@ -67,8 +67,9 @@ function bcgov_clarity_mega_plain_text( $text ) {
     return trim( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 }
 
-function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0, $ancestors_visible = false ) {
-    if ( $depth >= 3 || empty( $groups[ $parent ] ) ) {
+function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0, $ancestors_visible = false, $separate_roots = array() ) {
+    $max_depth = 3;
+    if ( $depth >= $max_depth || empty( $groups[ $parent ] ) ) {
         return array();
     }
     $nodes = array();
@@ -84,10 +85,18 @@ function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0
         $next = $seen;
         $next[ $page->ID ] = true;
         if ( (int) $page->ID === (int) get_option( 'page_on_front' ) ) {
-            if ( 'branch' === $mode ) { $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth, true ) ); }
+            if ( 'branch' === $mode ) { $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth, true, $separate_roots ) ); }
             continue;
         }
-        $children = 'page' === $mode ? array() : bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true );
+        // Only the first visible level of All topics omits separate sections.
+        // Flattening the homepage keeps this exclusion. Descendants do not inherit it.
+        if ( isset( $separate_roots[ $page->ID ] ) ) {
+            continue;
+        }
+        $children = array();
+        if ( 'branch' === $mode && $depth + 1 < $max_depth && ! empty( $groups[ $page->ID ] ) ) {
+            $children = bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true );
+        }
         $nodes[] = array(
             'id' => (int) $page->ID,
             'title' => bcgov_clarity_mega_plain_text( bcgov_clarity_card_title( $page ) ),
@@ -109,7 +118,7 @@ function bcgov_clarity_mega_sections( $attributes ) {
     $separate_roots = array();
     foreach ( $settings as $setting ) {
         if ( is_array( $setting ) && 'link' !== ( $setting['type'] ?? 'tree' ) && ! empty( $setting['rootId'] ) && is_scalar( $setting['rootId'] ) ) {
-            $separate_roots[] = absint( $setting['rootId'] );
+            $separate_roots[ absint( $setting['rootId'] ) ] = true;
         }
     }
     $sections = array();
@@ -138,10 +147,12 @@ function bcgov_clarity_mega_sections( $attributes ) {
             continue; // A removed, draft or private root never falls back to the entire site.
         }
         $root = $root_id ? $by_id[ $root_id ] : null;
-        $children = $root_id && 'page' === bcgov_clarity_navigation_mode( $root_id ) ? array() : bcgov_clarity_mega_nodes( $root_id, $groups, $root_id ? array( $root_id => true ) : array() );
         if ( ! $root_id ) {
-            // Utility sections have their own top-level entry, so do not duplicate them as topics.
-            $children = array_values( array_filter( $children, function ( $node ) use ( $separate_roots ) { return ! in_array( $node['id'], $separate_roots, true ); } ) );
+            $children = bcgov_clarity_mega_nodes( 0, $groups, array(), 0, false, $separate_roots );
+        } elseif ( 'page' === bcgov_clarity_navigation_mode( $root_id ) ) {
+            $children = array();
+        } else {
+            $children = bcgov_clarity_mega_nodes( $root_id, $groups, array( $root_id => true ) );
         }
         $title = $root ? bcgov_clarity_mega_plain_text( bcgov_clarity_card_title( $root ) ) : ( $attributes['topicsLabel'] ?? 'All topics' );
         if ( ! $children && ! $root ) {

@@ -339,9 +339,26 @@ function bcgov_clarity_expand_content_blocks( $blocks, $seen = array(), $depth =
     return $expanded;
 }
 
-/** Create a deterministic heading map without changing saved page content. */
+/** Reuse the last ordinary article when the index and body receive identical input. */
 function bcgov_clarity_prepared_content( $content ) {
+    static $last = null;
+    $native = ! has_filter( 'block_parser_class' );
+    if ( $native && null !== $last && $last['input'] === $content ) {
+        return $last['result'];
+    }
+
     $blocks = bcgov_clarity_expand_content_blocks( parse_blocks( $content ) );
+    $result = bcgov_clarity_prepare_heading_map( $blocks );
+    // Shared sources can change independently, including missing references.
+    // Match both wp:block and wp:core/block syntax, even inside nested groups.
+    if ( $native && 0 === preg_match( '~wp:(?:core/)?(?:block|pattern)~', $content ) ) {
+        $last = array( 'input' => $content, 'result' => $result );
+    }
+    return $result;
+}
+
+/** Create a deterministic heading map from the current expanded blocks. */
+function bcgov_clarity_prepare_heading_map( $blocks ) {
     $content = serialize_blocks( $blocks );
     static $cache = array();
     $key = md5( $content );

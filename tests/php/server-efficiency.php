@@ -2,6 +2,57 @@
 /** Server-side work budgets and the navigation/content boundaries they preserve. */
 namespace ClarityThemeTests;
 
+/** Run before the suite switches to its custom block parser. */
+function article_reuse_checks( &$measurements ) {
+    check( 'An unchanged article shares one parse between the heading index and body', function () use ( &$measurements ) {
+        $heading = '<!-- wp:heading --><h2>Payment date</h2><!-- /wp:heading -->';
+        $content = nested( str_repeat( $heading, 50 ), 2 );
+        $before = did_filter( 'block_parser_class' );
+        $index = bcgov_clarity_prepared_content( $content )['headings'];
+        $body = bcgov_clarity_prepared_content( $content )['content'];
+        $calls = did_filter( 'block_parser_class' ) - $before;
+        same( $calls, 1 );
+        same( count( array_unique( wp_list_pluck( $index, 'id' ) ) ), 50 );
+        foreach ( $index as $item ) {
+            same( substr_count( $body, 'id="' . $item['id'] . '"' ), 1 );
+        }
+        $measurements['article preparation'] = array( 'headings' => count( $index ), 'parser_calls' => $calls );
+
+        $custom = function () { return __NAMESPACE__ . '\Counting_Parser'; };
+        add_filter( 'block_parser_class', $custom );
+        Counting_Parser::$calls = 0;
+        try {
+            same( bcgov_clarity_prepared_content( $content )['content'], $body );
+            same( Counting_Parser::$calls, 1 );
+        } finally { remove_filter( 'block_parser_class', $custom ); }
+        $changed = str_replace( 'Payment date', 'Pay period', $content );
+        same( bcgov_clarity_prepared_content( $changed )['headings'][0]['text'], 'Pay period' );
+    } );
+
+    check( 'Identical article markup sees new, replaced and unpublished shared sources', function () {
+        $first = '<!-- wp:heading --><h2>Original</h2><!-- /wp:heading -->';
+        $next = str_replace( 'Original', 'Replacement', $first );
+        $id = post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => $first ) );
+        $synced = nested( '<!-- wp:block {"ref":' . $id . '} /-->', 2 );
+        same( bcgov_clarity_prepared_content( $synced )['headings'][0]['text'], 'Original' );
+        wp_update_post( array( 'ID' => $id, 'post_content' => $next ) );
+        same( bcgov_clarity_prepared_content( $synced )['headings'][0]['text'], 'Replacement' );
+        wp_update_post( array( 'ID' => $id, 'post_status' => 'draft' ) );
+        same( bcgov_clarity_prepared_content( $synced )['headings'], array() );
+
+        $slug = 'clarity-tests/article-heading';
+        $pattern = nested( '<!-- wp:core/pattern {"slug":"' . $slug . '"} /-->', 2 );
+        same( bcgov_clarity_prepared_content( $pattern )['headings'], array() );
+        register_block_pattern( $slug, array( 'title' => 'Source', 'content' => $first ) );
+        try {
+            same( bcgov_clarity_prepared_content( $pattern )['headings'][0]['text'], 'Original' );
+            unregister_block_pattern( $slug );
+            register_block_pattern( $slug, array( 'title' => 'Source', 'content' => $next ) );
+            same( bcgov_clarity_prepared_content( $pattern )['headings'][0]['text'], 'Replacement' );
+        } finally { unregister_block_pattern( $slug ); }
+    } );
+}
+
 function server_efficiency_checks( &$measurements ) {
     check( 'Guide metadata is batched while native page filters and nested-guide boundaries remain', function () use ( &$measurements ) {
         global $wpdb;
@@ -190,6 +241,37 @@ function server_efficiency_checks( &$measurements ) {
             wp_update_post( array( 'ID' => $first, 'menu_order' => 30 ) );
             expect( false !== strpos( $links( $last ), 'rel="next"' ) );
         } finally { remove_filter( 'get_pages', $counter, 10 ); }
+    } );
+
+    check( 'Separate sections skip duplicate link work only at the first visible level', function () use ( &$measurements ) {
+        $home = post( array( 'post_status' => 'publish' ) );
+        $root = post( array( 'post_status' => 'publish', 'post_parent' => $home ) );
+        $child = post( array( 'post_status' => 'publish', 'post_parent' => $root ) );
+        $other = post( array( 'post_status' => 'publish' ) );
+        $nested = post( array( 'post_status' => 'publish', 'post_parent' => $other ) );
+        $calls = 0;
+        $counter = function ( $url, $id ) use ( &$calls, $root, $child ) {
+            if ( $id === $root || $id === $child ) { $calls++; }
+            return $url;
+        };
+        $old_home = get_option( 'page_on_front' );
+        update_option( 'page_on_front', $home );
+        add_filter( 'page_link', $counter, 10, 2 );
+        try {
+            $sections = bcgov_clarity_mega_sections( array( 'sections' => array(
+                array( 'rootId' => 0 ), array( 'rootId' => $root ), array( 'rootId' => $nested ),
+            ) ) );
+            same( $calls, 2 );
+            $measurements['separate section'] = array( 'pages' => 2, 'page_links' => $calls );
+            same( wp_list_pluck( $sections, 'id' ), array( 0, $root, $nested ) );
+            $topics = array_column( $sections[0]['children'], null, 'id' );
+            expect( ! isset( $topics[ $root ] ) );
+            same( wp_list_pluck( $topics[ $other ]['children'], 'id' ), array( $nested ) );
+            same( wp_list_pluck( $sections[1]['children'], 'id' ), array( $child ) );
+        } finally {
+            remove_filter( 'page_link', $counter, 10 );
+            update_option( 'page_on_front', $old_home );
+        }
     } );
 
     check( 'Direct menu links skip hierarchy retrieval and only branches prepare introductions', function () use ( &$measurements ) {

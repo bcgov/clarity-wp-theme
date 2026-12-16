@@ -87,8 +87,10 @@ function run() {
         same( bcgov_clarity_validate_data_tables( $content ), $missing_title );
     } );
 
-    add_filter( 'block_parser_class', function () { return __NAMESPACE__ . '\\Counting_Parser'; } );
+    require __DIR__ . '/server-efficiency.php';
     $measurements = array();
+    article_reuse_checks( $measurements );
+    add_filter( 'block_parser_class', function () { return __NAMESPACE__ . '\\Counting_Parser'; } );
     $plain = str_repeat( '<!-- wp:paragraph --><p>Ordinary content.</p><!-- /wp:paragraph -->', 180 );
     foreach ( array(
         'nested ordinary content' => array( nested( $plain, 20 ), 1 ),
@@ -279,7 +281,6 @@ function run() {
         wp_set_current_user( 1 );
     } );
 
-    require __DIR__ . '/server-efficiency.php';
     server_efficiency_checks( $measurements );
 
     $registry = \WP_Block_Patterns_Registry::get_instance();
