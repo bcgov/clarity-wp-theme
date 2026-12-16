@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.44
+Version 2.15.46
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -19,7 +19,11 @@ Page layouts
 Choose Topic page or Navigation page in Page setup. Clarity hides the native template controls in the page editor. Administrators can still manage shared templates in Appearance → Editor. Existing saved Site Editor templates keep their markup and titles.
 
 Page settings
-Short introduction appears first and supplies text beneath the title and in navigation cards. New or changed introductions have a 250-character maximum. Page setup contains Page type, guide settings, Parent page, Position in this section and a full-address preview. Open Change address to edit Page path. Page navigation groups On this page, Show section navigation and Site menu settings. Page icon and optional Page image remain available for navigation and future layout changes. Related pages and the existing audience terms are optional. Written for and Applies to in guided page creation search existing terms and show those choices on focus; typing cannot create a new term. Administrators retain term management.
+Short introduction appears first and supplies text beneath the title and in navigation cards. New or changed introductions have a 250-character maximum. Page setup groups Page type, guide settings and Card layout. Select the cards block to change the same layout from the Block tab.
+
+Page icon and image controls how this page appears in its parent’s cards. Location and path groups the parent page, position in the section and full address. Open Change address to edit Page path. Page navigation groups On this page, section navigation and site menu settings.
+
+Open Audience and applicability to edit Written for and Applies to. The two fields keep separate lists of terms. During guided page creation, typing searches existing terms. Administrators retain term management.
 
 Choose parent page opens a searchable page tree. The selected page has a separate Selected badge. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
@@ -78,7 +82,7 @@ Template and template-part editing includes the shared content patterns and seve
 Generated layout blocks provide functions such as breadcrumbs, page titles, automatic navigation cards, reading menus and page information. These are available for template development; ordinary page content uses the content-pattern catalogue.
 
 Navigation page setup
-On an empty page, select the Navigation page template. Open Navigation page setup in the page settings sidebar and choose Insert navigation page starter.
+On an empty page, select the Navigation page template. Open Page setup in the page settings sidebar and choose Insert navigation page starter.
 
 The starter includes a protected Navigation cards block. Place introductory content above it and supporting content below it. The cards use published child pages and their saved order. The starter is available only while the page body is empty and respects block locks and insertion permissions. The template supplies automatic cards as a fallback for pages without an explicit Navigation cards block.
 
@@ -136,7 +140,7 @@ Install Node.js 24.18 or later in the 24.x series, with npm 11.16 or later, run 
 Install/upgrade and extension guidance: docs/upgrades-and-extensions.md. Browser, accessibility and package checks: docs/testing.md.
 
 Page icon selection
-Page icons use Choose page icon or Page icon, opening a labelled, searchable visual grid. Search matches visual descriptions and topic keywords. Select a tile to apply it; Escape or Cancel retains the current choice.
+Open Page icon and image and select the current icon to change it. During page creation, select Choose page icon. Search matches visual descriptions and topic keywords. Select a tile to apply it; Escape or Cancel retains the current choice.
 
 Navigation card styles
 Standard cards retain the pale-blue summary. Plain cards use a white summary without images. Image cards retain optional child-page images, cropped to 144px high, with three columns on wide screens and responsive two/one-column layouts. Existing image selections remain images and are labelled Image cards; choose Plain cards for an image-free layout. Icon cards and Compact icon rows remain available.

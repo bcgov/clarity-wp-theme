@@ -114,3 +114,19 @@ These counts show how many existing siblings changed menu_order when a draft was
 The writer could read page 1 but could not edit it. In 2.15.43 the last three placements returned 403, so the counts for those rows come from retrying with permission. In 2.15.44 all four placements and an append succeeded with the original restriction. Every resulting sequence matched the requested order and all section locks were released. The new predecessor check reads its order directly without clearing its post cache.
 
 In a separate WordPress 7.1.3 test, inserting a draft after the sixth of 12 newly appended drafts changed 11 existing positions in 2.15.43 and none in 2.15.44. These tests count changes to stored positions. They do not measure production response time.
+
+## On this page during scrolling (2.15.45)
+
+The reading index checks the current and next headings during ordinary scrolling. After a jump it searches the relevant part of the list by halving the remaining range. It reads positions directly each time so the returning header and article changes can move the activation point.
+
+The index checks the whole list on the first display and after layout changes. It keeps scanning the whole list if headings are hidden, appear out of order or have different scroll margins. A closed mobile index still skips heading checks. The section toggle now measures its own position once when looking for the paragraph to keep in view.
+
+A Chromium fixture used 50 headings spaced 260 pixels apart in an 800-pixel-high viewport. Each run started at the top and visited 60 scroll positions. The table counts heading rectangle reads. Computed style reads for the headings had the same counts.
+
+| Scroll sequence | 2.15.44 | 2.15.45 |
+| --- | ---: | ---: |
+| Within the first section, 2 pixels at a time | 3,000 | 60 |
+| Through successive sections, 60 pixels at a time | 3,000 | 186 |
+| Large jumps in both directions | 3,000 | 399 |
+
+The active link matched the full scan at all 180 positions. These counts exclude initial layout and measure browser operations, not elapsed time or production page speed.

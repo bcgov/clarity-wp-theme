@@ -168,7 +168,9 @@
             var rect = header.getBoundingClientRect();
             if ((position === 'fixed' || position === 'sticky') && rect.top <= top) { top = Math.max(top, rect.bottom + 24); }
         }
-        document.documentElement.style.setProperty('--bc-sticky-offset', top + 'px');
+        var style = document.documentElement.style;
+        if (style.getPropertyValue('--bc-sticky-offset') !== top + 'px') { style.setProperty('--bc-sticky-offset', top + 'px'); }
+        if (!contents.length) { return; }
         var padding = parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
         var activationLine = (header && header.classList.contains('bc-returning-header') ? Math.max(top, padding) : top + padding) + 8;
         contents.forEach(function (index) {

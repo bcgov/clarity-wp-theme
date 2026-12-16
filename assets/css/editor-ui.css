@@ -133,6 +133,11 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-page-creation .bc-page-icon-label { font-size: 16px; }
 .bc-page-icon-trigger.components-button { width: 100%; height: auto; min-height: 44px; gap: 12px; white-space: normal; text-align: start; justify-content: flex-start; }
 .bc-page-icon-trigger svg { flex-shrink: 0; }
+.bc-page-icon-change { margin-inline-start: auto; text-decoration: underline; }
+.bc-page-sidebar-fields > .bc-page-icon-control + .bc-page-sidebar-fields,
+.bc-page-sidebar-fields > .bc-page-sidebar-fields + .bc-page-icon-control,
+.bc-audience-field + .bc-audience-field { border-top: 1px solid #ddd; padding-block-start: 14px; }
+.bc-audience-field > strong { display: block; margin-block-end: 8px; }
 .bc-page-icon-modal.components-modal__frame { width: min(900px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
 .bc-page-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; max-height: min(26rem, 50dvh); overflow: auto; padding: 4px; margin-block: 12px; }
 .bc-page-icon-choice.components-button { display: flex; flex-direction: column; gap: 8px; justify-content: center; height: auto; min-height: 104px; border: 1px solid #a7aaad; border-radius: 4px; padding: 12px 8px; white-space: normal; line-height: 1.4; text-align: center; color: #003366; font-size: 14px; }

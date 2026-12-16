@@ -71,9 +71,9 @@
             if (focused) { focusVisible(details.open ? focused : trigger); }
         }
         function toggle(open) {
-            var buttonTop = trigger.getBoundingClientRect().top;
+            var buttonRect = trigger.getBoundingClientRect();
             var marker = wide && Array.from(layout.querySelectorAll('.bc-reading-body :is(h2,h3,p,li)')).find(function (node) {
-                return node.getBoundingClientRect().bottom > trigger.getBoundingClientRect().bottom;
+                return node.getBoundingClientRect().bottom > buttonRect.bottom;
             });
             var before = marker && marker.getBoundingClientRect().top;
             if (wide) { collapsed = !open; } else { mobileOpen = open; }
@@ -84,7 +84,7 @@
             }
             // Bring the tree into view on reopening, then let it travel with the article.
             if (wide && open) {
-                side.style.marginBlockStart = Math.max(0, buttonTop - wrapper.getBoundingClientRect().top) + 'px';
+                side.style.marginBlockStart = Math.max(0, buttonRect.top - wrapper.getBoundingClientRect().top) + 'px';
             }
         }
         controllers.push({ track: function () {
@@ -210,25 +210,69 @@
             if (event.key === 'Escape' && !isDesktop) { pageDetails.open = false; pageMobileOpen = false; focusVisible(pageDetails.querySelector('summary')); }
         });
 
+        var ordered = false;
+        function sectionAtScroll(offset, padding, resize) {
+            // Read live geometry so a returning header or a shifting paragraph
+            // cannot leave a stored scroll position out of date.
+            var previousTop = -Infinity, previousMargin;
+            function reached(index, checkOrder) {
+                var target = entries[index].target;
+                var rect = target.getBoundingClientRect();
+                var margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+                if (checkOrder) {
+                    if (!rect.height || rect.top < previousTop || (index && margin !== previousMargin)) { ordered = false; }
+                    previousTop = rect.top;
+                    previousMargin = margin;
+                }
+                return rect.top <= Math.max(offset + 16, padding + margin + 2);
+            }
+            if (resize || !ordered) {
+                // Hidden headings, columns and custom margins can break visual
+                // order. Keep the last matching link in document order there.
+                ordered = true;
+                var current = 0;
+                for (var i = 0; i < entries.length; i++) {
+                    if (reached(i, true)) { current = i; }
+                }
+                return current;
+            }
+
+            // The first link stays current until the second heading passes.
+            // Usually the current and next headings still bracket the reader.
+            var low = 0, high = entries.length;
+            if (active > 0 && !reached(active)) {
+                high = active;
+            } else if (active + 1 < high && reached(active + 1)) {
+                low = active + 1;
+            } else {
+                return active;
+            }
+            // A jump can skip many sections in either direction.
+            while (high - low > 1) {
+                var middle = Math.floor((low + high) / 2);
+                if (reached(middle)) { low = middle; } else { high = middle; }
+            }
+            return low;
+        }
+
         function track(resize) {
-            if (!isDesktop && !pageDetails.open) { return; }
+            if (!isDesktop && !pageDetails.open) { ordered = false; return; }
             if (resize) { sizeNavigation(); }
             if (!entries.length) { return; }
             var rootStyle = getComputedStyle(document.documentElement);
             var offset = parseFloat(rootStyle.getPropertyValue('--bc-sticky-offset')) || 24;
-            var padding = parseFloat(rootStyle.scrollPaddingTop) || 0, current = entries[0];
-            entries.forEach(function (entry) {
-                var margin = parseFloat(getComputedStyle(entry.target).scrollMarginTop) || 0;
-                if (entry.target.getBoundingClientRect().top <= Math.max(offset + 16, padding + margin + 2)) { current = entry; }
-            });
-            var last = entries[entries.length - 1], scroller = document.scrollingElement || document.documentElement;
-            if (Math.ceil(window.scrollY + window.innerHeight) >= scroller.scrollHeight - 2 && last.target.getBoundingClientRect().top < window.innerHeight) { current = last; }
+            var padding = parseFloat(rootStyle.scrollPaddingTop) || 0;
+            var current = sectionAtScroll(offset, padding, resize);
+            var last = entries.length - 1, scroller = document.scrollingElement || document.documentElement;
+            if (Math.ceil(window.scrollY + window.innerHeight) >= scroller.scrollHeight - 2 && entries[last].target.getBoundingClientRect().top < window.innerHeight) { current = last; }
             if (active !== current) {
-                entries.forEach(function (entry) { entry.link.removeAttribute('aria-current'); });
-                current.link.setAttribute('aria-current', 'location'); active = current;
+                if (active === null) { entries.forEach(function (entry) { entry.link.removeAttribute('aria-current'); }); }
+                else { entries[active].link.removeAttribute('aria-current'); }
+                entries[current].link.setAttribute('aria-current', 'location');
+                active = current;
             }
             if (isDesktop && !pagePane.contains(document.activeElement)) {
-                var rect = current.link.getBoundingClientRect(), bounds = pageDetails.getBoundingClientRect();
+                var rect = entries[current].link.getBoundingClientRect(), bounds = pageDetails.getBoundingClientRect();
                 if (rect.bottom > bounds.bottom) { pageDetails.scrollTop += rect.bottom - bounds.bottom; }
                 else if (rect.top < bounds.top) { pageDetails.scrollTop -= bounds.top - rect.top; }
             }
@@ -236,6 +280,13 @@
         if (desktop.addEventListener) { desktop.addEventListener('change', place); }
         else { desktop.addListener(place); }
         controllers.push({ track: track }); place();
+        // A tab switch can move headings without changing the article height.
+        var body = layout && layout.querySelector('.bc-reading-body');
+        if (body && window.MutationObserver) {
+            new MutationObserver(resizeNavigation).observe(body, {
+                subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'open', 'class', 'style']
+            });
+        }
         if (window.ResizeObserver && layout) {
             var observer = new ResizeObserver(resizeNavigation);
             layout.querySelectorAll('.bc-reading-title, .bc-reading-body').forEach(function (element) { observer.observe(element); });

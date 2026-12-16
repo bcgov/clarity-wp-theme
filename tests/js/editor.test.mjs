@@ -389,6 +389,29 @@ try {
         assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
     });
 
+    await check('Audience panel uses the native controls only for assignable Clarity page terms', () => {
+        const post = {};
+        const mock = { wp: {
+            element: { createElement: element }, editor: { PostTaxonomies: 'Taxonomies', PluginDocumentSettingPanel: 'Panel' },
+            plugins: { registerPlugin() {} }, data: {
+                dispatch: () => ({ removeEditorPanel() {} }),
+                useSelect: fn => fn(() => ({ getCurrentPost: () => post })),
+            },
+        } };
+        const { AudienceSettings, groupAudience } = evaluate('page-settings', mock, ['AudienceSettings', 'groupAudience']);
+        assert.equal(groupAudience('page'), true);
+        assert.equal(groupAudience('post'), false);
+        assert.equal(AudienceSettings(), null);
+        post._links = { 'wp:action-assign-bc_audience': [{}], 'wp:action-assign-unrelated': [{}] };
+        const wrapper = walk(AudienceSettings()).find(node => node.type === 'Taxonomies').props.taxonomyWrapper;
+        const field = slug => wrapper('Native control', { slug, rest_base: slug, labels: { menu_name: 'Written for' } });
+        assert.equal(field('unrelated'), null);
+        assert.equal(field('bc_applicability'), null);
+        assert.ok(field('bc_audience').children.includes('Native control'));
+        delete mock.wp.editor.PostTaxonomies;
+        assert.equal(groupAudience('page'), false);
+    });
+
     await check('Page ordering decodes each title once and retains duplicate/status labels', () => {
         let parses = 0;
         const siblings = Array.from({ length: 1000 }, (_, index) => ({ id: index + 1, title: { raw: index < 2 ? 'Benefits' : 'Page ' + index }, slug: 'page-' + index, status: index === 1 ? 'draft' : 'publish' }));
@@ -685,7 +708,7 @@ try {
             element: { ...wp.element, createElement: element, useState: value => [value, () => {}] },
             data: { ...wp.data, useSelect: fn => fn(wp.data.select) } } };
         mock.bcgovClarityEditorTools = { IconGraphic: 'IconGraphic' };
-        const { navigationStarterBlocks, NavigationCardsSetup } = evaluate('page-settings', mock, ['navigationStarterBlocks', 'NavigationCardsSetup']);
+        const { navigationStarterBlocks, NavigationCardsSetup, NavigationStarter } = evaluate('page-settings', mock, ['navigationStarterBlocks', 'NavigationCardsSetup', 'NavigationStarter']);
         const starter = navigationStarterBlocks(wp.blocks.parse(patterns.find(item => item.name === 'bcgov-clarity/page-topic').content));
         const cards = descendants(starter).filter(block => block.name === 'bcgov-clarity/child-page-cards');
         assert.equal(cards.length, 1);
@@ -698,7 +721,14 @@ try {
         await blocked.props.onClick();
         assert.equal(editor.getBlocks().length, 1);
         actions.updateSettings({ allowedBlockTypes: true });
-        const tree = NavigationCardsSetup();
+        const tree = NavigationCardsSetup({ offerStarter: true });
+        const controls = walk(tree);
+        const starterIndex = controls.findIndex(node => node.type === NavigationStarter);
+        const previewIndex = controls.findIndex(node => node.type === 'figure');
+        assert.ok(starterIndex > 0 && starterIndex < previewIndex);
+        const removable = walk(NavigationCardsSetup({ hasCards: true, onRemove() {} }));
+        const removeIndex = removable.findIndex(node => node.children?.includes('Remove navigation cards'));
+        assert.ok(removeIndex > 0 && removeIndex < removable.findIndex(node => node.type === 'figure'));
         const restore = walk(tree).find(node => node.children?.includes('Add navigation cards'));
         assert.ok(restore && !restore.props.disabled);
         await restore.props.onClick();

@@ -444,7 +444,7 @@ test('Navigation appearance switches live between card layouts and saves the cho
         wp.data.dispatch('core/block-editor').resetBlocks([wp.blocks.createBlock('bcgov-clarity/child-page-cards', { layout: 'navigation' })]);
     });
     await openPageSettings(page);
-    const cardsPanel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    const cardsPanel = page.getByRole('button', { name: 'Page setup', exact: true });
     if (await cardsPanel.getAttribute('aria-expanded') !== 'true') await cardsPanel.click();
     await expect(page.getByRole('button', { name: 'Navigation appearance', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
@@ -590,7 +590,7 @@ test('Every navigation card layout matches heights within each row with uneven c
     await page.goto(`/wp-admin/post.php?post=${fixtures.root}&action=edit`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, fixtures.root);
     await openPageSettings(page);
-    const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    const panel = page.getByRole('button', { name: 'Page setup', exact: true });
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
     const surface = await canvas(page), choice = page.getByLabel('Card layout', { exact: true });
     for (const style of ['standard', 'plain', 'image', 'icons', 'rows']) {
@@ -655,7 +655,7 @@ test('An established navigation page switches to a guide and back with the exist
         await expect(publicPage.locator('.bc-guide-position')).toContainText('Chapter 1 of 4');
     } finally { await publicPage.close(); }
     await toggle.uncheck();
-    await expandPanel(page, 'Navigation cards');
+    await expandPanel(page, 'Page setup');
     await expect(surface.locator('.bc-navigation-style-image .bc-navigation-card')).toHaveCount(3);
     await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('image');
     expect(await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()))).toBe(before);
@@ -679,7 +679,7 @@ test('Icon cards offer two or three columns with live previews, saved preference
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, root);
     await page.evaluate(async () => { wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
     await openPageSettings(page);
-    const panel = page.getByRole('button', { name: 'Navigation cards', exact: true });
+    const panel = page.getByRole('button', { name: 'Page setup', exact: true });
     if (await panel.getAttribute('aria-expanded') !== 'true') await panel.click();
     const choice = page.getByLabel('Card layout', { exact: true }), surface = await canvas(page);
     await expect(choice).toHaveValue('icons-3');
@@ -890,7 +890,7 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_columns)).toBe(2);
     await expect.poll(() => page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('parent'))).toBe(parent);
     await openPageSettings(page);
-    await expandPanel(page, 'Page image (optional)');
+    await expandPanel(page, 'Page icon and image');
     await expect(page.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
 });
 
@@ -926,17 +926,22 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     await page.getByLabel('Page type', { exact: true }).selectOption('topic');
     await expect(page.getByRole('button', { name: 'Navigation cards', exact: true })).toHaveCount(0);
     await page.getByLabel('Page type', { exact: true }).selectOption('navigation');
+    const setupPanel = page.locator('.bc-page-sidebar-panel').filter({ has: setup });
+    await expect(setupPanel.getByLabel('Card layout', { exact: true })).toBeVisible();
+    await expect(setupPanel.locator('.bc-card-layout-preview')).toBeVisible();
+    await expect(setupPanel.locator('.bc-page-order')).toHaveCount(0);
+    await expandPanel(page, 'Location and path');
     await expect(page.getByLabel('Page path', { exact: true })).not.toBeVisible();
     await page.getByText('Change address', { exact: true }).click();
     await page.getByLabel('Page path', { exact: true }).fill('settings-workflow-renamed');
     await expect(page.locator('.bc-page-sidebar-panel .components-notice__content').filter({ hasText: 'Changing this address may require a redirect.' })).toBeVisible();
     const visibleParents = () => page.locator('.editor-post-panel__row').filter({ has: page.locator('.editor-post-panel__row-label', { hasText: /^Parent$/ }) }).evaluateAll(rows => rows.filter(row => getComputedStyle(row).display !== 'none').length);
     expect(await visibleParents()).toBe(0);
-    await setup.click(); expect(await visibleParents()).toBe(0);
+    await page.getByRole('button', { name: 'Location and path', exact: true }).click(); expect(await visibleParents()).toBe(0);
     await expandPanel(page, 'Page navigation');
     await expect(page.getByLabel('Site menu', { exact: true })).toBeVisible();
     await expect(page.getByText('This changes the site menu only. Pages stay published and accessible through other links.', { exact: true })).toBeVisible();
-    await expandPanel(page, 'Navigation cards');
+    await expandPanel(page, 'Page setup');
     await expect(page.getByRole('button', { name: 'Add navigation cards', exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].name)).toBe('bcgov-clarity/child-page-cards');
     await expandPanel(page, 'Page setup');
@@ -955,7 +960,7 @@ test('Page controls stay in place and Navigation cards settings work in both edi
     await page.evaluate(async () => { await wp.data.dispatch('core/editor').savePost(); });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(id => window.wp?.data?.select('core/editor')?.getCurrentPostId() === id, id);
-    await openPageSettings(page); await expandPanel(page, 'Navigation cards');
+    await openPageSettings(page); await expandPanel(page, 'Page setup');
     await expect(page.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
     await expect(page.getByLabel('Columns on wide screens', { exact: true })).toHaveCount(0);
 });
@@ -1426,4 +1431,90 @@ test('Page setup recovers when the only sibling disappears during save', async (
     expect(saved.parent).toBe(fixture.parent);
     expect(saved.title.raw).toBe('Retained draft');
     expect(saved.status).toBe('draft');
+});
+
+test('Desktop page index checks nearby headings and follows jumps and layout changes', async ({ page }) => {
+    await topic(page);
+    const current = page.locator('.bc-reading-page-pane a[aria-current="location"]');
+    const jump = number => page.evaluate(n => {
+        const target = document.getElementById('section-' + n);
+        window.scrollBy({ top: target.getBoundingClientRect().top + 10, behavior: 'instant' });
+    }, number);
+    await page.evaluate(() => document.fonts.ready);
+    await jump(6);
+    await expect(current).toHaveAttribute('href', '#section-6');
+    const reads = await page.evaluate(async () => {
+        const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+        await frame(); await frame();
+        const headings = Array.from(document.querySelectorAll('h2[id^="section-"]'));
+        let count = 0;
+        for (const heading of headings) {
+            const rect = heading.getBoundingClientRect.bind(heading);
+            heading.getBoundingClientRect = () => { count++; return rect(); };
+        }
+        try {
+            for (let i = 0; i < 5; i++) {
+                window.dispatchEvent(new Event('scroll'));
+                await frame();
+            }
+            return count;
+        } finally {
+            for (const heading of headings) delete heading.getBoundingClientRect;
+        }
+    });
+    expect(reads).toBeGreaterThan(0);
+    expect(reads).toBeLessThanOrEqual(10);
+    await jump(2);
+    await expect(current).toHaveAttribute('href', '#section-2');
+    // Move a later heading above the current one without resizing the article.
+    const moved = page.locator('#section-9');
+    await moved.evaluate(node => { node.style.transform = 'translateY(-' + (node.getBoundingClientRect().top + 20) + 'px)'; });
+    await expect(current).toHaveAttribute('href', '#section-9');
+    await jump(4);
+    await expect(current).toHaveAttribute('href', '#section-9');
+    await moved.evaluate(node => { node.style.transform = ''; });
+    await expect(current).toHaveAttribute('href', '#section-4');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(current).toHaveAttribute('href', '#section-10');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(current).toHaveAttribute('href', '#section-1');
+});
+
+test('Page sidebar groups native audience fields and shows the current icon once', async ({ page }) => {
+    await editor(page);
+    const fixture = await page.evaluate(async () => {
+        const create = (name, data) => wp.apiFetch({ path: '/wp/v2/' + name, method: 'POST', data });
+        const audience = await create('bc_audience', { name: 'Sidebar readers' });
+        const group = await create('bc_applicability', { name: 'Sidebar group' });
+        const post = await create('pages', { title: 'Grouped settings', status: 'draft', meta: { _bc_page_icon: 'book' } });
+        return { id: post.id, audience: audience.id, group: group.id };
+    });
+    await editFixture(page, fixture.id);
+    const audience = page.locator('.bc-page-sidebar-panel').filter({ hasText: 'Audience and applicability' });
+    await expandPanel(page, 'Audience and applicability');
+    await expect(page.getByRole('button', { name: /^(Written for|Applies to)$/ })).toHaveCount(0);
+    await expect(audience.locator('.bc-audience-field > strong')).toHaveText(['Written for', 'Applies to']);
+    const readers = audience.getByRole('checkbox', { name: 'Sidebar readers' });
+    const group = audience.getByRole('checkbox', { name: 'Sidebar group' });
+    await readers.check();
+    await group.check();
+    await expandPanel(page, 'Page icon and image');
+    const icon = page.locator('.bc-page-sidebar-panel .bc-page-icon-trigger');
+    await expect(icon).toHaveAccessibleName('Book / learning, Change icon');
+    await expect(icon).not.toContainText('Page icon');
+    await expect(page.locator('.bc-page-sidebar-panel .bc-page-icon-label')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+    await icon.click();
+    const picker = page.getByRole('dialog', { name: 'Choose a page icon', exact: true });
+    await picker.getByRole('button', { name: 'Document', exact: true }).click();
+    await expect(icon).toHaveAccessibleName('Document, Change icon');
+    await page.evaluate(() => wp.data.dispatch('core/editor').savePost());
+    const saved = await page.evaluate(id => wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' }), fixture.id);
+    expect(saved.bc_audience).toEqual([fixture.audience]);
+    expect(saved.bc_applicability).toEqual([fixture.group]);
+    expect(saved.meta._bc_page_icon).toBe('document');
+    await editFixture(page, fixture.id);
+    await expandPanel(page, 'Audience and applicability');
+    await expect(readers).toBeChecked();
+    await expect(group).toBeChecked();
 });

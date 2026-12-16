@@ -10,7 +10,7 @@ Clarity: BC Public Service Web Theme. Pattern and custom block names describe th
 | Posts | 39 |
 | Templates | 46, including the 39 shared patterns |
 | Template parts | 46, including the 39 shared patterns |
-| Navigation page setup | One separate starter action on an empty Navigation page |
+| Page setup | One starter action on an empty Navigation page |
 
 There are 47 registered pattern identifiers: 46 general inserter choices and 1 hidden entry. The hidden entry is the setup-only Navigation page starter. Category appearances are not additional patterns.
 
@@ -144,7 +144,7 @@ These seven patterns are available in template and template-part editing. Their 
 
 ## Navigation page starter
 
-Select the **Navigation page** template on an empty page. In the page settings sidebar, open **Navigation page setup** and select **Insert navigation page starter**. A default empty paragraph is also treated as empty content.
+Select the **Navigation page** template on an empty page. In the page settings sidebar, open **Page setup** and select **Insert navigation page starter**. A default empty paragraph is also treated as empty content.
 
 The starter adds one protected **Navigation cards** block followed by optional related-link content. The cards still come from published child pages. Move the block to place other content above or below it; its removal lock remains enabled after saving. The action respects insertion permissions and block locks, rechecks the current page before inserting, and becomes unavailable once content exists. It does not replace an existing page body.
 

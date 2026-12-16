@@ -110,10 +110,15 @@
         });
         wp.element.useEffect(function () { if (open && field.current) { var input = field.current.querySelector('input'); if (input) input.focus(); } }, [open]);
         function show() { setSearch(''); setOpen(true); }
-        return el('div', { className: 'bc-page-icon-control', role: 'group', 'aria-label': props.label || 'Page icon' },
-            el('p', { className: 'bc-page-icon-label' }, props.label || 'Page icon'),
-            el(wp.components.Button, { variant: 'secondary', className: 'bc-page-icon-trigger', disabled: !!props.disabled, onClick: show },
-                selected && el(IconGraphic, { icon: selected, size: 24 }), selected ? 'Page icon: ' + selected.label : 'Choose page icon'
+        var label = selected ? 'Page icon: ' + selected.label : 'Choose page icon';
+        if (props.sidebar) label = selected ? selected.label : 'Choose icon';
+        return el('div', { className: 'bc-page-icon-control', role: props.sidebar ? undefined : 'group', 'aria-label': props.sidebar ? undefined : props.label || 'Page icon' },
+            !props.sidebar && el('p', { className: 'bc-page-icon-label' }, props.label || 'Page icon'),
+            el(wp.components.Button, {
+                variant: 'secondary', className: 'bc-page-icon-trigger', disabled: !!props.disabled, onClick: show,
+                'aria-haspopup': 'dialog', 'aria-label': props.sidebar && selected ? label + ', Change icon' : undefined
+            }, selected && el(IconGraphic, { icon: selected, size: 24 }), el('span', {}, label),
+                props.sidebar && selected && el('span', { className: 'bc-page-icon-change' }, 'Change')
             ),
             props.help && el('p', { className: 'bc-page-sidebar-help' }, props.help),
             open && el(wp.components.Modal, { title: 'Choose a page icon', className: 'bc-page-icon-modal', onRequestClose: function (event) { if (event) setOpen(false); } },
