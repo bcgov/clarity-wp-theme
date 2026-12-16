@@ -118,17 +118,17 @@ function server_efficiency_checks( &$measurements ) {
         add_filter( 'get_post_metadata', $counter, 10, 3 );
         try { $nodes = bcgov_clarity_mega_nodes( $root, $groups ); }
         finally { remove_filter( 'get_post_metadata', $counter, 10 ); }
-        expect( $reads <= 22, 'Repeated ancestor visibility reads: ' . $reads );
+        expect( $reads <= 5, 'Repeated ancestor visibility reads: ' . $reads );
         $actual = array(); $cursor = $nodes;
         while ( $cursor ) { same( count( $cursor ), 1 ); $actual[] = $cursor[0]['id']; $cursor = $cursor[0]['children']; }
-        same( $actual, $ids );
+        same( $actual, array_slice( $ids, 0, 3 ) );
         $measurements['deep menu'] = array( 'pages' => 20, 'visibility_reads' => $reads );
-        update_post_meta( $ids[5], '_bc_menu_visibility', 'page' );
+        update_post_meta( $ids[1], '_bc_menu_visibility', 'page' );
         $cursor = bcgov_clarity_mega_nodes( $root, $groups );
-        for ( $i = 0; $i < 5; $i++ ) { $cursor = $cursor[0]['children']; }
-        same( $cursor[0]['id'], $ids[5] ); same( $cursor[0]['children'], array() );
-        update_post_meta( $ids[5], '_bc_menu_visibility', 'hidden' );
-        same( bcgov_clarity_mega_nodes( $ids[5], $groups ), array() );
+        $cursor = $cursor[0]['children'];
+        same( $cursor[0]['id'], $ids[1] ); same( $cursor[0]['children'], array() );
+        update_post_meta( $ids[1], '_bc_menu_visibility', 'hidden' );
+        same( bcgov_clarity_mega_nodes( $ids[1], $groups ), array() );
         $sections = bcgov_clarity_mega_sections( array( 'sections' => array( array( 'rootId' => $ids[6], 'type' => 'tree' ) ) ) );
         same( $sections, array() );
     } );

@@ -68,7 +68,7 @@ function bcgov_clarity_mega_plain_text( $text ) {
 }
 
 function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0, $ancestors_visible = false ) {
-    if ( $depth >= 20 || empty( $groups[ $parent ] ) ) {
+    if ( $depth >= 3 || empty( $groups[ $parent ] ) ) {
         return array();
     }
     $nodes = array();
@@ -84,7 +84,7 @@ function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0
         $next = $seen;
         $next[ $page->ID ] = true;
         if ( (int) $page->ID === (int) get_option( 'page_on_front' ) ) {
-            if ( 'branch' === $mode ) { $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth + 1, true ) ); }
+            if ( 'branch' === $mode ) { $nodes = array_merge( $nodes, bcgov_clarity_mega_nodes( $page->ID, $groups, $next, $depth, true ) ); }
             continue;
         }
         $nodes[] = array(

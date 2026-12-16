@@ -73,7 +73,7 @@
 .bc-mega-empty { display: grid; place-items: center; padding: 2rem; color: #536980; text-align: center; font-size: .9375rem; }
 .bc-mega-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .125rem max(1.5rem, calc((100% - 77rem) / 2)); background: #013366; color: #fff; flex-shrink: 0; }
 .bc-mega-support { color: #fcba19 !important; padding-block: .25rem; }
-.bc-mega-close { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; margin-left: auto; background: transparent; color: #fff !important; padding: .25rem .4rem; min-height: 44px; }
+.bc-mega-close { margin-inline-end: 3.5rem; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; margin-left: auto; background: transparent; color: #fff !important; padding: .25rem .4rem; min-height: 44px; }
 .bc-mega-footer :is(a, button):focus-visible { outline-color: #fcba19; outline-offset: 2px; }
 .bc-mega-mobile-toggle { display: none; }
 .bc-mega-fallback { max-width: 80rem; margin-inline: auto; padding: .75rem 1.5rem; }

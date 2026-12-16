@@ -1161,3 +1161,42 @@ test('Reading layout keeps section context without duplicating cards and separat
     await expect(side.locator('ol a')).toHaveCount(3);
     await expect(side.locator('ol [aria-current="page"]')).toHaveText('Plant seeds');
 });
+
+test('Section links, divider and collapse control scroll away together, including after reopening', async ({ page }) => {
+    await page.goto('/?page_id=' + fixtures.chapter);
+    const side = page.locator('.bc-section-rail'), toggle = side.locator('.bc-section-toggle');
+    const index = page.locator('.bc-reading-rail');
+    expect((await index.boundingBox()).y).toBeGreaterThan((await page.locator('h1').boundingBox()).y + 40);
+    await page.evaluate(() => scrollTo(0, 1400));
+    await expect(side).not.toBeInViewport();
+    await expect(toggle).not.toBeInViewport();
+    await expect(index).toBeInViewport();
+    await page.evaluate(() => scrollTo(0, 0));
+    await toggle.click();
+    await page.evaluate(() => scrollTo(0, 1300));
+    await expect(toggle).toBeInViewport();
+    await toggle.click();
+    await expect(side.locator('ol')).toBeInViewport();
+    await expect(toggle).toBeInViewport();
+    await page.evaluate(() => scrollBy(0, 950));
+    await expect(side).not.toBeInViewport();
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(toggle).toBeInViewport();
+});
+
+test('Browse topics ends at three levels and local navigation still reaches level four', async ({ page }) => {
+    await page.goto('/?page_id=' + fixtures.deep);
+    const side = page.locator('.bc-section-rail');
+    const child = side.getByRole('link', { name: 'Winter market' });
+    await expect(child).toBeVisible();
+    await side.getByRole('button', { name: 'Hide pages in Markets' }).click();
+    await expect(child).toBeHidden();
+    await expect(side.getByRole('link', { name: 'Markets' })).toBeVisible();
+    await page.getByRole('button', { name: 'Browse topics', exact: true }).click();
+    const menu = page.locator('.bc-mega');
+    await menu.getByRole('button', { name: 'Garden resources' }).click();
+    await menu.getByRole('button', { name: 'Local events' }).click();
+    await expect(menu.locator('.bc-mega-description').filter({ hasText: 'Find local events.' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Markets', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Markets' })).toHaveCount(0);
+});

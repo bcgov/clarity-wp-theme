@@ -52,7 +52,7 @@
             trigger.setAttribute('aria-label', wide ? name : label);
             trigger.title = wide ? name : '';
             layout.classList.toggle('is-section-collapsed', wide && !details.open);
-            if (!details.open || !wide) { panel.style.paddingTop = ''; }
+            if (!details.open || !wide) { side.style.marginBlockStart = ''; }
             sync();
         }
         function placeSection() {
@@ -64,6 +64,7 @@
             if (focused) { focusVisible(details.open ? focused : trigger); }
         }
         function toggle(open) {
+            var buttonTop = trigger.getBoundingClientRect().top;
             var marker = wide && Array.from(layout.querySelectorAll('.bc-reading-body :is(h2,h3,p,li)')).find(function (node) {
                 return node.getBoundingClientRect().bottom > trigger.getBoundingClientRect().bottom;
             });
@@ -76,13 +77,14 @@
             }
             // Bring the tree into view on reopening, then let it travel with the article.
             if (wide && open) {
-                panel.style.paddingTop = Math.max(0, control.getBoundingClientRect().top - side.getBoundingClientRect().top) + 'px';
+                side.style.marginBlockStart = Math.max(0, buttonTop - wrapper.getBoundingClientRect().top) + 'px';
             }
         }
         controllers.push({ track: function () {
-            if (!wide || !panel.style.paddingTop) { return; }
-            var limit = Math.max(0, control.getBoundingClientRect().top - side.getBoundingClientRect().top);
-            if (limit < parseFloat(panel.style.paddingTop)) { panel.style.paddingTop = limit + 'px'; }
+            if (!wide || !side.style.marginBlockStart) { return; }
+            var top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bc-sticky-offset')) || 24;
+            var limit = Math.max(0, top - wrapper.getBoundingClientRect().top);
+            if (limit < parseFloat(side.style.marginBlockStart)) { side.style.marginBlockStart = limit + 'px'; }
         } });
         desktop.addEventListener('change', placeSection);
         placeSection();
@@ -159,8 +161,8 @@
             if (title && body) {
                 var intro = title.querySelector('.bc-page-introduction');
                 var rail = host.closest('.bc-reading-rail');
-                if (rail && intro) {
-                    var inset = Math.max(0, Math.round(intro.getBoundingClientRect().top - title.getBoundingClientRect().top)) + 'px';
+                if (rail) {
+                    var inset = Math.round((intro || title.querySelector('h1') || title).getBoundingClientRect()[intro ? 'top' : 'bottom'] - title.getBoundingClientRect().top) + 'px';
                     if (rail.style.getPropertyValue('--bc-index-inset') !== inset) { rail.style.setProperty('--bc-index-inset', inset); }
                 }
                 var gap = parseFloat(getComputedStyle(layout).rowGap) || 0;

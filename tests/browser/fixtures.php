@@ -33,6 +33,7 @@ $hub = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish',
 update_post_meta( $hub, '_wp_page_template', 'bc-topic-landing' );
 update_post_meta( $hub, '_bc_hub_section_menu', '1' );
 $deep = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Markets', 'post_parent' => $hub, 'post_content' => $content ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Winter market', 'post_parent' => $deep ) );
 update_post_meta( $deep, '_bc_navigation_mode', 'both' );
 $guide = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Planting guide', 'post_parent' => $section ) );
 update_post_meta( $guide, '_bc_guide_start', '1' );

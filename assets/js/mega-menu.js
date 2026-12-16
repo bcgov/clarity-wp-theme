@@ -175,8 +175,7 @@
                 pane.setAttribute('aria-labelledby', heading.id);
                 var head = element('div', 'bc-mega-column-head');
                 head.appendChild(heading);
-                // The middle desktop column carries the introduction once; other heads stay compact.
-                if (!mobile.matches && slot === 1 && entry.owner.summary) head.appendChild(element('p', 'bc-mega-description', entry.owner.summary));
+                if (!mobile.matches && slot > 0 && entry.owner.summary) head.appendChild(element('p', 'bc-mega-description', entry.owner.summary));
                 pane.appendChild(head);
                 var ul = element('ul', 'bc-mega-links');
                 ul.dataset.scrollKey = active + '-' + entry.owner.id + '-' + level;
