@@ -918,6 +918,51 @@ test('View page reuses the page preview tab across clicks and an editor reload',
     await replacement.close();
 });
 
+test('Moved page address follows the saved parent paths even when the titles changed', async ({ page }) => {
+    await editor(page);
+    const { id, parent } = await page.evaluate(async () => {
+        const create = (title, parent = 0) => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title, parent, status: 'publish' } });
+        const root = await create('Navigation page fixture');
+        const middle = await create('Long reference fixture', root.id);
+        const guide = await create('Writer guide fixture', middle.id);
+        await create('Before you start fixture', guide.id);
+        const child = await create('Step by step fixture');
+        for (const [record, title] of [[root, 'Pay and benefits'], [middle, 'Benefits'], [guide, 'From writer brief to finished pages']]) {
+            await wp.apiFetch({ path: '/wp/v2/pages/' + record.id, method: 'POST', data: { title } });
+        }
+        return { id: child.id, parent: guide.id };
+    });
+    await editFixture(page, id);
+    await expandPanel(page, 'Location and path');
+    await page.getByRole('button', { name: 'Choose parent page', exact: true }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose parent page' });
+    await picker.getByLabel('Search pages', { exact: true }).fill('From writer brief to finished pages');
+    await picker.locator('.bc-location-choice').filter({ hasText: 'From writer brief to finished pages' }).first().click();
+    const trail = page.locator('.bc-location-current');
+    const address = page.locator('.bc-page-sidebar-panel .bc-page-address');
+    await expect(trail).toHaveText('Pay and benefits › Benefits › From writer brief to finished pages');
+    await page.waitForFunction(() => !wp.data.select('core/editor').isPostSavingLocked());
+    const panel = page.locator('.bc-page-sidebar-panel').filter({ has: trail });
+    await expect(panel.getByText('Address preview', { exact: true })).toBeVisible();
+    const preview = await address.textContent();
+    await page.evaluate(() => wp.data.dispatch('core/editor').savePost());
+    const saved = await page.evaluate(id => wp.apiFetch({ path: '/wp/v2/pages/' + id + '?context=edit' }), id);
+    expect(saved.link).toBe(preview);
+    expect(saved.link).toContain('/navigation-page-fixture/long-reference-fixture/writer-guide-fixture/step-by-step-fixture');
+    await expect(panel.getByText('Saved address', { exact: true })).toBeVisible();
+    expect(saved.parent).toBe(parent);
+    await expect(address).toHaveText(saved.link);
+    await editFixture(page, id);
+    await expandPanel(page, 'Location and path');
+    await expect(trail).toHaveText('Pay and benefits › Benefits › From writer brief to finished pages');
+    await expect(address).toHaveText(saved.link);
+    await panel.getByText('Why the address looks different').click();
+    await expect(panel.locator('.bc-parent-paths li')).toHaveText([
+        'Pay and benefits uses navigation-page-fixture', 'Benefits uses long-reference-fixture',
+        'From writer brief to finished pages uses writer-guide-fixture',
+    ]);
+});
+
 test('Page controls stay in place and Navigation cards settings work in both editor tabs', async ({ page }) => {
     await editor(page);
     const id = await page.evaluate(async () => (await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Settings workflow fixture', status: 'publish', template: 'bc-topic-landing', content: '<!-- wp:paragraph --><p>Keep this content.</p><!-- /wp:paragraph -->' } })).id);

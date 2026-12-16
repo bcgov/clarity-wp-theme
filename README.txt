@@ -1,5 +1,5 @@
 Clarity: BC Public Service Web Theme
-Version 2.15.46
+Version 2.15.47
 
 About Clarity
 Clarity is a WordPress block theme for BC Public Service information and services. It provides page layouts, editable content patterns, page-driven navigation and locally hosted BC Sans typography, using bundled B.C. Design System tokens.
@@ -25,7 +25,7 @@ Page icon and image controls how this page appears in its parent’s cards. Loca
 
 Open Audience and applicability to edit Written for and Applies to. The two fields keep separate lists of terms. During guided page creation, typing searches existing terms. Administrators retain term management.
 
-Choose parent page opens a searchable page tree. The selected page has a separate Selected badge. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. The full-address preview follows the selected parent and the editable Page path, including after saving. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
+Choose parent page opens a searchable page tree. The selected page has a separate Selected badge. Expand a section to see its pages, then select a page name as the parent. The displayed breadcrumb ends at the selected parent. Search results show parent paths to distinguish repeated names. Choose Top-level page for a main section. Address preview uses the selected parent’s path and the current Page path. Once you save a published page, Saved address shows the link WordPress returns. If parent titles and paths differ, open Why the address looks different to see which path belongs to each page. Position in this section affects ordering only. The move takes effect with the normal Save/Update action. The current page and its subpages cannot be selected as destinations.
 
 Position in this section offers First in this section or After another page. The After picker lists the other pages under the selected parent in their saved order and supports searching. Existing placements are derived from that sequence. A new page or a change of parent defaults after the last available sibling, or first when the section is empty. Saving inserts the page at the chosen position. Navigation cards and guide Previous/Next links follow the saved order.
 

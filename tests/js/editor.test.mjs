@@ -389,6 +389,31 @@ try {
         assert.deepEqual(plain(changed.parentNames), ['Pay', 'Updated benefits']);
     });
 
+    await check('Saved page links take precedence and only relevant parent paths are explained', () => {
+        const mock = { wp: { element: { createElement: element }, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} } } };
+        evaluate('page-location', mock);
+        const { pageAddress } = evaluate('page-settings', mock, ['pageAddress']);
+        const page = {
+            type: 'page', status: 'publish', pathReady: true, parentNames: ['Pay', 'Benefits'],
+            parentPath: ['pay', 'old-name'], link: '/custom/address/',
+        };
+        const render = (changes, changed = false, pattern = '/%pagename%/') =>
+            pageAddress({ ...page, ...changes }, pattern, 'child', changed, name => name.toLowerCase());
+        const address = node => walk(node).find(item => item.props.className === 'bc-page-address')?.children[0];
+        const rows = node => walk(node).filter(item => item.type === 'li');
+        assert.equal(address(render({})), page.link);
+        assert.equal(rows(render({})).length, 0);
+        const preview = render({}, true);
+        assert.equal(address(preview), '/pay/old-name/child/');
+        assert.equal(rows(preview).length, 1);
+        assert.equal(rows(preview)[0].children[0], 'Benefits');
+        assert.equal(rows(render({ parentPath: ['pay', 'benefits'] }, true)).length, 0);
+        assert.equal(render({ pathReady: false }, true), null);
+        assert.equal(address(render({ pathReady: false })), page.link);
+        assert.equal(address(render({ status: 'draft', link: '/?page_id=9' })), '/pay/old-name/child/');
+        assert.equal(address(render({ link: '/?page_id=9' }, false, '')), '/?page_id=9');
+    });
+
     await check('Audience panel uses the native controls only for assignable Clarity page terms', () => {
         const post = {};
         const mock = { wp: {

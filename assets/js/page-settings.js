@@ -309,6 +309,31 @@
         );
     }
 
+    function pageAddress(data, pattern, proposedSlug, changed, clean) {
+        // A draft link can be a temporary ID URL. For published pages the link
+        // returned by WordPress takes precedence over a locally assembled path.
+        var saved = !changed && data.link && (data.status === 'publish' || data.status === 'private');
+        var preview = pattern && window.bcgovClarityPagePaths.address(pattern, data.pathReady && data.parentPath, proposedSlug);
+        var address = saved || !pattern ? data.link : preview;
+        if (!address) return null;
+        var differences = [];
+        if (data.type === 'page' && address === preview) {
+            data.parentPath.forEach(function (segment, index) {
+                var name = data.parentNames[index];
+                if (clean(name) !== segment) differences.push(el('li', { key: index }, name, ' uses ', el('strong', {}, segment)));
+            });
+        }
+        return el('div', {},
+            el('strong', {}, saved ? 'Saved address' : pattern ? 'Address preview' : 'Page address'),
+            el('div', { className: 'bc-page-address' }, address),
+            differences.length > 0 && el('details', { className: 'bc-parent-paths' },
+                el('summary', {}, 'Why the address looks different'),
+                el('p', {}, 'Renaming a parent page keeps its saved path.'),
+                el('ul', {}, differences)
+            )
+        );
+    }
+
     function PageSettings() {
         var resolveParent = wp.element.useMemo(function () { return window.bcgovClarityPagePaths.parentResolver(true); }, []);
         var slugEdit = wp.element.useState(null), slugEditedId = slugEdit[0], setSlugEditedId = slugEdit[1];
@@ -477,7 +502,6 @@
         }
         var proposedSlug = clean(pageName);
         var parentChanged = data.parentId !== data.savedParent;
-        var address = config.pagePath ? window.bcgovClarityPagePaths.address(config.pagePath, data.pathReady && data.parentPath, proposedSlug) : data.link;
         var addressChanged = !!config.pagePath && (parentChanged || data.slug !== data.savedSlug);
         var purposeOptions = [{ label: 'Topic page', value: 'topic' }, { label: 'Navigation page', value: 'navigation' }];
         if (!standardAssignment) purposeOptions.unshift({ label: 'Keep existing layout', value: 'existing' });
@@ -530,7 +554,7 @@
                     edit({ parent: id, bcgov_clarity_position: null });
                 } }),
                 data.type === 'page' && el(window.bcgovClarityPageOrderControls, { model: ordering }),
-                address && el('div', { className: 'bc-page-address', 'aria-label': 'Full address' }, address),
+                pageAddress(data, config.pagePath, proposedSlug, addressChanged, clean),
                 el('details', { className: 'bc-page-address-settings' }, el('summary', {}, 'Change address'),
                     el(wp.components.TextControl, { label: 'Page path', value: pageName, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true, onChange: function (value) { explicitPaths.add(data.id); setSlugEditedId(data.id); edit({ slug: value }); } })
                 ),

@@ -109,6 +109,11 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-page-address-settings { border-block-start: 1px solid #ddd; padding-block-start: 12px; }
 .bc-page-address-settings > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #172b3a; }
 .bc-page-address-settings[open] > .components-base-control { margin-block-start: 12px; }
+.bc-parent-paths { margin-block-start: 6px; overflow-wrap: anywhere; }
+.bc-parent-paths > summary { cursor: pointer; color: #1a5a96; text-decoration: underline; }
+.bc-parent-paths > p, .bc-parent-paths > ul { margin: 6px 0 0; }
+.bc-parent-paths > ul { list-style: disc; padding-inline-start: 18px; }
+.bc-parent-paths > summary:focus-visible,
 .bc-page-address-settings > summary:focus-visible { outline: 2px solid #3856c7; outline-offset: 3px; }
 .bc-page-sidebar-panel .bc-page-address { font-size: 13px; color: #50575e; }
 .bc-page-image-preview { max-height: 160px; object-fit: contain; }
