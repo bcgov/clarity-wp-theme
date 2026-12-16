@@ -33,12 +33,12 @@
 }
 .bc-layout-title-navigation > .bc-layout-title-header { position: relative; isolation: isolate; padding-block: clamp(1.5rem, 3vw, 2rem); color: var(--bcds-typography-color-primary-invert); }
 /* Paint full-width bands without viewport-width layout boxes or template rewrites. */
-.bc-layout-title-navigation > .bc-layout-title-header::before, .bc-layout-title-navigation > .bc-layout-title-header::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bcds-surface-color-primary-default); box-shadow: 0 0 0 100vmax var(--bcds-surface-color-primary-default); clip-path: inset(0 -100vmax); pointer-events: none; }
+.bc-layout-title-navigation > .bc-layout-title-header::before, .bc-layout-title-navigation > .bc-layout-title-header::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: inset(0 -100vmax); pointer-events: none; }
+.bc-layout-title-navigation > .bc-layout-title-header::before { background: var(--bcds-surface-color-primary-default); box-shadow: 0 0 0 100vmax var(--bcds-surface-color-primary-default); }
 .bc-layout-title-navigation > .bc-layout-title-header::after { inset-block-start: auto; height: 4px; background: var(--bcds-theme-primary-gold); box-shadow: 0 0 0 100vmax var(--bcds-theme-primary-gold); }
+.bc-layout-title .bc-page-information { color: var(--bcds-typography-color-primary); }
 .bc-layout-title-navigation h1, .bc-layout-title-navigation .bc-page-introduction, .bc-layout-title-navigation .bc-page-information { color: var(--bcds-typography-color-primary-invert); }
 .bc-layout-title-navigation .bc-layout-title-header a { color: inherit; }
-.bc-layout-title .bc-page-information { color: var(--bcds-typography-color-primary); }
-.bc-layout-title-navigation .bc-page-information { color: var(--bcds-typography-color-primary-invert); }
 /* Topic pages keep their reading measure, with or without menus. */
 .bc-layout-consistent.bc-template-reading { --bc-reading-width: 52rem; }
 .bc-layout-consistent:has(.bc-layout-title-navigation) { --bc-reading-width: 100%; --bc-component-reading-width: 100%; }

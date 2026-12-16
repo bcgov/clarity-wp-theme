@@ -6,7 +6,7 @@
 .bc-text-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bc-text-ruled > .bc-text-column { border-block-start: 1px solid var(--wp--preset--color--border); padding-block-start: 1rem; }
 .bc-steps-simple > .bc-step { padding-block-end: 1.75rem; }
-.bc-steps-simple > .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { padding-block-start: .75rem; border-block-start: 1px solid var(--wp--preset--color--border); }
+.bc-steps-simple > .bc-step > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { margin-block-start: 0; border-block-start: 2px solid var(--wp--preset--color--primary); padding-block-start: .75rem; }
 .bc-steps-icons > .bc-step::before { display: none; }
 .bc-steps-icons > .bc-step > .bc-component-icon { position: absolute; inset-inline-start: 0; top: 0; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; background: var(--bcds-surface-color-primary-default); color: var(--bcds-typography-color-primary-invert); border-radius: 50%; margin: 0; }
 .bc-steps-icons > .bc-step > .bc-component-icon svg { width: 1.6rem; height: 1.6rem; }
@@ -15,14 +15,18 @@
 @container (min-width: 50rem) {
     .bc-steps-roadmap.bc-steps-icons:not(:has(> .bc-step:nth-child(6))) > .bc-step > .bc-component-icon { inset-inline-start: calc(50% - 1.125rem); width: 2.25rem; height: 2.25rem; }
 }
-.bc-featured-update { display: flex; flex-wrap: wrap; overflow: hidden; min-width: 0; border: 1px solid var(--wp--preset--color--border); border-block-start: 4px solid var(--wp--preset--color--gold); border-radius: 4px; background: var(--wp--preset--color--pale-blue); }
-.bc-featured-visual { flex: 1 1 14rem; min-width: 0; min-height: 12rem; background: var(--wp--preset--color--primary); position: relative; }
+.bc-steps-simple > .bc-step::before, .bc-steps-simple.bc-steps-icons > .bc-step > .bc-component-icon,
+.editor-styles-wrapper .bc-steps-simple.bc-steps-icons > .bc-step > .wp-block-bcgov-clarity-icon { top: .65rem; }
+
+.bc-featured-update { display: flex; flex-wrap: wrap; overflow: hidden; min-width: 0; border: 1px solid var(--wp--preset--color--border); border-inline-start: 4px solid var(--wp--preset--color--primary); border-radius: 4px; background: white; }
+.bc-featured-visual { flex: 0 1 30%; min-width: 0; min-height: 10rem; background: var(--wp--preset--color--primary); position: relative; }
 .bc-featured-visual img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.bc-featured-visual-solid::after { content: ''; position: absolute; width: 30%; height: 4px; background: var(--wp--preset--color--gold); inset-inline-start: 1.5rem; bottom: 1.5rem; }
-.bc-featured-copy { flex: 2 1 19rem; min-width: 0; padding: 1.5rem; box-sizing: border-box; }
+.bc-featured-copy { flex: 2 1 19rem; min-width: 0; padding: 1.25rem; box-sizing: border-box; }
 .bc-featured-title { font-size: 1.5rem; line-height: 1.35; margin: 0 0 .75rem; color: var(--wp--preset--color--primary); }
 .bc-featured-date { margin-block: 0 .75rem; }
 .bc-featured-copy > :last-child { margin-bottom: 0; }
+.bc-featured-copy > .bc-featured-title { margin-block: 0 .75rem; }
+.bc-featured-copy > p:last-child { margin-block: 0; }
 .bc-featured-copy p, .bc-event-session p, .bc-feature-body p, .bc-link-row p { font-size: 1.125rem; line-height: 1.5; }
 .bc-agenda { margin-block: 1.5rem; }
 .bc-event-day { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; border-block-start: 1px solid var(--wp--preset--color--border); padding-block: 1.5rem; margin: 0; }
@@ -34,13 +38,21 @@
 .bc-event-session h4 { font-size: 1.25rem; line-height: 1.4; }
 .bc-event-time { color: var(--wp--preset--color--body-text); margin-block: .5rem; }
 .bc-event-session .wp-block-image { max-width: 12rem; }
+
+/* Keep the fallback layout for saved rows without the WordPress group class. */
 .bc-link-rows { display: grid; gap: 1rem; }
 .bc-link-row { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem 3.25rem 1.25rem 1.25rem; border: 1px solid var(--wp--preset--color--border); border-inline-start: 4px solid var(--wp--preset--color--gold); border-radius: 4px; }
+.wp-block-group.bc-link-rows { gap: .75rem; }
+.wp-block-group.bc-link-rows > .bc-link-row { margin-block: 0; }
+.wp-block-group.bc-link-row { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; padding: .875rem 2.75rem .875rem 1rem; }
 .bc-link-row > *, .bc-link-row-body > :first-child { margin-top: 0; }
-.bc-link-row > .bc-component-icon { display: grid; place-items: center; background: var(--wp--preset--color--pale-blue); width: 3rem; height: 3rem; border-radius: 4px; }
-.bc-link-row > .bc-component-icon svg { width: 2rem; height: 2rem; }
+.bc-link-row > .bc-component-icon { display: grid; place-items: center; background: var(--wp--preset--color--pale-blue); width: 2.5rem; height: 2.5rem; border-radius: 4px; }
+.bc-link-row > .bc-component-icon svg { width: 1.75rem; height: 1.75rem; }
+.editor-styles-wrapper .bc-link-row > .wp-block-bcgov-clarity-icon .bc-component-icon { width: 2.5rem; height: 2.5rem; }
+.wp-block-group.bc-link-row > * { margin-block: 0; }
 .bc-link-row-body { min-width: 0; }
-.bc-link-row-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.4; margin-bottom: .5rem; }
+.bc-link-row-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) { font-size: 1.25rem; line-height: 1.4; margin-block: 0 .375rem; }
+.bc-link-row-body > p { margin-block: 0; }
 .bc-link-row-body > :last-child { margin-bottom: 0; }
 .bc-link-row-body > :is(h2, h3, h4, h5, h6):not(:is(h2, h3, h4, h5, h6) ~ *) a::after { content: ''; position: absolute; inset-inline-end: 1.5rem; top: calc(50% - .35rem); width: .6rem; height: .6rem; border-block-start: 2px solid currentColor; border-inline-end: 2px solid currentColor; transform: rotate(45deg); }
 .bc-feature-list { display: grid; gap: 1.5rem; }
@@ -79,7 +91,8 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 @media (max-width: 600px) {
     .bc-icon-columns, .bc-text-columns-2, .bc-text-columns-3, .bc-media-feature, ul.bc-checklist, .bc-event-day { grid-template-columns: minmax(0, 1fr); }
     .bc-media-overlap .bc-feature-images .wp-block-image + .wp-block-image { width: 100%; margin-top: 1rem; border: 0; }
-    .bc-featured-copy, .bc-media-feature { padding: 1.25rem; }
+    .bc-featured-visual { flex-basis: 100%; }
+    .bc-media-feature { padding: 1.25rem; }
 }
 @media print {
     .bc-featured-visual, .bc-feature-images { display: none; }

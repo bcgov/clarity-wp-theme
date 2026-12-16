@@ -55,6 +55,30 @@ function page_presentation_checks() {
             }
         } finally { wp_set_current_user( $original_user ); }
     } );
+    check( 'The related picker reads only the protection flag in edit context', function () {
+        $parent = post( array( 'post_status' => 'publish', 'post_password' => 'fixture-only' ) );
+        $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        $fields = 'id,parent,title,status,slug,bcgov_clarity_protected';
+        $result = request( '/wp/v2/pages', array( 'include' => array( $parent, $child ), 'bcgov_clarity_page_picker' => true, 'context' => 'edit', '_fields' => $fields ), 'GET' );
+        same( $result->get_status(), 200 );
+        $rows = array_column( $result->get_data(), null, 'id' );
+        same( $rows[ $parent ]['bcgov_clarity_protected'], true );
+        same( $rows[ $child ]['bcgov_clarity_protected'], false );
+        same( $rows[ $child ]['parent'], $parent );
+        expect( ! array_key_exists( 'password', $rows[ $parent ] ) );
+        $route = '/wp/v2/pages/' . $parent;
+        $saved = request( $route, array( 'context' => 'edit', '_fields' => $fields ), 'GET' )->get_data();
+        same( $saved['bcgov_clarity_protected'], true );
+        expect( ! array_key_exists( 'password', $saved ) );
+        $user = get_current_user_id();
+        try {
+            wp_set_current_user( 0 );
+            $public = request( $route, array( 'context' => 'view', '_fields' => $fields ), 'GET' )->get_data();
+            same( $public['id'], $parent );
+            expect( ! array_key_exists( 'bcgov_clarity_protected', $public ) );
+            same( request( $route, array( 'context' => 'edit', '_fields' => $fields ), 'GET' )->get_status(), 401 );
+        } finally { wp_set_current_user( $user ); }
+    } );
     check( 'Related pages accept three unique links and reject a fourth without partially saving', function () {
         $links = array();
         for ( $i = 0; $i < 4; $i++ ) $links[] = post( array( 'post_title' => 'Related boundary ' . $i ) );

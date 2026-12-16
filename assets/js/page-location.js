@@ -7,13 +7,43 @@
         // Extract display text with the core parser; callers render it as text.
         return wp.richText.getTextContent(wp.richText.create({ html: String(value) }));
     }
-    async function loadPages(query, signal) {
+    // Share only matching, unfinished reads. Each panel can close independently.
+    var pending = new Map();
+    function loadPages(query, signal) {
+        if (signal.aborted) return Promise.reject(new Error('Page request cancelled.'));
         var config = window.bcgovClarityPageSettings || {};
+        var params = Object.assign({
+            context: 'edit', status: (config.locationStatuses || ['publish', 'draft', 'pending', 'future']).join(','),
+            per_page: 100, bcgov_clarity_page_picker: true, _fields: 'id,parent,title,status'
+        }, query);
+        var key = JSON.stringify(params, Object.keys(params).sort());
+        var job = pending.get(key);
+        if (!job) {
+            job = { controller: new AbortController(), readers: 0 };
+            pending.set(key, job);
+            job.promise = fetchPages(params, job.controller.signal).catch(function (error) {
+                job.controller.abort(); // Stop other batches when one fails.
+                throw error;
+            }).finally(function () {
+                if (pending.get(key) === job) pending.delete(key);
+            });
+        }
+        job.readers++;
+        return new Promise(function (resolve, reject) {
+            function cancel() {
+                if (--job.readers === 0) {
+                    if (pending.get(key) === job) pending.delete(key);
+                    job.controller.abort();
+                }
+                reject(new Error('Page request cancelled.'));
+            }
+            signal.addEventListener('abort', cancel, { once: true });
+            job.promise.then(resolve, reject).finally(function () { signal.removeEventListener('abort', cancel); });
+        });
+    }
+    async function fetchPages(params, signal) {
         async function load(number) {
-            var response = await wp.apiFetch({ path: wp.url.addQueryArgs('/wp/v2/pages', Object.assign({
-                context: 'edit', status: (config.locationStatuses || ['publish', 'draft', 'pending', 'future']).join(','),
-                per_page: 100, bcgov_clarity_page_picker: true, _fields: 'id,parent,title,status'
-            }, query, { page: number })), parse: false, signal: signal });
+            var response = await wp.apiFetch({ path: wp.url.addQueryArgs('/wp/v2/pages', Object.assign({}, params, { page: number })), parse: false, signal: signal });
             if (!response.ok) throw new Error('Page request failed.');
             var pages = await response.json();
             if (!Array.isArray(pages)) throw new Error('Invalid page response.');
@@ -43,7 +73,7 @@
             var parentPath = path.slice(0, -1).join(' \u203a ');
             if (incomplete) parentPath = __('Parent page unavailable') + (parentPath ? ' \u203a ' + parentPath : '');
             var item = { id: page.id, parent: page.parent, name: names[page.id], status: page.status, slug: page.slug,
-                path: parentPath, orphan: incomplete, selectable: !related || page.status === 'publish' && !page.password && page.id !== id && selectedIds.indexOf(page.id) === -1 };
+                path: parentPath, orphan: incomplete, selectable: !related || page.status === 'publish' && page.bcgov_clarity_protected === false && page.id !== id && selectedIds.indexOf(page.id) === -1 };
             item.searchName = item.name.toLocaleLowerCase();
             item.searchText = (item.path + ' ' + item.name + ' ' + (item.slug || '')).toLocaleLowerCase();
             items[page.id] = item;
@@ -128,7 +158,7 @@
             var active = true, controller = new AbortController();
             setData({ state: 'loading', pages: [] });
             async function read() {
-                var pages = await loadPages({ _fields: 'id,parent,title,status,slug' + (related ? ',password' : '') }, controller.signal);
+                var pages = await loadPages({ _fields: 'id,parent,title,status,slug' + (related ? ',bcgov_clarity_protected' : '') }, controller.signal);
                 if (active) setData({ state: 'ready', pages: pages });
             }
             read().catch(function () {
@@ -185,5 +215,6 @@
     }
     window.bcgovClarityPageLocation = PageLocation;
     window.bcgovClarityPagePicker = PagePicker;
+    window.bcgovClarityParentQuery = { context: 'edit', _fields: 'id,parent,title,slug,meta' };
     window.bcgovClarityLoadPages = loadPages;
 })(window.wp);

@@ -217,16 +217,76 @@ try {
         { id: 5, parent: 99, title: { raw: 'Orphan' }, slug: 'orphan', status: 'publish' },
         { id: 6, parent: 7, title: { raw: 'Cycle A' }, status: 'publish' },
         { id: 7, parent: 6, title: { raw: 'Cycle B' }, status: 'publish' },
-        { id: 8, parent: 1, title: { raw: 'Private password' }, status: 'publish', password: 'locked' },
+        { id: 8, parent: 1, title: { raw: 'Private password' }, status: 'publish', bcgov_clarity_protected: true },
         { id: 9, parent: 1, title: { raw: 'Selected related page' }, status: 'publish' },
     ];
+    function pageLoader(fetch) {
+        const mock = { wp: { ...wp, apiFetch: fetch, url: { addQueryArgs: (path, query) => query } } };
+        evaluate('page-location', mock, [], { AbortController });
+        return mock.bcgovClarityLoadPages;
+    }
+    function pageBatch(rows, total = 1) {
+        return { ok: true, json: async () => rows, headers: { get: () => String(total) } };
+    }
+    await check('Two simultaneous 1,000-page reads share ten requests and refresh after completion', async () => {
+        const calls = [];
+        const load = pageLoader(async ({ path }) => {
+            calls.push(path.page);
+            return pageBatch(Array.from({ length: 100 }, (_, i) => ({ id: (path.page - 1) * 100 + i + 1 })), 10);
+        });
+        const first = new AbortController(), second = new AbortController();
+        const [left, right] = await Promise.all([
+            load({ parent: 0, _fields: 'id,parent,title' }, first.signal),
+            load({ _fields: 'id,parent,title', parent: 0 }, second.signal)
+        ]);
+        assert.deepEqual(calls, [1,2,3,4,5,6,7,8,9,10]);
+        assert.deepEqual(left, right);
+        assert.equal(right.length, 1000);
+        assert.equal(right[999].id, 1000);
+        await load({ parent: 0, _fields: 'id,parent,title' }, first.signal);
+        assert.equal(calls.length, 20);
+    });
+    await check('Siblings, statuses and related fields stay separate and cancelling one reader keeps the others alive', async () => {
+        const calls = [];
+        const load = pageLoader(({ signal }) => new Promise((resolve, reject) => {
+            calls.push({ resolve, signal });
+            signal.addEventListener('abort', () => reject(new Error('Aborted')));
+        }));
+        const first = new AbortController(), second = new AbortController();
+        const left = load({ parent: 0 }, first.signal), right = load({ parent: 0 }, second.signal);
+        const moved = load({ parent: 1 }, second.signal), draft = load({ parent: 0, status: 'draft' }, second.signal);
+        const related = load({ parent: 0, _fields: 'id,bcgov_clarity_protected' }, second.signal);
+        assert.equal(calls.length, 4);
+        first.abort();
+        await assert.rejects(left, /cancelled/);
+        assert.equal(calls[0].signal.aborted, false);
+        calls.forEach(({ resolve }, index) => resolve(pageBatch([{ id: index + 1 }])));
+        const rows = await Promise.all([right, moved, draft, related]);
+        assert.deepEqual(rows.map(batch => batch[0].id), [1, 2, 3, 4]);
+        const last = load({}, second.signal);
+        second.abort();
+        const retry = load({}, new AbortController().signal);
+        await assert.rejects(last, /cancelled/);
+        assert.ok(calls[4].signal.aborted);
+        calls[5].resolve(pageBatch([{ id: 6 }]));
+        assert.equal((await retry)[0].id, 6);
+    });
+    await check('A failed page batch can be retried without reusing a partial result', async () => {
+        let tries = 0;
+        const load = pageLoader(async () => ++tries === 2 ? { ok: false } : pageBatch([{ id: tries }], 2));
+        const { signal } = new AbortController();
+        await assert.rejects(load({}, signal), /failed/);
+        assert.deepEqual(plain(await load({}, signal)), [{ id: 3 }, { id: 4 }]);
+    });
+
     await check('Parent picker excludes self, descendants, cycles and unavailable ancestry', () => {
         const model = picker.pickerModel(pages, 2, false, []);
         assert.deepEqual(plain(model.eligible.map(page => page.id)), [1, 4, 8, 9]);
         assert.equal(model.eligible.find(page => page.id === 4).path, 'Benefits');
     });
     await check('Related picker excludes drafts, passwords, self and existing selections', () => {
-        const model = picker.pickerModel(pages, 2, true, [9]);
+        const related = pages.map(page => ({ bcgov_clarity_protected: false, ...page }));
+        const model = picker.pickerModel(related, 2, true, [9]);
         assert.deepEqual(plain(model.eligible.map(page => page.id)), [1, 3, 5]);
         assert.equal(model.eligible.find(page => page.id === 5).orphan, true);
     });
@@ -306,7 +366,7 @@ try {
         const attributes = { parent: 2, featured_media: 0, template: '', meta: {}, excerpt: 'Introduction', slug: 'page', title: 'Page', status: 'publish', link: '/page/' };
         const editor = { getEditedPostAttribute: key => attributes[key], getCurrentPostAttribute: key => attributes[key], getCurrentPostId: () => 10, getCurrentPostType: () => 'page', isSavingPost: () => false, isAutosavingPost: () => false, isPostSavingLocked: () => false };
         const core = { getEntityRecord: (type, name, id) => records[id], hasResolutionFailed: () => false, canUser: () => true };
-        const selectors = name => name === 'core/editor' ? editor : name === 'core' ? core : { getBlocks: () => { blockReads++; return []; }, getClientIdsWithDescendants: () => [], getBlockName: () => '' };
+        const selectors = name => name === 'core/editor' ? editor : name === 'core' ? core : { getBlocks: () => { blockReads++; return []; }, getBlocksByName: () => [] };
         const settingsWindow = {
             wp: { element: { createElement: element, Fragment: 'Fragment', useState: value => [value, () => {}], useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }) }, editor: { PluginDocumentSettingPanel: 'Panel' }, editPost: {},
                 data: { useSelect: fn => { projection = fn; return fn(selectors); }, dispatch: () => ({}) }, plugins: { registerPlugin: (name, settings) => { component = settings.render; } }, blockEditor: { MediaUploadCheck: 'MediaCheck', MediaUpload: 'MediaUpload' }, components: {}, richText: rich },
@@ -576,6 +636,23 @@ try {
         actions.resetBlocks([]);
         assert.equal(editor.canInsertBlockType('bcgov-clarity/child-page-cards'), true, 'Hidden inserter support prevents restoration');
     });
+    await check('The native card lookup matches document order across nested groups and synced references', () => {
+        const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
+        const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} } } };
+        const { navigationCardId } = evaluate('page-settings', mock, ['navigationCardId']);
+        const name = 'bcgov-clarity/child-page-cards';
+        const content = Array.from({ length: 500 }, () => wp.blocks.createBlock('core/paragraph'));
+        const reference = wp.blocks.createBlock('core/block', { ref: 42 });
+        const nested = wp.blocks.createBlock(name), other = wp.blocks.createBlock(name);
+        actions.resetBlocks([...content, reference]);
+        assert.equal(navigationCardId(editor), undefined);
+        actions.resetBlocks([reference, wp.blocks.createBlock('core/group', {}, [nested]), other]);
+        const previous = editor.getClientIdsWithDescendants().filter(id => editor.getBlockName(id) === name);
+        assert.deepEqual(plain(editor.getBlocksByName(name)), plain(previous));
+        assert.equal(navigationCardId(editor), nested.clientId);
+        actions.resetBlocks([]);
+    });
+
     await check('Topic conversion removes only navigation cards, preserves surrounding content and respects template locks', async () => {
         const actions = wp.data.dispatch('core/block-editor'), editor = wp.data.select('core/block-editor');
         const mock = { wp: { ...wp, editor: { PluginDocumentSettingPanel: 'Panel' }, plugins: { registerPlugin() {} } } };
@@ -627,7 +704,7 @@ try {
         assert.equal(editor.getBlocks()[1].attributes.content.toString(), 'Keep this introduction');
         assert.equal(editor.getBlocks()[0].attributes.lock.remove, true);
         let changed, columnChoice;
-        const panel = walk(NavigationCardsSetup({ style: 'icons', styles: { standard: 'Standard cards', plain: 'Plain cards', image: 'Image cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: (value, columns) => { changed = value; columnChoice = columns; } }));
+        const panel = walk(NavigationCardsSetup({ hasCards: true, style: 'icons', styles: { standard: 'Standard cards', plain: 'Plain cards', image: 'Image cards', icons: 'Icon cards', rows: 'Compact icon rows' }, onChange: (value, columns) => { changed = value; columnChoice = columns; } }));
         assert.equal(panel.some(node => node.children?.includes('Select navigation cards')), false);
         assert.equal(panel.some(node => node.children?.includes('Add navigation cards')), false);
         const choice = panel.find(node => node.props.label === 'Card layout');
@@ -773,7 +850,7 @@ async function observerChecks() {
             data: { useSelect: fn => fn(name => name === 'core/editor' ? {
                 getEditedPostAttribute: key => ({ template: '', meta: {}, parent: 0 }[key]), getCurrentPostAttribute: key => ({ status: 'publish', meta: {} }[key]),
                 getCurrentPostId: () => 4, getCurrentPostType: () => 'page', isSavingPost: () => false, isPostSavingLocked: () => false,
-            } : name === 'core/block-editor' ? { getClientIdsWithDescendants: () => [], getBlockName: () => '' } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
+            } : name === 'core/block-editor' ? { getBlocksByName: () => [] } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
         };
         const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker', PageIconPicker: 'PageIconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
             bcgovClarityPageSettings: { homeId: 9 }, bcgovClarityUsePageOrder: () => ({}), bcgovClarityPageLayouts: {},

@@ -16,8 +16,8 @@
             for (var depth = 0; id && depth < 20; depth++) {
                 if (seen[id]) return { failed: true, path: [], names: [] };
                 seen[id] = true;
-                var page = core.getEntityRecord('postType', 'page', id);
-                if (!page) return { failed: core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id]), loading: !core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id]), missing: id, path: [], names: [] };
+                var page = core.getEntityRecord('postType', 'page', id, window.bcgovClarityParentQuery);
+                if (!page) return { failed: core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id, window.bcgovClarityParentQuery]), loading: !core.hasResolutionFailed('getEntityRecord', ['postType', 'page', id, window.bcgovClarityParentQuery]), missing: id, path: [], names: [] };
                 if (!first) first = page;
                 if (!guide && page.meta && page.meta._bc_guide_start) guide = page;
                 path.unshift(page.slug); names.unshift(title(page)); id = Number(page.parent || 0);
@@ -277,7 +277,7 @@
         ) : step === 2 ? el('div', { className: 'bc-page-creation-fields' },
             el('div', { className: 'bc-page-creation-field' }, el('h3', {}, __('Parent page (required)')), el('div', {}, parentName),
                 context.loading && el('p', { role: 'status' }, __('Loading parent information\u2026')),
-                context.failed && notice(__('Parent information could not be loaded. Choose another parent or try again.'), context.missing && el(wp.components.Button, { variant: 'secondary', onClick: function () { wp.data.dispatch('core').invalidateResolution('getEntityRecord', ['postType', 'page', context.missing]); } }, __('Try again'))),
+                context.failed && notice(__('Parent information could not be loaded. Choose another parent or try again.'), context.missing && el(wp.components.Button, { variant: 'secondary', onClick: function () { wp.data.dispatch('core').invalidateResolution('getEntityRecord', ['postType', 'page', context.missing, window.bcgovClarityParentQuery]); } }, __('Try again'))),
                 el(wp.components.Button, { variant: 'secondary', onClick: function () { setChooseParent(true); } }, __('Choose parent page')),
                 showErrors && parent === null && el('p', { role: 'alert', className: 'bc-page-creation-error' }, __('Choose a parent page or Top-level page.'))
             ),

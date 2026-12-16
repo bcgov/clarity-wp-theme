@@ -17,7 +17,7 @@
                 if (active) setData({ status: 'ready', parent: props.parent, pages: pages });
             }).catch(function () { if (active) setData({ status: 'error', parent: props.parent, pages: [] }); });
             return function () { active = false; controller.abort(); };
-        }, [props.enabled, props.id, props.parent, props.saving, attempt]);
+        }, [props.enabled, props.id, props.parent, props.status, props.saving, attempt]);
         var ready = props.enabled && !props.saving && data.status === 'ready' && data.parent === props.parent;
         var pages = data.parent === props.parent ? data.pages : empty;
         var siblings = wp.element.useMemo(function () { return pages.filter(function (page) { return page.id !== props.id; }); }, [pages, props.id]);

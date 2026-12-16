@@ -964,6 +964,7 @@ test('Related-page management lists every selection, enforces three and works at
     await editor(page);
     const fixture = await page.evaluate(async () => {
         const related = [];
+        await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Protected related fixture', status: 'publish', password: 'test-only' } });
         for (let i = 1; i <= 4; i++) related.push((await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related fixture ' + i, status: 'publish' } })).id);
         const page = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Related management fixture', status: 'publish', meta: { _bc_related_pages: related.slice(0, 3) } } });
         return { id: page.id, related };
@@ -991,6 +992,8 @@ test('Related-page management lists every selection, enforces three and works at
     await expect(picker).toHaveCount(0); await expect(modal).toBeVisible();
     await expect(modal.getByRole('button', { name: 'Add a related page', exact: true })).toBeFocused();
     await modal.getByRole('button', { name: 'Add a related page', exact: true }).click();
+    await picker.getByLabel('Search pages', { exact: true }).fill('Protected related fixture');
+    await expect(picker.getByText('No eligible published pages match your search.', { exact: true })).toBeVisible();
     await picker.getByLabel('Search pages', { exact: true }).fill('Related fixture 4');
     await picker.locator('.bc-location-choice').filter({ hasText: 'Related fixture 4' }).click();
     await expect(modal.locator('.bc-editor-related-list > li')).toHaveCount(3);

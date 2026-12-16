@@ -67,3 +67,19 @@ These counts compare 2.15.38 and 2.15.39 in disposable WordPress and Chromium fi
 The scroll fixture dispatched one scroll event per frame for 60 frames with 50 headings. Desktop tracking still checks all 50 headings each frame. Layout measurements run on initial display and changes such as resizing, font loading or toggling the section menu. Opening the mobile index refreshes its highlight.
 
 The editor still receives all 89 icon options, with the same labels, search terms and artwork. The chapter order is shared only within the request and refreshed after post or metadata changes. Only expandable menu entries need introductions. The current three-level limit brings the earlier 20-level menu fixture to five visibility reads.
+
+## Editor page lookups (2.15.40)
+
+Two concurrent, identical catalogue loads for 1,000 simulated pages made 10 requests in total, down from 20. Both callers received all 1,000 entries. Each fresh load still requests the full matching collection in batches of 100 to support searches across parent paths. The same parent, status filter and requested fields are required to share a load.
+
+On a simulated 500-block page without Navigation cards, the theme replaced 500 individual block-name lookups with one call to the WordPress selector `getBlocksByName`. WordPress still filters the block list when its selector needs to recompute. The settings and cards panels share the result. Insert and removal actions query the current state again to respect intervening changes and block locks.
+
+The related-page picker requests a boolean protection flag. Existing links to protected pages keep their hidden status. Tests cover protected destinations, nested cards, synced references, concurrent readers, cancellation, retries and changes to the parent or status filter. These counts measure operations in test fixtures, not elapsed editing time.
+
+## CSS cleanup (2.15.41)
+
+The 17 files in `assets/css` total 184,837 bytes, down from 187,468 in 2.15.40. This count includes editor styles. Individual pages load a subset of these files, and compression and caching affect the bytes transferred.
+
+The icon row, featured update and simple step rules now live together with their components in `pattern-components.css`. Keep the fallback layout for saved icon rows without the WordPress Group class. The editor canvas and the settings sidebar load styles in separate documents, so shared controls can need rules in both.
+
+In Chromium, the main content matched pixel for pixel across five public examples at 390, 900 and 1,400 pixels wide. These covered a topic, a navigation page, a guide overview, a chapter and a page of patterns. A separate comparison of 70 elements at five screen widths and one print width found no changes in computed styles.

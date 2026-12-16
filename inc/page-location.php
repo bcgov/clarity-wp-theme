@@ -2,6 +2,22 @@
 /** Page-location selection uses the native pages API and the native parent field. */
 defined( 'ABSPATH' ) || exit;
 
+// The related-page picker only needs the protection flag. Keep it out of public responses.
+add_action( 'rest_api_init', function () {
+    register_rest_field( 'page', 'bcgov_clarity_protected', array(
+        'schema' => array( 'type' => 'boolean', 'readonly' => true, 'context' => array( 'edit' ) ),
+        'get_callback' => function ( $record ) {
+            if ( isset( $record['password'] ) ) {
+                return '' !== $record['password'];
+            }
+            if ( empty( $record['id'] ) || ! current_user_can( 'read_post', $record['id'] ) ) {
+                return null;
+            }
+            return '' !== get_post_field( 'post_password', $record['id'], 'raw' );
+        },
+    ) );
+} );
+
 add_filter( 'rest_page_collection_params', function ( $params ) {
     $params['bcgov_clarity_page_picker'] = array( 'type' => 'boolean', 'default' => false );
     return $params;
