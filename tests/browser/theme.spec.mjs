@@ -450,16 +450,16 @@ test('Navigation appearance switches live between card layouts and saves the cho
     await expect(page.getByRole('button', { name: 'Select navigation cards', exact: true })).toHaveCount(0);
     const choice = page.getByLabel('Card layout', { exact: true });
     const surface = await canvas(page);
-    await expect(choice.locator('option')).toHaveCount(6);
+    await expect(choice.locator('option')).toHaveCount(8);
     await expect(choice.locator('option', { hasText: 'Icon panels' })).toHaveCount(0);
     await expect(choice.locator('option[value="image"]')).toHaveText('Image cards');
-    for (const style of ['rows', 'icons', 'plain', 'image', 'standard', 'rows']) {
+    for (const style of ['rows', 'icons', 'plain', 'image', 'standard', 'short', 'directory', 'rows']) {
         await choice.selectOption(style === 'icons' ? 'icons-3' : style);
         await expect(page.locator('.bc-card-layout-art--' + style)).toHaveCount(1);
         if (style === 'icons') await page.locator('.bc-card-layout-preview').screenshot({ path: path.join(directory, 'card-layout-example.png') });
         await expect(surface.locator(`.bc-navigation-style-${style} .bc-navigation-card`).first()).toBeVisible();
         expect(await surface.locator('.bc-navigation-card a[href]').count()).toBe(0);
-        if (['rows', 'icons'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
+        if (['rows', 'icons', 'short', 'directory'].includes(style)) await expect(surface.locator('.bc-navigation-card-icon svg').first()).toBeVisible();
     }
     const serialized = await page.evaluate(() => wp.blocks.serialize(wp.data.select('core/block-editor').getBlocks()));
     expect(serialized).not.toContain('previewStyle'); expect(serialized).not.toContain('editorPreview'); expect(serialized).not.toContain('bc-card-preview');
@@ -497,12 +497,12 @@ test('Navigation setup keeps the heading preview and aligns its card preview wit
     await expect(heading).toHaveCount(1);
     const section = setup.getByRole('region', { name: 'Navigation cards', exact: true });
     const layout = section.getByLabel('Card layout', { exact: true }), preview = section.locator('.bc-card-layout-preview');
-    await expect(layout.locator('option')).toHaveCount(6);
+    await expect(layout.locator('option')).toHaveCount(8);
     for (const columns of [2, 3]) await expect(layout.locator('option[value="icons-' + columns + '"]')).toHaveText('Icon cards (' + columns + ' columns)');
     await expect(setup.getByLabel('Columns on wide screens', { exact: true })).toHaveCount(0);
     for (const size of [{ width: 1440, height: 900 }, { width: 1024, height: 720 }, { width: 1280, height: 600 }]) {
         await page.setViewportSize(size);
-        for (const value of ['standard', 'plain', 'image', 'icons-2', 'icons-3', 'rows']) {
+        for (const value of ['standard', 'plain', 'image', 'icons-2', 'icons-3', 'rows', 'short', 'directory']) {
             await section.scrollIntoViewIfNeeded(); await layout.focus(); await layout.selectOption(value);
             await expect(layout).toBeFocused();
             const style = value.startsWith('icons-') ? 'icons' : value;
@@ -961,6 +961,55 @@ test('Moved page address follows the saved parent paths even when the titles cha
         'Pay and benefits uses navigation-page-fixture', 'Benefits uses long-reference-fixture',
         'From writer brief to finished pages uses writer-guide-fixture',
     ]);
+});
+
+test('Short lists match heights, disclose extra links by keyboard and switch to responsive Rows', async ({ page }) => {
+    await editor(page);
+    const id = await page.evaluate(async () => {
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
+        const root = await create({ title: 'Leave and time off', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'short' }, content: '<!-- wp:bcgov-clarity/child-page-cards /-->' });
+        for (const [index, title] of ['Vacation', 'Leave without pay', 'Medical appointments'].entries()) {
+            const topic = await create({ title, parent: root.id, menu_order: index, excerpt: index ? 'Find out what to do before you request time away from work.' : 'Plan a vacation.' });
+            for (let n = 1; n <= [4, 5, 0][index]; n++) await create({ title: title + ' link ' + n, parent: topic.id });
+        }
+        return root.id;
+    });
+    const viewer = await page.context().newPage();
+    await viewer.setViewportSize({ width: 1600, height: 960 });
+    await viewer.goto('/?page_id=' + id);
+    const cards = viewer.locator('.bc-navigation-card'), first = cards.nth(0), second = cards.nth(1);
+    await expect(cards).toHaveCount(3);
+    await expect(first.locator('li:visible')).toHaveCount(4);
+    await expect(viewer.locator('.bc-card-more')).toHaveCount(1);
+    await expect(second.locator('li:visible')).toHaveCount(3);
+    await viewer.evaluate(() => document.fonts.ready);
+    const rects = await cards.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    expect(new Set(rects.map(rect => rect.y)).size).toBe(1);
+    expect(new Set(rects.map(rect => rect.height)).size).toBe(1);
+    const toggle = second.locator('summary');
+    await expect(toggle).toHaveAccessibleName(/Show 2 more/);
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAccessibleName(/Show fewer/);
+    await expect(second.locator('li:visible')).toHaveCount(5);
+    await viewer.keyboard.press('Tab');
+    await expect(second.locator('li a').nth(3)).toBeFocused();
+    await toggle.press('Space');
+    await expect(second.locator('li:visible')).toHaveCount(3);
+    await assertAxe(viewer, 'short-lists', '.bc-navigation-cards-frame');
+    await viewer.setViewportSize({ width: 390, height: 844 });
+    expect((await cards.last().boundingBox()).height).toBeLessThan((await first.boundingBox()).height);
+    await page.evaluate(id => wp.apiFetch({ path: '/wp/v2/pages/' + id, method: 'POST', data: { meta: { _bc_navigation_cards: 'directory' } } }), id);
+    await viewer.reload();
+    await expect(viewer.locator('.bc-navigation-style-directory')).toBeVisible();
+    await expect(second.locator('li:visible')).toHaveCount(5);
+    await expect(viewer.locator('.bc-card-more')).toHaveCount(0);
+    const links = second.locator('ul'), summary = second.locator('.bc-topic-card-summary');
+    expect((await links.boundingBox()).y).toBeGreaterThan((await summary.boundingBox()).y);
+    expect(await viewer.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await viewer.setViewportSize({ width: 1600, height: 960 });
+    expect((await links.boundingBox()).x).toBeGreaterThan((await summary.boundingBox()).x);
+    await expect(links).toHaveCSS('column-count', '2');
+    await assertAxe(viewer, 'directory-rows', '.bc-navigation-cards-frame');
 });
 
 test('Page controls stay in place and Navigation cards settings work in both editor tabs', async ({ page }) => {

@@ -137,7 +137,11 @@ This progressively enhances the existing header template; saved headers that ret
 
 ## Navigation cards and page icons
 
-On a Navigation page, open **Page setup → Card layout**. Choose Standard cards, Plain cards, Image cards, Icon cards or Compact icon rows. Standard cards remain the default. Choices update the inactive-link editor preview before saving; saving stores the choice on the parent page. Guides retain their compact rows and chapter ordering.
+On a Navigation page, open **Page setup → Card layout**. Choose Standard cards, Plain cards, Image cards, Icon cards, Compact icon rows, Short lists or Rows. Standard cards remain the default. Choices update the inactive-link editor preview before saving; saving stores the choice on the parent page. Guides retain their compact rows and chapter ordering.
+
+**Short lists** gives cards in the same row equal heights. Links follow each introduction directly. Cards show up to four links in full. With five or more links, readers see the first three and can expand the rest. The grid fits up to three cards across and stacks on narrow screens.
+
+**Rows** shows all links beside each summary on wide screens. Lists of four or more links can use two columns. On narrow screens the links appear below the summary. Both Short lists and Rows use the child page’s icon.
 
 Each icon entry uses the Page icon selected on its child page. Grandchildren remain text links. Standard and Plain cards do not display page icons. Plain cards never show images. Image cards use each child’s optional Page image, with a 144px-high cropped image and three columns on wide screens, reducing to two or one as space narrows. Page icons also remain available to components using the shared icon picker; changing the page's icon does not replace icons in manually authored cards.
 

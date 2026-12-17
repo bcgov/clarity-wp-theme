@@ -4,7 +4,7 @@ import { evaluate, element, walk } from './runtime.mjs';
 export async function pagePresentationChecks(check, w, wp) {
     await check('Parent card settings agree on image and icon eligibility, with guide rows taking precedence', () => {
         const { pageUsesCardImages, pageUsesCardIcons } = evaluate('editor-tools', { wp: { ...wp, hooks: { addFilter() {} } } }, ['pageUsesCardImages', 'pageUsesCardIcons']);
-        for (const [style, image, icon] of [['standard', false, false], ['image', true, false], ['icons', false, true], ['rows', false, true]]) {
+        for (const [style, image, icon] of [['standard', false, false], ['image', true, false], ['icons', false, true], ['rows', false, true], ['short', false, true], ['directory', false, true]]) {
             const parent = { meta: { _bc_navigation_cards: style } };
             assert.equal(pageUsesCardImages(parent), image);
             assert.equal(pageUsesCardIcons(parent), icon);

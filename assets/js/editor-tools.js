@@ -150,7 +150,7 @@
     }
     function pageUsesCardIcons(page) {
         var meta = page && page.meta || {};
-        return !!meta._bc_guide_start || ['icons', 'rows'].indexOf(meta._bc_navigation_cards) !== -1;
+        return !!meta._bc_guide_start || ['icons', 'rows', 'short', 'directory'].indexOf(meta._bc_navigation_cards) !== -1;
     }
     function IntroductionControl(props) {
         var count = introductionLength(props.value), limit = introductionLimit();

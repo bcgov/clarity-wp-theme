@@ -167,7 +167,7 @@ function page_presentation_checks() {
             unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
             $html = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation', 'editorPreview' => true, 'previewStyle' => 'invalid' ), '', $block );
             expect( false !== strpos( $html, 'bc-navigation-style-' . $style ), $style );
-            same( false !== strpos( $html, 'data-fa-icon="heart"' ), in_array( $style, array( 'icons', 'rows' ), true ) );
+            same( false !== strpos( $html, 'data-fa-icon="heart"' ), in_array( $style, array( 'icons', 'rows', 'short', 'directory' ), true ) );
             expect( 1 === preg_match( '/<ul class="bc-grandchild-links">(.*?)<\/ul>/s', $html, $match ) );
             expect( false !== strpos( $match[1], 'Grandchild destination' ) );
             expect( false === strpos( $match[1], '<svg' ) );
@@ -178,6 +178,30 @@ function page_presentation_checks() {
         $html = bcgov_clarity_render_child_page_cards( array( 'layout' => 'navigation' ), '', $block );
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) );
         expect( false === strpos( $html, 'bc-grandchild-links' ) );
+    } );
+    check( 'Short lists disclose at least two more links and Rows show every published link', function () {
+        $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_wp_page_template' => 'bc-topic-landing', '_bc_navigation_cards' => 'short' ) ) );
+        $child = post( array( 'post_status' => 'publish', 'post_parent' => $parent ) );
+        post( array( 'post_status' => 'draft', 'post_parent' => $child ) );
+        $block = new \WP_Block( array( 'blockName' => 'bcgov-clarity/child-page-cards', 'attrs' => array() ), array( 'postId' => $parent, 'postType' => 'page' ) );
+        for ( $count = 1; $count <= 7; $count++ ) {
+            post( array( 'post_status' => 'publish', 'post_parent' => $child, 'post_title' => 'Destination ' . $count ) );
+            unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+            $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+            $parts = explode( '<details', $html );
+            same( substr_count( $parts[0], '<li>' ), $count > 4 ? 3 : $count );
+            same( count( $parts ), $count > 4 ? 2 : 1 );
+            if ( $count > 4 ) {
+                same( substr_count( $parts[1], '<li>' ), $count - 3 );
+                expect( false !== strpos( $parts[1], 'Show ' . ( $count - 3 ) . ' more' ) );
+                expect( false !== strpos( $parts[1], 'Destination 4' ) );
+            }
+        }
+        update_post_meta( $parent, '_bc_navigation_cards', 'directory' );
+        unset( $GLOBALS['bcgov_clarity_automatic_cards'][ $parent ] );
+        $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
+        same( substr_count( $html, '<li>' ), 7 );
+        expect( false === strpos( $html, '<details' ) );
     } );
     check( 'Icon column preference accepts two or three and stays out of other layouts', function () {
         $parent = post( array( 'post_status' => 'publish', 'meta_input' => array( '_bc_navigation_cards' => 'icons' ) ) );
@@ -205,9 +229,9 @@ function page_presentation_checks() {
         $html = bcgov_clarity_render_child_page_cards( array(), '', $block );
         expect( false !== strpos( $html, 'bc-navigation-style-rows' ) && false === strpos( $html, 'bc-navigation-columns-' ) );
     } );
-    check( 'Navigation preferences accept the five distinct card styles', function () {
+    check( 'Navigation preferences accept the seven distinct card styles', function () {
         $styles = bcgov_clarity_navigation_card_styles();
-        same( array_keys( $styles ), array( 'standard', 'plain', 'image', 'icons', 'rows' ) );
+        same( array_keys( $styles ), array( 'standard', 'plain', 'image', 'icons', 'rows', 'short', 'directory' ) );
         same( $styles['plain'], 'Plain cards' );
         same( $styles['image'], 'Image cards' );
         $id = post( array() );

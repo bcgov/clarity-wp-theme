@@ -239,14 +239,15 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
     if ( $editor && ! empty( $attributes['editorPreview'] ) && 'guide' !== $layout && isset( bcgov_clarity_navigation_card_styles()[ $attributes['previewStyle'] ?? '' ] ) ) {
         $presentation = $attributes['previewStyle'];
     }
-    if ( in_array( $presentation, array( 'image', 'icons', 'rows' ), true ) ) { update_meta_cache( 'post', $child_ids ); }
+    $uses_icons = in_array( $presentation, array( 'icons', 'rows', 'short', 'directory' ), true );
+    if ( 'image' === $presentation || $uses_icons ) { update_meta_cache( 'post', $child_ids ); }
     $cards = '';
     foreach ( $children as $child ) {
         $heading_id = wp_unique_id( 'bc-child-page-' . $child->ID . '-' );
         $arrow = bcgov_clarity_font_awesome_svg( 'arrow-right', 20 );
         $visual = '';
         if ( 'image' === $presentation && empty( $child->post_password ) ) { $visual = get_the_post_thumbnail( $child, 'large', array( 'alt' => '', 'class' => 'bc-navigation-card-image' ) ); }
-        if ( in_array( $presentation, array( 'icons', 'rows' ), true ) ) { $visual = '<div class="bc-navigation-card-icon">' . bcgov_clarity_component_svg( bcgov_clarity_page_meta( $child->ID, '_bc_page_icon' ) ?: 'document' ) . '</div>'; }
+        if ( $uses_icons ) { $visual = '<div class="bc-navigation-card-icon">' . bcgov_clarity_component_svg( bcgov_clarity_page_meta( $child->ID, '_bc_page_icon' ) ?: 'document' ) . '</div>'; }
         $card_html = '<section class="bc-topic-card bc-navigation-card" aria-labelledby="' . esc_attr( $heading_id ) . '">' . ( 'image' === $presentation ? $visual : '' ) . '<div class="bc-topic-card-summary">' . ( 'image' !== $presentation ? $visual : '' ) . '<div class="bc-topic-card-copy"><h2 id="' . esc_attr( $heading_id ) . '"><a class="bc-auto-topic-heading" href="' . esc_url( get_permalink( $child ) ) . '"><span>' . esc_html( bcgov_clarity_card_title( $child ) ) . '</span>' . $arrow . '</a></h2>';
         $excerpt = empty( $child->post_password ) ? trim( wp_strip_all_tags( $child->post_excerpt, true ) ) : '';
         if ( '' !== $excerpt ) {
@@ -254,11 +255,21 @@ function bcgov_clarity_render_child_page_cards( $attributes, $content, $block ) 
         }
         $card_html .= '</div></div>';
         if ( 'guide' !== $layout && $groups[ $child->ID ] ) {
-            $card_html .= '<ul class="bc-grandchild-links">';
+            $links = array();
             foreach ( $groups[ $child->ID ] as $grandchild ) {
-                $card_html .= '<li><a href="' . esc_url( get_permalink( $grandchild ) ) . '">' . esc_html( bcgov_clarity_card_title( $grandchild ) ) . '</a></li>';
+                $links[] = '<li><a href="' . esc_url( get_permalink( $grandchild ) ) . '">' . esc_html( bcgov_clarity_card_title( $grandchild ) ) . '</a></li>';
             }
-            $card_html .= '</ul>';
+            // The fourth link takes the same space as a disclosure for one more link.
+            $extra = 'short' === $presentation && count( $links ) > 4 ? array_splice( $links, 3 ) : array();
+            $card_html .= '<ul class="bc-grandchild-links">' . implode( '', $links ) . '</ul>';
+            if ( $extra ) {
+                /* translators: %d is the number of additional links. */
+                $more = sprintf( __( 'Show %d more', 'bcgov-clarity' ), count( $extra ) );
+                $card_html .= '<details class="bc-card-more"><summary><span class="bc-card-more-label">' . esc_html( $more ) . '</span>';
+                $card_html .= '<span class="bc-card-less-label">' . esc_html__( 'Show fewer', 'bcgov-clarity' ) . '</span>';
+                $card_html .= '<span class="screen-reader-text"> (' . esc_html( bcgov_clarity_card_title( $child ) ) . ')</span></summary>';
+                $card_html .= '<ul class="bc-grandchild-links">' . implode( '', $extra ) . '</ul></details>';
+            }
         }
         $card_html .= '</section>';
         $cards .= bcgov_clarity_card_link_area( $card_html, array( 'attrs' => array( 'className' => 'bc-navigation-card' ) ) );

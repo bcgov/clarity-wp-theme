@@ -140,3 +140,57 @@ body.bc-reading-off .bc-page-title.bc-banner-frame > .bc-page-information { box-
 
 /* Image navigation stays compact; Plain cards never render media. */
 .bc-navigation-style-image .bc-navigation-card-image { height: 144px; aspect-ratio: auto; object-fit: cover; }
+
+/* Keep the icon beside the title and give introductions the full summary width. */
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-topic-card-summary {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: .75rem .875rem;
+    align-content: start;
+    background: white;
+}
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-topic-card-copy { display: contents; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-navigation-card-icon svg { display: block; width: 2rem; height: 2rem; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-topic-card-excerpt { grid-column: 1 / -1; margin: 0; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-auto-topic-heading { min-height: 0; text-wrap: balance; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-auto-topic-heading svg { align-self: start; margin-top: .35rem; }
+/* On multi-link cards, only the summary leads to the parent page. */
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-navigation-card:not(.bc-single-link-card) .bc-topic-card-summary { position: relative; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-navigation-card:not(.bc-single-link-card) .bc-auto-topic-heading[href]::before { content: ''; position: absolute; inset: 0; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-topic-card-summary:has(a[href]:hover),
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-grandchild-links a[href]:hover,
+.bc-card-more summary:hover { background: var(--bcds-surface-color-background-light-blue); }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-grandchild-links a,
+.bc-card-more summary { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: .375rem 0; }
+:is(.bc-navigation-style-short, .bc-navigation-style-directory) .bc-grandchild-links a::after { content: none; }
+
+/* Short lists stretch the outer card only. Spare space follows the last link. */
+@container (min-width: 64rem) {
+    .bc-navigation-style-short .bc-navigation-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.bc-navigation-style-short .bc-navigation-card > .bc-grandchild-links:has(+ details) { padding-bottom: 0; }
+.bc-navigation-style-short .bc-card-more { margin: 0; padding: 0 1.5rem 1rem; }
+.bc-navigation-style-short .bc-card-more .bc-grandchild-links { border: 0; padding: 0; }
+.bc-card-more summary { cursor: pointer; gap: .75rem; color: var(--wp--preset--color--primary); font-weight: 700; text-decoration: underline; text-underline-offset: .17em; }
+.bc-card-more summary:focus-visible { outline: 3px solid var(--bcds-surface-color-border-active); outline-offset: 2px; }
+.bc-card-more summary::-webkit-details-marker { display: none; }
+.bc-card-more summary::before { content: ''; width: .55rem; height: .55rem; margin-inline: .25rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.bc-card-more[open] summary::before { transform: translateY(2px) rotate(225deg); }
+.bc-card-more[open] .bc-card-more-label, .bc-card-more:not([open]) .bc-card-less-label { display: none; }
+@media (max-width: 600px) {
+    .bc-navigation-style-short .bc-card-more { padding: 0 1rem .75rem; }
+}
+
+/* Rows keep all links visible. The split depends on the space beside the section menu. */
+.bc-navigation-style-directory .bc-navigation-cards { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.bc-navigation-style-directory .bc-navigation-card.bc-topic-card { border-top: 1px solid var(--bcds-surface-color-border-default); border-inline-start: 4px solid var(--bcds-theme-primary-gold); }
+@container (width > 46rem) {
+    .bc-navigation-style-directory .bc-navigation-card:has(> .bc-grandchild-links) { display: grid; grid-template-columns: 1fr 1fr; }
+    .bc-navigation-style-directory .bc-navigation-card .bc-grandchild-links { align-self: center; margin-block: 1.25rem; padding-block: 0; border-top: 0; border-inline-start: 1px solid var(--bcds-surface-color-border-default); }
+}
+@container (min-width: 64rem) {
+    .bc-navigation-style-directory .bc-navigation-card:has(> .bc-grandchild-links) { grid-template-columns: 2fr 3fr; }
+    .bc-navigation-style-directory .bc-grandchild-links:has(> li:nth-child(4)) { columns: 2; column-gap: 1.75rem; }
+    .bc-navigation-style-directory .bc-grandchild-links li { break-inside: avoid; }
+}

@@ -173,6 +173,10 @@ body.bc-clarity-page-editor [data-bc-duplicate-setting="true"] { display: none; 
 .bc-card-preview-image svg { height: 100%; max-width: 100%; }
 .bc-card-preview-links { border-top: 1px solid #ddd; padding: 6px 8px; text-decoration: underline; }
 .bc-card-layout-art--rows .bc-card-preview-item { border-top: 1px solid #bdc6ce; }
+.bc-card-layout-art--directory .bc-card-preview-item { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #bdc6ce; border-inline-start: 3px solid #fcbf16; }
+.bc-card-layout-art--directory .bc-card-preview-links { border-top: 0; border-inline-start: 1px solid #ddd; align-self: center; }
+.bc-card-layout-art--short .bc-card-preview-summary { gap: 4px; padding: 6px; }
+.bc-card-layout-art--short .bc-card-preview-summary svg { width: 14px; height: 14px; }
 
 .bc-card-preview-copy { flex: 1; width: 100%; }
 .bc-card-preview-line { height: 4px; width: 100%; margin-top: 4px; background: #8c9ba5; border-radius: 1px; }

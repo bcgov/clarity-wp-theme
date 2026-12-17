@@ -159,21 +159,25 @@
         }
         if (ids.some(function (id) { return !!blocks.getBlock(id); })) throw new Error('The template’s block locks prevent removing navigation cards.');
     }
+    function usesPageIcons(style) {
+        return ['icons', 'rows', 'short', 'directory'].includes(style);
+    }
     function navigationCardPreview(props) {
-        var style = props.style, columns = style === 'rows' ? 1 : style === 'image' ? 3 : style === 'icons' ? (Number(props.columns) === 2 ? 2 : 3) : 2;
-        var descriptions = { standard: 'Pale-blue cards with text links.', plain: 'Cards without images.', image: 'Short images; three columns on wide screens.', icons: 'Page icons beside summaries.', rows: 'Stacked links with page icons.' };
+        var style = props.style, isRow = style === 'rows' || style === 'directory';
+        var columns = isRow ? 1 : style === 'image' || style === 'short' ? 3 : style === 'icons' ? (Number(props.columns) === 2 ? 2 : 3) : 2;
+        var descriptions = { standard: 'Pale-blue cards with text links.', plain: 'Cards without images.', image: 'Short images; three columns on wide screens.', icons: 'Page icons beside summaries.', rows: 'Stacked links with page icons.', short: 'Show up to 4 links. For longer lists, show 3 and a button to reveal the rest.', directory: 'Show all links beside each topic on wide screens.' };
         var icon = (window.bcgovClarityIconOptions || []).find(function (item) { return item.value === 'document'; });
         return el('figure', { className: 'bc-card-layout-preview' },
             el('figcaption', {}, 'Layout preview'),
             el('div', { className: 'bc-card-layout-art bc-card-layout-art--' + style, role: 'img', 'aria-label': props.label + '. ' + (descriptions[style] || '') + ' Example content.', style: { '--bc-preview-columns': columns } },
-                Array.from({ length: style === 'rows' ? 2 : columns }, function (_, index) {
+                Array.from({ length: isRow ? 2 : columns }, function (_, index) {
                     return el('div', { key: index, className: 'bc-card-preview-item', 'aria-hidden': true },
                         style === 'image' && el('div', { className: 'bc-card-preview-image' }, el('svg', { viewBox: '0 0 80 28', 'aria-hidden': true }, el('circle', { cx: 58, cy: 8, r: 4, fill: 'currentColor' }), el('path', { d: 'M8 26L27 7L43 23L53 14L69 26Z', fill: 'currentColor' }))),
                         el('div', { className: 'bc-card-preview-summary' },
-                            (style === 'icons' || style === 'rows') && el(window.bcgovClarityEditorTools.IconGraphic, { icon: icon, size: 20 }),
+                            usesPageIcons(style) && el(window.bcgovClarityEditorTools.IconGraphic, { icon: icon, size: 20 }),
                             el('div', { className: 'bc-card-preview-copy' }, el('strong', {}, 'Page'), el('span', { className: 'bc-card-preview-line' }), el('span', { className: 'bc-card-preview-line bc-card-preview-line--short' }))
                         ),
-                        style !== 'rows' && el('div', { className: 'bc-card-preview-links' }, 'Link →')
+                        style !== 'rows' && el('div', { className: 'bc-card-preview-links' }, style === 'directory' || style === 'short' ? 'Links' : 'Link →')
                     );
                 })
             ),
@@ -196,7 +200,7 @@
             }),
             props.actions,
             !props.guide && !props.hidePreview && navigationCardPreview({ style: style, columns: props.columns, label: (props.styles || {})[style] || style }),
-            el('p', { className: 'bc-page-sidebar-help' }, 'Child pages supply the titles' + (style === 'image' ? ', introductions and images.' : props.guide || style === 'icons' || style === 'rows' ? ', introductions and icons.' : ' and introductions.'))
+            el('p', { className: 'bc-page-sidebar-help' }, 'Child pages supply the titles' + (style === 'image' ? ', introductions and images.' : props.guide || usesPageIcons(style) ? ', introductions and icons.' : ' and introductions.'))
         );
     }
     function updateNavigationCardLayout(style, columns) {
