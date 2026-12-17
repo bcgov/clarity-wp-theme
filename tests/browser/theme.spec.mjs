@@ -1300,6 +1300,26 @@ test('Section links, divider and collapse control scroll away together, includin
     await expect(toggle).toBeInViewport();
 });
 
+test('Section menus underline destinations at every level except the current page', async ({ page }) => {
+    await page.goto('/?page_id=' + fixtures.deep);
+    const side = page.locator('.bc-section-rail');
+    const parent = side.getByRole('link', { name: 'Local events', exact: true });
+    const toggle = side.getByRole('button', { name: /pages in Local events/ });
+    for (const width of [1400, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        if (width === 390) await side.locator('.bc-section-toggle').click();
+        await expect(side.locator('.bc-section-overview a')).toHaveCSS('text-decoration-line', 'underline');
+        await expect(parent).toHaveCSS('text-decoration-line', 'underline');
+        await expect(side.getByRole('link', { name: 'Winter market' })).toHaveCSS('text-decoration-line', 'underline');
+        await expect(side.locator('[aria-current="page"]')).toHaveCSS('text-decoration-line', 'none');
+        await expect(side.locator('[aria-current="page"]')).toHaveCSS('font-weight', '700');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(parent).toHaveCSS('text-decoration-line', 'underline');
+        await toggle.click();
+    }
+});
+
 test('Browse topics ends at three levels and local navigation still reaches level four', async ({ page }) => {
     await page.goto('/?page_id=' + fixtures.deep);
     const side = page.locator('.bc-section-rail');

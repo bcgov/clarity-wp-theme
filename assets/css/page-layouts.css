@@ -107,12 +107,6 @@
 .bc-layout-consistent .bc-section-rail .bc-title-navigation-panel:has(details) { margin: 0; }
 .bc-section-rail .bc-reading-section-links a { text-decoration: underline; text-underline-offset: .15em; }
 .bc-section-rail .bc-reading-section-links [aria-current] { text-decoration: none; font-weight: 700; }
-/* The parent link and the adjacent disclosure are independent targets. */
-.bc-section-rail .bc-topic-row:has(.bc-topic-branch-toggle) > a,
-.bc-section-rail .bc-section-overview > a {
-    color: var(--bcds-surface-color-primary-default);
-    text-decoration: none;
-}
 .bc-section-rail .bc-reading-section-links a:is(:hover, :focus-visible) { text-decoration: underline; }
 .bc-section-rail .bc-topic-row .bc-topic-branch-toggle svg { width: .875rem; height: .875rem; transform: rotate(-90deg); }
 .bc-section-rail .bc-topic-row .bc-topic-branch-toggle[aria-expanded="true"] svg { transform: none; }
