@@ -6,15 +6,15 @@ Clarity: BC Public Service Web Theme. Pattern and custom block names describe th
 
 | Editing context | Unique selectable patterns |
 | --- | ---: |
-| Pages | 39 |
-| Posts | 39 |
-| Templates | 46, including the 39 shared patterns |
-| Template parts | 46, including the 39 shared patterns |
+| Pages | 40 |
+| Posts | 40 |
+| Templates | 47, including the 40 shared patterns |
+| Template parts | 47, including the 40 shared patterns |
 | Page setup | One starter action on an empty Navigation page |
 
-There are 47 registered pattern identifiers: 46 general inserter choices and 1 hidden entry. The hidden entry is the setup-only Navigation page starter. Category appearances are not additional patterns.
+There are 48 registered pattern identifiers: 47 general inserter choices and 1 hidden entry. The hidden entry is the setup-only Navigation page starter. Category appearances are not additional patterns.
 
-The tables below group each selectable pattern by its primary category. The last column records its secondary categories. All 39 page patterns are also available when developing templates.
+The tables below group each selectable pattern by its primary category. The last column records its secondary categories. All 40 page patterns are also available when developing templates.
 
 ## Common patterns
 
@@ -56,7 +56,16 @@ Common patterns is pinned below All in the pattern inserter. Its ten entries als
 | --- | --- | --- |
 | Checklist: before you start | A preparation checklist with an editable heading and a changeable decorative icon. | Common patterns |
 | Checklist: with icon | An icon, heading and introduction with a static checklist. Edit the list items using ordinary blocks. | — |
+| Labelled list | A section heading and two rows. Add, move, duplicate or remove rows. Labels stack above the details in narrow columns. | Text and columns |
 | Lists: columns | Named lists arranged in columns. Change the column count without replacing the list content. | — |
+
+#### Using the labelled list
+
+Use a labelled list when each item has one explanation. For example, pair an employee group with the rules that apply to it. For several comparable values per item, use a data table.
+
+Insert **Labelled list** from **Lists and checklists** or **Text and columns**. The pattern includes a section heading and two empty rows. Use the **Labelled list** block on its own under an existing heading. Row labels stay out of **On this page**.
+
+Enter a short label and add paragraphs, links or lists in the details. Choose **Add row** for another item. Select a row to move, duplicate or remove it with its details. The automatic layout stacks labels above details when the list is narrower than 36rem. Choose the **Stacked** block style to keep that layout at every width.
 
 ### Links
 
@@ -203,6 +212,7 @@ Display labels describe the component; stored identifiers retain the `bcgov-clar
 | Header with mega menu | `bcgov-clarity/header-mega-menu` | `patterns/header-mega-menu.php` |
 | Heading and paragraph | `bcgov-clarity/heading-and-paragraph` | `patterns/heading-and-paragraph.php` |
 | Icon and text | `bcgov-clarity/icon-and-text` | `patterns/icon-and-text.php` |
+| Labelled list | `bcgov-clarity/labelled-list` | `patterns/labelled-list.php`, Text and columns |
 | Icon summaries | `bcgov-clarity/icon-information-list` | `patterns/icon-information-list.php`, Common patterns |
 | Introduction: image and text | `bcgov-clarity/image-and-text-introduction` | `patterns/image-and-text-introduction.php` |
 | Introduction: split text | `bcgov-clarity/split-introduction` | `patterns/split-introduction.php` |

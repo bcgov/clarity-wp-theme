@@ -172,3 +172,41 @@ ul.bc-checklist { list-style: none; padding: 0; display: grid; grid-template-col
 @media print {
     .bc-comparison-card { --bc-comparison-header-fill: white; --bc-comparison-header-ink: var(--bcds-typography-color-primary); --bc-comparison-accent: var(--bcds-typography-color-primary); }
 }
+
+/* Labelled lists respond to their reading column, including beside section menus. */
+.bc-labelled-list {
+    container: labelled-list / inline-size;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+.bc-pattern > h2 + .bc-labelled-list { margin-block-start: 1.45rem; }
+.bc-labelled-list > .bc-labelled-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem clamp(1rem, 3cqi, 1.625rem);
+    align-items: start;
+    margin: 0;
+}
+.bc-labelled-list > .bc-labelled-row + .bc-labelled-row {
+    border-block-start: 1px solid #c3cbd0;
+    margin-block-start: 1.125rem;
+    padding-block-start: 1.125rem;
+}
+.bc-labelled-row > .bc-labelled-term {
+    margin: 0;
+    color: var(--bcds-surface-color-primary-default);
+    font-weight: 700;
+}
+.bc-labelled-row > .bc-labelled-details { margin: 0; min-width: 0; }
+.bc-labelled-details > :is(p, ul, ol) { margin-block: 0; font-size: inherit; line-height: inherit; }
+.bc-labelled-details > :is(p, ul, ol) + :is(p, ul, ol) { margin-block-start: .75rem; }
+@container labelled-list (min-width: 36rem) {
+    .bc-labelled-list:not(.is-style-stacked) > .bc-labelled-row {
+        grid-template-columns: minmax(0, 30fr) minmax(0, 67fr);
+    }
+}
+@container labelled-list (width < 27rem) {
+    .bc-labelled-list > .bc-labelled-row { font-size: 1.0625rem; }
+}

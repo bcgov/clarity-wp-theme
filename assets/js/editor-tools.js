@@ -191,6 +191,7 @@
             if (emptyPreviewField(a.caption)) a.caption = __('Table title', 'bcgov-clarity');
         }
         if (['bcgov-clarity/resource-panel', 'bcgov-clarity/audience-panel'].indexOf(name) !== -1 && emptyPreviewField(a.title)) a.title = wp.i18n.sprintf(__('Tab %d', 'bcgov-clarity'), (index || 0) + 1);
+        if (name === 'bcgov-clarity/labelled-row' && emptyPreviewField(a.label)) a.label = wp.i18n.sprintf(__('Label %d', 'bcgov-clarity'), (index || 0) + 1);
         if (name === 'bcgov-clarity/event-day' && emptyPreviewField(a.date)) a.date = __('Event date', 'bcgov-clarity');
         if (name === 'bcgov-clarity/featured-update') {
             if (emptyPreviewField(a.title)) a.title = __('Update heading', 'bcgov-clarity');
@@ -219,7 +220,7 @@
             return wp.blocks.cloneBlock(block, previewAttributes(block.name, block.attributes, index), previewBlocks(block.innerBlocks || []));
         });
     }
-    var staticPreviewNames = ['core/group', 'core/columns', 'core/column', 'core/heading', 'core/paragraph', 'core/list', 'core/list-item', 'core/image', 'core/buttons', 'core/button', 'core/details', 'core/table', 'bcgov-clarity/icon', 'bcgov-clarity/steps', 'bcgov-clarity/step', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/resource-panel', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/audience-panel', 'bcgov-clarity/accordion-controls', 'bcgov-clarity/agenda', 'bcgov-clarity/event-day', 'bcgov-clarity/event'];
+    var staticPreviewNames = ['core/group', 'core/columns', 'core/column', 'core/heading', 'core/paragraph', 'core/list', 'core/list-item', 'core/image', 'core/buttons', 'core/button', 'core/details', 'core/table', 'bcgov-clarity/icon', 'bcgov-clarity/steps', 'bcgov-clarity/step', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/resource-panel', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/audience-panel', 'bcgov-clarity/accordion-controls', 'bcgov-clarity/agenda', 'bcgov-clarity/event-day', 'bcgov-clarity/event', 'bcgov-clarity/labelled-list', 'bcgov-clarity/labelled-row'];
     function staticPreviewTree(blocks) {
         return blocks.every(function (block) { return staticPreviewNames.indexOf(block.name) !== -1 && !(block.attributes && block.attributes.metadata && block.attributes.metadata.bindings) && staticPreviewTree(block.innerBlocks || []); });
     }
@@ -249,7 +250,7 @@
     function focusNew(block, registry) {
         var target = block;
         function find(b) {
-            if (b.name === 'core/heading' || b.name === 'core/paragraph' || b.name === 'core/details' || b.name === 'bcgov-clarity/resource-panel' || b.name === 'bcgov-clarity/audience-panel') { return b; }
+            if (b.name === 'core/heading' || b.name === 'core/paragraph' || b.name === 'core/details' || b.name === 'bcgov-clarity/resource-panel' || b.name === 'bcgov-clarity/audience-panel' || b.name === 'bcgov-clarity/labelled-row') { return b; }
             for (var i = 0; i < b.innerBlocks.length; i++) { var found = find(b.innerBlocks[i]); if (found) { return found; } }
             return null;
         }
@@ -278,6 +279,7 @@
     function collectionControlText(props) {
         if (props.controlKind === 'columns') return [__('Column controls', 'bcgov-clarity'), __('Column %1$d of %2$d', 'bcgov-clarity'), __('Duplicate column', 'bcgov-clarity'), __('Remove column…', 'bcgov-clarity')];
         if (['comparisons', 'tiles', 'images', 'related', 'navImages', 'navIcons'].indexOf(props.controlKind) !== -1) return [__('Card controls', 'bcgov-clarity'), __('Card %1$d of %2$d', 'bcgov-clarity'), __('Duplicate card', 'bcgov-clarity'), __('Remove card…', 'bcgov-clarity')];
+        if (props.name === 'bcgov-clarity/labelled-row') return [__('Row controls', 'bcgov-clarity'), __('Row %1$d of %2$d', 'bcgov-clarity'), __('Duplicate row', 'bcgov-clarity'), __('Remove row…', 'bcgov-clarity')];
         if (props.name === 'bcgov-clarity/step') return [__('Step controls', 'bcgov-clarity'), __('Step %1$d of %2$d', 'bcgov-clarity')];
         if (props.name === 'bcgov-clarity/resource-panel' || props.name === 'bcgov-clarity/audience-panel') return [__('Tab controls', 'bcgov-clarity'), __('Tab %1$d of %2$d', 'bcgov-clarity')];
         if (props.name === 'bcgov-clarity/content-section') return [__('Section controls', 'bcgov-clarity'), __('Section %1$d of %2$d', 'bcgov-clarity')];
@@ -588,7 +590,7 @@
     function componentTargets(editor, clientId) {
         var result = { component: null, pattern: null };
         var chain = [clientId].concat(editor.getBlockParents(clientId).slice().reverse());
-        var owners = ['bcgov-clarity/steps', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/content-sections', 'bcgov-clarity/featured-update', 'bcgov-clarity/agenda'];
+        var owners = ['bcgov-clarity/steps', 'bcgov-clarity/resource-tabs', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/content-sections', 'bcgov-clarity/featured-update', 'bcgov-clarity/agenda', 'bcgov-clarity/labelled-list'];
         var groupOwners = ['bc-accordion-group', 'bc-quick-links-list', 'bc-icon-list', 'bc-three-column-grid', 'bc-navigation-manual', 'bc-comparison-cards', 'bc-comparison-card', 'bc-component-support', 'bc-media-feature', 'bc-image-card-grid', 'bc-quick-tiles', 'bc-link-rows', 'bc-feature-list', 'bc-component-related', 'bc-notice', 'bc-component-callout', 'bc-task-panel', 'bc-quick-actions', 'bc-banner-frame'];
         function owner(block) {
             return owners.indexOf(block.name) !== -1 || (block.name === 'core/group' && groupOwners.some(function (name) { return hasClass(block, name); })) || (block.name === 'core/table' && (hasClass(block, 'bc-data-table') || (block.attributes.metadata || {}).bcDataTable));

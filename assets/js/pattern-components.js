@@ -47,6 +47,60 @@
         example: { attributes: { title: 'New resources to help you get started', description: 'Find practical tools and guidance for your next task.', visual: 'icon', icon: 'document' } },
         supports: { html: false, anchor: true }, edit: Featured, save: function () { return null; }
     });
+    var detailTemplate = [['core/paragraph', { placeholder: 'Add details' }]];
+    var rowTemplate = ['bcgov-clarity/labelled-row', {}, detailTemplate];
+    wp.blocks.registerBlockType('bcgov-clarity/labelled-list', {
+        apiVersion: 3, title: 'Labelled list', category: 'bcgov-clarity-components', icon: 'editor-ul',
+        description: "Pair each label with an explanation, links or a list. Included with this site's theme.",
+        keywords: ['description', 'definition', 'details'],
+        supports: { html: false }, allowedBlocks: ['bcgov-clarity/labelled-row'],
+        styles: [{ name: 'default', label: 'Automatic', isDefault: true }, { name: 'stacked', label: 'Stacked' }],
+        edit: function (props) {
+            var preview = tools.usePreview();
+            var inner = be.useInnerBlocksProps(be.useBlockProps({ className: 'bc-labelled-list' }), {
+                allowedBlocks: ['bcgov-clarity/labelled-row'], template: [rowTemplate, rowTemplate],
+                renderAppender: preview ? false : function () {
+                    return el(tools.Appender, {
+                        clientId: props.clientId, name: 'bcgov-clarity/labelled-row', label: 'Add row',
+                        create: function () { return wp.blocks.createBlocksFromInnerBlocksTemplate([rowTemplate])[0]; }
+                    });
+                }
+            });
+            return el('div', inner);
+        },
+        save: function () {
+            return el('dl', be.useBlockProps.save({ className: 'bc-labelled-list' }), el(be.InnerBlocks.Content));
+        }
+    });
+    wp.blocks.registerBlockType('bcgov-clarity/labelled-row', {
+        apiVersion: 3, title: 'Labelled row', category: 'bcgov-clarity-components', icon: 'editor-ul',
+        description: "One label and its details. Included with this site's theme.",
+        supports: { html: false }, parent: ['bcgov-clarity/labelled-list'], allowedBlocks: ['core/paragraph', 'core/list'],
+        attributes: { label: { type: 'string', source: 'html', selector: 'dt', default: '' } },
+        edit: function (props) {
+            var preview = tools.usePreview(), block = be.useBlockProps({ className: 'bc-labelled-row' });
+            var details = be.useInnerBlocksProps({ className: 'bc-labelled-details' }, {
+                allowedBlocks: ['core/paragraph', 'core/list'], template: detailTemplate,
+                renderAppender: preview ? false : undefined
+            });
+            return el('div', block,
+                preview ? el(be.RichText.Content, { tagName: 'div', className: 'bc-labelled-term', value: props.attributes.label }) :
+                    el(be.RichText, {
+                        tagName: 'div', className: 'bc-labelled-term', value: props.attributes.label,
+                        allowedFormats: [], role: 'textbox', 'aria-label': 'Row label', placeholder: 'Add a label',
+                        onChange: function (value) { props.setAttributes({ label: value }); }
+                    }),
+                el('div', details)
+            );
+        },
+        save: function (props) {
+            return el('div', be.useBlockProps.save({ className: 'bc-labelled-row' }),
+                el(be.RichText.Content, { tagName: 'dt', className: 'bc-labelled-term', value: props.attributes.label }),
+                el('dd', { className: 'bc-labelled-details' }, el(be.InnerBlocks.Content))
+            );
+        }
+    });
+
     wp.blocks.registerBlockType('bcgov-clarity/agenda', {
         description: "Event sessions grouped under editable dates. Included with this site's theme.",
         apiVersion: 3, title: 'Event agenda', category: 'bcgov-clarity-components', icon: 'calendar', supports: { html: false, anchor: true },

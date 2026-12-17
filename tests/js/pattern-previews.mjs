@@ -29,15 +29,20 @@ export async function patternPreviewChecks(check, w, wp, patterns) {
                 if (['bcgov-clarity/resource-panel', 'bcgov-clarity/audience-panel'].includes(block.name)) assert.equal(String(block.attributes.title || ''), '', pattern.name);
             }
         }
-        assert.equal(inspected, 43, 'Active content catalogue audit lost coverage');
+        assert.equal(inspected, 44, 'Active content catalogue audit lost coverage');
     });
     await check('Preview samples fill static layouts and leave their original serialized source unchanged', () => {
-        for (const name of ['heading-and-paragraph', 'before-you-start', 'icon-and-checklist', 'icon-and-text', 'icon-information-list', 'three-column-lists', 'text-columns', 'image-card-grid', 'tabbed-resource-cards', 'audience-tabs', 'navigation-panels', 'numbered-step-cards', 'reference-table']) {
+        for (const name of ['heading-and-paragraph', 'before-you-start', 'icon-and-checklist', 'icon-and-text', 'icon-information-list', 'labelled-list', 'three-column-lists', 'text-columns', 'image-card-grid', 'tabbed-resource-cards', 'audience-tabs', 'navigation-panels', 'numbered-step-cards', 'reference-table']) {
             const source = wp.blocks.parse(patterns.find(pattern => pattern.name === 'bcgov-clarity/' + name).content);
             const before = wp.blocks.serialize(source), demo = previewBlocks(source);
             assert.equal(staticPreviewTree(source), true, name);
             const html = wp.blocks.getSaveContent(demo[0].name, demo[0].attributes, demo[0].innerBlocks);
             assert.match(html, /Supporting text|An item in this list|Example value/, name + ': no visible sample');
+            if (name === 'labelled-list') {
+                assert.match(html, /<dt[^>]*>Label 1<\/dt>/);
+                assert.match(html, /<dt[^>]*>Label 2<\/dt>/);
+                assert.ok(!before.includes('Label 1'));
+            }
             const icons = flatten(source).filter(block => block.name === 'bcgov-clarity/icon');
             if (icons.length) { assert.match(html, /bc-component-icon/); assert.match(html, /<svg\b/); }
             assert.ok(!wp.blocks.serialize(source).includes('preview-icon'));

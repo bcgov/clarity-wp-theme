@@ -18,6 +18,7 @@ function bcgov_clarity_content_block_names() {
         'bcgov-clarity/child-page-cards', 'bcgov-clarity/icon', 'bcgov-clarity/accordion-controls', 'bcgov-clarity/steps', 'bcgov-clarity/step',
         'bcgov-clarity/resource-tabs', 'bcgov-clarity/resource-panel', 'bcgov-clarity/audience-tabs', 'bcgov-clarity/audience-panel',
         'bcgov-clarity/content-sections', 'bcgov-clarity/content-section',
+        'bcgov-clarity/labelled-list', 'bcgov-clarity/labelled-row',
         'bcgov-clarity/featured-update', 'bcgov-clarity/agenda', 'bcgov-clarity/event-day', 'bcgov-clarity/event',
     );
 }

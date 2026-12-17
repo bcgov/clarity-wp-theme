@@ -71,6 +71,22 @@ add_action( 'init', function () {
         'supports' => array( 'html' => false, 'anchor' => true ), 'editor_script' => 'bcgov-clarity-pattern-components',
         'render_callback' => 'bcgov_clarity_render_featured_update',
     ) );
+    $list_settings = array(
+        'api_version' => 3, 'category' => 'bcgov-clarity-components', 'icon' => 'editor-ul',
+        'supports' => array( 'html' => false ), 'editor_script' => 'bcgov-clarity-pattern-components',
+    );
+    register_block_type( 'bcgov-clarity/labelled-list', $list_settings + array(
+        'title' => __( 'Labelled list', 'bcgov-clarity' ),
+        'description' => __( "Pair each label with an explanation, links or a list. Included with this site's theme.", 'bcgov-clarity' ),
+        'allowed_blocks' => array( 'bcgov-clarity/labelled-row' ),
+    ) );
+    register_block_type( 'bcgov-clarity/labelled-row', $list_settings + array(
+        'title' => __( 'Labelled row', 'bcgov-clarity' ),
+        'description' => __( "One label and its details. Included with this site's theme.", 'bcgov-clarity' ),
+        'parent' => array( 'bcgov-clarity/labelled-list' ),
+        'allowed_blocks' => array( 'core/paragraph', 'core/list' ),
+        'attributes' => array( 'label' => array( 'type' => 'string', 'source' => 'html', 'selector' => 'dt', 'default' => '' ) ),
+    ) );
     $descriptions = array(
         'agenda' => 'Event sessions grouped under editable dates.',
         'event-day' => 'One date group containing event sessions.',

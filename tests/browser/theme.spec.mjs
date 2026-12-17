@@ -1300,6 +1300,75 @@ test('Section links, divider and collapse control scroll away together, includin
     await expect(toggle).toBeInViewport();
 });
 
+test('Labelled list rows stay editable and publish as a responsive description list', async ({ page }) => {
+    test.setTimeout(100000);
+    await editor(page);
+    const surface = await setPattern(page, 'labelled-list');
+    const list = surface.locator('.bc-labelled-list[data-block]');
+    const labels = list.locator('.bc-labelled-term[contenteditable=true]');
+    const footer = list.locator('[data-bc-collection-controls]');
+    await expect(labels).toHaveCount(2);
+    await labels.first().fill('Group A');
+    await list.locator('.bc-labelled-details p[contenteditable=true]').first().fill('First explanation.');
+    await labels.last().fill('Group B');
+    await list.locator('.bc-labelled-details p[contenteditable=true]').last().fill('Second explanation.');
+    await page.evaluate(() => {
+        const store = wp.data.select('core/block-editor'), actions = wp.data.dispatch('core/block-editor');
+        const list = store.getBlocks()[0].innerBlocks[1];
+        const row = list.innerBlocks[1], create = wp.blocks.createBlock;
+        actions.insertBlocks([
+            create('core/paragraph', { content: '<a href="/source/">Read the source</a>' }),
+            create('core/list', {}, [create('core/list-item', { content: 'A requirement' })])
+        ], 1, row.clientId, false);
+    });
+    await footer.getByRole('button', { name: 'Add row' }).click();
+    await expect(labels).toHaveCount(3);
+    await labels.last().fill('Group C');
+    await list.locator('.bc-labelled-details p[contenteditable=true]').last().fill('Third explanation.');
+    await footer.getByRole('button', { name: 'Duplicate row' }).click();
+    await expect(labels).toHaveCount(4);
+    await expect(labels.last()).toHaveText('Group C');
+    await footer.getByRole('button', { name: /^Remove row/ }).click();
+    await page.getByRole('button', { name: 'Remove item', exact: true }).click();
+    await expect(labels).toHaveCount(3);
+    await labels.last().click();
+    await footer.getByRole('button', { name: 'Move up' }).click();
+    await expect(labels.nth(1)).toHaveText('Group C');
+    const id = await page.evaluate(async () => {
+        const store = wp.data.select('core/block-editor'), actions = wp.data.dispatch('core/block-editor');
+        const [heading] = store.getBlocks()[0].innerBlocks;
+        actions.updateBlockAttributes(heading.clientId, { content: 'Compare groups' });
+        const content = wp.blocks.serialize(store.getBlocks());
+        const saved = await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Labelled list example', status: 'publish', content } });
+        return saved.id;
+    });
+    await page.goto('/wp-admin/post.php?post=' + id + '&action=edit', { waitUntil: 'domcontentloaded' });
+    const reopened = await canvas(page);
+    await expect(reopened.locator('.bc-labelled-term[contenteditable=true]')).toHaveText(['Group A', 'Group C', 'Group B']);
+    expect(await page.evaluate(() => {
+        const valid = blocks => blocks.every(block => block.isValid && block.name !== 'core/missing' && valid(block.innerBlocks));
+        return valid(wp.data.select('core/block-editor').getBlocks());
+    })).toBe(true);
+    await page.goto('/?page_id=' + id);
+    const live = page.locator('dl.bc-labelled-list');
+    await expect(live.locator('dt')).toHaveText(['Group A', 'Group C', 'Group B']);
+    await expect(live.locator('dd').nth(1)).toHaveText('Third explanation.');
+    const moved = live.locator('dd').last();
+    await expect(moved.locator('li')).toHaveText('A requirement');
+    await expect(moved.locator('a')).toHaveAttribute('href', '/source/');
+    await expect(live.locator('h2, h3, button')).toHaveCount(0);
+    const term = live.locator('dt').first(), details = live.locator('dd').first();
+    expect((await details.boundingBox()).x).toBeGreaterThan((await term.boundingBox()).x);
+    await assertAxe(page, 'labelled-list', 'dl.bc-labelled-list');
+    await live.evaluate(node => node.classList.add('is-style-stacked'));
+    expect((await details.boundingBox()).x).toBe((await term.boundingBox()).x);
+    await live.evaluate(node => node.classList.remove('is-style-stacked'));
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect((await details.boundingBox()).x).toBe((await term.boundingBox()).x);
+    expect((await details.boundingBox()).y).toBeGreaterThan((await term.boundingBox()).y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('Section menus underline links only on hover or keyboard focus', async ({ page }) => {
     await page.goto('/?page_id=' + fixtures.deep);
     const side = page.locator('.bc-section-rail');

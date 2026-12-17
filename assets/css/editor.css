@@ -35,7 +35,7 @@
 .bc-editor-action-label { flex-basis: 100%; font-size: 13px; font-weight: 600; }
 
 /* Nested insertion controls occupy their own space beneath their content. */
-.editor-styles-wrapper :is(.bc-agenda, .bc-event-sessions, .bc-event-session, .bc-step, .bc-tab-panel-content > .block-editor-inner-blocks > .block-editor-block-list__layout) > .block-list-appender {
+.editor-styles-wrapper :is(.bc-labelled-list, .bc-agenda, .bc-event-sessions, .bc-event-session, .bc-step, .bc-tab-panel-content > .block-editor-inner-blocks > .block-editor-block-list__layout) > .block-list-appender {
     position: static; inset: auto; display: flow-root; width: 100%; margin-block: 1rem 0; clear: both; grid-column: 1 / -1;
 }
 .editor-styles-wrapper .bc-agenda .bc-editor-add { margin: 0; padding-block: .5rem; }
