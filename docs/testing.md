@@ -182,3 +182,24 @@ Starter-prompt regressions check empty fields, absent accordion section headings
 ## Inserter preview isolation
 
 The content-pattern audit checks empty text fields throughout the component catalogue, including hidden layout variants. Read-only preview regressions check filled sample rendering, unchanged source serialization, independent table cell arrays, authored content/destination retention, registry boundaries and empty new-tab templates. A real inserter browser test checks a visible filled checklist preview and verifies that selecting it inserts empty prompts.
+
+## Large-site performance
+
+Run the optional [large-site benchmark](large-site-performance.md) from a clean checkout after installing the locked dependencies. Install Chromium once if you haven't run the browser suite.
+
+```sh
+npm run test:browser:install
+npm run test:performance -- --profile=development
+```
+
+Use `--profile=minimum` for the compatibility profile or omit the argument to run both sequentially. Each run replaces only the selected profile's files in `test-results/performance/`. Allow several minutes for setup and measurements. The command runs in a disposable WordPress Playground instance and accepts no site address or credentials. Keep the seed scripts in the test environment.
+
+For each profile, open `summary.json` in its results folder. The folder also contains the generated blueprint, a WordPress log, individual samples, captured HTML and REST bodies. Keep a copy of the summary before running a second version. Compare results on the same machine and runtime with other heavy processes stopped. The standard test suite and CI skip this benchmark.
+
+The benchmark checks the correct templates, chapter position, navigation card count, menu sizes, active headings and picker results. Time and memory measurements are diagnostic. The control replaces the mega menu renderer only for that request. A reduction in render time can shift work to another block, so compare the full request too.
+
+- `ms` and `queries` cover the main WordPress query and template rendering after startup. `timings` holds the three measured durations in milliseconds. The block durations are inclusive and can overlap.
+- `peakMiB` measures peak PHP usage for the request including startup. `htmlBytes` and `menuBytes` measure uncompressed markup. `gzipBytes` is a local compression estimate of the whole response.
+- `collections` records page collection lengths from the WordPress `the_posts` filter before descendant selection. `lists` records final `get_pages` counts. These can include cached data. Neither measures SQL rows read from disk.
+- `topics` records the jumps tested, heading position reads and one synchronous third-level menu expansion through a layout read. Browser replay uses local theme files and captured markup, with other network requests blocked.
+- `pickers` records a single serial WordPress REST dispatch pass per picker in one PHP boot. Chromium replays those batches through the theme's loader with a mock transport. It measures the median of three model builds and broad searches after a warm-up. This excludes HTTP overhead, full editor startup and painting the results.

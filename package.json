@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node tests/run.mjs",
     "test:static": "node --test tests/static.test.mjs",
+    "test:performance": "node tests/performance/run.mjs",
     "build:theme": "node tools/package-theme.mjs",
     "test:package": "node tests/package/run.mjs",
     "test:browser": "node tests/browser/run.mjs",
