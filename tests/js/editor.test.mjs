@@ -901,31 +901,16 @@ async function itemAndPreviewChecks() {
 
 async function observerChecks() {
     await check('Sidebar observer ignores unrelated edits, batches scans and restores native controls', async () => {
-        const effects = [];
-        let component;
-        const observerWP = { ...wp,
-            element: { ...wp.element, createElement: element, useState: value => [value, () => {}], useRef: () => ({ current: null }), useMemo: fn => fn(), useEffect: fn => effects.push(fn) },
-            plugins: { registerPlugin: (name, settings) => { component = settings.render; } },
-            data: { useSelect: fn => fn(name => name === 'core/editor' ? {
-                getEditedPostAttribute: key => ({ template: '', meta: {}, parent: 0 }[key]), getCurrentPostAttribute: key => ({ status: 'publish', meta: {} }[key]),
-                getCurrentPostId: () => 4, getCurrentPostType: () => 'page', isSavingPost: () => false, isPostSavingLocked: () => false,
-            } : name === 'core/block-editor' ? { getBlocksByName: () => [] } : { canUser: () => true }), dispatch: () => ({ removeEditorPanel() {} }) },
-        };
-        const mock = { wp: observerWP, bcgovClarityEditorTools: { IconPicker: 'IconPicker', PageIconPicker: 'PageIconPicker', pageUsesCardImages: () => false, pageUsesCardIcons: () => false }, bcgovClarityTitleSettings: { styles: { plain: 'Plain' } },
-            bcgovClarityPageSettings: { homeId: 9 }, bcgovClarityUsePageOrder: () => ({}), bcgovClarityPageLayouts: {},
-            requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w) };
-        evaluate('page-location', mock);
-        evaluate('page-settings', mock, [], { document: w.document, MutationObserver: w.MutationObserver });
-        component();
-        w.document.body.innerHTML = '<div class="bc-page-location"></div><div class="bc-page-order"></div><div class="editor-post-panel__row" id="parent-row"><span class="editor-post-panel__row-label">Parent</span></div><div class="editor-post-panel__row"><button class="editor-post-url__panel-toggle">URL</button></div><div id="unrelated"></div>';
+        const { watchNativePageSettings } = evaluate('page-settings', {
+            wp, requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w)
+        }, ['watchNativePageSettings'], { document: w.document, MutationObserver: w.MutationObserver });
+        w.document.body.innerHTML = '<div class="bc-page-location"></div><div class="bc-page-order"></div><div class="editor-sidebar__panel"><div class="editor-post-summary"><div class="editor-post-panel__row" id="parent-row"><span class="editor-post-panel__row-label">Parent</span></div><div class="editor-post-panel__row"><button class="editor-post-url__panel-toggle">URL</button></div></div></div><div id="unrelated"></div>';
         let scans = 0;
         const queryAll = w.document.querySelectorAll.bind(w.document);
-        w.document.querySelectorAll = (selector, ...args) => { if (selector === '.editor-post-panel__row') scans++; return queryAll(selector, ...args); };
+        w.document.querySelectorAll = (selector, ...args) => { if (selector.includes('.editor-post-panel__row')) scans++; return queryAll(selector, ...args); };
         let cleanup;
         try {
-            const effect = effects.find(fn => fn.toString().includes('markDuplicateRows'));
-            assert.ok(effect, 'Sidebar observer effect not found');
-            cleanup = effect();
+            cleanup = watchNativePageSettings('page');
             assert.ok(w.document.getElementById('parent-row').hasAttribute('data-bc-duplicate-setting'));
             const inspector = w.document.createElement('div');
             inspector.className = 'editor-sidebar__panel';
@@ -953,5 +938,36 @@ async function observerChecks() {
             w.document.querySelectorAll = queryAll;
         }
         assert.equal(w.document.querySelector('[data-bc-duplicate-setting]'), null);
+    });
+    await check('Inspector matches translated fields, releases reused controls and preserves unrelated settings', async () => {
+        const labels = { Parent: 'Parent traduit', Order: 'Ordre', Slug: 'Identifiant', Template: 'Modèle',
+            'Template: %s': 'Choix %1$s (modèle)', 'Template options': 'Options du modèle' };
+        const { watchNativePageSettings } = evaluate('page-settings', {
+            wp: { ...wp, i18n: { __: text => labels[text] || text } },
+            requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w)
+        }, ['watchNativePageSettings'], { document: w.document, MutationObserver: w.MutationObserver });
+        const doc = w.document;
+        const field = name => '<div class="dataforms-layouts-panel__field-dropdown-anchor"><span class="dataforms-layouts-panel__field-label">' + name + '</span></div>';
+        doc.body.innerHTML = '<div class="editor-sidebar__panel"><div role="tabpanel"><div class="editor-post-summary">' +
+            ['Parent traduit', 'Ordre', 'Identifiant', 'Modèle', 'État'].map(field).join('') +
+            '<div class="editor-post-panel__row" id="classic"><button aria-label="Options du modèle"></button></div></div>' +
+            '<div class="components-panel__body" id="template"><h2 class="components-panel__body-title">Choix Page (modèle)</h2></div>' +
+            '<div class="components-panel__body bc-page-sidebar-panel"><h2 class="components-panel__body-title">Modèle</h2></div>' +
+            '<div class="editor-post-panel__row"><span class="editor-post-panel__row-label">Ordre</span></div></div></div>' +
+            '<div class="editor-post-panel__row"><button class="editor-post-url__panel-toggle"></button></div>';
+        const hidden = () => Array.from(doc.querySelectorAll('[data-bc-duplicate-setting]'), n => n.id || n.textContent);
+        const stop = watchNativePageSettings('page');
+        try {
+            assert.deepEqual(hidden(), ['Parent traduit', 'Ordre', 'Identifiant', 'Modèle', 'classic', 'template']);
+            doc.querySelector('.dataforms-layouts-panel__field-label').firstChild.data = 'Auteur';
+            doc.querySelector('#classic button').setAttribute('aria-label', 'Autres paramètres');
+            doc.querySelector('#template h2').textContent = 'Options du site';
+            await frames(w);
+            assert.deepEqual(hidden(), ['Ordre', 'Identifiant', 'Modèle']);
+        } finally { stop(); }
+        const stopOther = watchNativePageSettings('post');
+        try { assert.deepEqual(hidden(), ['Identifiant']); }
+        finally { stopOther(); }
+        assert.deepEqual(hidden(), []);
     });
 }

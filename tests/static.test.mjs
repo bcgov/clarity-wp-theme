@@ -32,6 +32,30 @@ test('Distributable archives are repeatable and contain runtime files without de
     } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });
 
+test('Packaging skips retired files without deleting them or changing historical packages', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'clarity-retired-'));
+    const source = path.join(directory, 'theme'), zip = path.join(directory, 'theme.zip');
+    try {
+        const manifest = await packageTheme(root, zip);
+        const retired = JSON.parse(fs.readFileSync(path.join(root, 'tools/retired-theme-files.json'), 'utf8'));
+        assert.ok(retired.includes('patterns/banner-solid-compact.php'));
+        for (const file of [...manifest.files, 'tools/retired-theme-files.json', ...retired]) {
+            const target = path.join(source, file);
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            if (retired.includes(file)) fs.writeFileSync(target, 'Old file');
+            else fs.copyFileSync(path.join(root, file), target);
+        }
+        const current = await packageTheme(source, zip);
+        assert.deepEqual(current.excluded, retired);
+        assert.equal(current.sha256, manifest.sha256);
+        assert.ok(current.files.includes('patterns/labelled-list.php'));
+        for (const file of retired) assert.equal(fs.readFileSync(path.join(source, file), 'utf8'), 'Old file');
+        fs.unlinkSync(path.join(source, 'tools/retired-theme-files.json'));
+        const historical = await packageTheme(source, zip);
+        assert.ok(retired.every(file => historical.files.includes(file)));
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
 test('Every theme and test script parses', () => {
     const scripts = [...files('assets/js', '.js'), ...files('tests', '.mjs'), ...files('tools', '.mjs')];
     for (const file of scripts) {

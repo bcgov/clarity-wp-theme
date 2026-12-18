@@ -140,6 +140,10 @@ The runner starts a disposable local WordPress HTTP server and exercises the act
 
 Browser cases cover returning header behaviour, focused search and open menus, upward anchors, reading-rail clearance, narrow/short viewports, reduced motion, the no-JavaScript menu, navigation-card row heights, item controls, bulk table insertion, Tab/Shift+Tab, saved introductions and inactive generated links in the editor. Assertions use rendered geometry and native interactions; they do not compare committed pixel-perfect screenshots.
 
+The setup tests cover short screens, the icon picker, publication with movable cards and the saved sidebar in separate scenarios. The sidebar checks include a save as an Editor and template controls in the classic and DataForm inspectors. WordPress 6.6 skips the DataForm case. The JavaScript tests simulate translated labels and field reuse.
+
+Each browser profile has a 25-minute Playwright process limit. Individual tests have two minutes, with four minutes for the card and icon-row test that follows multiple destinations. Keep assertion timeouts separate so a missing control still fails promptly. The package and integration commands retain their 12-minute limits per child process.
+
 The accessibility scans use axe-core's WCAG A/AA tags through WCAG 2.2. Whole-page scans cover the generated topic/navigation examples and the open mobile menu. Editor scanning is scoped to the theme's item controls; it is not an audit of every WordPress admin screen. A passing result establishes only what those automated rules and fixtures cover. Manual keyboard, screen-reader, zoom, text-spacing, high-contrast and site-specific acceptance checks remain necessary.
 
 Reports appear under `test-results/browser/<profile>/`, including axe results, the actual browser version, a Playwright JSON report and failed-test screenshots/traces. Open a trace locally with `npx --no-install playwright show-trace <trace.zip>`. CI retains reports for seven days. Generated examples contain no production content.

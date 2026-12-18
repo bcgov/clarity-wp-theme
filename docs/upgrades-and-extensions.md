@@ -16,6 +16,12 @@ npm run build:theme
 
 The ZIP and its file list/SHA-256 manifest appear in `dist/`. The package includes the runtime theme, local fonts, licences and documentation. It excludes tests, development dependencies, CI files and generated reports. Rebuilding the same files with the same theme directory produces the same archive.
 
+### Check for retired files
+
+The build skips the paths in `tools/retired-theme-files.json`. If it finds any, it prints their names and records them under `excluded` in the manifest. It leaves the originals on disk. Add newly retired paths to this list when removing a pattern, template or supporting file. Remove a path from the list before intentionally reusing it.
+
+Use the ZIP from `dist/` for deployment. A manually zipped folder can still contain older patterns. A site that loads the working folder directly can also register them. If you deploy by copying files over an existing directory, check that retired files are gone on the destination.
+
 The default installation directory is `bcgov-clarity`. **An existing site's theme directory must stay the same during an update.** The repository checkout name does not establish the installed directory. Check the site's installed theme directory/stylesheet identifier before building an update. If it differs, build with that existing name:
 
 ```sh

@@ -8,6 +8,11 @@ if ( ! $browser_user ) {
 }
 $browser_user->set_role( 'administrator' );
 wp_set_password( 'disposable-local-test', $browser_user->ID );
+$editor_user = wp_create_user( 'test-editor', 'disposable-local-test', 'editor-tests@example.invalid' );
+if ( is_wp_error( $editor_user ) ) {
+    throw new RuntimeException( $editor_user->get_error_message() );
+}
+( new WP_User( $editor_user ) )->set_role( 'editor' );
 update_option( 'blogname', 'Clarity browser tests' );
 update_option( 'blogdescription', 'Disposable example site' );
 $paragraph = '<!-- wp:paragraph --><p>Community gardens give people space to grow food, share tools and learn new skills. Choose the information you need for your next visit.</p><!-- /wp:paragraph -->';
@@ -41,4 +46,7 @@ update_post_meta( $guide, '_wp_page_template', 'bc-topic-landing' );
 foreach ( array( 'Choose seeds', 'Prepare soil', 'Plant seeds' ) as $name ) {
     $chapter = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $name, 'post_parent' => $guide, 'post_content' => $content ) );
 }
-file_put_contents( '/test-results/fixtures.json', wp_json_encode( array( 'hub' => $hub, 'deep' => $deep, 'guide' => $guide, 'chapter' => $chapter, 'image' => $image, 'root' => $root, 'topic' => $topic, 'editor' => $editor, 'other' => $other, 'wordpress' => $GLOBALS['wp_version'], 'php' => PHP_VERSION, 'patterns' => $patterns ) ) );
+// Keep the Editor's native post lock separate from the administrator fixtures.
+$editor_page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Editor permissions fixture', 'post_author' => $editor_user ) );
+update_post_meta( $editor_page, '_wp_page_template', 'bc-topic-landing' );
+file_put_contents( '/test-results/fixtures.json', wp_json_encode( array( 'editorPage' => $editor_page, 'hub' => $hub, 'deep' => $deep, 'guide' => $guide, 'chapter' => $chapter, 'image' => $image, 'root' => $root, 'topic' => $topic, 'editor' => $editor, 'other' => $other, 'wordpress' => $GLOBALS['wp_version'], 'php' => PHP_VERSION, 'patterns' => $patterns ) ) );

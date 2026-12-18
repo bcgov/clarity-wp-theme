@@ -338,6 +338,81 @@
         );
     }
 
+    // Keep WordPress-specific markup in one place. Never hide controls by a
+    // translated label alone outside the document summary or template panel.
+    function watchNativePageSettings(type) {
+        var page = type === 'page';
+        var row = '.editor-post-panel__row';
+        var field = '.dataforms-layouts-panel__field-dropdown-anchor';
+        var panel = '.editor-sidebar__panel [role="tabpanel"] > .components-panel__body';
+        var title = '.components-panel__body-title';
+        var candidates = '.editor-sidebar__panel ' + row + ', .editor-post-summary ' + field + ', ' + panel + ' > ' + title;
+        var marked = new Set(), frame = null;
+
+        function scan() {
+            frame = null;
+            var next = new Set();
+            var translate = wp.i18n.__;
+            var labels = [translate('Slug')];
+            if (page) labels.push(translate('Parent'), translate('Order'), translate('Template'));
+            var templateOptions = translate('Template options');
+            var parts = translate('Template: %s').split(/%(?:1\$)?s/);
+            document.querySelectorAll(candidates).forEach(function (node) {
+                if (node.closest('.bc-page-sidebar-panel, .block-editor-block-inspector')) return;
+                if (node.matches(title)) {
+                    if (!page) return;
+                    var text = node.textContent.trim();
+                    if (text === translate('Template') || (parts.length === 2 && text.startsWith(parts[0]) && text.endsWith(parts[1]))) {
+                        next.add(node.parentElement);
+                    }
+                    return;
+                }
+                if (node.matches(row)) {
+                    if (node.querySelector('.editor-post-url__panel-toggle') ||
+                        (page && node.querySelector('.editor-post-parent__panel-toggle, .editor-post-order__panel-toggle')) ||
+                        (page && Array.from(node.querySelectorAll('button[aria-label]')).some(function (button) {
+                            return button.getAttribute('aria-label') === templateOptions;
+                        }))) {
+                        next.add(node);
+                        return;
+                    }
+                    if (!node.closest('.editor-post-summary')) return;
+                }
+                var label = node.querySelector(node.matches(row) ? '.editor-post-panel__row-label' : '.dataforms-layouts-panel__field-label');
+                if (label && labels.indexOf(label.textContent.trim()) !== -1) next.add(node);
+            });
+            marked.forEach(function (node) {
+                if (!next.has(node)) node.removeAttribute('data-bc-duplicate-setting');
+            });
+            next.forEach(function (node) {
+                if (!marked.has(node)) node.setAttribute('data-bc-duplicate-setting', 'true');
+            });
+            marked = next;
+        }
+
+        function affectsSettings(record) {
+            var target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+            if (target && target.closest(candidates)) return true;
+            // Removed nodes no longer match selectors that include their ancestors.
+            if (record.removedNodes.length && target && target.closest('.editor-sidebar__panel')) return true;
+            return Array.from(record.addedNodes).some(function (node) {
+                return node.nodeType === 1 && (node.matches(candidates) || node.querySelector(candidates));
+            });
+        }
+        scan();
+        var observer = new MutationObserver(function (records) {
+            if (frame === null && (records.some(affectsSettings) || Array.from(marked).some(function (node) { return !node.isConnected; }))) {
+                frame = window.requestAnimationFrame(scan);
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributeFilter: ['aria-label'] });
+        return function () {
+            observer.disconnect();
+            if (frame !== null) window.cancelAnimationFrame(frame);
+            marked.forEach(function (node) { node.removeAttribute('data-bc-duplicate-setting'); });
+        };
+    }
+
     function PageSettings() {
         var resolveParent = wp.element.useMemo(function () { return window.bcgovClarityPagePaths.parentResolver(true); }, []);
         var slugEdit = wp.element.useState(null), slugEditedId = slugEdit[0], setSlugEditedId = slugEdit[1];
@@ -390,57 +465,10 @@
                 }
                 ['post-excerpt', 'featured-image', 'discussion-panel'].forEach(function (name) { actions.removeEditorPanel(name); });
             }
-            var frame = null;
-            // Core's DataForm inspector has a template field and a separate actions panel.
-            // The collapsed panel has no preview or action buttons to identify it by.
-            var panelTitle = '.components-panel__body-title';
-            var fieldLabel = '.dataforms-layouts-panel__field-label';
-            var settingsTargets = '.editor-post-panel__row, ' + panelTitle + ', ' + fieldLabel;
-            var watched = settingsTargets + ', .bc-page-location, .bc-page-order';
-            function markTemplateSettings() {
-                var label = wp.i18n.__('Template');
-                var parts = wp.i18n.__('Template: %s').split(/%(?:1\$)?s/);
-                document.querySelectorAll('.editor-post-summary ' + fieldLabel).forEach(function (field) {
-                    var row = field.closest('.dataforms-layouts-panel__field-dropdown-anchor');
-                    if (row && field.textContent.trim() === label) row.setAttribute('data-bc-duplicate-setting', 'true');
-                });
-                document.querySelectorAll('.editor-sidebar__panel [role="tabpanel"] > .components-panel__body > ' + panelTitle).forEach(function (title) {
-                    var text = title.textContent.trim();
-                    if (text === label || (parts.length === 2 && text.startsWith(parts[0]) && text.endsWith(parts[1]))) {
-                        title.parentElement.setAttribute('data-bc-duplicate-setting', 'true');
-                    }
-                });
-            }
-            function markDuplicateRows() {
-                frame = null;
-                var templateLabel = wp.i18n.__('Template options');
-                var replacesLocation = data.type === 'page';
-                if (replacesLocation) markTemplateSettings();
-                document.querySelectorAll('.editor-post-panel__row').forEach(function (row) {
-                    var duplicate = !!row.querySelector('.editor-post-url__panel-toggle');
-                    var label = row.querySelector('.editor-post-panel__row-label');
-                    if (replacesLocation && (row.querySelector('.editor-post-parent__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Parent'))) duplicate = true;
-                    if (replacesLocation && (row.querySelector('.editor-post-order__panel-toggle') || label && label.textContent.trim() === wp.i18n.__('Order'))) duplicate = true;
-                    row.querySelectorAll('button[aria-label]').forEach(function (button) { if (button.getAttribute('aria-label') === templateLabel) duplicate = true; });
-                    if (duplicate) row.setAttribute('data-bc-duplicate-setting', 'true');
-                    else row.removeAttribute('data-bc-duplicate-setting');
-                });
-            }
-            markDuplicateRows();
-            var observer = new MutationObserver(function (records) {
-                if (frame !== null) return;
-                var relevant = records.some(function (record) {
-                    if (record.target.nodeType === 1 && record.target.closest(settingsTargets)) return true;
-                    return Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(function (node) { return node.nodeType === 1 && (node.matches(watched) || node.querySelector(watched)); });
-                });
-                if (relevant) frame = window.requestAnimationFrame(markDuplicateRows);
-            });
-            observer.observe(document.body, { childList: true, subtree: true });
+            var stopWatching = watchNativePageSettings(data.type);
             return function () {
-                observer.disconnect();
-                if (frame !== null) window.cancelAnimationFrame(frame);
+                stopWatching();
                 document.body.classList.remove('bc-clarity-page-editor');
-                document.querySelectorAll('[data-bc-duplicate-setting]').forEach(function (row) { row.removeAttribute('data-bc-duplicate-setting'); });
             };
         }, [data.type]);
         // Core owns the canvas styles, including updates when page purpose changes.

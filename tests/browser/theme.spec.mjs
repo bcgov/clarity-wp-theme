@@ -23,11 +23,14 @@ async function assertAxe(page, name, scope) {
     await fs.writeFile(path.join(directory, `axe-${name}.json`), JSON.stringify(report, null, 2));
     expect(report.violations.map(issue => ({ id: issue.id, impact: issue.impact, nodes: issue.nodes.map(node => node.target) }))).toEqual([]);
 }
-async function login(page) {
+async function login(page, username = 'test-admin') {
     const destination = new URL(topicURL, process.env.CLARITY_BROWSER_URL).href;
     await page.goto('/wp-login.php?redirect_to=' + encodeURIComponent(destination));
-    await page.getByLabel('Username or Email Address').fill('test-admin');
-    await page.getByLabel('Password', { exact: true }).fill('disposable-local-test');
+    // Set both fixture credentials together so a late focus change cannot redirect typing.
+    await page.locator('#loginform').evaluate((form, name) => {
+        form.elements.namedItem('log').value = name;
+        form.elements.namedItem('pwd').value = 'disposable-local-test';
+    }, username);
     await page.getByRole('button', { name: 'Log In', exact: true }).click();
     await expect(page.locator('#wpadminbar')).toBeVisible();
 }
@@ -767,11 +770,11 @@ async function editFixture(page, id) {
     await openPageSettings(page);
 }
 
-test('Setup keeps actions visible on short screens and agrees with the sidebar about Plain card images', async ({ page }) => {
+async function startImageChild(page, title) {
     await editor(page);
     await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
     await openPageSettings(page);
-    const parent = await page.evaluate(async () => (await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title: 'Plain cards setup fixture', status: 'publish', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'image' } } })).id);
+    const parent = await page.evaluate(async title => (await wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { title, status: 'publish', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'image' } } })).id, title);
     await page.goto('/wp-admin/post-new.php?post_type=page', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.wp?.data?.select('core/editor')?.getCurrentPostId());
     await page.evaluate(() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
@@ -779,17 +782,15 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await setup.getByLabel('Page title (required)', { exact: true }).fill('Setup image child');
     await setup.getByLabel('Page type (required)', { exact: true }).selectOption('navigation');
     await setup.getByLabel('Card layout', { exact: true }).selectOption('icons-2');
-    await setup.getByLabel('This page starts a guide', { exact: true }).check();
-    await expect(setup.getByLabel('Card layout', { exact: true })).toHaveCount(0);
-    await expect(setup.getByRole('heading', { name: 'Navigation cards', exact: true })).toHaveCount(0);
-    await expect(setup.locator('.bc-card-layout-preview')).toHaveCount(0);
-    await setup.getByLabel('This page starts a guide', { exact: true }).uncheck();
-    await expect(setup.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
+    return { setup, parent, title };
+}
+
+async function finishLocation(page, { setup, title }) {
     await setup.getByRole('button', { name: 'Next: location and path', exact: true }).click();
     await setup.getByRole('button', { name: 'Choose parent page', exact: true }).click();
     const picker = page.getByRole('dialog', { name: 'Choose parent page', exact: true });
-    await picker.getByLabel('Search pages', { exact: true }).fill('Plain cards setup fixture');
-    await picker.locator('.bc-location-choice').filter({ hasText: 'Plain cards setup fixture' }).click();
+    await picker.getByLabel('Search pages', { exact: true }).fill(title);
+    await picker.locator('.bc-location-choice').filter({ hasText: title }).click();
     const next = setup.getByRole('button', { name: 'Next: finish setup', exact: true });
     await expect(next).toBeEnabled();
     await setup.locator('.bc-page-creation-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
@@ -798,14 +799,65 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await expect(setup.getByRole('heading', { name: 'Finish setup', exact: true })).toBeFocused();
     await expect(setup.getByRole('checkbox', { name: 'Show section navigation', exact: true })).toBeChecked();
     const optional = setup.locator('.bc-page-creation-optional');
-    await expect(optional).not.toHaveAttribute('open', '');
-    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).not.toBeVisible();
-    await expect(optional.getByRole('button', { name: 'Choose image', exact: true, includeHidden: true })).toHaveCount(1);
+    return optional;
+}
+
+async function openRequiredIconPicker(page, setup) {
     await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
     await expect(setup.getByText('Choose a page icon.', { exact: true })).toBeVisible();
     await setup.getByRole('button', { name: 'Choose page icon', exact: true }).click();
     const icons = page.getByRole('dialog', { name: 'Choose a page icon', exact: true });
     await expect(icons.getByLabel('Search icons', { exact: true })).toBeFocused();
+    return icons;
+}
+
+async function chooseDocumentIcon(page, setup) {
+    const icons = await openRequiredIconPicker(page, setup);
+    await icons.getByLabel('Search icons', { exact: true }).fill('Document');
+    await icons.getByRole('button', { name: 'Document', exact: true }).click();
+    await expect(icons).toHaveCount(0);
+    await expect(setup.getByRole('button', { name: 'Page icon: Document', exact: true })).toBeFocused();
+}
+
+test('Setup keeps actions visible on short screens and restores the selected layout after guide mode', async ({ page }) => {
+    const child = await startImageChild(page, 'Short screen fixture');
+    const { setup } = child;
+    await setup.getByLabel('This page starts a guide', { exact: true }).check();
+    await expect(setup.getByLabel('Card layout', { exact: true })).toHaveCount(0);
+    await expect(setup.getByRole('heading', { name: 'Navigation cards', exact: true })).toHaveCount(0);
+    await expect(setup.locator('.bc-card-layout-preview')).toHaveCount(0);
+    await setup.getByLabel('This page starts a guide', { exact: true }).uncheck();
+    await expect(setup.getByLabel('Card layout', { exact: true })).toHaveValue('icons-2');
+    const optional = await finishLocation(page, child);
+    await expect(optional).not.toHaveAttribute('open', '');
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).not.toBeVisible();
+    await expect(optional.getByRole('button', { name: 'Choose image', exact: true, includeHidden: true })).toHaveCount(1);
+    await chooseDocumentIcon(page, setup);
+    for (const size of [{ width: 1280, height: 720 }, { width: 640, height: 450 }]) {
+        await page.setViewportSize(size);
+        for (const open of [false, true]) {
+            if (await optional.evaluate(node => node.open) !== open) await optional.locator('summary').click();
+            const button = setup.getByRole('button', { name: 'Create draft', exact: true });
+            await expect(button).toBeInViewport({ ratio: 1 });
+            expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+        }
+    }
+    await setup.getByRole('button', { name: 'Choose image', exact: true }).scrollIntoViewIfNeeded();
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toBeInViewport({ ratio: 0.95 });
+    await expect(setup.getByRole('button', { name: 'Create draft', exact: true })).toBeInViewport({ ratio: 1 });
+    await setup.locator('.bc-page-creation-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
+    await setup.getByRole('button', { name: '3. Finish setup', exact: true }).click();
+    await expect.poll(() => setup.locator('.bc-page-creation-body').evaluate(node => node.scrollTop)).toBe(0);
+    await expect(setup.getByRole('button', { name: 'Page icon: Document', exact: true })).toBeVisible();
+    await page.screenshot({ path: path.join(directory, 'setup-short-screen.png') });
+    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
+});
+
+test('Page icon picker exposes selection and returns focus to setup', async ({ page }) => {
+    const child = await startImageChild(page, 'Icon picker fixture');
+    const { setup } = child;
+    await finishLocation(page, child);
+    const icons = await openRequiredIconPicker(page, setup);
     expect(await icons.locator('.bc-page-icon-choice').count()).toBeGreaterThan(30);
     expect(await icons.locator('.bc-page-icon-choice').first().evaluate(node => getComputedStyle(node.parentElement).gridTemplateColumns.split(/\s+/).length)).toBeGreaterThan(2);
     await page.screenshot({ path: path.join(directory, 'page-icon-catalogue.png') });
@@ -829,24 +881,13 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
     await page.screenshot({ path: path.join(directory, 'selected-page-icon.png') });
     await page.keyboard.press('Escape');
     await expect(setup).toBeVisible();
-    for (const size of [{ width: 1280, height: 720 }, { width: 640, height: 450 }]) {
-        await page.setViewportSize(size);
-        for (const open of [false, true]) {
-            if (await optional.evaluate(node => node.open) !== open) await optional.locator('summary').click();
-            const button = setup.getByRole('button', { name: 'Create draft', exact: true });
-            await expect(button).toBeInViewport({ ratio: 1 });
-            expect(await setup.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-        }
-    }
-    await setup.getByRole('button', { name: 'Choose image', exact: true }).scrollIntoViewIfNeeded();
-    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toBeInViewport({ ratio: 0.95 });
-    await expect(setup.getByRole('button', { name: 'Create draft', exact: true })).toBeInViewport({ ratio: 1 });
-    await setup.locator('.bc-page-creation-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
-    await setup.getByRole('button', { name: '3. Finish setup', exact: true }).click();
-    await expect.poll(() => setup.locator('.bc-page-creation-body').evaluate(node => node.scrollTop)).toBe(0);
-    await expect(setup.getByRole('button', { name: 'Page icon: Document', exact: true })).toBeVisible();
-    await page.screenshot({ path: path.join(directory, 'setup-short-screen.png') });
-    await expect(setup.getByRole('button', { name: 'Choose image', exact: true })).toHaveCount(1);
+});
+
+test('Creating and publishing a child preserves movable card order and section links', async ({ page }) => {
+    const child = await startImageChild(page, 'Plain cards setup fixture');
+    const { setup, parent } = child;
+    await finishLocation(page, child);
+    await chooseDocumentIcon(page, setup);
     await page.setViewportSize({ width: 1280, height: 720 });
     await setup.getByRole('button', { name: 'Create draft', exact: true }).click();
     await expect(setup).toHaveCount(0);
@@ -860,6 +901,9 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
         await wp.data.dispatch('core/editor').savePost();
         return id;
     });
+    expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_cards)).toBe('icons');
+    expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_columns)).toBe(2);
+    await expect.poll(() => page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('parent'))).toBe(parent);
     const published = await page.context().newPage();
     try {
         await published.goto('/?page_id=' + created);
@@ -886,10 +930,16 @@ test('Setup keeps actions visible on short screens and agrees with the sidebar a
         await expect(side.locator('[aria-current="page"]')).toHaveText('Setup image child');
         await expect(side.getByText('Generated child destination')).toHaveCount(0);
     } finally { await published.close(); }
-    expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_cards)).toBe('icons');
-    expect(await page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('meta')._bc_navigation_columns)).toBe(2);
-    await expect.poll(() => page.evaluate(() => wp.data.select('core/editor').getEditedPostAttribute('parent'))).toBe(parent);
-    await openPageSettings(page);
+});
+
+test('Published children of image cards expose the image control in the sidebar', async ({ page }) => {
+    await editor(page);
+    const id = await page.evaluate(async () => {
+        const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { ...data, status: 'publish' } });
+        const parent = await create({ title: 'Sidebar image parent', template: 'bc-topic-landing', meta: { _bc_navigation_cards: 'image' } });
+        return (await create({ title: 'Sidebar image child', parent: parent.id, template: 'bc-topic-landing' })).id;
+    });
+    await editFixture(page, id);
     await expandPanel(page, 'Page icon and image');
     await expect(page.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
 });
@@ -1140,7 +1190,7 @@ test('Plain cards omit stored images and Image cards stay short in responsive th
 });
 
 test('Single-link cards and icon rows expose their whole surface without capturing other destinations', async ({ page, context }) => {
-    test.setTimeout(90000);
+    test.setTimeout(240000);
     await editor(page);
     const ids = await page.evaluate(async imageId => {
         const create = data => wp.apiFetch({ path: '/wp/v2/pages', method: 'POST', data: { status: 'publish', ...data } });
@@ -1301,7 +1351,6 @@ test('Section links, divider and collapse control scroll away together, includin
 });
 
 test('Labelled list rows stay editable and publish as a responsive description list', async ({ page }) => {
-    test.setTimeout(100000);
     await editor(page);
     const surface = await setPattern(page, 'labelled-list');
     const list = surface.locator('.bc-labelled-list[data-block]');
@@ -1528,6 +1577,22 @@ test('Navigation sidebar blends into the page and retains the current page highl
     await expect(page.locator('.bc-navigation-card').first()).toBeVisible();
 });
 
+test('An Editor can save page settings without template administration access', async ({ page }) => {
+    await login(page, 'test-editor');
+    await page.addLocatorHandler(page.getByRole('dialog', { name: /Welcome/ }), async dialog => {
+        await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    }, { noWaitAfter: true });
+    await editFixture(page, fixtures.editorPage);
+    await expandPanel(page, 'Page setup');
+    await expect(page.getByLabel('Page type', { exact: true })).toHaveValue('navigation');
+    await expect(page.locator('.editor-sidebar .editor-template-actions-panel__action:visible')).toHaveCount(0);
+    const intro = await introduction(page);
+    await intro.fill('Saved by an editor.');
+    await page.evaluate(() => wp.data.dispatch('core/editor').savePost());
+    await editFixture(page, fixtures.editorPage);
+    await expect(await introduction(page)).toHaveValue('Saved by an editor.');
+});
+
 for (const dataForm of [false, true]) {
     test('Clarity page type replaces native template controls in ' + (dataForm ? 'DataForm' : 'classic') + ' inspector', async ({ page }) => {
         test.skip(dataForm && parseInt(fixtures.wordpress, 10) < 7, 'DataForm inspector is unavailable on the minimum version.');
@@ -1540,12 +1605,19 @@ for (const dataForm of [false, true]) {
         await expect(page.getByLabel('Page type', { exact: true })).toHaveValue('navigation');
         const sidebar = page.locator('.editor-sidebar');
         if (dataForm) {
+            for (const name of ['Slug', 'Parent', 'Template']) {
+                const field = sidebar.locator('.dataforms-layouts-panel__field-label').filter({ hasText: new RegExp('^' + name + '$') });
+                await expect(field).toHaveCount(1);
+                await expect(field).toBeHidden();
+            }
+            await expect(sidebar.locator('.dataforms-layouts-panel__field-label').filter({ hasText: /^Status$/ })).toBeVisible();
             const title = sidebar.locator('.components-panel__body-title').filter({ hasText: /^Template:/ });
             await expect(title).toHaveCount(1);
             await expect(title).toBeHidden();
-            await expect(sidebar.locator('.dataforms-layouts-panel__field-label').filter({ hasText: /^Template$/ })).toBeHidden();
         } else {
             await expect(sidebar.locator('[aria-label="Template options"]')).toBeHidden();
+            await expect(sidebar.locator('.editor-post-parent__panel-toggle')).toBeHidden();
+            await expect(sidebar.locator('.editor-post-url__panel-toggle')).toBeHidden();
         }
         await expect(sidebar.locator('.editor-template-actions-panel__action:visible')).toHaveCount(0);
     });

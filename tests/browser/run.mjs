@@ -45,7 +45,7 @@ for (const [name, profile] of await selectedProfiles()) {
         const fixture = JSON.parse(await fs.readFile(path.join(directory, 'fixtures.json')));
         if (fixture.wordpress !== profile.wordpress || !fixture.php.startsWith(profile.php + '.')) throw new Error('Unexpected browser WordPress/PHP runtime');
         const playwright = path.join(path.dirname(createRequire(import.meta.url).resolve('@playwright/test/package.json')), 'cli.js');
-        await run(process.execPath, [playwright, 'test', '--config=tests/browser/playwright.config.mjs'], { env: { CLARITY_BROWSER_PROFILE: name, CLARITY_BROWSER_URL: baseURL, CLARITY_BROWSER_RESULTS: directory } });
+        await run(process.execPath, [playwright, 'test', '--config=tests/browser/playwright.config.mjs'], { timeout: 25 * 60 * 1000, env: { CLARITY_BROWSER_PROFILE: name, CLARITY_BROWSER_URL: baseURL, CLARITY_BROWSER_RESULTS: directory } });
     } catch (error) {
         failed = true; console.error(error);
         console.error((await fs.readFile(path.join(directory, 'wordpress.log'), 'utf8')).slice(-5000));
