@@ -33,29 +33,49 @@ add_action( 'enqueue_block_assets', function () {
     wp_enqueue_style( 'bcgov-clarity-mega-menu', get_theme_file_uri( 'assets/css/mega-menu.css' ), array( 'bcgov-clarity-blocks' ), wp_get_theme()->get( 'Version' ) );
 } );
 
-/**
- * Reuse the native hierarchy query used by section and guide navigation.
- * WordPress can share its cached query IDs and complete post objects instead
- * of fetching a second set of every page body for the same response.
- */
-function bcgov_clarity_mega_pages() {
-    static $cache = array();
-    $key = get_current_blog_id() . ':' . get_current_user_id() . ':' . get_locale() . ':' . wp_cache_get_last_changed( 'posts' );
-    if ( ! isset( $cache[ $key ] ) ) {
-        $pages = get_pages( array(
+const BCGOV_CLARITY_MEGA_DEPTH = 3;
+
+/** A flattened homepage consumes no visible level. Overlapping roots may need different depths. */
+function bcgov_clarity_mega_parents( $parent, $remaining, $front, $children, &$parents ) {
+    if ( $remaining <= ( $parents[ $parent ] ?? 0 ) || empty( $children[ $parent ] ) ) { return; }
+    $parents[ $parent ] = $remaining;
+    foreach ( $children[ $parent ] as $child ) {
+        if ( isset( $children[ $child ] ) && ( $remaining > 1 || $child === $front ) ) {
+            bcgov_clarity_mega_parents( $child, $remaining - ( $child === $front ? 0 : 1 ), $front, $children, $parents );
+        }
+    }
+}
+
+function bcgov_clarity_mega_pages( $roots = array( 0 ) ) {
+    static $last_key = null, $pages = array();
+    $front = (int) get_option( 'page_on_front' );
+    $key = array( bcgov_clarity_hierarchy_key(), $front, $roots );
+    if ( $last_key !== $key ) {
+        $children = bcgov_clarity_navigation_index();
+        $parents = array();
+        foreach ( $roots as $root ) {
+            bcgov_clarity_mega_parents( $root, BCGOV_CLARITY_MEGA_DEPTH, $front, $children, $parents );
+        }
+        $args = array(
             'post_status' => 'publish', 'hierarchical' => false,
             'sort_column' => 'menu_order,post_title,ID', 'sort_order' => 'ASC',
-        ) );
-        // Visibility checks need page metadata. Keep this batched instead of
-        // issuing a separate query for each entry or bypassing native filters.
-        if ( $pages ) {
-            update_meta_cache( 'post', wp_list_pluck( $pages, 'ID' ) );
+        );
+        if ( array( 0 ) === $roots ) {
+            // A short list of parents also works when thousands of siblings share a level.
+            $args['parent'] = array_keys( $parents ) ?: array( 0 );
+        } else {
+            // Explicit roots can be anywhere, including leaves. Do not fetch their siblings.
+            $ids = array_filter( $roots );
+            foreach ( $parents as $id => $depth ) {
+                foreach ( $children[ $id ] as $child ) { $ids[] = $child; }
+            }
+            $args['include'] = array_unique( $ids );
         }
-        // No rendered-output cache: titles, metadata and links remain native.
-        // Replace old entries after an in-request page change or site switch.
-        $cache = array( $key => $pages );
+        $pages = get_pages( $args );
+        if ( $pages ) { update_meta_cache( 'post', wp_list_pluck( $pages, 'ID' ) ); }
+        $last_key = $key;
     }
-    return $cache[ $key ];
+    return $pages;
 }
 
 function bcgov_clarity_mega_summary( $page ) {
@@ -68,7 +88,7 @@ function bcgov_clarity_mega_plain_text( $text ) {
 }
 
 function bcgov_clarity_mega_nodes( $parent, $groups, $seen = array(), $depth = 0, $ancestors_visible = false, $separate_roots = array() ) {
-    $max_depth = 3;
+    $max_depth = BCGOV_CLARITY_MEGA_DEPTH;
     if ( $depth >= $max_depth || empty( $groups[ $parent ] ) ) {
         return array();
     }
@@ -115,12 +135,15 @@ function bcgov_clarity_mega_sections( $attributes ) {
     $groups = null;
     $settings = $attributes['sections'] ?? bcgov_clarity_mega_attributes()['sections']['default'];
     $settings = is_array( $settings ) ? array_slice( $settings, 0, 20 ) : array();
-    $separate_roots = array();
+    $roots = array();
     foreach ( $settings as $setting ) {
-        if ( is_array( $setting ) && 'link' !== ( $setting['type'] ?? 'tree' ) && ! empty( $setting['rootId'] ) && is_scalar( $setting['rootId'] ) ) {
-            $separate_roots[ absint( $setting['rootId'] ) ] = true;
+        if ( is_array( $setting ) && 'link' !== ( $setting['type'] ?? 'tree' ) ) {
+            $id = isset( $setting['rootId'] ) && is_scalar( $setting['rootId'] ) ? absint( $setting['rootId'] ) : 0;
+            $roots[ $id ] = true;
         }
     }
+    $separate_roots = $roots;
+    unset( $separate_roots[0] );
     $sections = array();
     foreach ( $settings as $setting ) {
         if ( ! is_array( $setting ) ) {
@@ -137,7 +160,7 @@ function bcgov_clarity_mega_sections( $attributes ) {
         // Direct links work without retrieving the site's published pages and metadata.
         if ( null === $groups ) {
             $groups = array();
-            foreach ( bcgov_clarity_mega_pages() as $page ) {
+            foreach ( bcgov_clarity_mega_pages( array_keys( $roots ) ) as $page ) {
                 $by_id[ $page->ID ] = $page;
                 $groups[ $page->post_parent ][] = $page;
             }

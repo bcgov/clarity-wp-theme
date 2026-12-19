@@ -54,6 +54,65 @@ function article_reuse_checks( &$measurements ) {
 }
 
 function server_efficiency_checks( &$measurements ) {
+    check( 'Menus, sections and guides share IDs without loading unrelated page bodies or metadata', function () use ( &$measurements ) {
+        $root = post( array( 'post_status' => 'publish' ) );
+        $chapter = post( array( 'post_status' => 'publish', 'post_parent' => $root, 'menu_order' => 1 ) );
+        $last = post( array( 'post_status' => 'publish', 'post_parent' => $root, 'menu_order' => 2 ) );
+        $third = post( array( 'post_status' => 'publish', 'post_parent' => $chapter ) );
+        $fourth = post( array( 'post_status' => 'publish', 'post_parent' => $third ) );
+        $other = post( array( 'post_status' => 'publish' ) );
+        $outside = post( array( 'post_status' => 'publish', 'post_parent' => $other ) );
+        $indexes = 0;
+        $counter = function ( $query ) use ( &$indexes ) {
+            if ( 'id=>parent' === $query->get( 'fields' ) && 'page' === $query->get( 'post_type' ) ) { $indexes++; }
+        };
+        wp_cache_delete( $fourth, 'posts' );
+        wp_cache_delete( $fourth, 'post_meta' );
+        add_action( 'pre_get_posts', $counter );
+        try {
+            $global = wp_list_pluck( bcgov_clarity_mega_pages(), 'ID' );
+            expect( in_array( $third, $global, true ) && ! in_array( $fourth, $global, true ) );
+            same( wp_cache_get( $fourth, 'posts' ), false );
+            same( wp_cache_get( $fourth, 'post_meta' ), false );
+            wp_cache_delete( $outside, 'posts' );
+            $expected = array( $chapter, $third, $fourth, $last );
+            same( wp_list_pluck( bcgov_clarity_section_pages( $root ), 'ID' ), $expected );
+            same( wp_list_pluck( bcgov_clarity_layout_chapters( $root ), 'ID' ), $expected );
+            same( wp_cache_get( $outside, 'posts' ), false );
+            $custom = bcgov_clarity_mega_sections( array( 'sections' => array( array( 'rootId' => $root ) ) ) );
+            same( $custom[0]['children'][0]['children'][0]['children'][0]['id'], $fourth );
+            same( $indexes, 1 );
+            $measurements['shared hierarchy'] = array( 'index_reads' => $indexes );
+        } finally { remove_action( 'pre_get_posts', $counter ); }
+    } );
+
+    check( 'Menu and sidebar refresh after moving, hiding and unpublishing a page in one request', function () {
+        $root = post( array( 'post_status' => 'publish' ) );
+        $current = post( array( 'post_status' => 'publish', 'post_parent' => $root, 'meta_input' => array( '_bc_navigation_panels' => 'both' ) ) );
+        $other = post( array( 'post_status' => 'publish' ) );
+        $child = post( array( 'post_status' => 'publish', 'post_title' => 'Transferred page', 'post_parent' => $other ) );
+        $menu = function () use ( $root ) {
+            $tree = bcgov_clarity_mega_sections( array( 'sections' => array( array( 'rootId' => $root ) ) ) );
+            return wp_list_pluck( $tree[0]['children'], 'id' );
+        };
+        $sidebar = function () use ( $current ) {
+            return bcgov_clarity_reading_data( get_post( $current ), 'topic' )['section'];
+        };
+        same( $menu(), array( $current ) );
+        expect( false === strpos( $sidebar(), 'Transferred page' ) );
+        wp_update_post( array( 'ID' => $child, 'post_parent' => $root, 'menu_order' => 2 ) );
+        same( $menu(), array( $current, $child ) );
+        expect( false !== strpos( $sidebar(), 'Transferred page' ) );
+        update_post_meta( $child, '_bc_menu_visibility', 'hidden' );
+        same( $menu(), array( $current ) );
+        expect( false !== strpos( $sidebar(), 'Transferred page' ) );
+        delete_post_meta( $child, '_bc_menu_visibility' );
+        same( $menu(), array( $current, $child ) );
+        wp_update_post( array( 'ID' => $child, 'post_status' => 'draft' ) );
+        same( $menu(), array( $current ) );
+        expect( false === strpos( $sidebar(), 'Transferred page' ) );
+    } );
+
     check( 'Guide metadata is batched while native page filters and nested-guide boundaries remain', function () use ( &$measurements ) {
         global $wpdb;
         $root = post( array( 'post_status' => 'publish' ) );

@@ -39,9 +39,16 @@
         };
     }
     function usePageOrder(props) {
-        var list = useSiblings(props), ready = list.ready, defaultAfter = list.defaultAfter;
+        var mounted = wp.element.useState(false);
+        var setMounted = mounted[1];
+        var controlsRef = wp.element.useCallback(function (node) { setMounted(!!node); }, [setMounted]);
         var isNewParent = props.parent !== props.savedParent || props.status === 'auto-draft';
         var pending = props.position && props.position.parent === props.parent ? props.position : null;
+        // Closed controls need no list for ordinary edits. Keep validating a move
+        // even when the writer closes the panel before saving.
+        var needsOrder = mounted[0] || isNewParent || !!pending;
+        var list = useSiblings(Object.assign({}, props, { enabled: props.enabled && needsOrder }));
+        var ready = list.ready, defaultAfter = list.defaultAfter;
         var after = pending ? pending.after : isNewParent ? defaultAfter : list.currentAfter;
         var valid = list.validAfter(after);
         function edit(value, automatic) {
@@ -60,7 +67,7 @@
             return function () { actions.unlockPostSaving(lock); };
         }, [blocked]);
         return {
-            ready: ready, failed: list.failed, siblings: list.pages,
+            controlsRef: controlsRef, ready: ready, failed: list.failed, siblings: list.pages,
             after: after, valid: valid, retry: list.retry,
             change: function (id) { edit({ parent: props.parent, after: id }, false); }
         };
@@ -78,7 +85,7 @@
                 return { value: String(page.id), label: label };
             });
         }, [model.siblings]);
-        return el('div', { className: 'bc-page-order bc-page-sidebar-fields' },
+        return el('div', { ref: model.controlsRef, className: 'bc-page-order bc-page-sidebar-fields' },
             el(wp.components.SelectControl, {
                 label: __('Position in this section'), value: model.after ? 'after' : 'first', disabled: !model.ready,
                 __next40pxDefaultSize: true, __nextHasNoMarginBottom: true,

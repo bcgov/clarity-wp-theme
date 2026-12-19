@@ -98,6 +98,51 @@ export async function pageLocationChecks(check, w, wp) {
         assert.equal(calls[3].signal.aborted, true);
     });
 
+    await check('Ordinary saves skip hidden ordering controls and reopening reads current siblings', async () => {
+        const parents = [];
+        let model;
+        const actions = { lockPostSaving() {}, unlockPostSaving() {} };
+        const mock = {
+            wp: { ...wp, data: { dispatch: () => actions } },
+            bcgovClarityLoadPages: async ({ parent }) => {
+                parents.push(parent);
+                return [{ id: 10 + parents.length }, { id: 5 }];
+            },
+        };
+        evaluate('page-order', mock, [], { AbortController });
+        const root = wp.element.createRoot(w.document.createElement('div'));
+        function Sidebar(props) {
+            model = mock.bcgovClarityUsePageOrder(props);
+            return props.open ? wp.element.createElement('div', { ref: model.controlsRef }) : null;
+        }
+        async function render(options = {}) {
+            root.render(wp.element.createElement(Sidebar, { id: 5, parent: 2, savedParent: 2, status: 'publish', enabled: true, ...options }));
+            await frames(w);
+        }
+        try {
+            await render();
+            await render({ saving: true });
+            await render();
+            assert.equal(parents.length, 0);
+            await render({ open: true });
+            await waitFor(() => model.ready && model.after === 11, 'Opening the panel did not load the saved position');
+            await render({ open: true, saving: true });
+            await render({ open: true });
+            await waitFor(() => model.ready && model.after === 12, 'Open controls missed a refresh');
+            await render();
+            await waitFor(() => !model.ready, 'Closed controls retained stale choices');
+            await render({ saving: true });
+            await render();
+            assert.equal(parents.length, 2);
+            await render({ open: true });
+            await waitFor(() => model.ready && model.after === 13, 'Reopening reused stale siblings');
+            await render();
+            await render({ position: { parent: 2, after: 14 } });
+            await waitFor(() => model.ready && model.valid && model.after === 14, 'A pending reorder lost validation');
+            assert.deepEqual(parents, [2, 2, 2, 2]);
+        } finally { root.unmount(); }
+    });
+
     await check('Only the sidebar sets a default position and locks saving for an invalid move', async () => {
         const edits = [];
         let locked = false, order;

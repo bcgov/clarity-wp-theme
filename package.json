@@ -1,6 +1,6 @@
 {
   "name": "clarity-wp-theme-tests",
-  "version": "2.15.52",
+  "version": "2.15.54",
   "private": true,
   "description": "Development checks for the Clarity WordPress theme",
   "engines": {
@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node tests/run.mjs",
     "test:static": "node --test tests/static.test.mjs",
+    "test:saves": "node tests/browser/run.mjs --saves",
     "test:performance": "node tests/performance/run.mjs",
     "build:theme": "node tools/package-theme.mjs",
     "test:package": "node tests/package/run.mjs",

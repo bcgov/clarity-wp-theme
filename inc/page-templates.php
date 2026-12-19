@@ -130,7 +130,7 @@ function bcgov_clarity_render_topic_navigation( $attributes, $content, $block ) 
     $ancestors = array_values( array_filter( array_map( 'intval', get_post_ancestors( $page ) ), function ( $id ) { return 'publish' === get_post_status( $id ); } ) );
     $topic_ancestors = array_values( array_filter( $ancestors, function ( $id ) { return (int) $id !== (int) get_option( 'page_on_front' ); } ) );
     $root = bcgov_clarity_guide_root( $page->ID ) ?: ( $topic_ancestors ? end( $topic_ancestors ) : $page->ID );
-    $pages = get_pages( array( 'child_of' => $root, 'sort_column' => 'menu_order,post_title,ID', 'post_status' => 'publish' ) );
+    $pages = bcgov_clarity_section_pages( $root );
     $groups = array();
     foreach ( $pages as $item ) {
         $groups[ $item->post_parent ][] = $item;

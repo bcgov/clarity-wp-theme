@@ -176,6 +176,11 @@ function bcgov_clarity_data_table_issues( $block ) {
 }
 /** Parse each content source once, then walk its existing block tree. */
 function bcgov_clarity_validate_data_tables( $content, $seen = array() ) {
+    // Native tables and sources that can contain them always have a block
+    // delimiter. Custom parsers may synthesize blocks from other input.
+    if ( ! has_filter( 'block_parser_class' ) && 0 === preg_match( '~wp:(?:core/)?(?:table|block|pattern)~', $content ) ) {
+        return array();
+    }
     $sources = array();
     return array_values( array_unique( bcgov_clarity_data_table_tree_issues( parse_blocks( $content ), $seen, $sources ) ) );
 }

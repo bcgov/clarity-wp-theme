@@ -130,3 +130,15 @@ A Chromium fixture used 50 headings spaced 260 pixels apart in an 800-pixel-high
 | Large jumps in both directions | 3,000 | 399 |
 
 The active link matched the full scan at all 180 positions. These counts exclude initial layout and measure browser operations, not elapsed time or production page speed.
+
+## Shared navigation hierarchy (2.15.53)
+
+Patch 90 keeps a map of published page IDs and their parents for the current WordPress request. The map uses the native `id=>parent` query. Its size still grows with the site. The benefit comes from limiting which page bodies and metadata WordPress loads.
+
+- The mega menu retrieves candidate pages within three visible levels of each configured root. The flattened home page uses no visible level. Direct links bypass the index. The existing visibility, protected excerpt, separate root and fallback link rules still run.
+- The section sidebar and guides use the same map to constrain `get_pages` by parent before WordPress applies `child_of`. The existing page filters, sorting, chapter boundaries and previous and next links still apply. A plugin inspecting query arguments will now see narrower parent or include lists.
+- The map is scoped to the blog, user, locale and WordPress posts revision. Changes to post metadata also invalidate the reading navigation and chapter sequence. The theme does not persist rendered menus between requests.
+
+The benchmark trades a small number of extra queries for smaller collections. On the 5,000-page fixture with 40 menu entries, the topic now returns 40 and 83 full pages from the menu and section queries. The guide chapter returns 40 and eight. Previously each query returned 5,000 pages before filtering. The number of entries and the resulting menu HTML stay the same. A very wide menu or a very large single section will still be expensive.
+
+See [the benchmark instructions](testing.md#large-site-performance) and [the original measurements](large-site-performance.md). When comparing versions, check the rendered output and peak memory alongside elapsed time. The editor pickers are a separate workload and still fetch the complete catalogue.

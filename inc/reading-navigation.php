@@ -21,6 +21,12 @@ function bcgov_clarity_has_section_alternative( $root, $groups, $page_id, $ances
 
 function bcgov_clarity_reading_data( $page, $layout = '' ) {
     static $cache = array();
+    static $revision = null;
+    $current = bcgov_clarity_navigation_revision();
+    if ( $current !== $revision ) {
+        $cache = array();
+        $revision = $current;
+    }
     $key = $page->ID . ':' . $layout;
     if ( isset( $cache[ $key ] ) ) {
         return $cache[ $key ];
@@ -69,7 +75,7 @@ function bcgov_clarity_reading_data( $page, $layout = '' ) {
             if ( $items ) { $section = $overview_link . '<ol>' . $items . '</ol>'; }
         } else {
             $groups = array();
-            foreach ( get_pages( array( 'child_of' => $root, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title,ID' ) ) as $item ) { $groups[ $item->post_parent ][] = $item; }
+            foreach ( bcgov_clarity_section_pages( $root ) as $item ) { $groups[ $item->post_parent ][] = $item; }
             $ancestors = array_map( 'intval', get_post_ancestors( $page ) );
             $items = '';
             if ( 'navigation' !== $layout || bcgov_clarity_has_section_alternative( $root, $groups, $page->ID, $ancestors ) ) {

@@ -122,7 +122,7 @@ function bcgov_clarity_render_page_title( $attributes, $content, $block ) {
 }
 
 function bcgov_clarity_guide_pages( $root ) {
-    $pages = get_pages( array( 'child_of' => $root, 'sort_column' => 'menu_order,post_title,ID', 'post_status' => 'publish' ) );
+    $pages = bcgov_clarity_section_pages( $root );
     // Guide traversal checks each chapter's boundary metadata. Prime it once.
     if ( $pages ) { update_meta_cache( 'post', wp_list_pluck( $pages, 'ID' ) ); }
     return $pages;

@@ -28,11 +28,7 @@ function bcgov_clarity_layout_chapters( $root ) {
 function bcgov_clarity_chapter_sequence( $root, $page_id ) {
     static $last_key = null, $chapters = array();
     // Changing a nested guide boundary can change the order without editing a post.
-    $key = array(
-        get_current_blog_id(), get_current_user_id(), get_locale(), (int) $root, (int) $page_id,
-        wp_cache_get_last_changed( 'posts' ), did_action( 'added_post_meta' ),
-        did_action( 'updated_post_meta' ), did_action( 'deleted_post_meta' ),
-    );
+    $key = array( bcgov_clarity_navigation_revision(), (int) $root, (int) $page_id );
     if ( $key !== $last_key ) {
         $chapters = bcgov_clarity_layout_chapters( $root );
         $last_key = $key;

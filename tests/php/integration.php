@@ -60,6 +60,21 @@ function run() {
         expect( in_array( 'Give each row a row heading.', bcgov_clarity_validate_data_tables( $row_headings ), true ) );
     } );
 
+    check( 'Only table candidates require native validation parsing', function () use ( $bad, $missing_title ) {
+        $body = nested( str_repeat( '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->', 180 ), 5 );
+        $before = did_filter( 'block_parser_class' );
+        same( bcgov_clarity_validate_data_tables( $body ), array() );
+        same( did_filter( 'block_parser_class' ), $before );
+        same( bcgov_clarity_validate_data_tables( str_replace( 'wp:table', 'wp:core/table', $bad ) ), $missing_title );
+        $filter = function ( $parser ) { return $parser; };
+        add_filter( 'block_parser_class', $filter );
+        try {
+            $before = did_filter( 'block_parser_class' );
+            same( bcgov_clarity_validate_data_tables( $body ), array() );
+            same( did_filter( 'block_parser_class' ), $before + 1 );
+        } finally { remove_filter( 'block_parser_class', $filter ); }
+    } );
+
     $shared = post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => nested( $bad, 5 ) ) );
     $reference = '<!-- wp:block {"ref":' . $shared . '} /-->';
     check( 'Repeated synced references retain one validation message', function () use ( $reference, $missing_title ) {

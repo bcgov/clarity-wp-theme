@@ -203,3 +203,24 @@ The benchmark checks the correct templates, chapter position, navigation card co
 - `collections` records page collection lengths from the WordPress `the_posts` filter before descendant selection. `lists` records final `get_pages` counts. These can include cached data. Neither measures SQL rows read from disk.
 - `topics` records the jumps tested, heading position reads and one synchronous third-level menu expansion through a layout read. Browser replay uses local theme files and captured markup, with other network requests blocked.
 - `pickers` records a single serial WordPress REST dispatch pass per picker in one PHP boot. Chromium replays those batches through the theme's loader with a mock transport. It measures the median of three model builds and broad searches after a warm-up. This excludes HTTP overhead, full editor startup and painting the results.
+
+## Editor save performance
+
+After installing the test dependencies and Chromium, run the dedicated save benchmark inside the repository.
+
+```sh
+npm run test:saves -- --profile=development
+```
+
+The runner starts an isolated WordPress Playground site with 5,000 published pages and a draft. It signs in as an Editor and changes disposable content. It never needs a live site URL. Results go to `test-results/saves/development/saves.json`.
+
+The benchmark clicks the editor's save button for a short page, an 80-heading page, a page in a 613-page section, a draft, an introduction change and a move. It invokes WordPress autosave directly to avoid waiting for the timer. Each case has a warm-up and three measured runs. Exclude warm-ups and compare medians on the same machine. Run without other benchmarks when comparing times.
+
+| Field | Meaning |
+| --- | --- |
+| savedMs | Time from invoking the control until the editor leaves its saving state |
+| readyMs | Time through two subsequent animation frames, an estimate of when the editor can repaint |
+| orderEndMs | Later of the repaint estimate and the last observed page-order response |
+| siblingCalls | Page picker requests during the save and subsequent refresh |
+
+These times overlap. Do not add them. The last response can arrive after writing has resumed. The test asserts that ordinary saves with Location and path closed send no sibling requests. For a move, the lookup needed to choose the new position takes place before the timed save. Test opening the panel and changing the position separately. Site plugins, hosting, network conditions and other writers can affect real save times.

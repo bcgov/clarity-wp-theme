@@ -13,15 +13,17 @@ async function freePort() {
     await new Promise(resolve => server.close(resolve));
     return port;
 }
+const saves = process.argv[2] === '--saves';
+if (saves) process.argv.splice(2, 1);
 let failed = false;
 for (const [name, profile] of await selectedProfiles()) {
-    const directory = path.join(results, 'browser', name);
+    const directory = path.join(results, saves ? 'saves' : 'browser', name);
     await fs.rm(directory, { recursive: true, force: true }); await fs.mkdir(directory, { recursive: true });
     const blueprintPath = path.join(directory, 'blueprint.json');
     await fs.writeFile(blueprintPath, JSON.stringify({ steps: [
         { step: 'runWpInstallationWizard', options: { adminUsername: 'test-admin', adminPassword: 'disposable-local-test' } },
         { step: 'activateTheme', themeFolderName: 'bcgov-clarity' },
-        { step: 'runPHP', code: "<?php require '/theme-tests/browser/fixtures.php';" },
+        { step: 'runPHP', code: saves ? "<?php define('CLARITY_BENCHMARK', true); require '/theme-tests/performance/save-fixture.php';" : "<?php require '/theme-tests/browser/fixtures.php';" },
     ] }));
     const port = await freePort(), baseURL = `http://127.0.0.1:${port}`;
     const log = await fs.open(path.join(directory, 'wordpress.log'), 'w');
@@ -44,6 +46,11 @@ for (const [name, profile] of await selectedProfiles()) {
         }
         const fixture = JSON.parse(await fs.readFile(path.join(directory, 'fixtures.json')));
         if (fixture.wordpress !== profile.wordpress || !fixture.php.startsWith(profile.php + '.')) throw new Error('Unexpected browser WordPress/PHP runtime');
+        if (saves) {
+            const { runSaveChecks } = await import('../performance/save-browser.mjs');
+            await runSaveChecks(baseURL, fixture, directory);
+            continue;
+        }
         const playwright = path.join(path.dirname(createRequire(import.meta.url).resolve('@playwright/test/package.json')), 'cli.js');
         await run(process.execPath, [playwright, 'test', '--config=tests/browser/playwright.config.mjs'], { timeout: 25 * 60 * 1000, env: { CLARITY_BROWSER_PROFILE: name, CLARITY_BROWSER_URL: baseURL, CLARITY_BROWSER_RESULTS: directory } });
     } catch (error) {
